@@ -9,7 +9,7 @@ pnpm check:hub ../galaxy-hub                   # the sample guide
 pnpm check:hub ../galaxy-hub workbook-import   # a real one
 ```
 
-This copies the guide into the checkout, runs the hub's own production build, and compares the pages with the guide: every word, step ID, picture, link, table and folding section. It tries each guide as `.md` and as `.mdx` (`components: true`). Afterwards it removes the guide. It doesn't change the hub's code.
+This copies the guide into the checkout, runs the hub's own production build, and compares the pages with the guide, as `docs/OTTR.md` describes: every word, where it stands and how it is written, step IDs, pictures and links. It tries each guide as `.md` and as `.mdx` (`components: true`). Afterwards it removes the guide. It doesn't change the hub's code.
 
 A full hub checkout is large. This script fetches only what the build needs, about 60 MB, and 800 MB of npm packages. The build takes about 20 seconds:
 

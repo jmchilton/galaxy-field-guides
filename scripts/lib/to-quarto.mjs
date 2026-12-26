@@ -3,11 +3,12 @@
  * boxes become OTTR's boxes, addresses change, and the places where Pandoc reads Markdown differently are adjusted.
  */
 import path from 'node:path';
+import GithubSlugger from 'github-slugger';
 import { visit } from 'unist-util-visit';
-import { boxLabel, BOXES, parseMarkdown, stepId } from '../../src/markdown/guide-syntax.mjs';
+import { boxLabel, BOXES, parseMarkdown, plainText, stepId } from '../../src/markdown/guide-syntax.mjs';
 
 /** The box styles in the OTTR template's assets/style.css. */
-const OTTR_BOX = {
+export const OTTR_BOX = {
   expected: 'notice',
   question: 'reflection',
   mistake: 'warning',
@@ -16,6 +17,9 @@ const OTTR_BOX = {
   warning: 'warning',
   'your-turn': 'reflection',
 };
+
+/** Around each list of steps. The chapter's style hides the list's own numbers there, because each step has ours. */
+export const STEPS_CLASS = 'guide-steps';
 
 /** Applies `{ start, end, text }` edits to a string. */
 function applyEdits(source, edits) {
@@ -29,20 +33,26 @@ function applyEdits(source, edits) {
 const at = (node) => ({ start: node.position.start.offset, end: node.position.end.offset });
 const attribute = (text) => text.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
 
-/** Links, pictures, step IDs and characters that Pandoc would read as math or citations. */
+/** Links, pictures, headings, step IDs and characters that Pandoc would read as math or citations. */
 function convertInline(source, { slug, siteUrl }) {
   const edits = [];
+  const slugger = new GithubSlugger();
   visit(parseMarkdown(source), (node, _, parent) => {
+    if (node.type === 'heading') {
+      // The guide numbers its own sections, and links use the IDs that the page has
+      const end = at(node).end;
+      edits.push({ start: end, end, text: ` {#${slugger.slug(plainText(node))} .unnumbered}` });
+    }
     if (node.type === 'listItem') {
       const id = stepId(node);
       if (id) {
         const [open, close] = node.children[0].children;
-        edits.push({ start: at(open).start, end: at(close).end, text: `[]{#${id}}` });
+        edits.push({ start: at(open).start, end: at(close).end, text: `[]{#${id}}**${id.slice(1)}** ` });
       }
     }
     if (node.type === 'image') {
       const file = `resources/images/${slug}/${path.basename(node.url)}`;
-      edits.push({ ...at(node), text: `![${node.title ?? ''}](${file}){fig-alt="${attribute(node.alt)}"}` });
+      edits.push({ ...at(node), text: `![${node.title ?? ''}](${file}){fig-alt="${attribute(node.alt)}" .border}` });
     }
     if (node.type === 'link') {
       const url = node.url.startsWith('files/')
@@ -80,6 +90,16 @@ function separateBlocks(source) {
   return applyEdits(source, edits);
 }
 
+function wrapSteps(source) {
+  const edits = [];
+  visit(parseMarkdown(source), 'list', (list) => {
+    const { start, end } = at(list);
+    if (!/^\d+\. \[\]\{#s\d/.test(source.slice(start, end))) return;
+    edits.push({ start, end: start, text: `::: {.${STEPS_CLASS}}\n` }, { start: end, end, text: '\n\n:::' });
+  });
+  return applyEdits(source, edits);
+}
+
 function convertBoxes(source) {
   const edits = [];
   visit(parseMarkdown(source), 'blockquote', (quote) => {
@@ -99,4 +119,5 @@ function convertBoxes(source) {
 }
 
 /** The page body as Quarto Markdown. FAQs must already be filled in. */
-export const bodyToQuarto = (source, options) => convertBoxes(separateBlocks(convertInline(source, options)));
+export const bodyToQuarto = (source, options) =>
+  convertBoxes(wrapSteps(separateBlocks(convertInline(source, options))));

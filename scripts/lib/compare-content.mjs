@@ -1,48 +1,180 @@
-/** Checks that a rendered copy of a guide still has everything the guide has: every word in order, and every part. */
+/**
+ * Checks that a rendered copy of a guide still has everything the guide has. Both become one list of words, pictures
+ * and step IDs in reading order. Each word knows what it is inside (step, box, table cell, solution, heading) and how
+ * it is written (bold, code, link), so a part that moved or lost its meaning shows too.
+ */
+import path from 'node:path';
 import rehypeParse from 'rehype-parse';
+import rehypeRaw from 'rehype-raw';
+import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
-import { SKIP, visit } from 'unist-util-visit';
-import { readGuide } from '../../src/markdown/guide-syntax.mjs';
+import { visit } from 'unist-util-visit';
+import { boxLabel, BOXES, parseMarkdown, stepId } from '../../src/markdown/guide-syntax.mjs';
 
 /** Pandoc and Astro turn straight quotes, dashes and dots into typographic ones. That isn't a loss. */
-const words = (text) =>
+const plain = (text) =>
   text
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/[–—]|--+/g, '-')
     .replace(/…/g, '...')
-    .replace(/[\u200b\u00a0\u202f]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
+    .replace(/[\u200b\u00a0\u202f]/g, ' ');
 
-const BLOCKS = new Set(['paragraph', 'heading', 'tableCell', 'listItem', 'code', 'break']);
-const PHRASING = new Set(['paragraph', 'heading', 'tableCell', 'link', 'strong', 'emphasis', 'delete']);
+const MARKS = { strong: 'bold', em: 'italic', code: 'code', del: 'struck', sub: 'sub', sup: 'sup', kbd: 'key' };
+const INLINE = new Set([...Object.keys(MARKS), 'a', 'span']);
+const PLACES = { summary: 'the label of a fold-out', details: 'a fold-out', pre: 'a code block', table: 'a table' };
+const STEP = /^s\d+\.\d+$/;
 
-/** Words in reading order. Picture captions and alt text are compared separately. */
-function sourceWords(tree) {
-  let text = '';
-  visit(tree, (node, _, parent) => {
-    const inlineHtml = node.type === 'html' && PHRASING.has(parent.type) && !node.value.startsWith('<br');
-    if (BLOCKS.has(node.type) || (node.type === 'html' && !inlineHtml)) text += ' ';
-    if (node.type === 'html') text += node.value.replace(/<[^>]*>/g, '');
-    else if ('value' in node) text += node.value;
+/** The guide as a browser would see it without any of our markup. */
+function render(markdown, { boxes = {}, stepsClass }) {
+  const tree = parseMarkdown(markdown);
+  visit(tree, (node) => {
+    if (node.type === 'blockquote') {
+      const kind = BOXES[boxLabel(node)]?.kind;
+      if (boxes[kind]) node.data = { hName: 'div', hProperties: { className: [boxes[kind]] } };
+    }
+    if (stepsClass && node.type === 'list' && stepId(node.children[0])) {
+      node.data = { hProperties: { className: [stepsClass] } };
+    }
+    if (stepsClass && node.type === 'listItem' && stepId(node)) {
+      const number = { type: 'strong', children: [{ type: 'text', value: stepId(node).slice(1) }] };
+      node.children[0].children.splice(2, 0, number, { type: 'text', value: ' ' });
+    }
   });
-  return words(text);
+  return unified().use(remarkRehype, { allowDangerousHtml: true }).use(rehypeRaw).runSync(tree);
 }
 
-const has = (node, name) => (node.properties?.className ?? []).includes(name);
-const INLINE = new Set(['a', 'code', 'em', 'strong', 'span', 'sub', 'sup', 'kbd', 'del']);
+const classes = (node) => node.properties?.className ?? [];
 
-function hastText(node, skip) {
-  let text = '';
-  visit(node, (child) => {
-    if (child.type === 'element') {
-      if (skip(child)) return SKIP;
-      if (!INLINE.has(child.tagName)) text += ' ';
+/** What an element adds to the place of the words in it, or null. */
+function place(node, parent, boxNames, stepsClass) {
+  const { tagName, properties } = node;
+  const position = (names) =>
+    parent.children.filter((child) => names.includes(child.tagName)).findIndex((child) => child === node) + 1;
+  const box = classes(node).find((name) => boxNames.has(name));
+  if (box) return `a ${box} box`;
+  if (stepsClass && classes(node).includes(stepsClass)) return 'the steps';
+  if (/^h[1-6]$/.test(tagName)) return `a level ${tagName[1]} heading`;
+  if (tagName === 'blockquote') return 'a quotation';
+  if (tagName === 'li') {
+    if (parent.tagName !== 'ol') return 'a bullet';
+    return `item ${properties.value ?? Number(parent.properties.start ?? 1) + position(['li']) - 1}`;
+  }
+  if (tagName === 'th' || tagName === 'td') {
+    return `${tagName === 'th' ? 'header' : 'cell'} ${position(['th', 'td'])}`;
+  }
+  return PLACES[tagName] ?? null;
+}
+
+/**
+ * Lists the words, pictures and step IDs of a page in reading order.
+ * `inside` is false until the first comment that `markers.start` matches, if there are markers.
+ */
+function read(root, { boxes = {}, skip = () => false, href = (url) => url, markers, stepsClass } = {}) {
+  const boxNames = new Set(Object.values(boxes));
+  const found = { words: [], images: [], steps: [], ids: new Set(), blocks: [] };
+  let inside = !markers;
+  let word = null;
+  let rows = 0;
+
+  const addText = (text, where, marks) => {
+    for (const part of plain(text).split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s/.test(part)) {
+        word = null;
+        continue;
+      }
+      if (!word) found.words.push((word = { text: '', place: where.join(', '), runs: [] }));
+      word.text += part;
+      const written = [...marks].sort().join(', ');
+      const last = word.runs.at(-1);
+      if (last?.marks === written) last.text += part;
+      else word.runs.push({ text: part, marks: written });
     }
-    if (child.type === 'text') text += child.value;
+  };
+
+  const walk = (node, parent, where, marks, caption) => {
+    if (node.type === 'comment' && markers) {
+      if (markers.start.test(node.value)) inside = true;
+      if (markers.end.test(node.value)) inside = false;
+      word = null;
+    }
+    if (node.type === 'text') {
+      if (inside) addText(node.value, where, marks);
+      else found.blocks.at(-1)?.text.push(node.value);
+    }
+    if (node.type !== 'element') {
+      for (const child of node.children ?? []) walk(child, node, where, marks, caption);
+      return;
+    }
+    const { tagName, properties } = node;
+    if (['script', 'style', 'template'].includes(tagName)) return;
+    if (properties.id) {
+      found.ids.add(String(properties.id));
+      if (inside && STEP.test(properties.id)) found.steps.push({ id: properties.id, at: found.words.length });
+    }
+    if (classes(node).includes('sr-only') || skip(node)) return;
+    if (!INLINE.has(tagName)) {
+      word = null;
+      if (!inside) found.blocks.push({ text: [], links: [], place: where.join(', ') });
+    }
+    if (tagName === 'table') rows = 0;
+    if (tagName === 'tr') where = [...where, `row ${++rows}`];
+    const added = place(node, parent, boxNames, stepsClass);
+    if (added) where = [...where, added];
+    if (MARKS[tagName]) marks = new Set([...marks, MARKS[tagName]]);
+    if (tagName === 'a' && properties.href) {
+      const url = href(decodeURI(String(properties.href)));
+      marks = new Set([...marks, `link to ${url}`]);
+      if (!inside) found.blocks.at(-1)?.links.push(url);
+    }
+    if (tagName === 'figure') {
+      const words = [];
+      visit(node, { tagName: 'figcaption' }, (part) => void visit(part, 'text', ({ value }) => void words.push(value)));
+      caption = words.join('');
+    }
+    if (tagName === 'figcaption') return;
+    if (tagName === 'img' && inside) {
+      found.images.push({
+        name: path.basename(decodeURI(String(properties.src))),
+        alt: plain(properties.alt ?? ''),
+        caption: plain(caption ?? properties.title ?? '').trim(),
+        at: found.words.length,
+        place: where.join(', '),
+      });
+    }
+    for (const child of node.children) walk(child, node, where, marks, caption);
+    if (!INLINE.has(tagName)) {
+      word = null;
+      // What follows a block belongs to the block around it
+      if (!inside) found.blocks.push({ text: [], links: [], place: where.join(', ') });
+    }
+  };
+  walk(root, null, [], new Set(), undefined);
+  return found;
+}
+
+const sameName = (wanted, copy) => copy.startsWith(wanted.replace(/\.\w+$/, ''));
+const quote = (words) => `"${words.map((word) => word.text).join(' ')}"`;
+const parse = (html) => unified().use(rehypeParse, { fragment: true }).parse(html);
+
+/** Differences in where words are or how they are written, with neighbours that changed alike in one message. */
+function compareWords(guide, copy, count, describe) {
+  const problems = [];
+  let previous = null;
+  for (let i = 0; i < count; i++) {
+    const [wanted, found] = [describe(guide[i]), describe(copy[i])];
+    if (wanted === found) {
+      previous = null;
+      continue;
+    }
+    if (previous?.wanted === wanted && previous.found === found) previous.words.push(guide[i]);
+    else problems.push((previous = { wanted, found, words: [guide[i]] }));
+  }
+  return problems.map(({ wanted, found, words }) => {
+    const text = words.length > 8 ? `${quote(words.slice(0, 8)).slice(0, -1)}..."` : quote(words);
+    return `${text}: in the guide it is ${wanted}, in the copy ${found}`;
   });
-  return text;
 }
 
 /**
@@ -50,64 +182,93 @@ function hastText(node, skip) {
  * @param {string} html The rendered copy
  * @param {object} [options]
  * @param {(node: object) => boolean} [options.isBody] Finds the element that holds the guide body. Default: all of it
+ * @param {{ start: RegExp, end: RegExp }} [options.markers] Comments around the guide body, instead of isBody
  * @param {(node: object) => boolean} [options.skip] Parts of the copy that aren't in the guide
+ * @param {Record<string, string>} [options.boxes] The class that each kind of box has in the copy. Default: quotations
+ * @param {string} [options.stepsClass] Set if each step starts with its number, as on the page: the class around the
+ *   lists of steps, which hides the numbers of the list itself
+ * @param {(url: string) => string} [options.href] Turns an address in the copy into the one in the guide
  * @returns {string[]} What is missing or different
  */
-export function compareContent(markdown, html, { isBody, skip = () => false } = {}) {
-  const page = readGuide(markdown);
-  let root = unified().use(rehypeParse, { fragment: true }).parse(html);
+export function compareContent(markdown, html, { isBody, ...options } = {}) {
+  const page = parse(html);
+  let root = page;
   if (isBody) {
-    const tree = root;
     root = null;
-    visit(tree, 'element', (node) => {
+    visit(page, 'element', (node) => {
       if (!root && isBody(node)) root = node;
     });
     if (!root) return ['the guide body is not on the page'];
   }
-  const found = { ids: new Set(), images: [], links: [], tables: 0, details: 0, items: 0 };
-  visit(root, 'element', (node) => {
-    const { tagName, properties } = node;
-    if (properties.id) found.ids.add(String(properties.id));
-    if (tagName === 'img') found.images.push(properties);
-    if (tagName === 'a' && properties.href) found.links.push(String(properties.href));
-    if (tagName === 'table') found.tables++;
-    if (tagName === 'details') found.details++;
-    if (tagName === 'li') found.items++;
-  });
-  const wanted = { tables: 0, details: 0, items: 0 };
-  visit(page.tree, (node) => {
-    if (node.type === 'table') wanted.tables++;
-    if (node.type === 'listItem') wanted.items++;
-    if (node.type === 'html') wanted.details += node.value.match(/<details>/g)?.length ?? 0;
-  });
+  const guide = read(render(markdown, options), { ...options, markers: undefined, skip: undefined, href: undefined });
+  const copy = read(root, options);
+  const { ids } = root === page ? copy : read(page);
 
   const problems = [];
-  for (const { id } of page.steps) if (!found.ids.has(id)) problems.push(`step ${id} is missing`);
-  for (const [name, count] of Object.entries(wanted)) {
-    if (found[name] !== count) problems.push(`${name}: the guide has ${count}, the copy has ${found[name]}`);
-  }
-  for (const image of page.images) {
-    const name = image.url
-      .split('/')
-      .pop()
-      .replace(/\.\w+$/, '');
-    if (!found.images.some((copy) => copy.alt === image.alt && String(copy.src).includes(name))) {
-      problems.push(`the picture ${image.url} is missing or lost its alt text`);
-    }
-  }
-  for (const { url } of page.links) {
-    const end = url.replace(/^\/|^files\//, '').replace(/\/$/, '');
-    if (!found.links.some((href) => decodeURI(href).replace(/\/$/, '').endsWith(decodeURI(end)))) {
-      problems.push(`the link ${url} is missing`);
-    }
-  }
-  const before = sourceWords(page.tree);
-  const after = words(hastText(root, (node) => node.tagName === 'figcaption' || has(node, 'sr-only') || skip(node)));
-  const i = before.findIndex((word, index) => word !== after[index]);
-  if (i >= 0 || after.length !== before.length) {
-    const from = Math.max(0, (i < 0 ? before.length : i) - 4);
+  const texts = [guide, copy].map(({ words }) => words.map((word) => word.text));
+  let same = texts[0].findIndex((text, i) => text !== texts[1][i]);
+  if (same < 0) same = texts[0].length;
+  const textIsWhole = same === texts[0].length && texts[0].length === texts[1].length;
+  if (!textIsWhole) {
+    const from = Math.max(0, same - 4);
     const show = (list) => list.slice(from, from + 12).join(' ');
-    problems.push(`the text differs. Guide: "...${show(before)}..." Copy: "...${show(after)}..."`);
+    problems.push(`the text differs. Guide: "...${show(texts[0])}..." Copy: "...${show(texts[1])}..."`);
   }
-  return problems;
+  problems.push(...compareWords(guide.words, copy.words, same, (word) => word.place || 'running text'));
+  problems.push(
+    ...compareWords(guide.words, copy.words, same, (word) =>
+      word.runs.length === 1
+        ? word.runs[0].marks || 'plain'
+        : word.runs.map((run) => `"${run.text}" ${run.marks || 'plain'}`).join(' + ')
+    )
+  );
+
+  // Where a part stands can be compared only while the words before it are the same
+  const moved = (wanted, found) =>
+    Math.min(wanted.at, found.at) <= same && (wanted.at !== found.at || wanted.place !== found.place);
+  for (const step of guide.steps) {
+    const found = copy.steps.find(({ id }) => id === step.id);
+    if (!found) problems.push(`step ${step.id} is missing`);
+    else if (moved(step, found)) problems.push(`the ID ${step.id} is not at its step`);
+  }
+  for (const image of guide.images) {
+    const found = copy.images.find(({ name }) => sameName(image.name, name));
+    if (!found) problems.push(`the picture ${image.name} is missing`);
+    else {
+      if (found.alt !== image.alt) problems.push(`the picture ${image.name} lost its alt text`);
+      if (found.caption !== image.caption) problems.push(`the picture ${image.name} has another caption`);
+      if (moved(image, found)) problems.push(`the picture ${image.name} is in another place`);
+    }
+  }
+  if (copy.images.length > guide.images.length) problems.push('the copy has more pictures than the guide');
+  const marks = copy.words.flatMap(({ runs }) => runs.map((run) => run.marks)).join(', ');
+  for (const [, id] of new Set(marks.matchAll(/link to #([^\s,]+)/g))) {
+    if (!ids.has(id)) problems.push(`the link #${id} leads nowhere`);
+  }
+  const shown = problems.slice(0, 12);
+  if (problems.length > shown.length) shown.push(`and ${problems.length - shown.length} more differences`);
+  return shown;
+}
+
+/**
+ * Checks what a copy says around the guide body.
+ * @param {string} html The rendered copy
+ * @param {{ what: string, text: string, href?: string, box?: string }[]} parts What must be there
+ * @param {object} options As for compareContent, with markers
+ */
+export function missingAround(html, parts, options) {
+  const squeeze = (text) => plain(text).replace(/\s+/g, ' ').trim();
+  const { blocks } = read(parse(html), options);
+  const places = blocks.map(({ text, links, place }) => ({ text: squeeze(text.join('')), links, place }));
+  return parts
+    .filter(
+      ({ text, href, box }) =>
+        !places.some(
+          (block) =>
+            block.text.includes(squeeze(text)) &&
+            (!href || block.links.includes(decodeURI(href))) &&
+            (!box || block.place.includes(`a ${box} box`))
+        )
+    )
+    .map(({ what, text }) => `${what} is missing: "${text}"`);
 }
