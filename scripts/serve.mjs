@@ -1,6 +1,7 @@
+#!/usr/bin/env node
 /**
- * node tests/serve.mjs <folder> <port>: serves a built site for the browser tests. `astro preview` allows one server
- * for each checkout, so it would stop the tests while somebody reads a guide.
+ * node scripts/serve.mjs <folder> <port>: serves a built site to this machine, for browser tests and literal readers.
+ * `astro preview` allows one server for each checkout, so a test would have to wait until a reader has finished.
  */
 import fs from 'node:fs';
 import http from 'node:http';

@@ -28,6 +28,10 @@ Everything Galaxy writes is outside this repository, in `~/projects/galaxy-field
 | `config/`, `secrets.json` | Configuration and the admin key. Never copy these into Git |
 | `accounts/` | One private file per account, with its password and API key |
 | `logs/` | One Galaxy log per start |
+| `readers/` | One folder per literal run, made by `pnpm reader` |
+| `tools/pwcli/` | The browser command that literal readers use |
+
+**There is one server, and agents share it.** Look at `status` before you start or stop it. Don't stop it, change to `--fixes` or start a replay while a literal reader or another agent is using it. Histories don't mix, because every run has its own account.
 
 Set `GFG_RUNTIME`, `GFG_GALAXY_CLONE`, `GFG_MAMBA` or `GFG_PORT` to use other places.
 
@@ -39,7 +43,7 @@ Use a fresh account for every run, so that nothing from an earlier run is on the
 {"username": "literal-1226180000", "email": "…@example.org", "password": "…", "user_id": "…", "api_key": "…", "url": "http://127.0.0.1:8262"}
 ```
 
-A literal reader gets the username and the password, never the file or the API key.
+A literal reader gets the username and the password, never the file or the API key. `pnpm reader` takes care of that.
 
 ## Replays and checks
 

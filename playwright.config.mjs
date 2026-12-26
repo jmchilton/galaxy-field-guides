@@ -17,7 +17,7 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: `http://localhost:${port}` },
   webServer: {
-    command: `${build}node tests/serve.mjs ${outDir} ${port}`,
+    command: `${build}node scripts/serve.mjs ${outDir} ${port}`,
     env: { OUT_DIR: outDir },
     url: `http://localhost:${port}/`,
     reuseExistingServer: false,

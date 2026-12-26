@@ -22,6 +22,7 @@
     "faqs": "node scripts/faqs.mjs",
     "vendored": "node scripts/vendored.mjs",
     "plant": "node scripts/plant.mjs",
+    "reader": "node scripts/reader.mjs",
     "ottr": "node scripts/ottr.mjs",
     "check:site": "node scripts/check-site.mjs",
     "check:hub": "node scripts/check-hub.mjs",

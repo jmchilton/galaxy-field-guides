@@ -19,6 +19,7 @@ Where things go. Change this file when you move something.
 | `runs/<slug>/<run-id>/` | Evidence from a run: `run.yml`, findings, departures, state as JSON. Large files stay out of Git |
 | `runs/<slug>/reviews/` | Review reports |
 | `skills/<name>/SKILL.md` | One skill per task. `.claude/skills` and `.agents/skills` point here |
+| `skills/literal-run/reader.md` | What a literal reader is told. `pnpm reader` fills in the addresses |
 | `skills/shared/` | The rubric, the writing rules and the way to review, used by several skills |
 | `templates/guide/` | What `pnpm new` starts from |
 | `planning/` | Design goals, evals plan and guide outlines, copied from the design vault |

@@ -38,6 +38,8 @@ export default defineConfig({
   // As on the hub: keeps the spaces between inline elements
   compressHTML: true,
   outDir: process.env.OUT_DIR ?? './dist',
+  // Not in node_modules, which copies of this folder share
+  cacheDir: './.cache/astro',
   redirects,
   integrations: [
     refuseInvalidGuides,

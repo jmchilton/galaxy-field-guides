@@ -188,7 +188,7 @@ Counting parts missed 12 kinds of change, such as two swapped pictures. Now the 
 
 ## The browser tests have their own small server
 
-`astro preview` allows one server for each checkout. The tests failed while a literal reader used it, so `tests/serve.mjs` serves the test site. Builds use `--force`, because Astro keeps rendered Markdown and doesn't notice a change to one of our plugins.
+`astro preview` allows one server for each checkout. The tests failed while a literal reader used it, so `scripts/serve.mjs` serves the test site. Builds use `--force`, because Astro keeps rendered Markdown and doesn't notice a change to one of our plugins.
 
 ## The workbook guide imports once
 
@@ -203,3 +203,17 @@ The colleague's sheet has one header that Galaxy doesn't know, so all the revers
 ## Readers find the odd library themselves
 
 Captions, alt text and expected results before the question describe what is visible and don't name the library. Readers also look at the five normal libraries first, because "looks odd" means nothing without them.
+
+## One command sets up a literal reader
+
+`pnpm reader` builds from Git into its own folder, because builds and edits by others changed or blocked the page during the first run. The reader's browser command leaves out scripts, storage, requests and the console. That doesn't stop a reader that wants to cheat, since it still has a shell. So `pnpm reader audit` lists suspicious calls in the transcript, and a person or agent judges them. It is tuned to list too many.
+
+**What would change it:** a sandbox in which the reader has only the browser.
+
+## Literal runs come after the reviews
+
+The first guide had its literal run before the revision, which then removed six steps. A literal run takes an hour with Galaxy, and most reviews need no server, so reviews go first. The replay comes before both, because reviewers need the pictures.
+
+## Problem reports link to the guide's source for now
+
+While the site has no address, "Didn't work?" links to `index.md` on GitHub. It switches to the page when `SITE.url` is set.
