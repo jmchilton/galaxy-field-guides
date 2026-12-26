@@ -187,7 +187,7 @@ You don't need Galaxy's own workbook. Any sheet works if its headers are ones th
 
    > **Expected result:** The history has a second green item, Phage libraries by isolate, described as "a nested list with 3 fastqsanger.gz dataset collections".
 
-   If the item is red, use the recovery from your first import. The three collections inside are your three phages. While you wait, answer the question below.
+   If the item is red, delete it as described in [step 2.8](#s2.8) and start again from step 2 of this section. The three collections inside are your three phages. While you wait, answer the question below.
 
 6. <a id="s3.6"></a>Click the name of the new collection, then click RYC.
 
