@@ -1,0 +1,68 @@
+guide: workbook-import
+agents:
+  - {role: research, model: claude-opus-5-6, tool: Claude Code, skill: null, skill_version: null, date: 2026-12-23}
+  - {role: exploratory-run, model: claude-opus-5-6, tool: Claude Code, skill: null, skill_version: null, date: 2026-12-26}
+  - {role: draft, model: claude-opus-5-6, tool: Claude Code, skill: null, skill_version: null, date: 2026-12-26}
+sources:
+  - title: Genome analysis of three novel lytic Vibrio coralliilyticus phages isolated from seawater, Okinawa, Japan (Ramphul et al. 2017)
+    url: https://doi.org/10.1016/j.margen.2017.06.005
+    version: null
+    read: abstract
+    used_for: Where the phages come from and what they infect. The full paper isn't openly available, so nothing here relies on it
+  - title: "BioSample SAMD00034152, the sample behind library 6-LMG"
+    url: https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152
+    version: "2026-12-26"
+    read: record
+    used_for: The mixture of CKB-S1 and CKB-S2 and its ratio, the date and the place
+  - title: "BioSamples SAMD00034150 and SAMD00034153, the samples behind the other six libraries"
+    url: https://ddbj.nig.ac.jp/resource/biosample/SAMD00034150
+    version: "2026-12-26"
+    read: record
+    used_for: Dates and places in the lab sheet, and that all five RYC libraries belong to one sample
+  - title: "BioProject PRJDB3920, sequencing runs in ENA"
+    url: https://www.ebi.ac.uk/ena/browser/view/PRJDB3920
+    version: "2026-12-26"
+    read: record
+    used_for: Library names, phage labels and read counts
+  - title: "Genomes AP014858 (RYC), AP014887 (CKB-S1) and AP014888 (CKB-S2)"
+    url: https://www.ebi.ac.uk/ena/browser/view/AP014887
+    version: "AP014858.1, AP014887.1, AP014888.1"
+    read: full
+    used_for: The GC content of each genome and the comparison with the reads
+  - title: "Datasets for Collections: Rule Based Uploader tutorial"
+    url: https://zenodo.org/records/3263975
+    version: "3263975"
+    read: record
+    used_for: The 14 read files
+existing_material:
+  searched: [GTN at 862a5e7, galaxyproject.org, docs.galaxyproject.org]
+  date: 2026-12-23
+  result: No tutorial found that imports data from a workbook. The GTN's rule-based uploader tutorial uses the same reads and a different route, and we link to it.
+claims:
+  - text: The five RYC libraries look alike
+    section: What you can and can't conclude
+    support: output
+    evidence: FastQC in run 2026-12-26-explore-1. All ten files have their main peak at 39 or 40% GC
+  - text: Library 6-LMG doesn't look like one genome
+    section: What you can and can't conclude
+    support: output
+    evidence: FastQC in run 2026-12-26-explore-1. Both files have a second peak between 58 and 68% GC, 1.6 to 1.8 times as high as the dip before it
+  - text: The sample behind 6-LMG holds two phages, CKB-S1 and CKB-S2, at 11.6 to 88.4
+    section: What you can and can't conclude
+    support: source
+    evidence: The description of BioSample SAMD00034152
+  - text: 82% of the forward reads of 6-LMG match only CKB-S2 and 17% match only CKB-S1. In 7-LMG, 98% match CKB-S1
+    section: 5. Look closer at one library
+    support: output
+    evidence: evals/workbook-import/independent.json, made by a script that uses no Galaxy tools
+  - text: A library with one peak isn't proven pure
+    section: What you can and can't conclude
+    support: assumption
+    evidence: Follows from what GC content is. Genomes of different species can have the same value
+  - text: The archive links the five RYC libraries to one sample and doesn't explain how they differ
+    section: What you can and can't conclude
+    support: source
+    evidence: ENA lists experiments DRX036147 to DRX036151 under SAMD00034150
+runs: [2026-12-26-explore-1, 2026-12-26-explore-2]
+reviews: []
+approval: null

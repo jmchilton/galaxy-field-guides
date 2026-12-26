@@ -1,0 +1,203 @@
+"""Drive Galaxy in a browser the way a reader does, for the replays in replays/<slug>/replay.py.
+
+Needs playwright and pyyaml. See docs/GALAXY_SERVER.md.
+
+`GalaxyPage` holds Galaxy actions that any guide can use. `Replay` ties them to a guide: it knows the steps in
+steps.yml, checks that every label the page prints is really used and visible, times the steps, takes the
+screenshots and writes the run record.
+"""
+
+import contextlib
+import json
+import re
+import time
+from datetime import date
+from pathlib import Path
+
+import yaml
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
+from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parents[2]
+SIZE = {"width": 1400, "height": 1000}
+
+
+class GalaxyPage:
+    def __init__(self, page, account):
+        self.page, self.account, self.url = page, account, account["url"]
+
+    @property
+    def center(self):
+        return self.page.locator("#center")
+
+    def sign_in(self):
+        p = self.page
+        p.goto(f"{self.url}/login/start")
+        p.fill('input[name="login"]', self.account["username"])
+        p.fill('input[name="password"]', self.account["password"])
+        p.get_by_role("button", name="Login", exact=True).click()
+        p.get_by_text("Activities", exact=True).wait_for()
+        p.locator(".history-index, #current-history-panel").first.wait_for()
+
+    def home(self):
+        """Click the Galaxy logo."""
+        self.page.locator("#masthead a").filter(has_text="Galaxy").first.click()
+        self.page.wait_for_timeout(700)
+
+    def name_history(self, name):
+        p = self.page
+        p.get_by_role("button", name="Edit", exact=True).or_(p.locator('[data-description="editor toggle"]')).first.click()
+        p.locator('[data-description="name input"]').or_(p.get_by_label("Name", exact=True)).first.fill(name)
+        p.get_by_role("button", name="Save", exact=True).click()
+        p.get_by_role("heading", name=name).or_(p.locator('[data-description="name display"]', has_text=name)).first.wait_for()
+
+    def new_history(self, name):
+        self.page.get_by_role("button", name="Create new history").click()
+        self.page.wait_for_timeout(1500)
+        self.name_history(name)
+
+    def item(self, name):
+        """The newest history item whose title is exactly `name`, or matches a pattern."""
+        want = name if isinstance(name, re.Pattern) else re.compile(rf"^\s*\d+\s*:\s*{re.escape(name)}\s*$")
+        return self.page.locator(".content-item").filter(has=self.page.locator(".content-title, .name").filter(has_text=want)).or_(
+            self.page.locator(".content-item").filter(has_text=re.compile(rf"\d+\s*:\s*{want.pattern if isinstance(name, re.Pattern) else re.escape(name)}"))).first
+
+    def wait_until_done(self, name, seconds=600):
+        """Wait for a green item, as a reader does. Stop at once if it turns red."""
+        item = self.item(name)
+        item.wait_for()
+        end = time.time() + seconds
+        while time.time() < end:
+            look = f"{item.get_attribute('class')} {item.get_attribute('data-state')}"
+            if "alert-danger" in look or "error" in look or "failed" in look:
+                raise AssertionError(f"history item {name!r} turned red: {item.inner_text()}")
+            if "alert-success" in look or re.search(r"\bok\b", look):
+                return item
+            self.page.wait_for_timeout(1000)
+        raise AssertionError(f"history item {name!r} not green after {seconds} s: {look}")
+
+    def open_tool(self, search, title):
+        """Open the Tools panel if needed, search, and click the tool."""
+        p = self.page
+        box = p.get_by_placeholder("search tools")
+        if not box.is_visible():
+            p.locator("#activity-tools, .activity-item").filter(has_text=re.compile(r"^\s*Tools\s*$")).first.click()
+        box.fill(search)
+        p.locator(".toolTitle, .tool-panel-label, .unified-panel a").filter(has_text=title).first.click()
+        p.get_by_role("button", name="Run Tool").first.wait_for()
+        p.wait_for_timeout(800)
+
+    def field(self, label):
+        """The part of a tool form with this label."""
+        return self.center.locator(".ui-form-element").filter(has=self.page.locator(".ui-form-title-text, .ui-form-title").filter(
+            has_text=re.compile(rf"^\s*{re.escape(label)}\s*$"))).last
+
+    def upload_through(self, click_target, path):
+        """Click something that opens a file dialog, and choose a file."""
+        with self.page.expect_file_chooser(timeout=10000) as chooser:
+            click_target.click()
+        chooser.value.set_files(path)
+
+
+@contextlib.contextmanager
+def signed_in(account_path, scale=1):
+    """A signed-in GalaxyPage in its own headless browser."""
+    account = json.loads(Path(account_path).read_text())
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        context = browser.new_context(viewport=SIZE, device_scale_factor=scale, color_scheme="light", accept_downloads=True)
+        page = context.new_page()
+        page.set_default_timeout(20000)
+        galaxy = GalaxyPage(page, account)
+        galaxy.sign_in()
+        try:
+            yield galaxy
+        finally:
+            browser.close()
+
+
+class Replay:
+    def __init__(self, slug, galaxy, images=None):
+        self.slug, self.galaxy, self.page = slug, galaxy, galaxy.page
+        self.steps = {s["id"]: s for s in yaml.safe_load((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
+        self.images = Path(images) if images else None
+        self.timings, self.off_route, self.done, self._used, self._now = [], [], [], set(), None
+
+    @contextlib.contextmanager
+    def step(self, step_id):
+        assert step_id in self.steps, f"{step_id} is not in steps.yml"
+        assert self._now is None, f"{step_id} started inside {self._now}"
+        self._now, self._used, self._shot, start = step_id, set(), False, time.time()
+        print(f"{step_id} …", end=" ", flush=True)
+        try:
+            yield
+        except (AssertionError, PlaywrightTimeout) as problem:
+            if self.images:
+                self.page.screenshot(path=self.images / f"failed-{step_id}.png")
+            raise AssertionError(f"{step_id}: {problem}") from problem
+        unused = self.labels(step_id) - self._used
+        assert not unused, f"{step_id}: the page names {sorted(unused)}, but the replay never used them"
+        wanted = self.steps[step_id].get("screenshot")
+        assert bool(wanted) == self._shot, f"{step_id}: steps.yml says screenshot {wanted}, and the replay {'took one' if self._shot else 'took none'}"
+        seconds = round(time.time() - start)
+        self.timings.append({"step": step_id, "seconds": seconds})
+        self.done.append(step_id)
+        self._now = None
+        print(f"{seconds} s")
+
+    def labels(self, step_id):
+        return {x if isinstance(x, str) else x["name"] for x in self.steps[step_id].get("labels") or []}
+
+    def label(self, text):
+        """`text`, after checking that the page prints it in this step. Use it wherever a reader reads a label."""
+        assert text in self.labels(self._now), f"the page doesn't name {text!r} in {self._now}: {sorted(self.labels(self._now))}"
+        self._used.add(text)
+        return text
+
+    def sees(self, text, within=None):
+        """Check that a label is visible on the screen."""
+        (within or self.page.locator("body")).get_by_text(self.label(text)).locator("visible=true").first.wait_for()
+
+    def leaves_route(self, why):
+        """Say so when the script can't do what the reader does."""
+        self.off_route.append({"step": self._now, "why": why})
+
+    def screenshot(self, *targets, pad=12, box=None, full=False):
+        """Save this step's screenshot, cropped to the targets."""
+        self._shot = True
+        name = self.steps[self._now].get("screenshot")
+        assert name, f"steps.yml has no screenshot for {self._now}"
+        if not self.images:
+            return
+        self.page.mouse.move(3, 996)
+        self.page.wait_for_timeout(600)
+        if not full and not box:
+            edges = [t.bounding_box() for t in targets]
+            left, top = min(b["x"] for b in edges) - pad, min(b["y"] for b in edges) - pad
+            right, bottom = max(b["x"] + b["width"] for b in edges) + pad, max(b["y"] + b["height"] for b in edges) + pad
+            left, top, right, bottom = max(0, left), max(0, top), min(SIZE["width"], right), min(SIZE["height"], bottom)
+            box = {"x": left, "y": top, "width": right - left, "height": bottom - top}
+        self.page.screenshot(path=self.images / name, clip=None if full else box)
+
+    def finish(self):
+        missed = [s for s in self.steps if s not in self.done]
+        assert not missed, f"the replay left out {missed}"
+
+
+def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, tools=()):
+    """Write run.yml for a replay. `facts` comes from server.py status."""
+    folder.mkdir(parents=True, exist_ok=True)
+    passed = not failure and checks and all(c["passed"] for c in checks)
+    record = {
+        "id": folder.name, "guide": slug, "kind": "replay", "date": date.today().isoformat(), "page_commit": commit,
+        "galaxy": {"version": facts["version"], "commit": facts["commit"], "server": "local", **({"patches": facts["patches"]} if facts.get("patches") else {})},
+        "account": "fresh", "agent": None, "access": ["guide-files", "browser", "galaxy-api"],
+        "result": "pass" if passed else "fail",
+        "summary": failure or f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.",
+        "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
+        "departures": [],
+        "tools": list(tools),
+        "timings": replay.timings if replay else [],
+    }
+    (folder / "run.yml").write_text(yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=110))
+    return record

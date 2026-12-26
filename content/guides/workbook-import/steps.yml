@@ -1,0 +1,151 @@
+guide: workbook-import
+steps:
+  - id: s1.1
+    labels: []
+    expected: The sheet has one row of headers and seven rows of libraries. Five rows have the phage RYC, one has CKB-S1 and one has CKB-S2.
+    screenshot: null
+  - id: s1.2
+    labels:
+      - Create new history
+    expected: null
+    screenshot: null
+  - id: s1.3
+    labels:
+      - Name
+      - Save
+    expected: The history panel has the title Phage libraries, and the history is empty.
+    screenshot: null
+  - id: s2.1
+    labels:
+      - More
+      - Rule-based Data Import
+    expected: The page has the title Rule Based Data Import and shows five numbered steps along the top.
+    screenshot: s2.1-more-panel.png
+  - id: s2.2
+    labels:
+      - Collections
+      - Next
+    expected: null
+    screenshot: null
+  - id: s2.3
+    labels:
+      - External Workbook
+      - Next
+    expected: null
+    screenshot: null
+  - id: s2.4
+    labels:
+      - List of Paired Datasets
+      - Next
+    expected: null
+    screenshot: null
+  - id: s2.5
+    labels:
+      - Download workbook.
+    expected: "The first sheet has three headers: URI 1 (Forward), URI 2 (Reverse) and List Identifier. Notes from Galaxy are beside them."
+    screenshot: null
+  - id: s2.6
+    labels: []
+    expected: Three rows are filled in under the headers, each with two links and a name. The first link ends in _1.fastq.gz and the second in _2.fastq.gz.
+    screenshot: null
+  - id: s2.7
+    labels:
+      - Drop completed workbook here or click to upload.
+    expected: Galaxy moves on to Specify Rules and shows a table with six rows.
+    screenshot: s2.7-six-rows.png
+  - id: s2.8
+    labels:
+      - Name
+      - Import
+    expected: After about half a minute, Galaxy says "Data imported and should be available in your history." The history has one green item, RYC first three, described as "a list with 3 fastqsanger.gz pairs".
+    screenshot: s2.8-first-collection.png
+  - id: s2.9
+    labels:
+      - "History: Phage libraries"
+    expected: The collection holds three pairs, named B-VC, D101-VC and D3rd-VC.
+    screenshot: null
+  - id: s3.1
+    labels: []
+    expected: The headers are Outer List Identifier, Inner List Identifier, URI 1, URI 2, File type, Collection date and Isolation site.
+    screenshot: null
+  - id: s3.2
+    labels:
+      - More
+      - Rule-based Data Import
+    expected: null
+    screenshot: null
+  - id: s3.3
+    labels:
+      - Collections
+      - Next
+      - External Workbook
+    expected: null
+    screenshot: null
+  - id: s3.4
+    labels:
+      - Drop completed workbook here or click to upload.
+    expected: The table has 14 rows, two for each library. The rules on the left mention list identifiers, a URL, a type and a paired-end indicator.
+    screenshot: s3.4-fourteen-rows.png
+  - id: s3.5
+    labels:
+      - Name
+      - Import
+    expected: The history has a second green item, Phage libraries by isolate, described as "a nested list with 3 fastqsanger.gz dataset collections".
+    screenshot: null
+  - id: s3.6
+    labels:
+      - "History: Phage libraries"
+    expected: The new collection holds CKB-S1, CKB-S2 and RYC. RYC is "a list with 5 fastqsanger.gz pairs", and the five libraries are in it.
+    screenshot: s3.6-groups.png
+  - id: s4.1
+    labels:
+      - Tools
+      - Flatten collection
+      - Input Collection
+      - Run Tool
+    expected: The history has a new item that ends in "(flattened)", described as "a list with 14 fastqsanger.gz datasets".
+    screenshot: null
+  - id: s4.2
+    labels:
+      - FastQC
+      - Raw read data from your current history
+      - Dataset collection
+      - Run Tool
+    expected: Two new items appear, one ending in Webpage and one in RawData. After about two minutes both are green, with 14 datasets each.
+    screenshot: null
+  - id: s4.3
+    labels:
+      - MultiQC
+      - Which tool was used generate logs?
+      - FastQC / Falco
+      - Insert FastQC or Falco output
+    expected: A new part of the form appears, with the title FastQC or Falco output.
+    screenshot: null
+  - id: s4.4
+    labels:
+      - Dataset collection
+      - Run Tool
+    expected: Two new items appear, MultiQC Webpage and MultiQC Stats. Both turn green within a minute.
+    screenshot: s4.4-multiqc-form.png
+  - id: s4.5
+    labels:
+      - View
+    expected: The report opens with a table, General Statistics, that has 14 rows. The column with the GC content shows 39% or 40% for every RYC file, 61% and 65% for 7-LMG, and 48% and 50% for 6-LMG.
+    screenshot: s4.5-general-statistics.png
+  - id: s5.1
+    labels:
+      - Tools
+      - Per Sequence GC Content
+    expected: You see a plot with 14 lines. The GC content is along the bottom, and the share of reads goes up the side.
+    screenshot: null
+  - id: s5.2
+    labels:
+      - Show only matching samples
+      - Apply
+    expected: Two lines are left, the forward and the reverse reads of 6-LMG. Each has a tall peak between 45% and 49% and a second, low bump between 60% and 68%.
+    screenshot: s5.2-second-bump.png
+  - id: s5.3
+    labels:
+      - Apply
+    expected: Four lines are left. The two 7-LMG lines have one main peak each, between 62% and 67%, and the bump of 6-LMG is underneath them.
+    screenshot: s5.3-bump-under-ckb-s1.png

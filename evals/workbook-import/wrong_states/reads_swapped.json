@@ -1,0 +1,184 @@
+{
+ "history": "reads_swapped",
+ "galaxy_version": "26.2.rc1",
+ "collections": [
+  {
+   "number": 1,
+   "name": "Phage libraries by isolate",
+   "type": "list:list:paired",
+   "state": "ok",
+   "message": null,
+   "elements": [
+    {
+     "path": [
+      "RYC",
+      "B-VC",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1747961,
+     "source": "https://zenodo.org/records/3263975/files/DRX036147_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "B-VC",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1367423,
+     "source": "https://zenodo.org/records/3263975/files/DRX036147_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "D101-VC",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2110957,
+     "source": "https://zenodo.org/records/3263975/files/DRX036148_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "D101-VC",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2661296,
+     "source": "https://zenodo.org/records/3263975/files/DRX036148_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "D3rd-VC",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1979749,
+     "source": "https://zenodo.org/records/3263975/files/DRX036149_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "D3rd-VC",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2565075,
+     "source": "https://zenodo.org/records/3263975/files/DRX036149_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "S-VC",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2282449,
+     "source": "https://zenodo.org/records/3263975/files/DRX036150_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "S-VC",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2939032,
+     "source": "https://zenodo.org/records/3263975/files/DRX036150_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "VC-L",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 4369472,
+     "source": "https://zenodo.org/records/3263975/files/DRX036151_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "VC-L",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 5666682,
+     "source": "https://zenodo.org/records/3263975/files/DRX036151_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "CKB-S1",
+      "7-LMG",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2578413,
+     "source": "https://zenodo.org/records/3263975/files/DRX036152_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "CKB-S1",
+      "7-LMG",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 3300617,
+     "source": "https://zenodo.org/records/3263975/files/DRX036152_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "CKB-S2",
+      "6-LMG",
+      "forward"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1739273,
+     "source": "https://zenodo.org/records/3263975/files/DRX036164_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "CKB-S2",
+      "6-LMG",
+      "reverse"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2223259,
+     "source": "https://zenodo.org/records/3263975/files/DRX036164_2.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    }
+   ]
+  }
+ ],
+ "datasets": []
+}

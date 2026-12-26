@@ -1,0 +1,30 @@
+id: 2026-12-26-explore-1
+guide: workbook-import
+kind: exploratory
+date: 2026-12-26
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: "fe84c387a65", server: local}
+account: fresh
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: null}
+access: [guide-files, browser, outline, galaxy-source, galaxy-api]
+result: pass
+summary: >-
+  Worked through the whole outline in a browser, then made each listed mistake on purpose.
+  The analysis gives the result the outline predicted. Several steps differ from it. See findings.md.
+checks:
+  - {check: "RYC first three is list:paired with 3 pairs, each file from the right address", passed: true}
+  - {check: "Phage libraries by isolate is list:list:paired with groups of 5, 1 and 1, each file from the right address", passed: true}
+  - {check: "14 fastqsanger.gz files, all ok", passed: true}
+  - {check: "FastQC read counts match the archive for all 14 files", passed: true}
+  - {check: "6-LMG has a second GC peak in both files and no RYC file has one", passed: true}
+  - {check: "The MultiQC report has 14 samples", passed: true}
+tools:
+  - {id: __FLATTEN__, version: 1.0.0}
+  - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: 0.74+galaxy1}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc, version: 1.35+galaxy8}
+timings:
+  - {step: s2.8, seconds: 31, note: import of 12.4 MB from Zenodo}
+  - {step: s3.5, seconds: 100, note: import of 37.5 MB from Zenodo}
+  - {step: s4.2, seconds: 110, note: "14 jobs, three at a time. Estimated between 90 and 120"}
+  - {step: s4.4, seconds: 15}
+departures: []

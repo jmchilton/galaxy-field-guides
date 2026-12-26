@@ -1,8 +1,29 @@
 guide: workbook-import
 galaxy:
   minimum: "26.2"
-  features: [Rule-based Data Import from a workbook]
-servers: []
+  features: [ Rule-based Data Import from a workbook ]
+servers:
+  - name: usegalaxy.org
+    url: https://usegalaxy.org
+    status: expected
+    open_accounts: true
+    galaxy_version: 26.2.rc1
+    checked: 2026-12-26
+    note: Has both tools at these versions. We looked without signing in and followed no steps there.
+  - name: usegalaxy.eu
+    url: https://usegalaxy.eu
+    status: unknown
+    open_accounts: true
+    galaxy_version: 26.1.3.dev0
+    checked: 2026-12-26
+    note: Has both tools at these versions, but Galaxy 26.1. Nobody has tried the steps on 26.1.
+  - name: usegalaxy.org.au
+    url: https://usegalaxy.org.au
+    status: unknown
+    open_accounts: true
+    galaxy_version: 26.1.3.dev0
+    checked: 2026-12-26
+    note: Has both tools at these versions, but Galaxy 26.1. Nobody has tried the steps on 26.1.
 tools:
   - id: __FLATTEN__
     name: Flatten collection
@@ -18,7 +39,79 @@ tools:
     version: "1.35+galaxy8"
     revision: "66e6787bdab8"
     owner: IUC
-datasets: []
-files: []
+datasets:
+  - name: Vibrio phage reads, 14 of the 20 files in the record
+    url: https://zenodo.org/records/3263975
+    version: "3263975"
+    owner: Galaxy Training Network
+    license: CC-BY-4.0
+    files:
+      - { name: DRX036147_1.fastq.gz, bytes: 1367423, md5: "53813938b620fbcd700fb407882761cc" }
+      - { name: DRX036147_2.fastq.gz, bytes: 1747961, md5: "1cb64cf22b458e3906bd9be62a509311" }
+      - { name: DRX036148_1.fastq.gz, bytes: 2110957, md5: "6b18b2ba61161f212508d01554ac7968" }
+      - { name: DRX036148_2.fastq.gz, bytes: 2661296, md5: "85841684cf8d02687116cf19fc0f2c67" }
+      - { name: DRX036149_1.fastq.gz, bytes: 1979749, md5: "8cf7d4c4cf6424d4501ca0f4bca2e7d0" }
+      - { name: DRX036149_2.fastq.gz, bytes: 2565075, md5: "c1c016daf1df0ed5bcebe94024137e34" }
+      - { name: DRX036150_1.fastq.gz, bytes: 2282449, md5: "85e930b670644ce08c6948aa1aedc189" }
+      - { name: DRX036150_2.fastq.gz, bytes: 2939032, md5: "82c68bcea8d502fdd0a4260823c9660e" }
+      - { name: DRX036151_1.fastq.gz, bytes: 4369472, md5: "818b37585b874e69ad60648f6fc56884" }
+      - { name: DRX036151_2.fastq.gz, bytes: 5666682, md5: "37c5440ef2169dbbbf4c620062d3199b" }
+      - { name: DRX036152_1.fastq.gz, bytes: 2578413, md5: "06b3f112790a0bb5697c47753c7dba7a" }
+      - { name: DRX036152_2.fastq.gz, bytes: 3300617, md5: "ee917eda88642ca40b579077d0cfbbe0" }
+      - { name: DRX036164_1.fastq.gz, bytes: 1739273, md5: "1f9a3234ab29f6020f030c07880af65d" }
+      - { name: DRX036164_2.fastq.gz, bytes: 2223259, md5: "462138e669d336d80fff673c2e0e28b7" }
+  - name: Archive record of the sample behind library 6-LMG
+    url: https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152
+    version: "2026-12-26"
+    owner: DDBJ
+    license: Public record
+files:
+  - path: files/phage_lab_sheet.xlsx
+    description: The lab's spreadsheet, made for teaching. The starting point
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: "51394794a700472d1c818c2150e3a907ce9b4fff71bb7ca166bf6c4b08b622c7"
+  - path: files/phage_first_import.xlsx
+    description: The finished workbook for section 2, with three libraries
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: "7cb212b73eb1871e80c5c90b866b75ef936d5c5f06e6e430162d3b5eb13c531f"
+  - path: files/phage_all_libraries.xlsx
+    description: The lab sheet with its headers renamed for Galaxy, for section 3
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: "e36996f1d3a007e1d18c601905742c6d1ae496beaf9ed3d3fd959e1f32dafd4b"
+  - path: files/phage_all_libraries.tsv
+    description: The same table as text
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: "233894a09afcbae8ba765349672792638d1ef5f96eaf3257afbac4e12ed39a93"
 workflows: []
-upstream: []
+upstream:
+  - url: https://github.com/galaxyproject/galaxy/pull/25538
+    kind: bug
+    title: A blank row, or a row with no link, ends the import without a message
+    status: open
+    version: 26.2.rc1
+    owner: galaxyproject/galaxy
+    checked: 2026-12-26
+    affects: [ s2.6, s3.4 ]
+    workaround: Count two table rows for each library before importing. Remove the warning in s3.4 and the sentence in s2.6.
+  - url: https://github.com/galaxyproject/galaxy/pull/25540
+    kind: bug
+    title: Sample names that are only numbers stop the upload of an Excel workbook
+    status: open
+    version: 26.2.rc1
+    owner: galaxyproject/galaxy
+    checked: 2026-12-26
+    affects: []
+    workaround: Put a letter in front of the number. The advice is under "Use your own data".
+  - url: https://github.com/galaxyproject/galaxy/pull/24113
+    kind: bug
+    title: The upload icon beside the page title does nothing
+    status: open
+    version: 26.2.rc1
+    owner: galaxyproject/galaxy
+    checked: 2026-12-26
+    affects: [ s3.3 ]
+    workaround: Use the wizard instead. The pull request was merged for 27.0 only, so it stays open here until 26.2 has it or the guide needs 27.0.

@@ -1,0 +1,93 @@
+{
+ "history": "reverse_not_renamed",
+ "galaxy_version": "26.2.rc1",
+ "collections": [
+  {
+   "number": 1,
+   "name": "Phage libraries by isolate",
+   "type": "list:list",
+   "state": "ok",
+   "message": null,
+   "elements": [
+    {
+     "path": [
+      "RYC",
+      "B-VC"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1367423,
+     "source": "https://zenodo.org/records/3263975/files/DRX036147_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "D101-VC"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2110957,
+     "source": "https://zenodo.org/records/3263975/files/DRX036148_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "D3rd-VC"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1979749,
+     "source": "https://zenodo.org/records/3263975/files/DRX036149_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "S-VC"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2282449,
+     "source": "https://zenodo.org/records/3263975/files/DRX036150_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "RYC",
+      "VC-L"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 4369472,
+     "source": "https://zenodo.org/records/3263975/files/DRX036151_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "CKB-S1",
+      "7-LMG"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 2578413,
+     "source": "https://zenodo.org/records/3263975/files/DRX036152_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    },
+    {
+     "path": [
+      "CKB-S2",
+      "6-LMG"
+     ],
+     "state": "ok",
+     "ext": "fastqsanger.gz",
+     "bytes": 1739273,
+     "source": "https://zenodo.org/records/3263975/files/DRX036164_1.fastq.gz",
+     "tool": "__DATA_FETCH__"
+    }
+   ]
+  }
+ ],
+ "datasets": []
+}

@@ -2,6 +2,16 @@
   "source": "https://github.com/galaxyproject/training-material",
   "commit": "862a5e7b50e655665e24f43b9245bdecef9192a2",
   "people": {},
-  "topics": {},
-  "tutorials": {}
+  "topics": {
+    "galaxy-interface": "Using Galaxy and Managing your Data",
+    "introduction": "Introduction to Galaxy Analyses",
+    "sequence-analysis": "Sequence Analysis"
+  },
+  "tutorials": {
+    "galaxy-interface/collections": "Using dataset collections",
+    "galaxy-interface/upload-rules": "Rule Based Uploader",
+    "introduction/galaxy-intro-short": "A short introduction to Galaxy",
+    "sequence-analysis/quality-contamination-control": "Quality and contamination control in bacterial isolate using Illumina MiSeq Data",
+    "sequence-analysis/quality-control": "Quality Control"
+  }
 }

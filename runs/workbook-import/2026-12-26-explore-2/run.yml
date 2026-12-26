@@ -1,0 +1,25 @@
+id: 2026-12-26-explore-2
+guide: workbook-import
+kind: exploratory
+date: 2026-12-26
+page_commit: null
+galaxy:
+  version: 26.2.rc1
+  commit: "fe84c387a65"
+  server: local
+  patches:
+    - {branch: workbook_blank_rows_26_2, commit: "381cb084ddf"}
+    - {branch: workbook_wide_sheets_26_2, commit: "c75c5e791bd"}
+    - {branch: workbook_numeric_cells_26_2, commit: "1da1c333ef8"}
+account: existing
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: null}
+access: [guide-files, browser, outline, galaxy-source, galaxy-api]
+result: pass
+summary: >-
+  Uploaded five broken sheets to a Galaxy with the three unreleased workbook fixes. A blank row and
+  numeric names no longer matter, and a row with no link gives a clear message. Nothing was imported.
+checks:
+  - {check: "Blank row: all 14 rows appear", passed: true}
+  - {check: "Row with no link: Galaxy names the row and imports nothing", passed: true}
+  - {check: "Numeric sample names: all 6 rows appear", passed: true}
+departures: []
