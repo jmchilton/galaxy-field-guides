@@ -47,4 +47,4 @@ reviews:
     report: runs/sample-guide/reviews/2026-12-02-science.md
     fingerprint: page-236fe67f2419cb6f
     catch_rate: null
-approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-56ebee75e3bd1612}
+approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-0c38f0ff20e898bd}

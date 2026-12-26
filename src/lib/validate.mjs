@@ -1,6 +1,7 @@
 /** Every rule on every guide and pathway. `pnpm validate` prints the problems, and the site refuses to build with them. */
 import path from 'node:path';
 import { checkApproval, checkGuide, personProblem } from './check-guide.mjs';
+import { approvalProblems } from './status.mjs';
 import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guides.mjs';
 
 /**
@@ -11,7 +12,7 @@ import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guid
 function checkPathway({ data, file, fingerprint }, { slugs, gtn, add }) {
   const gap = (message) =>
     add(data.draft ? 'gap' : 'error', file, data.draft ? message : `can't be published: ${message}`);
-  checkApproval({ ...data, fingerprint }, gap);
+  checkApproval(data.maintainers, approvalProblems({ ...data, fingerprint }), gap);
   for (const id of data.maintainers) {
     const problem = personProblem(id, gtn, 'A maintainer');
     if (problem) add('error', file, problem);

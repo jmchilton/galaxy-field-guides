@@ -140,16 +140,17 @@ describe('reviews', () => {
   });
 });
 
-test('an approval is for one version, by a maintainer', () => {
-  const approval = { by: 'someone', version: '1.0', fingerprint: 'release-now' };
+test('an approval is for one version, by a maintainer, and not older than its evidence', () => {
+  const approval = { by: 'someone', date: '2026-12-03', version: '1.0', fingerprint: 'release-now' };
   const data = { maintainers: ['someone'], version_history: [{ version: '1.0' }] };
-  const by = (change = {}) =>
-    approvedBy({ data, fingerprints: NOW, provenance: { approval: { ...approval, ...change } } });
+  const by = (change = {}, runs = [run()]) =>
+    approvedBy({ ...guide(runs), data, provenance: { reviews: [review()], approval: { ...approval, ...change } } });
   expect(by()).toBe('someone');
   expect(by({ fingerprint: 'release-old' })).toBeNull();
   expect(by({ version: '0.9' })).toBeNull();
   expect(by({ by: 'other' })).toBeNull();
-  expect(approvedBy({ data, fingerprints: NOW, provenance: { approval: null } })).toBeNull();
+  expect(by({}, [run({ date: '2026-12-04', id: '2026-12-04-literal-1' })])).toBeNull();
+  expect(approvedBy({ ...guide(), data, provenance: { reviews: [], approval: null } })).toBeNull();
 });
 
 test('compares Galaxy versions', () => {

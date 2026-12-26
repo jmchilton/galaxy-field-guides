@@ -45,6 +45,37 @@ export function boxLabel(quote) {
 /** The name in a `<slot name="..." />` line, or null. */
 export const slotName = (node) => (node.type === 'html' ? (SLOT.exec(node.value.trim())?.[1] ?? null) : null);
 
+/** Slots that have a line of their own, also inside a step or a quotation. */
+const visitSlots = (tree, found) =>
+  visit(tree, 'html', (node, index, parent) => {
+    const name = parent.type === 'paragraph' ? null : slotName(node);
+    return name ? found(name, node, index, parent) : undefined;
+  });
+
+/**
+ * Puts the text of each embedded FAQ in the tree, for the site.
+ * @param {(name: string) => string} read
+ */
+export const expandFaqTree = (tree, read) =>
+  visitSlots(tree, (name, _, index, parent) => {
+    const faq = parseMarkdown(read(name)).children;
+    parent.children.splice(index, 1, ...faq);
+    return [SKIP, index + faq.length];
+  });
+
+/** The same for Markdown text, for everything that isn't the site. Keeps the FAQ inside its step or quotation. */
+export function expandFaqText(markdown, read) {
+  const slots = [];
+  visitSlots(parseMarkdown(markdown), (name, { position }) => void slots.push({ name, position }));
+  return slots.reduceRight((text, { name, position: { start, end } }) => {
+    const before = text.slice(text.lastIndexOf('\n', start.offset - 1) + 1, start.offset);
+    const prefix = before.replace(/[^>\s]/g, ' ');
+    const lines = read(name).split('\n');
+    const faq = lines.map((line, i) => (i && (line || prefix.trim()) ? prefix + line : line)).join('\n');
+    return text.slice(0, start.offset) + faq + text.slice(end.offset);
+  }, markdown);
+}
+
 function firstParagraphWithoutLabel(quote) {
   const [, ...rest] = quote.children[0].children;
   return plainText({ type: 'paragraph', children: rest });
@@ -142,6 +173,11 @@ export function readGuide(markdown) {
 
   const walk = (node, inStep) => {
     switch (node.type) {
+      case 'paragraph':
+        for (const child of node.children.filter(slotName)) {
+          problem(child, 'an embedded FAQ needs a line of its own, with an empty line before it');
+        }
+        break;
       case 'heading': {
         const text = plainText(node);
         if (node.depth === 1) problem(node, 'start headings at ##. The title comes from the frontmatter');

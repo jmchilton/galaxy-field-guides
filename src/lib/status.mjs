@@ -62,16 +62,45 @@ export function newestReview({ provenance, fingerprints }, kind) {
   return review ? { review, current: current(review) } : null;
 }
 
-/** The person who approved exactly this version, or null. */
-export function approvedBy({ data, provenance, fingerprints }) {
-  const approval = provenance?.approval;
-  return approval &&
-    data?.maintainers.includes(approval.by) &&
-    approval.version === data.version_history[0]?.version &&
-    approval.fingerprint === fingerprints?.release
-    ? approval.by
-    : null;
+/** Reviews without which a guide can't be published. */
+export const NEEDED_REVIEWS = ['science', 'galaxy'];
+
+/** What an approval of a guide rests on: the newest literal run and the needed reviews. */
+export const approvalEvidence = (guide) =>
+  [literalRun(guide).run, ...NEEDED_REVIEWS.map((kind) => newestReview(guide, kind)?.review)].filter(Boolean);
+
+/**
+ * Why an approval doesn't count, or an empty list. Publishing, the page and pathways all ask here.
+ * @param {{ maintainers: string[], approval: { by: string, date: string, version?: string, fingerprint: string } | null,
+ *   fingerprint?: string | null, version?: string, evidence?: { date: string }[] }} facts
+ */
+export function approvalProblems({ maintainers, approval, fingerprint, version, evidence = [] }) {
+  if (!approval) return ['no maintainer has approved it (approval)'];
+  const problems = [];
+  if (!maintainers.includes(approval.by)) problems.push(`it was approved by ${approval.by}, who isn't a maintainer`);
+  if (approval.fingerprint !== fingerprint) {
+    problems.push('it has changed since it was approved, or the literal run or a review has');
+  }
+  if (version && approval.version !== version) {
+    problems.push(`version ${approval.version} was approved, but the newest is ${version}`);
+  }
+  if (evidence.some(({ date }) => date > approval.date)) {
+    problems.push(`it was approved on ${approval.date}, before the newest run or review`);
+  }
+  return problems;
 }
+
+export const guideApprovalProblems = (guide) =>
+  approvalProblems({
+    maintainers: guide.data?.maintainers ?? [],
+    approval: guide.provenance?.approval ?? null,
+    fingerprint: guide.fingerprints?.release,
+    version: guide.data?.version_history[0]?.version,
+    evidence: approvalEvidence(guide),
+  });
+
+/** The person who approved exactly this version, or null. */
+export const approvedBy = (guide) => (guideApprovalProblems(guide).length ? null : guide.provenance.approval.by);
 
 /**
  * ok: true. info: true, with a limit. problem: something went wrong. missing: not done, or done for an earlier version.

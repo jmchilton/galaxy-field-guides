@@ -8,7 +8,15 @@ import { sha256 } from './fingerprint.mjs';
 import { folders, listGuides } from './guides.mjs';
 import { FAQ_DIR, ROOT } from './paths.mjs';
 import { proseProblems } from './prose.mjs';
-import { isCurrent, isExplored, literalRun, newestReview, serverStatus } from './status.mjs';
+import {
+  NEEDED_REVIEWS,
+  guideApprovalProblems,
+  isCurrent,
+  isExplored,
+  literalRun,
+  newestReview,
+  serverStatus,
+} from './status.mjs';
 import { atLeast } from './versions.mjs';
 import { workflowTools } from './workflow.mjs';
 
@@ -328,8 +336,6 @@ function checkEvidence({ page, provenance }, { error }) {
   }
 }
 
-/** Reviews without which a guide can't be published. */
-const NEEDED_REVIEWS = ['science', 'galaxy'];
 const PARTS = ['index.md', 'steps.yml', 'depends.yml', 'provenance.yml'];
 
 const LITERAL_GAPS = {
@@ -350,19 +356,14 @@ function checkReviews(guide, gap) {
   }
 }
 
-/** The same rules for a guide and a pathway. `evidence`: dates of what the approval rests on. */
-export function checkApproval({ maintainers, approval, fingerprint, evidence = [] }, gap) {
+/** The same rules for a guide and a pathway. */
+export function checkApproval(maintainers, problems, gap) {
   if (maintainers.length === 0) gap('no person has agreed to maintain it (maintainers)');
-  if (!approval) return gap('no maintainer has approved it (approval)');
-  if (!maintainers.includes(approval.by)) gap(`it was approved by ${approval.by}, who isn't a maintainer`);
-  if (fingerprint && approval.fingerprint !== fingerprint) gap('it has changed since it was approved');
-  if (evidence.some((date) => date > approval.date)) {
-    gap(`it was approved on ${approval.date}, before the newest run or review`);
-  }
+  for (const problem of problems) gap(problem);
 }
 
 /** The runs, the reviews and the approval. */
-function checkRelease(guide, newest, gap) {
+function checkRelease(guide, gap) {
   const { data, provenance, runs } = guide;
   for (const run of runs) {
     if (JSON.stringify(run).includes('TODO')) gap(`runs/${guide.slug}/${run.id}/run.yml still has a TODO`);
@@ -377,20 +378,7 @@ function checkRelease(guide, newest, gap) {
     if (literal.verdict !== 'passed') gap(LITERAL_GAPS[literal.verdict]);
   }
   checkReviews(guide, gap);
-  const { approval } = provenance;
-  const reviews = NEEDED_REVIEWS.flatMap((kind) => newestReview(guide, kind)?.review ?? []);
-  checkApproval(
-    {
-      maintainers: data.maintainers,
-      approval,
-      fingerprint: guide.fingerprints?.release,
-      evidence: [literal.run, ...reviews].flatMap((item) => item?.date ?? []),
-    },
-    gap
-  );
-  if (newest && approval && approval.version !== newest) {
-    gap(`version ${approval.version} was approved, but the newest is ${newest}`);
-  }
+  checkApproval(data.maintainers, guideApprovalProblems(guide), gap);
 }
 
 /** What a page still needs before `draft: true` can go. */
@@ -410,7 +398,7 @@ function checkPublishing(guide, gap) {
 
   const newest = data.version_history[0]?.version;
   if (!newest) gap('version_history has no entry');
-  if (provenance) checkRelease(guide, newest, gap);
+  if (provenance) checkRelease(guide, gap);
 
   const open = (depends?.servers ?? []).filter((server) => server.open_accounts);
   if (!open.some((server) => ['passed', 'expected'].includes(serverStatus(guide, server)))) {

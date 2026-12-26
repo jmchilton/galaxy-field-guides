@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { SKIP, visit } from 'unist-util-visit';
-import { BOXES, boxLabel, parseMarkdown, plainText, slotName, stepId } from './guide-syntax.mjs';
+import { BOXES, boxLabel, expandFaqTree, plainText, stepId } from './guide-syntax.mjs';
 
 const escapeHtml = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -98,11 +98,11 @@ function renderFigure(paragraph, dir, step) {
   paragraph.children.push(link);
 }
 
-function renderFaq(name, faqDir) {
+export const readFaq = (faqDir) => (name) => {
   const file = path.join(faqDir, `${path.basename(name)}.md`);
   if (!fs.existsSync(file)) throw new Error(`There is no FAQ ${name}`);
-  return parseMarkdown(matter(fs.readFileSync(file, 'utf8')).content).children;
-}
+  return matter(fs.readFileSync(file, 'utf8')).content.trim();
+};
 
 /**
  * @param {object} options
@@ -115,14 +115,8 @@ export default function remarkFieldGuide({ faqDir, reportUrl } = {}) {
     const report = reportUrl && dir ? (step) => reportUrl(path.basename(dir), step) : null;
     const stepOf = new Map();
     let boxes = 0;
-    visit(tree, (node, index, parent) => {
-      if (node.type === 'html' && faqDir) {
-        const name = slotName(node);
-        if (!name) return;
-        const faq = renderFaq(name, faqDir);
-        parent.children.splice(index, 1, ...faq);
-        return [SKIP, index + faq.length];
-      }
+    if (faqDir) expandFaqTree(tree, readFaq(faqDir));
+    visit(tree, (node) => {
       if (node.type === 'blockquote') renderBox(node, `box-${++boxes}`);
       if (node.type === 'list' && node.children.every((item) => stepId(item))) {
         for (const item of node.children) {

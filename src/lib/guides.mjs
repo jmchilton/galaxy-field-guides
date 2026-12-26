@@ -13,9 +13,10 @@ import {
   stepsSchema,
   topicsSchema,
 } from '../../schemas/guide.mjs';
-import { fingerprints, pathwayFingerprint } from './fingerprint.mjs';
+import { fingerprints, pathwayFingerprint, withEvidence } from './fingerprint.mjs';
 import { readGuide } from '../markdown/guide-syntax.mjs';
 import { GUIDES_DIR, PATHWAYS_DIR, ROOT } from './paths.mjs';
+import { approvalEvidence } from './status.mjs';
 
 export const folders = (dir) =>
   fs.existsSync(dir)
@@ -127,7 +128,7 @@ export function loadGuide(slug, report) {
   const dir = path.join(GUIDES_DIR, slug);
   const index = loadMarkdown(frontmatterSchema, path.join(dir, 'index.md'), report);
   const provenance = loadYaml(provenanceSchema, path.join(dir, 'provenance.yml'), report);
-  return {
+  const guide = {
     slug,
     dir,
     url: `/guides/${slug}/`,
@@ -141,6 +142,11 @@ export function loadGuide(slug, report) {
     fingerprints: tryFingerprints(dir),
     runs: (provenance?.runs ?? []).map((id) => loadRun(slug, id, report)).filter((run) => run !== null),
   };
+  if (guide.fingerprints) {
+    const evidence = approvalEvidence(guide);
+    guide.fingerprints.release = withEvidence(guide.fingerprints.release, { root: ROOT, slug, evidence });
+  }
+  return guide;
 }
 
 /** @param {Report} report */

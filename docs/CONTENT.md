@@ -363,9 +363,9 @@ A run, a review and an approval each hold a **fingerprint** of what they were ab
 
 | Fingerprint | Covers | Used by |
 |---|---|---|
-| `steps-…` | Every step with its boxes, without its screenshot. Files in `files/`. Data, tool and workflow versions. The oldest Galaxy version | Literal runs and replays |
+| `steps-…` | Every step with its boxes and embedded FAQs, without its screenshot. The final task ("Your turn") and its answer. Files in `files/`. Data with checksums, tools with revisions, workflows with addresses. The oldest Galaxy version | Literal runs and replays |
 | `page-…` | The whole page with its pictures and files, `steps.yml`, `depends.yml`, and the sources and claims in `provenance.yml` | Reviews |
-| `release-…` | The same, plus the people named, the version history, `date`, `guide_id` and `redirect_from` | The approval |
+| `release-…` | The same, plus the people named, the version history, `date`, `guide_id` and `redirect_from`. Also the evidence that the approval rests on: the newest literal run with its saved state, and the newest science and Galaxy reviews with their reports | The approval |
 
 So a corrected typo in the introduction needs new reviews and a new approval, but no new run. A changed step needs all three.
 
@@ -378,7 +378,9 @@ pnpm fingerprint workbook-import --review science                # the page as i
 pnpm fingerprint workbook-import --approval                      # after a person has approved this version
 ```
 
-The command never replaces a fingerprint. For a new version, add a new run or review.
+The command never replaces a fingerprint. For a new version, add a new run or review. The exception is `--recalculate`, for after we changed what fingerprints cover: it calculates those of all runs again from the page in Git.
+
+An approval is a line in a file, so today it shows only that somebody with access wrote it. `docs/DECISIONS.md` has the open question of how a person can prove it.
 
 ## What the page says about its status
 

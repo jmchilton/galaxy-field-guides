@@ -217,3 +217,19 @@ The first guide had its literal run before the revision, which then removed six 
 ## Problem reports link to the guide's source for now
 
 While the site has no address, "Didn't work?" links to `index.md` on GitHub. It switches to the page when `SITE.url` is set.
+
+## A run is graded from what it saved (goal 33)
+
+Checks in a run record used to be typed. Now `state.json` is saved with the run, `pnpm grade` writes the checks, and `pnpm test` grades the state again. We didn't add a checker version or an audit field to the record: grading again with today's checker shows more than a version number would. Runs of earlier steps aren't graded again, because today's checker may ask for something else.
+
+**What it can't show:** that the state came from the reader. Somebody could save another history.
+
+## Fingerprints also cover the final task
+
+The first version left out the final task, although readers do it and the checker grades it. FAQ text inside a step, checksums of datasets, revisions of tools and addresses of workflows were missing too. The fingerprints of the recorded runs were calculated again from the pages in Git.
+
+## An approval covers the evidence behind it
+
+The approval's fingerprint includes the newest literal run with its state, and the newest science and Galaxy reviews with their reports. A new one of these needs a new approval. A replay doesn't, so upkeep of a published guide doesn't stop the site from building. The page and the publishing rules now ask the same function.
+
+**Open question for the owner: how does a person prove that an approval is theirs?** Today it is a line in a file that anyone with write access can add, also an agent. We recommend GitHub's own tools: protect `main`, require a review for changes to `provenance.yml` through a `CODEOWNERS` file that names the maintainers, and give agents an account that can't approve. Then the merged pull request is the proof. This needs settings that only the repository's owner can change, and a decision on who the maintainers are.

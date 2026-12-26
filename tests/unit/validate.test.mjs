@@ -144,6 +144,9 @@ function addReview(root, review) {
 const changesRequested = { result: 'changes-requested', date: '2026-12-10' };
 const allNew = ['steps', 'page', 'release'];
 
+// An approval covers the runs and reviews too, so each row gets a new one, unless it says otherwise
+const renew = (root, names) => refresh(root, names.length ? names : ['release']);
+
 /**
  * Rules about evidence: what is broken, how, which evidence is then renewed (so that only this rule can fail),
  * and the one error expected.
@@ -176,6 +179,7 @@ const EVIDENCE = [
     },
     allNew,
     'no agent has followed the page',
+    2,
   ],
   [
     'a conclusion changed after the reviews',
@@ -195,6 +199,12 @@ const EVIDENCE = [
     (r) => edit(r, page, 'maintainers: [fixture-person]', 'maintainers: [fixture-person, fixture-tester]'),
     ['page'],
     'it has changed since it was approved',
+  ],
+  [
+    'evidence swapped after approval',
+    (r) => edit(r, LITERAL, 'summary: Made up for the tests.', 'summary: Something else happened.'),
+    ['page'],
+    'the literal run or a review has',
   ],
   [
     'an approval of an older version',
@@ -525,7 +535,7 @@ const EVIDENCE = [
 test.concurrent.each(EVIDENCE)('refuses to publish with %s', async (_, change, renewed, message, errors = 1) => {
   const root = copyFixtures();
   change(root);
-  if (renewed.length) refresh(root, renewed);
+  renew(root, renewed);
   const { failed, output } = await validate(root);
   expect(output).toContain(message);
   // Nothing else is wrong, so the rule under test did the work
@@ -614,7 +624,7 @@ const ALLOWED = [
 test.concurrent.each(ALLOWED)('allows %s', async (_, change, renewed) => {
   const root = copyFixtures();
   change(root);
-  if (renewed.length) refresh(root, renewed);
+  renew(root, renewed);
   expect((await validate(root)).output).toContain('0 error(s), 0 warning(s)');
 });
 

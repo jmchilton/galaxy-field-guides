@@ -2,9 +2,11 @@
  * Ties evidence to content. Each run, review and approval holds the fingerprint of what it was about, and stops counting
  * when that content changes. Written by `pnpm fingerprint`.
  *
- * - steps: what a reader does. The steps with their boxes, downloads, data, tools, workflows and the oldest Galaxy.
+ * - steps: what a reader does. The steps with their boxes and FAQs, the final task with its answer, downloads, data,
+ *   tools, workflows and the oldest Galaxy.
  * - page: everything a reviewer judges. The whole page with its pictures and records.
- * - release: what a maintainer approves. The page, plus who is named on it and its versions.
+ * - release: what a maintainer approves. The page, plus who is named on it and its versions, the literal run and the
+ *   needed reviews. `loadGuide` adds these two.
  *
  * Line breaks, Markdown style and YAML comments don't matter.
  */
@@ -14,7 +16,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
-import { readGuide, stepId } from '../markdown/guide-syntax.mjs';
+import { boxLabel, readGuide, stepId } from '../markdown/guide-syntax.mjs';
 import { inlineFaqs } from './guide-markdown.mjs';
 
 /** Added while publishing, after the reviews. */
@@ -50,6 +52,15 @@ function stepsOf(tree) {
   return steps;
 }
 
+/** The final task and its answer, which stand outside the steps. A reader does it too, and the checker grades it. */
+function tasksOf(tree) {
+  const tasks = [];
+  visit(tree, 'blockquote', (quote) => {
+    if (boxLabel(quote) === 'Your turn') tasks.push(outline(quote, { pictures: false }));
+  });
+  return tasks;
+}
+
 /** @param {string} dir The guide's folder. Throws if a file is missing or can't be read. */
 export function fingerprints(dir) {
   const read = (name) => fs.readFileSync(path.join(dir, name), 'utf8');
@@ -79,15 +90,27 @@ export function fingerprints(dir) {
   return {
     steps: fingerprint('steps', {
       steps: stepsOf(tree),
+      tasks: tasksOf(tree),
       files,
-      data: depends.datasets.map(({ url, version }) => [url, version]),
-      tools: depends.tools.map(({ id, version }) => [id, version]),
-      workflows: depends.workflows.map(({ name, version }) => [name, version]),
+      data: depends.datasets.map(({ url, version, files: parts = [] }) => [
+        url,
+        version,
+        parts.map(({ name, md5 }) => [name, md5]),
+      ]),
+      tools: depends.tools.map(({ id, version, revision }) => [id, version, revision]),
+      workflows: depends.workflows.map(({ name, version, url, path: file }) => [name, version, url ?? file]),
       galaxy: depends.galaxy.minimum,
     }),
     page: fingerprint('page', page),
     release: fingerprint('release', { page, ...Object.fromEntries(RELEASE_FIELDS.map((key) => [key, data[key]])) }),
   };
+}
+
+/** Ties an approval to the evidence that a person looked at, so that nobody can swap it afterwards. */
+export function withEvidence(release, { root, slug, evidence }) {
+  const read = (file) => (fs.existsSync(path.join(root, file)) ? sha256(path.join(root, file)) : null);
+  const files = (item) => (item.report ? [item.report] : [`runs/${slug}/${item.id}/state.json`]);
+  return fingerprint('release', { release, evidence: evidence.map((item) => [item, files(item).map(read)]) });
 }
 
 /** A pathway has only a page to approve. */

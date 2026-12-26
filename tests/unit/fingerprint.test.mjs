@@ -43,7 +43,7 @@ test('a run gets the fingerprint of the page it followed, not of the page as it 
 
 test('evidence about another version is never moved to this one', () => {
   expect(() => fingerprint('--review', 'science')).toThrow('Add a new entry instead');
-  expect(() => fingerprint('--approval')).toThrow('Add a new entry instead');
+  expect(() => fingerprint('--approval')).toThrow('Ask for a new approval');
 });
 
 test('a new review gets the fingerprint of the page as it is', () => {
@@ -52,4 +52,24 @@ test('a new review gets the fingerprint of the page as it is', () => {
   const current = fingerprint().split('\n')[1];
   fingerprint('--review', 'science');
   expect(parse(fs.readFileSync(path.join(root, file), 'utf8')).reviews[0].fingerprint).toBe(current);
+});
+
+test('an approval covers the literal run and the needed reviews, and nobody can swap them later', () => {
+  const file = 'content/guides/sample-guide/provenance.yml';
+  const release = () => fingerprint().split('\n')[2];
+  change(file, /, fingerprint: release-[0-9a-f]+/, '');
+  const approved = release();
+  fingerprint('--approval');
+  const { approval } = parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  expect(approval.fingerprint).toMatch(/^release-/);
+  expect(approval.fingerprint).toBe(release());
+  expect(approved).not.toBe(release()); // Without a fingerprint the record can't be read, so no evidence was covered
+
+  // The newest literal run here is of an earlier version of the steps, and is still what the approval rests on
+  change('runs/sample-guide/2026-12-02-literal-2/state.json', 'mango', 'melon');
+  expect(release()).not.toBe(approval.fingerprint);
+  change('runs/sample-guide/2026-12-02-literal-2/state.json', 'melon', 'mango');
+  expect(release()).toBe(approval.fingerprint);
+  change('runs/sample-guide/reviews/2026-12-02-science.md', /$/, '\nAdded later.');
+  expect(release()).not.toBe(approval.fingerprint);
 });

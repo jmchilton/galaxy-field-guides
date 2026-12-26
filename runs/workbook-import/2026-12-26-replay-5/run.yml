@@ -104,4 +104,4 @@ timings:
   - step: s4.4
     seconds: 0
     note: 'Not the reader''s route: doesn''t open the archive record, because it is on another site'
-fingerprint: steps-318b061e2498c1be
+fingerprint: steps-d78c2b44e670826d
