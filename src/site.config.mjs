@@ -1,5 +1,5 @@
 /**
- * Settings to change before the site goes public. The addresses here are placeholders, not real sites.
+ * Settings to change before the site goes public. The site's own address is a placeholder.
  */
 /**
  * Starts the ID of every feed entry: a domain the project owns, and a day on which it owned it (RFC 4151). Unlike the
@@ -15,7 +15,7 @@ export const SITE = {
   idAuthorityIsPlaceholder:
     !/^([a-z0-9-]+\.)+[a-z]+,\d{4}-\d{2}-\d{2}$/.test(idAuthority) || /(^|\.)example\./.test(idAuthority),
   /** The Git repository. Reports of problems open an issue here. */
-  repository: process.env.REPOSITORY_URL ?? 'https://field-guides.example.org/repository',
+  repository: process.env.REPOSITORY_URL ?? 'https://github.com/jmchilton/galaxy-field-guides',
 };
 
 /** Drafts are always built, but only listed while developing or when a build asks for them. */

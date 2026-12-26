@@ -82,7 +82,7 @@ Steps can turn up reasons to go back. Runs, reviews and approvals hold a fingerp
 - Every new rule needs a test that breaks it on purpose. `tests/unit/validate.test.mjs` has tables to add to. After you change the sample guide, run `node tests/refresh-fixtures.mjs`.
 - To run a command on the test content, set `FIELD_GUIDES_ROOT=tests/fixtures ID_AUTHORITY=fixtures.invalid,2026-01-01`.
 - After a visual change, look at the page yourself on a wide screen, at half width, on a phone, in dark and in print.
-- Addresses in `src/site.config.mjs` are placeholders until the project has a home.
+- The site's address and `idAuthority` in `src/site.config.mjs` are placeholders until the site has a home.
 - When you make a design choice, add a short entry to `docs/DECISIONS.md`: the choice, why, and what would change it.
 
 Commit small batches with explicit paths. Other agents may be working in the same checkout, so don't use `git add -A` or `git commit -a`.

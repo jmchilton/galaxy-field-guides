@@ -70,9 +70,9 @@ We copy two sections of Foundry's documentation skill at a pinned commit. `skill
 
 `skills/` is the source. `.claude/skills` and `.agents/skills` are links to it, which is where Claude Code, Codex and others look.
 
-## Placeholder addresses
+## Placeholder site address
 
-The site and repository addresses in `src/site.config.mjs` don't exist. "Didn't work?" links open a new issue there, with the guide and step filled in. They will work once the repository address is real, if it is on GitHub.
+The repository is `jmchilton/galaxy-field-guides`, and "Didn't work?" links open a new issue there with the guide and step filled in. The site has no address yet, so `url` and `idAuthority` in `src/site.config.mjs` are still placeholders.
 
 ## Drafts are built but not listed (goal 12)
 
