@@ -1,0 +1,1677 @@
+{
+ "format": 1,
+ "galaxy_version": "26.2.rc1",
+ "histories": [
+  {
+   "id": "b3ca5c043d289803",
+   "name": "Unnamed history",
+   "datasets": [],
+   "collections": []
+  },
+  {
+   "id": "8901305867322b74",
+   "name": "Mammary gland: pregnancy to lactation",
+   "datasets": [
+    {
+     "id": "d62b7ce8b81e64ba",
+     "number": 1,
+     "name": "Normalised counts",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 4021086,
+     "visible": true,
+     "deleted": false,
+     "source": "https://zenodo.org/records/2529926/files/limma-voom_normalised_counts",
+     "job": "d65a181471f3bc4e"
+    },
+    {
+     "id": "c17a78301aa3ebba",
+     "number": 2,
+     "name": "Differential expression table",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 2051000,
+     "visible": true,
+     "deleted": false,
+     "source": "https://zenodo.org/records/2529926/files/limma-voom_luminalpregnant-luminallactate",
+     "job": "e1941711256f126d"
+    },
+    {
+     "id": "5a2ff7e0feb2b477",
+     "number": 3,
+     "name": "Significant genes",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 226907,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "83cb0c93e8dac17d"
+    },
+    {
+     "id": "8f46adfd8d7cab60",
+     "number": 4,
+     "name": "Compute on dataset 3",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 235646,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "49ab4946910c2fbe"
+    },
+    {
+     "id": "16e50a9dcfb4da84",
+     "number": 5,
+     "name": "Genes by direction",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "aa86b7abf7ec4348",
+     "text": "GroupBy(Higher in lactation)\tcount(Higher in lactation)\nFalse\t669\nTrue\t941\n"
+    },
+    {
+     "id": "0b83aadd2adfd1b8",
+     "number": 6,
+     "name": "Sort on dataset 3",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 226907,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "778212dc80bf6d04"
+    },
+    {
+     "id": "a8487c68d2014835",
+     "number": 7,
+     "name": "Top 20 genes",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 2839,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "3d7bc92ef4e4d3be",
+     "text": "ENTREZID\tSYMBOL\tGENENAME\tlogFC\tAveExpr\tt\tP.Value\tadj.P.Val\n241915\tPhc3\tpolyhomeotic 3\t-1.35541313201402\t6.19290374754236\t-5.19354266652449\t0.000100148408311985\t0.00155491236574266\n19415\tRasal1\tRAS protein activator like 1 (GAP1 like)\t1.57418530785809\t2.1344058163332\t5.14491994388608\t0.000100153349759233\t0.00155491236574266\n19240\tTmsb10\tthymosin, beta 10\t1.76400272439247\t5.16403688528148\t5.19402007104146\t0.000100158237681981\t0.00155491236574266\n12892\tCpox\tcoproporphyrinogen oxidase\t-1.24054786469263\t4.42075506625539\t-5.14223480193501\t0.000100589525663779\t0.00156007543041253\n83672\tSytl3\tsynaptotagmin-like 3\t-2.11839060106803\t0.314904702531731\t-5.14355978540468\t0.000100697667336957\t0.00156022150450321\n215494\tPomgnt2\tprotein O-linked mannose beta 1,4-N-acetylglucosaminyltransferase 2\t-2.04998699869035\t1.73367916253282\t-5.13984800166278\t0.000101277193650327\t0.0015676638280605\n29816\tHip1r\thuntingtin interacting protein 1 related\t1.14269986298931\t6.06704276842809\t5.13691146232296\t0.000101516428513924\t0.00156982938966151\n232910\tAp2s1\tadaptor-related protein complex 2, sigma 1 subunit\t-1.07728051239865\t5.31374066716454\t-5.13101754258777\t0.000102554216453078\t0.00158432730872379\n142980\tTlr3\ttoll-like receptor 3\t-1.3241107275954\t3.53666041716784\t-5.12778612333461\t0.000103132343657846\t0.00159170269450059\n20597\tSmpd1\tsphingomyelin phosphodiesterase 1, acid lysosomal\t-1.69495051010055\t3.40098109627613\t-5.12448507567196\t0.000103781416217089\t0.00160015756282428\n54135\tLsr\tlipolysis stimulated lipoprotein receptor\t1.15807000328615\t5.04456323640302\t5.12354909543293\t0.000103886082670744\t0.00160021018570023\n69551\t2310022B05Rik\tRIKEN cDNA 2310022B05 gene\t1.21306207689037\t5.11669133370609\t5.12143345956152\t0.000104267203577295\t0.00160262693468789\n16775\tLama4\tlaminin, alpha 4\t2.02621240540158\t5.0148708034854\t5.23850934065199\t0.000104373859348719\t0.00160262693468789\n217835\tRin3\tRas and Rab interactor 3\t2.1884286151674\t3.6812922539326\t5.14730038766049\t0.000104459085594602\t0.00160262693468789\n17175\tMasp2\tmannan-binding lectin serine peptidase 2\t-3.78971528033307\t-1.25506452215188\t-5.14919460041961\t0.00010449266275595\t0.00160262693468789\n73338\tItpripl1\tinositol 1,4,5-triphosphate receptor interacting protein-like 1\t1.58083334642194\t3.5704581771418\t5.11999803971434\t0.000104558343836156\t0.00160262693468789\n384061\tFndc5\tfibronectin type III domain containing 5\t-2.72216744106355\t0.577861502503282\t-5.12734268182104\t0.000104651417147425\t0.00160262693468789\n21969\tTop1\ttopoisomerase (DNA) I\t1.40204514660338\t8.02116097189621\t5.22885996227878\t0.000105414502955087\t0.00161275005295468\n71889\tEpn3\tepsin 3\t1.45453171887874\t4.00162034291578\t5.11334003491688\t0.000105748929690782\t0.00161630182285601\n22059\tTrp53\ttransformation related protein 53\t1.99939582744879\t5.78413340389403\t5.43390609312952\t0.000106103575029739\t0.00162015545871497\n"
+    },
+    {
+     "id": "267eba0ee61eb4a4",
+     "number": 8,
+     "name": "Join two Datasets on dataset 1 and 7",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 7997,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "64081f58fca52c12"
+    },
+    {
+     "id": "e504cbf336436d38",
+     "number": 9,
+     "name": "Cut on dataset 8",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 4340,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "4eb5acddea9be658",
+     "text": "SYMBOL\tMCL1.DG\tMCL1.DH\tMCL1.DI\tMCL1.DJ\tMCL1.DK\tMCL1.DL\tMCL1.LA\tMCL1.LB\tMCL1.LC\tMCL1.LD\tMCL1.LE\tMCL1.LF\nPhc3\t6.06486638295504\t5.88486360891918\t5.40693956323695\t5.73223377560868\t6.53082200517092\t6.55012593371717\t6.53205146142846\t6.27455309639082\t5.45573167709674\t5.86081639069306\t6.92787199726431\t7.09396907802695\nRasal1\t0.531137931452779\t-0.438451026239142\t1.00707861978978\t-0.107389949921269\t-2.01922512207985\t-1.05084888499262\t4.58930116809454\t4.71947272628676\t5.41241770317862\t5.35295485840946\t3.58081318705326\t4.03560858496611\nTmsb10\t5.39629355408578\t5.55168931098533\t5.93542720909116\t6.3229696715345\t6.00061828953306\t5.69574541037137\t4.89241546588855\t4.7631665150323\t5.05654678895701\t5.41591262661376\t3.49536548436985\t3.44229229691507\nCpox\t4.14903683627167\t4.06893704919967\t4.08908113265863\t4.16064513697089\t3.74775545207164\t4.03863312389438\t3.41480343686241\t3.34243908502004\t5.08726401140668\t4.68614391442184\t6.1787764731791\t6.08554514310776\nSytl3\t-0.985920504766574\t-1.20029128904438\t-1.36878828220838\t-0.645046735864069\t-1.77821702257605\t-1.53627571216286\t1.31699865139061\t1.73326972376523\t0.49563778040451\t1.527221407037\t3.07869689951208\t3.14157151489366\nPomgnt2\t2.10446573169053\t1.47581909973497\t1.20467857967494\t1.24624700469343\t0.896382690629781\t0.966224628366325\t1.95960881111158\t1.64259936482517\t0.994091287870991\t1.62264097211568\t3.1425433815367\t3.54884839814376\nHip1r\t5.82808177219772\t5.54702605022739\t5.16593146373315\t5.23759631349777\t4.95284086354091\t5.00701393939338\t7.12157077497551\t7.29190409913164\t7.28385116497023\t7.18506658407631\t6.133930251232\t6.04969994416104\nAp2s1\t4.64694937684615\t4.3937898562877\t4.91043536172474\t4.96776232399609\t4.79630373142346\t4.85030534106676\t5.27820888828119\t5.32614409225129\t5.56752572927676\t5.65333017618682\t6.65328614616671\t6.72084698246678\nTlr3\t2.02028464476013\t1.99724594360579\t1.8755189155565\t2.14894980333852\t2.2008233587883\t2.90112960014444\t3.99409718749687\t3.79596652473048\t4.53933779580881\t4.89406664820862\t6.06804965531257\t6.00445492826309\nSmpd1\t3.51584806042818\t3.02098059239815\t3.01697142454821\t2.52487826557824\t3.32547428046617\t3.58750082847556\t3.39035039313787\t3.05666174068677\t2.7991286270352\t3.19988850770883\t4.70653610841074\t4.66755432643957\nLsr\t5.60885452913835\t5.46535358949563\t4.10771684978786\t4.13715888506735\t3.90288621046744\t3.88998904253924\t5.99936176471612\t6.16548304393462\t5.91121189677747\t5.87541992364387\t4.81239477984437\t4.65892832142397\n2310022B05Rik\t5.37587205099873\t5.35363011175812\t5.94063393368721\t5.96061199526268\t5.86508417775506\t5.76445816045538\t4.82467923102547\t4.89993623699931\t4.94776459841857\t4.97313821919982\t3.78664936700782\t3.70783792190491\nLama4\t6.20083412616276\t5.9374795076938\t5.79587925260732\t5.25951505368448\t5.84721083985827\t6.09453744013627\t4.55230696061234\t4.62593195844734\t5.10800900341938\t4.84791590198525\t2.88325137738873\t3.02557821982884\nRin3\t3.8789060312754\t3.65768970608319\t4.08595164110419\t3.54796187869128\t4.10818304724468\t4.48312968700973\t4.01023488418155\t3.85773222544732\t4.07869069111703\t4.38647743100663\t2.23330884545989\t1.84724097857033\nMasp2\t-1.59597398645056\t-1.47592573165781\t-1.6736428637368\t-1.69235245064243\t-0.723769238553675\t-0.919604351714364\t-0.0205827078082396\t-0.679328730062196\t-3.89667964237425\t-3.02121521765904\t-0.0653494701046289\t0.703650124941481\nItpripl1\t3.93581785524926\t4.09472893237947\t3.41132180365834\t2.89661198063623\t2.85673361397678\t2.66012150064065\t4.08527819413549\t4.1542451879034\t4.5281864742727\t4.42669453108304\t2.85303676434172\t2.94272128742456\nFndc5\t-2.38446988125685\t-0.0514279031298954\t0.388641414517538\t0.423124766777511\t0.964286755131584\t0.966224628366325\t0.464844119362002\t-0.274072251575937\t-0.124090138477323\t0.634136610953512\t2.97027443962609\t2.95686546974483\nTop1\t7.98928509049548\t8.46820834971332\t8.57992657836062\t8.3750819101141\t7.61029708710076\t7.36840908060442\t8.0763959285623\t8.30003852687282\t8.49697894908052\t8.64793559500968\t7.28550133537875\t7.05587323146175\nEpn3\t2.91432171483258\t3.06730964345363\t2.97698655463335\t3.06253505152104\t3.86341792728199\t3.49052434718086\t4.84461628882165\t4.8619248905338\t5.26235071796477\t5.66458480208585\t3.91650318318511\t4.09436899349476\nTrp53\t6.59307024515493\t6.09752214727115\t6.56335615099017\t5.97771361845515\t5.70187406662734\t5.83237624831535\t6.04785360091271\t6.09385503797828\t6.28447261449132\t5.9646267193443\t4.13314468353445\t4.11973571365319\n"
+    },
+    {
+     "id": "4ec812623bf67843",
+     "number": 10,
+     "name": "Heatmap of top genes",
+     "state": "ok",
+     "ext": "png",
+     "bytes": 68535,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "6e36283d9749f728"
+    },
+    {
+     "id": "973400195dd3bf30",
+     "number": 11,
+     "name": "Basal differential expression table",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 2003870,
+     "visible": true,
+     "deleted": false,
+     "source": "https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate",
+     "job": "6a73b43027023d2d"
+    }
+   ],
+   "collections": []
+  },
+  {
+   "id": "ee0df460e78e73e8",
+   "name": "Expression change report",
+   "datasets": [
+    {
+     "id": "d05fbf615c1b83f9",
+     "number": 1,
+     "name": "Normalised counts",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 4021086,
+     "visible": true,
+     "deleted": false,
+     "source": "https://zenodo.org/records/2529926/files/limma-voom_normalised_counts",
+     "job": "d65a181471f3bc4e"
+    },
+    {
+     "id": "8268da416ad367a6",
+     "number": 2,
+     "name": "Basal differential expression table",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 2003870,
+     "visible": true,
+     "deleted": false,
+     "source": "https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate",
+     "job": "6a73b43027023d2d"
+    },
+    {
+     "id": "e6af77c6701e4e37",
+     "number": 3,
+     "name": "Filter on dataset 2",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 38079,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "3a7fe6a99fe5a531"
+    },
+    {
+     "id": "73a47dc27088b9c0",
+     "number": 4,
+     "name": "Compute on dataset 3",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 39628,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "cd1da1403d21c7ee"
+    },
+    {
+     "id": "4abcd89566894c9b",
+     "number": 5,
+     "name": "Sort on dataset 3",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 38079,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "361d2964f059425a"
+    },
+    {
+     "id": "027a86232f888b78",
+     "number": 6,
+     "name": "Datamash on dataset 4",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "85b43fd47781b932",
+     "text": "GroupBy(Higher in lactation)\tcount(Higher in lactation)\nFalse\t159\nTrue\t115\n"
+    },
+    {
+     "id": "75fc03ea941e41bc",
+     "number": 7,
+     "name": "Select first on dataset 5",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 2887,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "813c1be19241ec53",
+     "text": "ENTREZID\tSYMBOL\tGENENAME\tlogFC\tAveExpr\tt\tP.Value\tadj.P.Val\n70333\tCd3eap\tCD3E antigen, epsilon polypeptide associated protein\t1.34851256080785\t4.38060180001521\t5.14295699415677\t0.000100467942030585\t0.0072502071043441\n74137\tNuak2\tNUAK family, SNF1-like kinase, 2\t1.67975960874036\t4.5719874984469\t5.35021642566517\t0.000101167517272571\t0.00725897598420375\n77011\tTicrr\tTOPBP1-interacting checkpoint and replication regulator\t2.66975059095527\t1.80713426018879\t5.14424647154884\t0.00010150807975886\t0.00725897598420375\n20539\tSlc7a5\tsolute carrier family 7 (cationic amino acid transporter, y+ system), member 5\t1.08271377390338\t7.81697516168031\t5.13425587758207\t0.000101982490777769\t0.00726005082996337\n69656\tPir\tpirin\t-2.24439139570253\t0.852503704124306\t-5.1171093462808\t0.000105566768862015\t0.00748151217531516\n218518\tMarveld2\tMARVEL (membrane-associating) domain containing 2\t2.60590236973631\t2.94681054165976\t5.11689686229181\t0.000106277667440892\t0.00749002417767169\n100504344\tGm20186\tpredicted gene, 20186\t1.65422981444689\t3.63196525691429\t5.10740513598792\t0.000106878754201875\t0.00749002417767169\n16785\tRpsa\tribosomal protein SA\t1.09905840457324\t8.80642034574342\t5.105876675529\t0.00010710867275081\t0.00749002417767169\n263764\tCreg2\tcellular repressor of E1A-stimulated genes 2\t4.30951021290199\t-2.86180819071669\t5.14188889848752\t0.00010826223398678\t0.00749430120531013\n54392\tNcapg\tnon-SMC condensin I complex, subunit G\t2.6951621821047\t2.37011644216567\t5.10510178032447\t0.000108694612424025\t0.00749430120531013\n22354\tVipr1\tvasoactive intestinal peptide receptor 1\t-2.29287769381224\t4.94614812331957\t-5.50091307843252\t0.000108858003077694\t0.00749430120531013\n234258\tNeil3\tnei like 3 (E. coli)\t3.21828371168815\t1.60308866430067\t5.11196029736516\t0.000109066646242808\t0.00749430120531013\n16858\tLgals7\tlectin, galactose binding, soluble 7\t-2.16642930319978\t3.86851469420816\t-5.63698187419845\t0.000110588429532499\t0.00756597203606758\n15200\tHbegf\theparin-binding EGF-like growth factor\t1.92229543797329\t7.12981213379505\t5.55892411103129\t0.00011199253004079\t0.00760152975008407\n329876\tGm12680\tpredicted gene 12680\t-2.08366778306352\t-2.89323503292396\t-5.08152367245078\t0.000112070136153479\t0.00760152975008407\n68147\tGar1\tGAR1 ribonucleoprotein\t1.38447533062124\t4.25352476255718\t5.07063743167024\t0.000113859882870999\t0.00764504903262789\n14137\tFdft1\tfarnesyl diphosphate farnesyl transferase 1\t-1.39323766710147\t4.97719234855995\t-5.12253091415232\t0.000114478761519544\t0.00764504903262789\n14618\tGjb1\tgap junction protein, beta 1\t-4.66349036831055\t-1.26680397120278\t-5.11783674556391\t0.000114761305613374\t0.00764504903262789\n74427\tEaf1\tELL associated factor 1\t1.21218835259323\t6.40790734846085\t5.06454849414732\t0.000115061831072678\t0.00764504903262789\n217578\tBaz1a\tbromodomain adjacent to zinc finger domain 1A\t1.33643563279919\t6.97196487645496\t5.11915406732482\t0.000115130452402268\t0.00764504903262789\n"
+    },
+    {
+     "id": "2237a43a93f72d4b",
+     "number": 8,
+     "name": "Join two Datasets on dataset 1 and 7",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 8109,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "46b3fca3aa525d70"
+    },
+    {
+     "id": "7cd11e61150c6ed2",
+     "number": 9,
+     "name": "Cut on dataset 8",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 4346,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "013c8bafe82734dc",
+     "text": "SYMBOL\tMCL1.DG\tMCL1.DH\tMCL1.DI\tMCL1.DJ\tMCL1.DK\tMCL1.DL\tMCL1.LA\tMCL1.LB\tMCL1.LC\tMCL1.LD\tMCL1.LE\tMCL1.LF\nCd3eap\t4.3422127396475\t4.39638463224057\t4.7034400453468\t4.37086284436124\t3.16880168573778\t3.21861179000061\t4.58499782399141\t4.42296621931381\t5.37400502293186\t5.47463980922813\t4.22448499507288\t4.28581399230996\nNuak2\t4.21544296093028\t4.72219616161516\t5.85406410885646\t5.68789213983576\t4.24756141861505\t3.93404422261718\t4.38169296014032\t4.58998752378462\t4.87920494108426\t5.40253101145573\t3.64394116561873\t3.30529136680927\nTicrr\t2.38010017430396\t2.15266370146361\t1.31570989206369\t1.08725748093227\t-1.3911938994668\t-1.53627571216286\t2.78677221424936\t2.6619646896921\t2.33213904812163\t1.91424453014625\t4.02888659974114\t3.95334240318113\nSlc7a5\t8.07356382211244\t7.91492203338844\t8.20151922747031\t8.35704234977439\t7.23623269351441\t7.15744354467533\t6.33792864187959\t6.299497656273\t8.31733584903659\t8.15583051671601\t8.83780934101524\t8.91457626430794\nPir\t1.52242071435167\t2.31506574419091\t0.304983485470628\t1.295574717057\t3.00112352331196\t3.04467372605167\t2.7333329552879\t2.68486509180218\t-2.6742872210378\t-1.64270359440531\t-1.53928065843704\t-0.815724034152098\nMarveld2\t1.7335273281416\t1.39508782762212\t1.41880338502779\t1.19517282009916\t-1.3911938994668\t-1.19523879432779\t5.86117088712291\t6.01321608997735\t5.75855291088452\t5.87783953853537\t4.37027912394746\t4.32450928235341\nGm20186\t3.88911382179182\t4.37286190938715\t4.36172228982052\t4.69192765307092\t3.04097951212607\t2.69126001244955\t3.81827740417459\t3.87774681290772\t3.09200504439792\t3.42172827818969\t3.27378791481496\t3.05217242984056\nRpsa\t8.89603729145275\t9.00635151028916\t8.76276249723224\t8.56511396807164\t7.63329396543602\t7.49586187399188\t9.2946492094567\t9.34622239475103\t9.49639792905899\t9.3787569135715\t8.97214257529445\t8.82945402031464\nCreg2\t-0.115981045330947\t-0.679459125742938\t-0.475703486124896\t-0.24169104163286\t-5.47865674071714\t-3.85820380705022\t-5.8019424213329\t-4.30381959496999\t-1.78120242495431\t-2.17321831110409\t-4.70920565987935\t-4.72261462976062\nNcapg\t2.61142572041041\t2.69821152107142\t2.63549907619471\t2.36075888581714\t0.0131963556125309\t-0.398772188412923\t2.57743594573836\t2.91534892549217\t2.99813812093369\t2.14067246471785\t3.89442068510684\t3.99506179330578\nVipr1\t2.97946574015209\t2.87233651104302\t2.9148513279546\t2.53518327396998\t4.82626492886453\t5.22837475894051\t6.54595572326311\t6.38995773085896\t5.95766931872344\t5.18921261274244\t6.81973675518554\t7.09476879813662\nNeil3\t1.70299295999349\t2.34760911745523\t2.16370679861864\t2.00808726749867\t-0.524460430330269\t-1.74272658963028\t1.71375741695114\t2.26603601336096\t1.77574569959725\t1.62264097211568\t3.1916611481014\t2.71201359787611\nLgals7\t7.62815465760821\t7.4177749622634\t4.46168919788097\t5.52939576660165\t6.88191604076355\t7.41850221284221\t1.98596013805853\t2.39198867443946\t1.17656933965639\t0.960637435630698\t-0.0653494701046289\t0.634937374857467\nHbegf\t7.89112557990848\t8.20383213861015\t6.87393216619611\t6.88432084187415\t4.95701352021941\t4.95664565155431\t7.8456284302178\t7.95288052492124\t8.07402544874532\t8.76137354183592\t6.89302924146171\t6.26393851999604\nGm12680\t-3.03654657783654\t-2.91649832304379\t-0.551652339358194\t0.0731822957205517\t2.00515903654711\t1.65486577518915\t-5.8019424213329\t-5.88878209569114\t-5.48164214309541\t-5.34314331254641\t-4.70920565987935\t-4.72261462976062\nGar1\t4.73258284690271\t4.60369939897985\t4.67247973616335\t4.46819131450558\t3.39478737179823\t2.97889845840144\t4.75552128026492\t4.56139815147361\t4.56956679781936\t4.47543886493445\t3.84154112550389\t3.98819180393873\nFdft1\t5.06823935640158\t4.90094221075885\t4.55517582675908\t4.9847798940066\t6.38978001514103\t5.92479440187019\t4.8136872156352\t4.87027384346902\t3.56548176901862\t3.54864039067191\t5.61159488900228\t5.49291836998504\nGjb1\t-5.84390149989415\t-3.40192515021403\t-5.76110570498714\t-5.59924304625094\t-1.23072922727356\t-0.799310117996652\t-0.943961426205327\t-1.36522013963413\t-0.437248023736953\t-0.69928712277168\t5.36091528459747\t5.51936851993371\nEaf1\t6.01524499553181\t6.41473854953613\t6.78988150953438\t6.68355581243259\t5.62659703898374\t5.42179360737122\t6.49869613266082\t6.57550837815962\t6.93119229702387\t6.93501571889083\t6.46259662880363\t6.54006751260155\nBaz1a\t6.76273504368538\t7.14785951773383\t7.54196150885577\t7.3942261153483\t6.35699895012266\t5.90500855976418\t7.13487952315948\t7.20974352568832\t7.92788138759603\t8.02358870003788\t6.11017513098525\t6.14852055448243\n"
+    },
+    {
+     "id": "cb835bc6a5c78264",
+     "number": 10,
+     "name": "heatmap2 on dataset 9",
+     "state": "ok",
+     "ext": "png",
+     "bytes": 70981,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "e5560555501c6a24"
+    }
+   ],
+   "collections": []
+  }
+ ],
+ "jobs": {
+  "6a73b43027023d2d": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:31:41.651376",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "973400195dd3bf30"
+    }
+   },
+   "output_collections": {}
+  },
+  "6e36283d9749f728": {
+   "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:30:24.836343",
+   "parameters": {
+    "title": null,
+    "key": null,
+    "transform": "none",
+    "zscore_cond": {
+     "zscore": "rows"
+    },
+    "cluster_cond": {
+     "cluster": "no"
+    },
+    "labels": "both",
+    "colorchoice": {
+     "color1": "#0000ff",
+     "color2": "#ffffff",
+     "color3": "#ff0000",
+     "type": "three"
+    },
+    "image_file_format": "png"
+   },
+   "inputs": {
+    "input1": {
+     "src": "hda",
+     "id": "e504cbf336436d38"
+    }
+   },
+   "outputs": {
+    "output1": {
+     "src": "hda",
+     "id": "4ec812623bf67843"
+    }
+   },
+   "output_collections": {}
+  },
+  "4eb5acddea9be658": {
+   "tool": "Cut1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:30:07.572152",
+   "parameters": {
+    "columnList": "c2,c12-c23",
+    "delimiter": "T"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "267eba0ee61eb4a4"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "e504cbf336436d38"
+    }
+   },
+   "output_collections": {}
+  },
+  "64081f58fca52c12": {
+   "tool": "join1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:29:55.087781",
+   "parameters": {
+    "field1": "1",
+    "field2": "1",
+    "unmatched": "",
+    "partial": "",
+    "fill_empty_columns": {
+     "fill_empty_columns_switch": "no_fill"
+    },
+    "header": "-H"
+   },
+   "inputs": {
+    "input1": {
+     "src": "hda",
+     "id": "a8487c68d2014835"
+    },
+    "input2": {
+     "src": "hda",
+     "id": "d62b7ce8b81e64ba"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "267eba0ee61eb4a4"
+    }
+   },
+   "output_collections": {}
+  },
+  "3d7bc92ef4e4d3be": {
+   "tool": "Show beginning1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:29:38.218418",
+   "parameters": {
+    "lineNum": "20",
+    "header": "true"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "0b83aadd2adfd1b8"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "a8487c68d2014835"
+    }
+   },
+   "output_collections": {}
+  },
+  "778212dc80bf6d04": {
+   "tool": "sort1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:29:25.865082",
+   "parameters": {
+    "column": "7",
+    "style": "num",
+    "order": "ASC",
+    "column_set": [],
+    "header_lines": "1"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "5a2ff7e0feb2b477"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "0b83aadd2adfd1b8"
+    }
+   },
+   "output_collections": {}
+  },
+  "aa86b7abf7ec4348": {
+   "tool": "toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops/1.9+galaxy1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:29:09.083860",
+   "parameters": {
+    "grouping": "9",
+    "need_sort": "true",
+    "header_in": "true",
+    "header_out": "true",
+    "print_full_line": "false",
+    "ignore_case": "false",
+    "narm": "false",
+    "operations": [
+     {
+      "__index__": 0,
+      "op_column": "9",
+      "op_name": "count"
+     }
+    ]
+   },
+   "inputs": {
+    "in_file": {
+     "src": "hda",
+     "id": "8f46adfd8d7cab60"
+    }
+   },
+   "outputs": {
+    "out_file": {
+     "src": "hda",
+     "id": "16e50a9dcfb4da84"
+    }
+   },
+   "output_collections": {}
+  },
+  "49ab4946910c2fbe": {
+   "tool": "toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1/2.1+galaxy0",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:28:54.155638",
+   "parameters": {
+    "ops": {
+     "expressions": [
+      {
+       "__index__": 0,
+       "add_column": {
+        "mode": "",
+        "pos": ""
+       },
+       "cond": "c4<0",
+       "new_column_name": "Higher in lactation"
+      }
+     ],
+     "header_lines_select": "yes"
+    },
+    "avoid_scientific_notation": "false",
+    "error_handling": {
+     "auto_col_types": true,
+     "fail_on_non_existent_columns": true,
+     "non_computable": {
+      "action": "--fail-on-non-computable"
+     }
+    }
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "5a2ff7e0feb2b477"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "8f46adfd8d7cab60"
+    }
+   },
+   "output_collections": {}
+  },
+  "83cb0c93e8dac17d": {
+   "tool": "Filter1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:28:37.989167",
+   "parameters": {
+    "cond": "c8<0.01",
+    "header_lines": "1"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "c17a78301aa3ebba"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "5a2ff7e0feb2b477"
+    }
+   },
+   "output_collections": {}
+  },
+  "d65a181471f3bc4e": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:28:19.020869",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "d62b7ce8b81e64ba"
+    }
+   },
+   "output_collections": {}
+  },
+  "e1941711256f126d": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "8901305867322b74",
+   "created": "2026-12-26T23:28:19.144948",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "c17a78301aa3ebba"
+    }
+   },
+   "output_collections": {}
+  },
+  "e5560555501c6a24": {
+   "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.773639",
+   "parameters": {
+    "cluster_cond": {
+     "cluster": "no"
+    },
+    "colorchoice": {
+     "color1": "#0000ff",
+     "color2": "#ffffff",
+     "color3": "#ff0000",
+     "type": "three"
+    },
+    "image_file_format": "png",
+    "key": null,
+    "labels": "both",
+    "title": null,
+    "transform": "none",
+    "zscore_cond": {
+     "zscore": "rows"
+    }
+   },
+   "inputs": {
+    "input1": {
+     "src": "hda",
+     "id": "7cd11e61150c6ed2"
+    }
+   },
+   "outputs": {
+    "output1": {
+     "src": "hda",
+     "id": "cb835bc6a5c78264"
+    }
+   },
+   "output_collections": {}
+  },
+  "013c8bafe82734dc": {
+   "tool": "Cut1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.707976",
+   "parameters": {
+    "columnList": "c2,c12-c23",
+    "delimiter": "T"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "2237a43a93f72d4b"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "7cd11e61150c6ed2"
+    }
+   },
+   "output_collections": {}
+  },
+  "46b3fca3aa525d70": {
+   "tool": "join1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.661806",
+   "parameters": {
+    "field1": "1",
+    "field2": "1",
+    "fill_empty_columns": {
+     "fill_empty_columns_switch": "no_fill"
+    },
+    "header": "-H",
+    "partial": "",
+    "unmatched": ""
+   },
+   "inputs": {
+    "input1": {
+     "src": "hda",
+     "id": "75fc03ea941e41bc"
+    },
+    "input2": {
+     "src": "hda",
+     "id": "d05fbf615c1b83f9"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "2237a43a93f72d4b"
+    }
+   },
+   "output_collections": {}
+  },
+  "813c1be19241ec53": {
+   "tool": "Show beginning1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.605209",
+   "parameters": {
+    "header": "true",
+    "lineNum": "20"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "4abcd89566894c9b"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "75fc03ea941e41bc"
+    }
+   },
+   "output_collections": {}
+  },
+  "85b43fd47781b932": {
+   "tool": "toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops/1.9+galaxy1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.550020",
+   "parameters": {
+    "grouping": "9",
+    "header_in": "true",
+    "header_out": "true",
+    "ignore_case": "false",
+    "narm": "false",
+    "need_sort": "true",
+    "operations": [
+     {
+      "__index__": 0,
+      "op_column": "9",
+      "op_name": "count"
+     }
+    ],
+    "print_full_line": "false"
+   },
+   "inputs": {
+    "in_file": {
+     "src": "hda",
+     "id": "73a47dc27088b9c0"
+    }
+   },
+   "outputs": {
+    "out_file": {
+     "src": "hda",
+     "id": "027a86232f888b78"
+    }
+   },
+   "output_collections": {}
+  },
+  "cd1da1403d21c7ee": {
+   "tool": "toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1/2.1+galaxy0",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.440433",
+   "parameters": {
+    "avoid_scientific_notation": "false",
+    "error_handling": {
+     "auto_col_types": true,
+     "fail_on_non_existent_columns": true,
+     "non_computable": {
+      "action": "--fail-on-non-computable"
+     }
+    },
+    "ops": {
+     "expressions": [
+      {
+       "__index__": 0,
+       "add_column": {
+        "mode": "",
+        "pos": ""
+       },
+       "cond": "c4<0",
+       "new_column_name": "Higher in lactation"
+      }
+     ],
+     "header_lines_select": "yes"
+    }
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "e6af77c6701e4e37"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "73a47dc27088b9c0"
+    }
+   },
+   "output_collections": {}
+  },
+  "361d2964f059425a": {
+   "tool": "sort1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.490399",
+   "parameters": {
+    "column": "7",
+    "column_set": [],
+    "header_lines": "1",
+    "order": "ASC",
+    "style": "num"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "e6af77c6701e4e37"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "4abcd89566894c9b"
+    }
+   },
+   "output_collections": {}
+  },
+  "3a7fe6a99fe5a531": {
+   "tool": "Filter1",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "ee0df460e78e73e8",
+   "created": "2026-12-26T23:32:06.353373",
+   "parameters": {
+    "cond": "c8<0.01",
+    "header_lines": "1"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "8268da416ad367a6"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "e6af77c6701e4e37"
+    }
+   },
+   "output_collections": {}
+  }
+ },
+ "invocations": {
+  "8bb754830090c01a": {
+   "workflow": "7c6f0eba3f5be172",
+   "history": "ee0df460e78e73e8",
+   "state": "completed",
+   "created": "2026-12-26T23:32:05.594978",
+   "messages": [],
+   "inputs": [
+    {
+     "label": "Normalised counts",
+     "src": "hda",
+     "id": "d05fbf615c1b83f9"
+    },
+    {
+     "label": "Differential expression table",
+     "src": "hda",
+     "id": "8268da416ad367a6"
+    }
+   ],
+   "parameters": {},
+   "outputs": {
+    "Genes by direction": {
+     "src": "hda",
+     "id": "027a86232f888b78"
+    },
+    "Top 20 genes": {
+     "src": "hda",
+     "id": "75fc03ea941e41bc"
+    },
+    "Heatmap of top genes": {
+     "src": "hda",
+     "id": "cb835bc6a5c78264"
+    }
+   },
+   "steps": [
+    {
+     "index": 0,
+     "label": "Normalised counts",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {
+      "output": {
+       "src": "hda",
+       "id": "d05fbf615c1b83f9"
+      }
+     }
+    },
+    {
+     "index": 1,
+     "label": "Differential expression table",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {
+      "output": {
+       "src": "hda",
+       "id": "8268da416ad367a6"
+      }
+     }
+    },
+    {
+     "index": 2,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "3a7fe6a99fe5a531"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hda",
+       "id": "e6af77c6701e4e37"
+      }
+     }
+    },
+    {
+     "index": 3,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "cd1da1403d21c7ee"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hda",
+       "id": "73a47dc27088b9c0"
+      }
+     }
+    },
+    {
+     "index": 4,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "361d2964f059425a"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hda",
+       "id": "4abcd89566894c9b"
+      }
+     }
+    },
+    {
+     "index": 5,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "85b43fd47781b932"
+     ],
+     "outputs": {
+      "out_file": {
+       "src": "hda",
+       "id": "027a86232f888b78"
+      }
+     }
+    },
+    {
+     "index": 6,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "813c1be19241ec53"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hda",
+       "id": "75fc03ea941e41bc"
+      }
+     }
+    },
+    {
+     "index": 7,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "46b3fca3aa525d70"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hda",
+       "id": "2237a43a93f72d4b"
+      }
+     }
+    },
+    {
+     "index": 8,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "013c8bafe82734dc"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hda",
+       "id": "7cd11e61150c6ed2"
+      }
+     }
+    },
+    {
+     "index": 9,
+     "label": null,
+     "state": "scheduled",
+     "jobs": [
+      "e5560555501c6a24"
+     ],
+     "outputs": {
+      "output1": {
+       "src": "hda",
+       "id": "cb835bc6a5c78264"
+      }
+     }
+    }
+   ],
+   "report": {
+    "title": "Expression change report",
+    "markdown": "# Pregnancy to lactation\n\n**Question.** Which genes change most clearly between late pregnancy and lactation?\n\n**Data.** Differential expression results from Fu and others (2015), Nature Cell Biology 17:365-375, doi 10.1038/ncb3117. Fold change is pregnant minus lactating, so a negative value means that expression is higher in lactation.\n\n**Samples in the heatmap.** DG, DH: basal, virgin. DI, DJ: basal, pregnant. DK, DL: basal, lactating. LA, LB: luminal, virgin. LC, LD: luminal, pregnant. LE, LF: luminal, lactating.\n\n```galaxy\nhistory_dataset_as_table(invocation_id=8bb754830090c01a, output=\"Genes by direction\")\n```\n\n```galaxy\nhistory_dataset_as_table(invocation_id=8bb754830090c01a, output=\"Top 20 genes\")\n```\n\n```galaxy\nhistory_dataset_as_image(invocation_id=8bb754830090c01a, output=\"Heatmap of top genes\")\n```\n\n## Interpretation\n\nWrite this after checking the run: how many genes pass, in which direction, and which genes change most clearly.",
+    "shows": [
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "invocation_id": "8bb754830090c01a",
+       "output": "Genes by direction"
+      }
+     },
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "invocation_id": "8bb754830090c01a",
+       "output": "Top 20 genes"
+      }
+     },
+     {
+      "directive": "history_dataset_as_image",
+      "arguments": {
+       "invocation_id": "8bb754830090c01a",
+       "output": "Heatmap of top genes"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "workflows": {
+  "7c6f0eba3f5be172": {
+   "name": "Expression change report",
+   "version": 1,
+   "uuid": "f0a0ec05-0a9e-4e92-bd81-e1ecbfa66470",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_input",
+     "label": "Normalised counts",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "data_input",
+     "label": "Differential expression table",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "tool",
+     "label": null,
+     "tool": "Filter1",
+     "version": "1.1.1",
+     "settings": {
+      "cond": "c8<0.01",
+      "header_lines": "1",
+      "input": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 1,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 3,
+     "type": "tool",
+     "label": null,
+     "tool": "toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1/2.1+galaxy0",
+     "version": "2.1+galaxy0",
+     "settings": {
+      "avoid_scientific_notation": false,
+      "error_handling": {
+       "auto_col_types": true,
+       "fail_on_non_existent_columns": true,
+       "non_computable": {
+        "action": "--fail-on-non-computable"
+       }
+      },
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "ops": {
+       "header_lines_select": "yes",
+       "expressions": [
+        {
+         "__index__": 0,
+         "cond": "c4<0",
+         "add_column": {
+          "mode": "",
+          "pos": ""
+         },
+         "new_column_name": "Higher in lactation"
+        }
+       ]
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 2,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 4,
+     "type": "tool",
+     "label": null,
+     "tool": "sort1",
+     "version": "1.2.0",
+     "settings": {
+      "column": "7",
+      "column_set": [],
+      "header_lines": "1",
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "order": "ASC",
+      "style": "num"
+     },
+     "connections": {
+      "input": {
+       "id": 2,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 5,
+     "type": "tool",
+     "label": null,
+     "tool": "toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops/1.9+galaxy1",
+     "version": "1.9+galaxy1",
+     "settings": {
+      "grouping": "9",
+      "header_in": true,
+      "header_out": true,
+      "ignore_case": false,
+      "in_file": {
+       "__class__": "ConnectedValue"
+      },
+      "narm": false,
+      "need_sort": true,
+      "operations": [
+       {
+        "__index__": 0,
+        "op_name": "count",
+        "op_column": "9"
+       }
+      ],
+      "print_full_line": false
+     },
+     "connections": {
+      "in_file": {
+       "id": 3,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": [
+      {
+       "name": "out_file",
+       "label": "Genes by direction"
+      }
+     ]
+    },
+    {
+     "index": 6,
+     "type": "tool",
+     "label": null,
+     "tool": "Show beginning1",
+     "version": "1.0.2",
+     "settings": {
+      "header": true,
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "lineNum": "20"
+     },
+     "connections": {
+      "input": {
+       "id": 4,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": [
+      {
+       "name": "out_file1",
+       "label": "Top 20 genes"
+      }
+     ]
+    },
+    {
+     "index": 7,
+     "type": "tool",
+     "label": null,
+     "tool": "join1",
+     "version": "2.1.3",
+     "settings": {
+      "field1": "1",
+      "field2": "1",
+      "fill_empty_columns": {
+       "fill_empty_columns_switch": "no_fill"
+      },
+      "header": "-H",
+      "input1": {
+       "__class__": "ConnectedValue"
+      },
+      "input2": {
+       "__class__": "ConnectedValue"
+      },
+      "partial": "",
+      "unmatched": ""
+     },
+     "connections": {
+      "input1": {
+       "id": 6,
+       "output_name": "out_file1"
+      },
+      "input2": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 8,
+     "type": "tool",
+     "label": null,
+     "tool": "Cut1",
+     "version": "1.0.2",
+     "settings": {
+      "columnList": "c2,c12-c23",
+      "delimiter": "T",
+      "input": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 7,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 9,
+     "type": "tool",
+     "label": null,
+     "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+     "version": "3.3.0+galaxy0",
+     "settings": {
+      "cluster_cond": {
+       "cluster": "no"
+      },
+      "colorchoice": {
+       "type": "three",
+       "color1": "#0000ff",
+       "color2": "#ffffff",
+       "color3": "#ff0000"
+      },
+      "image_file_format": "png",
+      "input1": {
+       "__class__": "ConnectedValue"
+      },
+      "key": null,
+      "labels": "both",
+      "title": null,
+      "transform": "none",
+      "zscore_cond": {
+       "zscore": "rows"
+      }
+     },
+     "connections": {
+      "input1": {
+       "id": 8,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": [
+      {
+       "name": "output1",
+       "label": "Heatmap of top genes"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": "# Pregnancy to lactation\n\n**Question.** Which genes change most clearly between late pregnancy and lactation?\n\n**Data.** Differential expression results from Fu and others (2015), Nature Cell Biology 17:365-375, doi 10.1038/ncb3117. Fold change is pregnant minus lactating, so a negative value means that expression is higher in lactation.\n\n**Samples in the heatmap.** DG, DH: basal, virgin. DI, DJ: basal, pregnant. DK, DL: basal, lactating. LA, LB: luminal, virgin. LC, LD: luminal, pregnant. LE, LF: luminal, lactating.\n\n```galaxy\nhistory_dataset_as_table(output=\"Genes by direction\")\n```\n\n```galaxy\nhistory_dataset_as_table(output=\"Top 20 genes\")\n```\n\n```galaxy\nhistory_dataset_as_image(output=\"Heatmap of top genes\")\n```\n\n## Interpretation\n\nWrite this after checking the run: how many genes pass, in which direction, and which genes change most clearly.",
+    "shows": [
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Genes by direction"
+      }
+     },
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Top 20 genes"
+      }
+     },
+     {
+      "directive": "history_dataset_as_image",
+      "arguments": {
+       "output": "Heatmap of top genes"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "saved_workflows": [
+  {
+   "name": "Expression change report",
+   "version": 1,
+   "uuid": "f0a0ec05-0a9e-4e92-bd81-e1ecbfa66470",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_input",
+     "label": "Normalised counts",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "data_input",
+     "label": "Differential expression table",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "tool",
+     "label": null,
+     "tool": "Filter1",
+     "version": "1.1.1",
+     "settings": {
+      "cond": "c8<0.01",
+      "header_lines": "1",
+      "input": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 1,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 3,
+     "type": "tool",
+     "label": null,
+     "tool": "toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1/2.1+galaxy0",
+     "version": "2.1+galaxy0",
+     "settings": {
+      "avoid_scientific_notation": false,
+      "error_handling": {
+       "auto_col_types": true,
+       "fail_on_non_existent_columns": true,
+       "non_computable": {
+        "action": "--fail-on-non-computable"
+       }
+      },
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "ops": {
+       "header_lines_select": "yes",
+       "expressions": [
+        {
+         "__index__": 0,
+         "cond": "c4<0",
+         "add_column": {
+          "mode": "",
+          "pos": ""
+         },
+         "new_column_name": "Higher in lactation"
+        }
+       ]
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 2,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 4,
+     "type": "tool",
+     "label": null,
+     "tool": "sort1",
+     "version": "1.2.0",
+     "settings": {
+      "column": "7",
+      "column_set": [],
+      "header_lines": "1",
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "order": "ASC",
+      "style": "num"
+     },
+     "connections": {
+      "input": {
+       "id": 2,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 5,
+     "type": "tool",
+     "label": null,
+     "tool": "toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops/1.9+galaxy1",
+     "version": "1.9+galaxy1",
+     "settings": {
+      "grouping": "9",
+      "header_in": true,
+      "header_out": true,
+      "ignore_case": false,
+      "in_file": {
+       "__class__": "ConnectedValue"
+      },
+      "narm": false,
+      "need_sort": true,
+      "operations": [
+       {
+        "__index__": 0,
+        "op_name": "count",
+        "op_column": "9"
+       }
+      ],
+      "print_full_line": false
+     },
+     "connections": {
+      "in_file": {
+       "id": 3,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": [
+      {
+       "name": "out_file",
+       "label": "Genes by direction"
+      }
+     ]
+    },
+    {
+     "index": 6,
+     "type": "tool",
+     "label": null,
+     "tool": "Show beginning1",
+     "version": "1.0.2",
+     "settings": {
+      "header": true,
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "lineNum": "20"
+     },
+     "connections": {
+      "input": {
+       "id": 4,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": [
+      {
+       "name": "out_file1",
+       "label": "Top 20 genes"
+      }
+     ]
+    },
+    {
+     "index": 7,
+     "type": "tool",
+     "label": null,
+     "tool": "join1",
+     "version": "2.1.3",
+     "settings": {
+      "field1": "1",
+      "field2": "1",
+      "fill_empty_columns": {
+       "fill_empty_columns_switch": "no_fill"
+      },
+      "header": "-H",
+      "input1": {
+       "__class__": "ConnectedValue"
+      },
+      "input2": {
+       "__class__": "ConnectedValue"
+      },
+      "partial": "",
+      "unmatched": ""
+     },
+     "connections": {
+      "input1": {
+       "id": 6,
+       "output_name": "out_file1"
+      },
+      "input2": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 8,
+     "type": "tool",
+     "label": null,
+     "tool": "Cut1",
+     "version": "1.0.2",
+     "settings": {
+      "columnList": "c2,c12-c23",
+      "delimiter": "T",
+      "input": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 7,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 9,
+     "type": "tool",
+     "label": null,
+     "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+     "version": "3.3.0+galaxy0",
+     "settings": {
+      "cluster_cond": {
+       "cluster": "no"
+      },
+      "colorchoice": {
+       "type": "three",
+       "color1": "#0000ff",
+       "color2": "#ffffff",
+       "color3": "#ff0000"
+      },
+      "image_file_format": "png",
+      "input1": {
+       "__class__": "ConnectedValue"
+      },
+      "key": null,
+      "labels": "both",
+      "title": null,
+      "transform": "none",
+      "zscore_cond": {
+       "zscore": "rows"
+      }
+     },
+     "connections": {
+      "input1": {
+       "id": 8,
+       "output_name": "out_file1"
+      }
+     },
+     "outputs": [
+      {
+       "name": "output1",
+       "label": "Heatmap of top genes"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": "# Pregnancy to lactation\n\n**Question.** Which genes change most clearly between late pregnancy and lactation?\n\n**Data.** Differential expression results from Fu and others (2015), Nature Cell Biology 17:365-375, doi 10.1038/ncb3117. Fold change is pregnant minus lactating, so a negative value means that expression is higher in lactation.\n\n**Samples in the heatmap.** DG, DH: basal, virgin. DI, DJ: basal, pregnant. DK, DL: basal, lactating. LA, LB: luminal, virgin. LC, LD: luminal, pregnant. LE, LF: luminal, lactating.\n\n```galaxy\nhistory_dataset_as_table(output=\"Genes by direction\")\n```\n\n```galaxy\nhistory_dataset_as_table(output=\"Top 20 genes\")\n```\n\n```galaxy\nhistory_dataset_as_image(output=\"Heatmap of top genes\")\n```\n\n## Interpretation\n\nWrite this after checking the run: how many genes pass, in which direction, and which genes change most clearly.",
+    "shows": [
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Genes by direction"
+      }
+     },
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Top 20 genes"
+      }
+     },
+     {
+      "directive": "history_dataset_as_image",
+      "arguments": {
+       "output": "Heatmap of top genes"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "e3cf22fa85ed6c6e",
+   "title": "Pregnancy to lactation",
+   "history": "8901305867322b74",
+   "invocation": null,
+   "revisions": 2,
+   "markdown": "# Pregnancy to lactation\n\n**Question.** Which genes change most clearly between late pregnancy and lactation?\n\n**Data.** Differential expression results from Fu and others (2015), Nature Cell Biology 17:365-375, doi 10.1038/ncb3117. Fold change is pregnant minus lactating, so a negative value means that expression is higher in lactation.\n\n**Samples in the heatmap.** DG, DH: basal, virgin. DI, DJ: basal, pregnant. DK, DL: basal, lactating. LA, LB: luminal, virgin. LC, LD: luminal, pregnant. LE, LF: luminal, lactating.\n\n```galaxy\nhistory_dataset_as_table(history_dataset_id=16e50a9dcfb4da84)\n```\n\n```galaxy\nhistory_dataset_as_table(history_dataset_id=a8487c68d2014835)\n```\n\n```galaxy\nhistory_dataset_as_image(history_dataset_id=4ec812623bf67843)\n```\n\n## What I see in luminal cells\n\nOf the 1,610 genes that pass the cutoff, 941 are higher in lactation. Csn1s2b, a milk protein gene, changes most clearly.\n\n",
+   "shows": [
+    {
+     "directive": "history_dataset_as_table",
+     "arguments": {
+      "history_dataset_id": "16e50a9dcfb4da84"
+     }
+    },
+    {
+     "directive": "history_dataset_as_table",
+     "arguments": {
+      "history_dataset_id": "a8487c68d2014835"
+     }
+    },
+    {
+     "directive": "history_dataset_as_image",
+     "arguments": {
+      "history_dataset_id": "4ec812623bf67843"
+     }
+    }
+   ]
+  }
+ ]
+}

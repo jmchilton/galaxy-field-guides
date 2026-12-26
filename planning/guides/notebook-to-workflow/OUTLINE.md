@@ -1,6 +1,6 @@
 # Outline: from a Galaxy Notebook to a workflow that writes its own report
 
-Evidence labels: "checked" means read in source, returned by an API, or calculated locally from the Zenodo files. **Unverified** means nobody has confirmed it. No Galaxy job, notebook or extraction was run for this outline.
+Evidence labels: "checked" means read in source, returned by an API, or calculated locally from the Zenodo files. **Unverified** means nobody has confirmed it. "Seen" means done in the interface on 2026-12-26: see `runs/notebook-to-workflow/2026-12-26-explore-1/findings.md`. That run corrected this outline.
 
 ## 1. Pitch
 
@@ -21,7 +21,7 @@ Which genes show the clearest change in the milk-producing (luminal) cells of th
 title: "From a Galaxy Notebook to a reusable workflow and report"
 level: Introductory
 time_estimation: 1H30M        # estimate, to be replaced by a timed run
-zenodo_link: https://zenodo.org/records/2491305   # the counts are in a second record, 2529926
+zenodo_link: https://zenodo.org/records/2529926   # the basal table is in a second record, 2491305
 questions:
   - Which genes show the clearest change in luminal cells between pregnancy and lactation?
   - How can a written-up analysis be run again on another cell type?
@@ -64,7 +64,7 @@ This key comes from `factordata` in record 2491305. The sample records in GEO GS
 
 | File | Record | Bytes | Use |
 |---|---|---|---|
-| `limma-voom_luminalpregnant-luminallactate` | 2491305 | 2,051,000 | First dataset |
+| `limma-voom_luminalpregnant-luminallactate` | 2529926 (the same file is in 2491305) | 2,051,000 | First dataset |
 | `limma-voom_basalpregnant-basallactate` | 2491305 | 2,003,870 | Second dataset |
 | `limma-voom_normalised_counts` | 2529926 | 4,021,086 | Expression values for the heatmap, used in both runs |
 
@@ -81,29 +81,30 @@ The first two are finished differential expression tables, one gene per row: Ent
 
 - **Reader does:** creates a history "Mammary gland: pregnancy to lactation" and imports the **luminal table and the counts only**. The basal table waits until 4.7.
 - **Concept:** a history keeps the data and every step that used it.
-- **Steps:** **Upload** > **Paste Links/URLs** > paste two links into "Paste URLs" > **Add URLs** > **Start**. Rename to "Differential expression table" and "Normalised counts". These neutral names will become the names of the workflow's inputs.
+- **Steps:** **Upload** > **Paste Links/URLs** > paste two links into "Paste URLs" > **Add URLs**. Type the names in the **Name** column: "Differential expression table" and "Normalised counts". Then **Start**. Paste the counts first, so that the table is the newest dataset and Filter starts on it. These neutral names will become the names of the workflow's inputs.
 - **Expected:** two green tabular datasets, 15,805 lines each including the header.
 - **Agent check:** datatype, line count, first header row and names through the API.
 - **Question:** Csn1s2b is a milk protein gene. Its fold change is -8.6. Is it higher in pregnancy or lactation? *Solution: lactation, because the comparison is pregnant minus lactating. That is about 390 times higher.*
 
 ### 4.2 Find the genes that change (20 min)
 
-Kept brief. Link to the GTN heatmap2 tutorial for the reasoning behind each step.
+Kept brief. Every number below was seen in Galaxy. Link to the GTN heatmap2 tutorial for the reasoning behind each step.
 
 | # | Tool | Settings that matter | Expected (calculated locally) |
 |---|---|---|---|
 | 1 | Filter | "With following condition" `c8<0.01`, "Number of header lines to skip" `1`. Rename "Significant genes" | 1,610 genes |
-| 2 | Compute on rows | "Input has a header line with column names?" Yes, "Add expression" `c4<0`, "The new column name" `Higher in lactation` | Column 9 holds True or False |
-| 3 | Datamash | "Group by fields" `9`, sort input on, header options on, Type `count`, "On column" 9. Rename "Genes by direction" | True 941, False 669 |
+| 2 | Compute on rows | "Input has a header line with column names?" Yes, then click **Insert Expressions**, "Add expression" `c4<0` in place of `c3-c2`, "The new column name" `Higher in lactation` | Column 9 holds True or False |
+| 3 | Datamash | "Group by fields" `9`, sort input on, header options on, Type `count`, "On column" 9. Rename "Genes by direction" | False 669, True 941 |
 | 4 | Sort, on output of step 1 | "on column" 7, "with flavor" **General numeric sort**, "everything in" Ascending order, "Number of header lines to skip" `1` | Csn1s2b first |
 | 5 | Select first | 20 lines, "Dataset has a header" Yes. Rename "Top 20 genes" | 17 of the 20 are higher in lactation |
 | 6 | Join two Datasets | "Join" Top 20 genes "using column" 1 "with" Normalised counts "and column" 1, "Keep the header lines" Yes | 20 genes, 23 columns |
 | 7 | Cut | "Cut columns" `c2,c12-c23`, "Delimited by" Tab | Symbol plus 12 samples |
-| 8 | heatmap2 | "Plot the data as it is", "Compute on rows", "Enable data clustering" No, "Label my columns and rows", "Gradient with 3 colors", **"Output format" PNG**. Rename "Heatmap of top genes" | One PNG |
+| 8 | heatmap2 | "Plot the data as it is", "Compute z-scores prior to clustering" > "Compute on rows", "Enable data clustering" No, "Labeling columns and rows" > "Label my columns and rows", "Gradient with 3 colors", **"Output format" PNG**. Rename "Heatmap of top genes" | One PNG |
 
 - **Concept:** each result has a recorded chain of steps behind it.
 - **Likely mistake 1:** leaving heatmap2 on its default, PDF. A notebook image cell cannot show a PDF. Recover by running the tool again with PNG and renaming the new output.
-- **Likely mistake 2:** leaving Sort on "Numerical sort", which does not read values such as 3.8e-15 as intended (from source, not tested). Here the tables arrive sorted by P value, so the mistake may be hard to see. Say why the step is kept: the next table may not be sorted.
+- **Likely mistake 2:** leaving Sort on its defaults, "Numerical sort" and "Descending order". Numerical sort doesn't read values such as 3.8e-15 and gives 20 entirely different genes, with no message (seen). Tell readers to look for Csn1s2b in the first row.
+- **Likely mistake 3:** leaving clustering on. Samples and genes change places, with no message (seen).
 - **Agent check:** compare counts, the ordered top 20 and the matrix header with stored values. Check that the image is a PNG and not blank.
 - **Question:** the heatmap colours are scaled within each gene. Can you tell from it which gene is expressed most? *Solution: no. It compares samples for one gene at a time.*
 
@@ -113,28 +114,30 @@ Kept brief. Link to the GTN heatmap2 tutorial for the reasoning behind each step
 - **Steps:**
   1. Click the book icon in the history panel, tooltip **Galaxy Notebooks**. Use the pencil to rename "Untitled Notebook" to "Pregnancy to lactation".
   2. Switch from **Text** to **Editor** at the top. It opens in Text.
-  3. Use **Insert a new cell** to add a Markdown cell with the question, study citation, direction of the comparison and sample key.
+  3. Use **Insert a new cell** > **Heading 1** and replace its text (there is no plain Markdown cell) with the question, study citation, direction of the comparison and sample key.
   4. Add Galaxy cell **Embedded Dataset as Table** and pick "Genes by direction". Add another for "Top 20 genes".
   5. Add Galaxy cell **Image** and pick "Heatmap of top genes".
-  6. Add a Markdown cell headed "What I see in luminal cells" with the reader's own two sentences, including the number 941. This is deliberate and pays off in 4.6.
+  6. Add a **Heading 2** cell headed "What I see in luminal cells" with the reader's own two sentences, including the number 941. This is deliberate and pays off in 4.6.
   7. **Save**, then **Preview**.
-- **Expected:** two tables, one figure, three pieces of text.
+- **Expected:** two tables, one figure and the text. Galaxy numbers the columns of a table from 0, above the file's own header row. Tools count from 1 (seen).
+- **Keyboard:** Tab can't leave a text cell in **Editor**. Offer **Text** view for writing.
 - **Likely mistake:** pasting a screenshot of the heatmap. Galaxy cannot trace a screenshot back to a tool, so its steps would be missing from the workflow. Use the Image cell.
 - **Agent check:** saved page content has exactly two table directives and one image directive, each pointing at the right dataset. Preview shows no warning boxes.
 - **Question:** which two things in this notebook would be wrong if the data changed? *Solution: the typed number and the typed interpretation. The tables and figure come from datasets.*
 
-### 4.4 See where the heatmap came from (5 min)
+### 4.4 See where the heatmap came from (part of 4.5)
 
-- **Steps:** **History Options** > **Show History Graph**. Click "Heatmap of top genes" and follow it back to the two imported files.
-- **Expected:** the heatmap traces back to both inputs. "Genes by direction" sits on a separate branch from the same filtered table.
-- **Concept:** this is the chain that extraction will follow.
-- **Agent check:** graph contains the eight tool steps and two inputs. Screenshot.
-- **Question:** if the notebook showed only the heatmap, which steps would be left out? *Solution: Compute and Datamash, since the heatmap does not depend on them.*
+The History Graph was planned here. It is empty for tools run by hand on our server, and probably on the public ones, which have the newer job submission turned off (`enable_tool_requests: false`). The extraction form shows the same chain, so the step moves there.
+
+- **Steps:** after placing only the heatmap and saving, click **Extract Workflow** and look at the ticks. Go back, add the two tables, save, and open the form again.
+- **Expected (seen):** with only the heatmap, Compute and Datamash are unticked. Everything else is ticked. This means that the Image cell comes first in 4.3.
+- **Concept:** Galaxy follows the recorded steps back from what the notebook shows.
+- **Question:** why are those two left out? *Solution: the heatmap does not depend on them.*
 
 ### 4.5 Extract the workflow (10 min)
 
 - **Steps:** return to the notebook and click **Extract Workflow**. Name it "Expression change report". Check the cards, then click **Create Workflow**.
-- **What the form should show:** two **Input Dataset** cards and eight **Workflow Step** cards, already ticked. Stars are already on for the two tables and the heatmap ("Do not expose this output" is the tooltip on a lit star).
+- **What the form shows (seen):** two **Input Dataset** cards and eight **Workflow Step** cards, already ticked. Stars are already on for the two tables and the heatmap ("Do not expose this output" is the tooltip on a lit star).
 - **Expected:** message "Workflow created successfully", then the workflow editor. **Concept:** the reader did not choose steps. The notebook's results chose them. This is the difference from the GTN history-to-workflow tutorial.
 - **Likely mistakes:** double quotes in an input name, or removing a star (section 8). If the form says the notebook doesn't reference any outputs, go back, embed the results and save.
 - **Agent check:** workflow has 2 inputs, 8 tool steps, no unconnected required inputs, and 3 labelled outputs named after the renamed datasets.
@@ -148,7 +151,7 @@ The centre of the guide.
   1. In the editor, open **Report** and confirm both tables and the image are still there.
   2. Sort the text into two groups. The citation, direction and sample key hold for both runs. "What I see in luminal cells" does not.
   3. Replace that section with a prompt such as "Interpretation: write after checking this run". Change any title text that says luminal.
-  4. Open **Best Practices** and add the missing input descriptions. **Save**.
+  4. Open **Best Practices** and add the two missing input descriptions (**Step Annotation**). The run form shows them, so they also help in 4.7. **Save**.
 - **Expected:** a report template with no typed result in it.
 - **Likely mistake:** leaving 941 in the text. The basal report would then state a luminal number above a table that says 115. Recover by editing Report, saving and running again. The original notebook keeps the luminal interpretation, so nothing is lost.
 - **Agent check:** template has three output directives with labels, no dataset IDs, and neither "941" nor "luminal cells" in the findings section.
@@ -157,14 +160,15 @@ The centre of the guide.
 
 - **Steps:** import the basal table and rename it "Basal differential expression table". Click **Run** on the workflow. Choose the basal table and the same counts. Under **Workflow Run Settings** turn on **Send results to a new history**. Click **Run Workflow**. When it finishes, open **Report** on the run page.
 - **Expected (calculated locally):** 274 significant genes, 115 higher in lactation and 159 higher in pregnancy. Igfbp6 is first. Only Csn1s2b is also in the luminal top 20.
-- **Likely mistake:** choosing the luminal table again. The report then repeats 941 and 669. Check the **Inputs** tab.
+- **Likely mistake 1, the most serious (seen):** the run form starts with the newest dataset, the basal table, in **both** inputs, with green ticks. Running it like that finishes without a message. Both tables are right, and the heatmap shows statistics in place of expression. Say to choose Normalised counts, and to check that the heatmap has the 12 sample names.
+- **Likely mistake 2:** choosing the luminal table again. The report then repeats 941 and 669. Check the **Inputs** tab.
 - **Agent check:** counts, ordered top 20 and matrix from the run match stored values. The report's dataset IDs belong to this run. The heatmap differs from the first one.
 - **Question:** which parts of the report changed, and which did not? *Solution: both tables and the figure changed. The background text did not, and it is still true.*
 - **Say this on the page:** the heatmap now shows the basal top 20, but its columns are still all 12 samples from both cell types, because the counts file is the same.
 
 ### 4.8 Compare and write the conclusion (5 min)
 
-- **Reader does:** opens the luminal notebook beside the basal report, then adds a short comparison to the notebook and saves it.
+- **Reader does:** on the run's **Report** tab clicks **Edit** > **Create Report**, answers the prompt in the Interpretation section with the basal numbers and one comparison, and saves. The report is then complete, and the first notebook stays as it was (seen).
 - **Question:** Wap, Lalba and Egf pass the cutoff in luminal cells but not basal cells. Does this show they do not change in basal cells? *Solution: no. It shows that this experiment did not find a change past the cutoff.*
 
 ## 5. Interpretation
@@ -199,7 +203,7 @@ The centre of the guide.
 
 **Evidence to save:** both histories, the extracted workflow, the edited workflow, the report template, both reports, tool versions, server version and run times.
 
-**Screenshots (7):** notebook button, notebook preview, History Graph on the heatmap, extraction form, Report panel before and after the edit, basal report, both heatmaps side by side.
+**Screenshots (7):** notebook button, notebook preview, extraction form with only the heatmap, extraction form, Report panel before and after the edit, basal report, both heatmaps side by side.
 
 ## 8. Problems and risks
 
@@ -211,20 +215,19 @@ The centre of the guide.
 | A tool output copied from another history leaves a step unconnected | Import from Zenodo, one history for the analysis |
 | Results placed inside a sentence, and visualization cells, keep pointing at the old data | One table or image per cell |
 | Removing a star from a result the report uses is silently undone | Leave the stars alone |
-| An empty notebook gives a blank report | Embed and save first |
+| An empty notebook gives a blank report. The form does say that nothing is referenced (seen) | Embed and save first |
 | Copies of an input in the same history can disable Create Workflow | Do not copy datasets |
 | The warning about dropped results disappears after 3 seconds | Check the Report panel in 4.6 |
 
-**Another extraction limit, from source and not tested.** If one upload job creates several datasets, 26.2 shows them as one input card with a shared name, and Create Workflow is disabled. The upload panel appears to send one request per link, so readers should be safe. A script that sends both files in one request would hit it.
+**Another extraction limit (seen).** If one upload request creates both datasets, 26.2 shows them as one input card and disables Create Workflow. Pasted links are sent one request each, so readers are safe. A script that sends both files in one request hits it.
 
 **Server availability.** usegalaxy.org reported 26.2 rc1. usegalaxy.eu and usegalaxy.org.au reported 26.1, which has notebooks but no Extract Workflow button in them. All eight tools are installed on all three.
 
-**Unverified**
-- Every tool result inside Galaxy. The filter and compute steps used Galaxy's own scripts locally. Sort, join, cut and count were imitated. heatmap2 was not run.
-- Final Datamash labels, and whether it writes True and False rows in a fixed order.
-- How table cells show headings. From source, a plain tabular file may show column numbers above its own header row. `show_column_headers=false` may tidy this, and needs a check that it survives extraction.
-- Editing steps inside the Report panel, and the exact card layout for these eight steps.
-- Time estimates.
+**Still unverified**
+- The whole guide on usegalaxy.org. Only its version, tools and settings were looked at.
+- The whole guide with a keyboard only. Each kind of page was tried, not the full route.
+- The time a reader needs. A script's times say nothing about that.
+- Everything marked as affecting readers under PR 24225, apart from the empty notebook.
 
 **A correction for whoever builds this.** Compute rejects `'text' if c4 < 0 else 'text'` with "Invalid expression" (tested with the tool's script). Use `c4<0`.
 
