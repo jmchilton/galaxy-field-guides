@@ -18,7 +18,13 @@ summary: >-
   Stopped at s3.2 because Galaxy stopped answering. The computer was overloaded, with 94% of its swap in use, and
   Galaxy's web worker was restarted at 21:59. Before that, Zenodo answered 504 in s2.7, and the page's recovery worked.
 checks: []
-departures: []
+departures:
+  - step: s3.2
+    printed: 'The history has two new items with 14 datasets each'
+    happened: "Galaxy stopped answering while it made the FastQC jobs, and no item appeared within three minutes. Its log says WORKER TIMEOUT at 21:59:27."
+    class: environment
+    resolved: false
+    resolution: null
 tools:
   - id: __FLATTEN__
     version: 1.0.0
