@@ -1,0 +1,154 @@
+{
+ "genomes": {
+  "RYC": {
+   "accession": "AP014858",
+   "bases": 158066,
+   "gc": 39.0
+  },
+  "CKB-S1": {
+   "accession": "AP014887",
+   "bases": 48157,
+   "gc": 61.4
+  },
+  "CKB-S2": {
+   "accession": "AP014888",
+   "bases": 34713,
+   "gc": 46.0
+  }
+ },
+ "files": {
+  "RYC_B-VC_forward": {
+   "reads": 7061,
+   "mean_gc": 40.0,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 3.0,
+   "percent_of_reads_matching": {
+    "RYC": 94.0,
+    "CKB-S1": 0.6,
+    "CKB-S2": 0.0,
+    "several": 0.0,
+    "none": 5.4
+   }
+  },
+  "RYC_B-VC_reverse": {
+   "reads": 7061,
+   "mean_gc": 40.5,
+   "most_common_gc": 40,
+   "percent_of_reads_with_gc_56_or_more": 3.6
+  },
+  "RYC_D101-VC_forward": {
+   "reads": 10819,
+   "mean_gc": 39.1,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.1,
+   "percent_of_reads_matching": {
+    "RYC": 98.7,
+    "CKB-S1": 0.0,
+    "CKB-S2": 0.0,
+    "several": 0.0,
+    "none": 1.3
+   }
+  },
+  "RYC_D101-VC_reverse": {
+   "reads": 10819,
+   "mean_gc": 39.7,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.4
+  },
+  "RYC_D3rd-VC_forward": {
+   "reads": 10317,
+   "mean_gc": 39.0,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.0,
+   "percent_of_reads_matching": {
+    "RYC": 98.9,
+    "CKB-S1": 0.0,
+    "CKB-S2": 0.0,
+    "several": 0.0,
+    "none": 1.1
+   }
+  },
+  "RYC_D3rd-VC_reverse": {
+   "reads": 10317,
+   "mean_gc": 39.6,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.3
+  },
+  "RYC_S-VC_forward": {
+   "reads": 11963,
+   "mean_gc": 39.7,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.5,
+   "percent_of_reads_matching": {
+    "RYC": 91.4,
+    "CKB-S1": 0.0,
+    "CKB-S2": 0.0,
+    "several": 0.0,
+    "none": 8.6
+   }
+  },
+  "RYC_S-VC_reverse": {
+   "reads": 11963,
+   "mean_gc": 40.3,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 1.3
+  },
+  "RYC_VC-L_forward": {
+   "reads": 23680,
+   "mean_gc": 39.1,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.2,
+   "percent_of_reads_matching": {
+    "RYC": 97.6,
+    "CKB-S1": 0.0,
+    "CKB-S2": 0.0,
+    "several": 0.0,
+    "none": 2.4
+   }
+  },
+  "RYC_VC-L_reverse": {
+   "reads": 23680,
+   "mean_gc": 39.5,
+   "most_common_gc": 39,
+   "percent_of_reads_with_gc_56_or_more": 0.7
+  },
+  "CKB-S1_7-LMG_forward": {
+   "reads": 13252,
+   "mean_gc": 61.5,
+   "most_common_gc": 63,
+   "percent_of_reads_with_gc_56_or_more": 92.4,
+   "percent_of_reads_matching": {
+    "RYC": 0.0,
+    "CKB-S1": 98.2,
+    "CKB-S2": 0.0,
+    "several": 0.0,
+    "none": 1.8
+   }
+  },
+  "CKB-S1_7-LMG_reverse": {
+   "reads": 13252,
+   "mean_gc": 65.2,
+   "most_common_gc": 66,
+   "percent_of_reads_with_gc_56_or_more": 95.4
+  },
+  "CKB-S2_6-LMG_forward": {
+   "reads": 8758,
+   "mean_gc": 48.7,
+   "most_common_gc": 46,
+   "percent_of_reads_with_gc_56_or_more": 16.4,
+   "percent_of_reads_matching": {
+    "RYC": 0.0,
+    "CKB-S1": 16.8,
+    "CKB-S2": 81.8,
+    "several": 0.0,
+    "none": 1.3
+   }
+  },
+  "CKB-S2_6-LMG_reverse": {
+   "reads": 8758,
+   "mean_gc": 50.3,
+   "most_common_gc": 48,
+   "percent_of_reads_with_gc_56_or_more": 19.3
+  }
+ }
+}

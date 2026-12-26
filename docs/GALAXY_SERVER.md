@@ -1,0 +1,81 @@
+# The local Galaxy server
+
+Guides are tested on a real Galaxy that runs on this machine. One script does everything:
+
+```sh
+uv run scripts/galaxy/server.py start                          # set up if needed, then start
+uv run scripts/galaxy/server.py status                         # health, version, tools; exits 1 if something is wrong
+uv run scripts/galaxy/server.py install-tools workbook-import  # the tools in that guide's depends.yml
+uv run scripts/galaxy/server.py new-account literal            # a fresh account; prints a file name
+uv run scripts/galaxy/server.py stop
+```
+
+The server answers at `http://127.0.0.1:8262` and only on this machine. Starting takes about half a minute. The first setup takes about five minutes, most of it for building the web client.
+
+## What runs
+
+- Galaxy `release_26.2` at `fe84c387a65`, which calls itself 26.2.rc1. It is unmodified, because that is what readers get.
+- Tools run in Docker, in the same BioContainers images the public servers use. Up to three jobs run at once, with 4 GB of memory each.
+- Its own PostgreSQL, reached through a socket in a private folder. It opens no port.
+
+Everything Galaxy writes is outside this repository, in `~/projects/galaxy-field-guides-runtime/`:
+
+| Path | What it holds |
+|---|---|
+| `galaxy/`, `galaxy-fixes/` | Git worktrees of the Galaxy clone in `~/projects/repositories/galaxy` |
+| `data/` | Datasets and job files |
+| `pgdata/`, `postgres/` | The database and its program |
+| `config/`, `secrets.json` | Configuration and the admin key. Never copy these into Git |
+| `accounts/` | One private file per account, with its password and API key |
+| `logs/` | One Galaxy log per start |
+
+Set `GFG_RUNTIME`, `GFG_GALAXY_CLONE`, `GFG_MAMBA` or `GFG_PORT` to use other places.
+
+## Accounts
+
+Use a fresh account for every run, so that nothing from an earlier run is on the screen. `new-account` prints the name of a file:
+
+```json
+{"username": "literal-1226180000", "email": "…@example.org", "password": "…", "user_id": "…", "api_key": "…", "url": "http://127.0.0.1:8262"}
+```
+
+A literal reader gets the username and the password, never the file or the API key.
+
+## Tools
+
+`install-tools` reads `tools` in the guide's `depends.yml`. Each Tool Shed tool needs its `version` and `revision`. The script installs that revision, then asks Galaxy for the exact version, because Galaxy can answer with a near one. It also lets the tool's HTML reports run their scripts, which public servers allow for tools like MultiQC. Without that the report looks empty.
+
+To find a revision, ask a public server that has the version:
+
+```sh
+curl -s "https://usegalaxy.eu/api/tools/toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy8" | jq .tool_shed_repository.changeset_revision
+```
+
+**If the Tool Shed can't be reached**, load the tools from the tools-iuc repository on GitHub, at the commit that released the version:
+
+```sh
+uv run scripts/galaxy/server.py install-tools workbook-import --from-github ea60000308
+```
+
+They get the same IDs and the same files as from the Tool Shed. The script stops if the version doesn't match. It works for tools that live in `tools/<repository name>/` in tools-iuc.
+
+The first job of a tool downloads its Docker image, which can take minutes. Run each tool once before you time anything.
+
+## With the unreleased workbook fixes
+
+```sh
+uv run scripts/galaxy/server.py stop
+uv run scripts/galaxy/server.py start --fixes
+```
+
+This runs the same release with the branches `workbook_blank_rows_26_2`, `workbook_wide_sheets_26_2` and `workbook_numeric_cells_26_2` merged. They change only the backend, so both servers share one client, one database and the same accounts. Only one runs at a time.
+
+Use it to see which advice in a guide can go once a fix is released. List the branches under `galaxy.patches` in `run.yml`. Such a run never counts towards a guide's status.
+
+## If something is wrong
+
+- **It doesn't start:** the script prints the end of the log and its name.
+- **A job fails:** Galaxy keeps the job's folder in `data/jobs_directory/`. Look there and in the newest log.
+- **A dataset stays grey:** three other jobs are running, or Docker is downloading an image. `docker ps` shows which.
+- **An import fails with a 504 error:** Zenodo was slow. Import again.
+- **The disk fills up:** `status` warns below 5 GB. Delete histories you made, not other people's files. Docker images are shared with other projects on this machine.
