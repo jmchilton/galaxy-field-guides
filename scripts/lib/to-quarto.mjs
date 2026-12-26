@@ -1,0 +1,102 @@
+/**
+ * Turns a guide into a chapter for an OTTR Quarto book. The page is Markdown already, so most of it stays word for word:
+ * boxes become OTTR's boxes, addresses change, and the places where Pandoc reads Markdown differently are adjusted.
+ */
+import path from 'node:path';
+import { visit } from 'unist-util-visit';
+import { boxLabel, BOXES, parseMarkdown, stepId } from '../../src/markdown/guide-syntax.mjs';
+
+/** The box styles in the OTTR template's assets/style.css. */
+const OTTR_BOX = {
+  expected: 'notice',
+  question: 'reflection',
+  mistake: 'warning',
+  tip: 'notice',
+  background: 'notice',
+  warning: 'warning',
+  'your-turn': 'reflection',
+};
+
+/** Applies `{ start, end, text }` edits to a string. */
+function applyEdits(source, edits) {
+  let result = source;
+  for (const { start, end, text } of edits.sort((a, b) => b.start - a.start || b.end - a.end)) {
+    result = result.slice(0, start) + text + result.slice(end);
+  }
+  return result;
+}
+
+const at = (node) => ({ start: node.position.start.offset, end: node.position.end.offset });
+const attribute = (text) => text.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+
+/** Links, pictures, step IDs and characters that Pandoc would read as math or citations. */
+function convertInline(source, { slug, siteUrl }) {
+  const edits = [];
+  visit(parseMarkdown(source), (node, _, parent) => {
+    if (node.type === 'listItem') {
+      const id = stepId(node);
+      if (id) {
+        const [open, close] = node.children[0].children;
+        edits.push({ start: at(open).start, end: at(close).end, text: `[]{#${id}}` });
+      }
+    }
+    if (node.type === 'image') {
+      const file = `resources/images/${slug}/${path.basename(node.url)}`;
+      edits.push({ ...at(node), text: `![${node.title ?? ''}](${file}){fig-alt="${attribute(node.alt)}"}` });
+    }
+    if (node.type === 'link') {
+      const url = node.url.startsWith('files/')
+        ? `resources/files/${slug}/${node.url.slice('files/'.length)}`
+        : node.url.startsWith('/')
+          ? siteUrl + node.url
+          : node.url;
+      const last = at(node.children.at(-1)).end;
+      if (url !== node.url) edits.push({ start: last, end: at(node).end, text: `](${url})` });
+    }
+    if (node.type === 'text' && parent.type !== 'link') {
+      const { start, end } = at(node);
+      for (const { index } of source.slice(start, end).matchAll(/(?<!\\)[$@^~]/g)) {
+        edits.push({ start: start + index, end: start + index, text: '\\' });
+      }
+    }
+  });
+  return applyEdits(source, edits);
+}
+
+/** Pandoc needs a blank line between blocks where CommonMark doesn't. */
+function separateBlocks(source) {
+  const edits = [];
+  visit(parseMarkdown(source), (node) => {
+    if (!node.children || node.type === 'table') return;
+    node.children.forEach((child, i) => {
+      const previous = node.children[i - 1];
+      if (!previous || !['list', 'blockquote', 'heading', 'code', 'table', 'paragraph'].includes(child.type)) return;
+      if (child.position.start.line !== previous.position.end.line + 1) return;
+      const lineStart = source.lastIndexOf('\n', at(child).start) + 1;
+      const prefix = source.slice(lineStart, at(child).start);
+      edits.push({ start: lineStart, end: lineStart, text: `${prefix.trimEnd()}\n` });
+    });
+  });
+  return applyEdits(source, edits);
+}
+
+function convertBoxes(source) {
+  const edits = [];
+  visit(parseMarkdown(source), 'blockquote', (quote) => {
+    const box = BOXES[boxLabel(quote)];
+    if (!box) return;
+    const { start, end } = at(quote);
+    const indent = ' '.repeat(quote.position.start.column - 1);
+    const inside = source
+      .slice(start, end)
+      .split('\n')
+      .map((line, i) => (i === 0 ? line : line.slice(indent.length)).replace(/^> ?/, ''))
+      .map((line, i) => (line && i > 0 ? indent + line : line));
+    const text = [`::: {.${OTTR_BOX[box.kind]}}`, indent + inside[0], ...inside.slice(1), `${indent}:::`];
+    edits.push({ start, end, text: text.join('\n') });
+  });
+  return applyEdits(source, edits);
+}
+
+/** The page body as Quarto Markdown. FAQs must already be filled in. */
+export const bodyToQuarto = (source, options) => convertBoxes(separateBlocks(convertInline(source, options)));

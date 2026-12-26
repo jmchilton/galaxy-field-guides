@@ -60,7 +60,7 @@ function renderSteps(list, { reportUrl }) {
 
 function renderFigure(paragraph, dir) {
   const [image] = paragraph.children;
-  if (dir && !/^https?:/.test(image.url) && !fs.existsSync(path.resolve(dir, image.url))) {
+  if (dir && !/^(https?:|\/)/.test(image.url) && !fs.existsSync(path.resolve(dir, image.url))) {
     setElement(paragraph, 'p', { className: ['fg-missing-image'] });
     paragraph.children = [{ type: 'text', value: `Picture to come: ${image.alt}` }];
     return;
