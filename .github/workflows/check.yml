@@ -48,6 +48,21 @@ jobs:
       - run: FIELD_GUIDES_ROOT=tests/fixtures pnpm ottr sample-guide
       - run: for guide in content/guides/*/; do pnpm ottr "$(basename "$guide")" || exit 1; done
 
+  # Also weekly, because the hub changes too
+  hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/clone-hub.sh "$RUNNER_TEMP/galaxy-hub"
+      - run: pnpm check:hub "$RUNNER_TEMP/galaxy-hub"
+      - run: pnpm check:hub "$RUNNER_TEMP/galaxy-hub" $(ls content/guides)
+
   # Things outside this repository change without a commit here
   weekly:
     if: github.event_name != 'push' && github.event_name != 'pull_request'

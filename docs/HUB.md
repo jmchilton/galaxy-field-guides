@@ -11,16 +11,13 @@ pnpm check:hub ../galaxy-hub workbook-import   # a real one
 
 This copies the guide into the checkout, runs the hub's own production build, and compares the pages with the guide: every word, step ID, picture, link, table and folding section. It tries each guide as `.md` and as `.mdx` (`components: true`). Afterwards it removes the guide. It doesn't change the hub's code.
 
-A full hub checkout is large. This one is about 60 MB, plus 800 MB of npm packages, and builds in about 30 seconds:
+A full hub checkout is large. This script fetches only what the build needs, about 60 MB, and 800 MB of npm packages. The build takes about 20 seconds:
 
 ```sh
-git clone --depth 1 --filter=blob:none --no-checkout https://github.com/galaxyproject/galaxy-hub
-cd galaxy-hub
-git sparse-checkout set --no-cone '/astro/' '!/astro/public/' '/*.md' '/.nvmrc' '/content/*.yaml' \
-  '/content/projects/' '/content/people/people.yaml' '/content/usegalaxy/designations.csv'
-git checkout
-cd astro && npm ci
+scripts/clone-hub.sh ../galaxy-hub
 ```
+
+CI does this for the sample guide and every real guide, on every change and once a week.
 
 Last run: 26 December 2026, hub commit `9c7e9fd`, sample guide, no losses apart from the gap below.
 
