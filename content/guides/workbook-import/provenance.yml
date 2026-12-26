@@ -51,7 +51,7 @@ claims:
       - kind: output
         evidence: "runs/workbook-import/2026-12-26-explore-1/state.json. FastQC: all ten files have their main peak at 39 or 40% GC"
       - kind: independent
-        evidence: evals/workbook-import/independent.json. 91 to 99% of the forward reads of each library match only the RYC genome
+        evidence: evals/workbook-import/independent.json. 91 to 99% of the forward reads of each library hold DNA found only in the RYC genome among the three
   - text: Library 6-LMG doesn't look like one genome
     section: What you can and can't conclude
     support:
@@ -64,50 +64,48 @@ claims:
     support:
       - kind: source
         evidence: The description in https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152
-  - text: 82% of the forward reads of 6-LMG match only CKB-S2 and 17% match only CKB-S1. In 7-LMG, 98% match CKB-S1
+  - text: 82% of the forward reads of 6-LMG hold DNA found only in CKB-S2 among the three phages, and 17% hold DNA found only in CKB-S1
     section: 4. Look at the spread
     support:
       - kind: independent
-        evidence: evals/workbook-import/independent.json, made by a script that uses no Galaxy tools
-  - text: A library with one hump isn't proven pure. In S-VC, 9% of the forward reads match none of the three phages, and about four in ten of those match the host
+        evidence: "evals/workbook-import/independent.json, made by a script that uses no Galaxy tools. A read counts for a phage if at least one exact stretch of 25 bases is in that genome and not in the other two. The rest of the read isn't compared, and other organisms aren't ruled out. In 7-LMG, 98% of the forward reads count for CKB-S1"
+  - text: A library with one hump isn't proven pure. In S-VC, we found no DNA of the three phages in 9% of the forward reads, and about four in ten of those hold DNA found in the host
     section: What you can and can't conclude
     support:
       - kind: independent
-        evidence: "evals/workbook-import/independent.json, unmatched_reads: 1,028 of 11,963 reads, 433 of them matching one of six V. coralliilyticus genomes. The science review found 1,081 and 462 with a stricter match"
-  - text: The tail of B-VC near 60% GC is mostly reads of poor quality
-    section: What you can and can't conclude
+        evidence: "evals/workbook-import/independent.json, unmatched_reads: 1,028 of 11,963 reads share no exact stretch of 25 bases with a phage, and 433 of them share one with one of six V. coralliilyticus genomes. The science review found 1,081 and 462 with a stricter match"
+  - text: A thin tail can be bad reads, a little foreign DNA or both
+    section: 4. Look at the spread
     support:
       - kind: independent
-        evidence: "evals/workbook-import/independent.json, high_gc_reads: 170 of the 206 forward reads with 56% GC or more match no phage. Their mean quality is 17, and 34 for the reads that match RYC"
+        evidence: "evals/workbook-import/independent.json, high_gc_reads: 206 forward reads of B-VC have 56% GC or more. Their mean quality is 17, against 34 for the reads that match RYC, and 170 of them match no phage. A mean doesn't say how many of them are bad"
   - text: The published genomes have a GC content of 39.0% (RYC), 61.4% (CKB-S1) and 46.0% (CKB-S2)
     section: 3. Check every library at once
     support:
       - kind: independent
         evidence: "evals/workbook-import/independent.json, genomes"
-  - text: Mistakes near the ends of the reverse reads raise their GC content, by almost four points in 7-LMG
+  - text: In 7-LMG, mistakes near the ends of the reverse reads seem to raise their GC content by almost four points
     section: 3. Check every library at once
     support:
       - kind: independent
-        evidence: "evals/workbook-import/independent.json, reads_beside_genome: the reverse reads have 65.2% and the genome under them 61.3%. Wrong bases rise from 0.6% in the first 50 to more than half in the last 50, in a comparison without gaps that makes the later values too high"
-  - text: The record's ratio and the share of reads agree once genome length is counted, as a likely explanation
+        evidence: "evals/workbook-import/independent.json, reads_beside_genome: the reverse reads have 65.2% and the genome under them 61.3%. Wrong bases rise from 0.6% in the first 50 to more than half in the last 50, in a comparison without gaps that makes the later values too high. 11,982 of 13,252 reads could be placed. Not done for the RYC libraries"
+  - text: The record's ratio, 11.6 to 88.4, is close to the share of reads corrected for genome length, about 13 to 87
     section: 4. Look at the spread
     support:
       - kind: independent
         evidence: "evals/workbook-import/independent.json: 16.8% of reads for 48,157 bases and 81.8% for 34,713 bases give 12.9 to 87.1"
       - kind: assumption
-        evidence: The record doesn't say how its ratio was measured
-  - text: The published CKB-S2 genome probably came from library 6-LMG
+        evidence: The record's ratio counts copies of the genomes, and both were sequenced equally well. The record doesn't say how it measured
+  - text: The phage CKB-S1 has a library of its own
     section: 4. Look at the spread
     support:
       - kind: source
-        evidence: https://www.ebi.ac.uk/ena/browser/view/PRJDB3920 labels only library 6-LMG with CKB-S2
-      - kind: assumption
-        evidence: The abstract doesn't say which library each genome came from
+        evidence: https://www.ebi.ac.uk/ena/browser/view/PRJDB3920 labels library 7-LMG with CKB-S1
   - text: The mixture was probably there before the library was made
     section: What you can and can't conclude
     support:
       - kind: source
-        evidence: https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152 describes the sample, not the library. Its record and the one of SAMD00034153 give the same place, 2014-09-01 and 2014-08-28
+        evidence: https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152 describes the sample, not the library.
   - text: The archive links the five RYC libraries to one sample and doesn't explain how they differ
     section: What you can and can't conclude
     support:

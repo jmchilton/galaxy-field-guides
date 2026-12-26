@@ -39,7 +39,7 @@ STAGES = ["grouped", "quality", "task"]
 # What to keep from the text of a dataset
 
 def parse_fastqc(text):
-    """Total Sequences, and the number of reads at each GC percentage."""
+    """Total Sequences, and the height of FastQC's GC curve at each percentage. FastQC weights the reads, so these aren't numbers of reads."""
     total = next(int(line.split("\t")[1]) for line in text.splitlines() if line.startswith("Total Sequences"))
     table = text.split(">>Per sequence GC content")[1].split(">>END_MODULE")[0].splitlines()[2:]
     return {"reads": total, "gc_counts": [round(float(line.split("\t")[1]), 1) for line in table]}
@@ -85,7 +85,7 @@ def check_grouped(c, state):
 
 
 def smooth(counts):
-    """Percent of reads at each GC value, averaged over five neighboring values."""
+    """Percent of the whole curve at each GC value, averaged over five neighboring values."""
     total = sum(counts)
     return [100 * sum(counts[max(0, i - 2):i + 3]) / 5 / total for i in range(len(counts))]
 

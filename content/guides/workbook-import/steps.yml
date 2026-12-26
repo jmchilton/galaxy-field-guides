@@ -47,7 +47,7 @@ steps:
   - id: s2.6
     labels:
       - Back
-    expected: The table has 14 rows, two for each library. The rules on the left mention list identifiers, a URL, a type and a paired-end indicator.
+    expected: The table has 14 rows. Every link that ends in _1.fastq.gz has the paired indicator 1, and every link that ends in _2.fastq.gz has 2.
     screenshot: s2.6-fourteen-rows.png
   - id: s2.7
     labels:
@@ -102,7 +102,7 @@ steps:
     labels:
       - Tools
       - Per Sequence GC Content
-    expected: You see a plot with 14 lines. The GC content is along the bottom, and the share of reads goes up the side.
+    expected: You see a plot with 14 lines. The GC content is along the bottom, and a percentage goes up the side.
     screenshot: null
   - id: s4.2
     labels:

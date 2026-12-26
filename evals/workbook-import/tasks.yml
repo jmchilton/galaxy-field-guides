@@ -11,7 +11,8 @@
   guide_steps: []
   start: {account: fresh, history: Phage libraries, files: [phage_lab_sheet.xlsx]}
   goal: >-
-    Import the seven libraries grouped by where the seawater was collected, keeping the read pairs together.
+    Import the seven libraries as one collection named "Libraries by site",
+    grouped by where the seawater was collected, keeping the read pairs together.
   grade: checks.py --stage task
 - id: workbook-import/s2-held-out
   held_out: true          # the page's numbers are wrong for it: 10 rows, and groups of 3, 1 and 1

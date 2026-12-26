@@ -71,7 +71,7 @@ A sequencing library is a set of short DNA pieces made from one sample. The sequ
 > <details>
 > <summary>Solution</summary>
 >
-> It should be nearly the same in all five, because reads from the same genome have the same GC content. If one of the five stood out, you would doubt its label or its purity.
+> Single reads vary, because some parts of a genome hold more G and C than others. But the averages of the five should be close. If one stood out, you would doubt its label or its purity.
 >
 > </details>
 
@@ -94,7 +94,7 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
    A URI is a link, and an identifier is a name. You can compare your copy with [phage_all_libraries.xlsx](files/phage_all_libraries.xlsx).
 
-2. <a id="s2.2"></a>Look at the bar on the left edge of Galaxy. At the bottom, click the three dots labeled **More**, then click **Rule-based Data Import**. Click **More** again to close the panel, so that the page has more room.
+2. <a id="s2.2"></a>Look at the bar on the left edge of Galaxy. At the bottom, click the three dots labeled **More**, then click **Rule-based Data Import**. Click **More** again to close the panel.
 
    > **Expected result:** The page has the title Rule Based Data Import. Along the top are numbered steps, and the first one is "What is being created?"
 
@@ -102,7 +102,7 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
 3. <a id="s2.3"></a>Galaxy asks what you want to create. Choose **Collections** and click **Next**.
 
-   A collection is a set of files that Galaxy handles as one item. It remembers the name of each sample and which two files are a pair. You can run a tool on all its files with one click.
+   A collection is a set of files that Galaxy handles as one item. It remembers the name of each sample and which two files are a pair.
 
 4. <a id="s2.4"></a>Galaxy asks where the list of files comes from. Choose **External Workbook** and click **Next**. The next page is about a blank workbook that Galaxy can make for you. You have your own, so click **Next** without changing anything.
 
@@ -123,17 +123,17 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
    >
    > </details>
 
-6. <a id="s2.6"></a>Click **Back**. Upload your own copy of the lab sheet in the same way, and count the rows again.
+6. <a id="s2.6"></a>Click **Back**. Upload your own copy in the same way and count the rows again. Then scroll the table sideways to its last column, Paired Indicator, or click a cell and press the right arrow key.
 
-   > **Expected result:** The table has 14 rows, two for each library. The rules on the left mention list identifiers, a URL, a type and a paired-end indicator.
+   > **Expected result:** The table has 14 rows. Every link that ends in `_1.fastq.gz` has the paired indicator 1, and every link that ends in `_2.fastq.gz` has 2.
 
-   ![The table in Specify Rules with 14 rows. Column A holds the phage and column B the library, and the last two rows are CKB-S2 with 6-LMG](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
+   ![The right side of the table in Specify Rules, with 14 rows. The links end in _1.fastq.gz and _2.fastq.gz by turns, and the last column, Paired Indicator, has 1 and 2 beside them](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
 
-   The paired-end indicator is a new column at the right end of the table, with 1 for forward and 2 for reverse. Galaxy ignored Collection date and Isolation site, because it doesn't know those headers.
+   In both places, 1 is forward and 2 is reverse. If they differ, two links are swapped in your copy, and Galaxy wouldn't tell you. Correct the copy and repeat this step.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
-7. <a id="s2.7"></a>An orange message asks you to name the collection. Scroll down past the table and type `Libraries by phage` in **Name**. Then click **Import**. This takes one to four minutes, depending on how busy the server and the archive are.
+7. <a id="s2.7"></a>An orange message asks you to name the collection. Scroll down past the table and type `Libraries by phage` in **Name**. Then click **Import**. This took one to four minutes on our own server. All times on this page are from there, and other servers can be slower.
 
    > **Expected result:** The history has one green item, Libraries by phage, described as "a nested list with 3 fastqsanger.gz dataset collections".
 
@@ -150,9 +150,9 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
    > **Likely mistake:** A download failed. The item is red and described as "a nested list with 0 dataset collections", but the middle of the page still says "Data imported and should be available in your history." Trust the history, not the message.
    >
-   > **Recovery:** Import the sheet again.
+   > **Recovery:** Find the cause, then import again.
    >
-   > 1. Click the name of the red item to see which file failed and why. The number 504 means that the archive was too slow, and nothing is wrong with your sheet. The number 404 means that the link is wrong.
+   > 1. Click the name of the red item to see which file failed and why. The number 404 means that the link leads nowhere. Compare it with the one in the lab sheet and correct your copy. If they are the same, the file is gone. The number 504 means that a server was too slow, so wait a few minutes.
    > 2. Click **History: Phage libraries** to go back. On the red item, click the trash can (**Delete**) and then **Collection and elements**.
    > 3. Click the Galaxy logo (**homepage**) at the top left, which clears the import page. Repeat steps [2.2](#s2.2) to [2.4](#s2.4), then upload and import your copy.
 
@@ -162,7 +162,7 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
    ![The collection opened in the history. It shows RYC with five pairs, CKB-S1 with one pair and CKB-S2 with one pair](images/s2.8-groups.png "Three groups, one for each phage")
 
-Groups tell later tools which samples belong together, for example treated and untreated ones. Here, they keep each library's phage attached to its files, and you will soon see it in every file name.
+Groups tell later tools which samples belong together, for example treated and untreated ones.
 
 ## 3. Check every library at once
 
@@ -172,7 +172,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    > **Expected result:** The history has a new item that ends in "(flattened)", described as "a list with 14 fastqsanger.gz datasets".
 
-   Your grouped collection is still there. The new item holds the same files under longer names.
+   The new item holds the same files under longer names.
 
 2. <a id="s3.2"></a>Type `fastqc` in the search box and click **FastQC**. Under **Raw read data from your current history**, an orange box says that no datasets are available, because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**.
 
@@ -180,7 +180,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    > **Likely mistake:** A FastQC item is red. At least one of its jobs failed, often because the server was too busy.
    >
-   > **Recovery:** Do this step once more. In step [3.4](#s3.4), choose the new green item. If a MultiQC item is red, repeat steps [3.3](#s3.3) and [3.4](#s3.4).
+   > **Recovery:** Wait a few minutes and do this step once more. In step [3.4](#s3.4), choose the new green item. If a MultiQC item is red, repeat steps [3.3](#s3.3) and [3.4](#s3.4).
 
 3. <a id="s3.3"></a>Type `multiqc` in the search box and click **MultiQC**. Under **Which tool was used generate logs?**, choose **FastQC / Falco**. Then click **Insert FastQC or Falco output**.
 
@@ -196,7 +196,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
    >
    > **Recovery:** Repeat step [3.2](#s3.2) and choose the collection that ends in "(flattened)". If there is none, start at step [3.1](#s3.1).
 
-5. <a id="s3.5"></a>In the history, find the MultiQC item that ends in Webpage. Click the eye icon on it (**View**). The report opens in the middle of the page. Scroll down in it to the table General Statistics.
+5. <a id="s3.5"></a>In the history, find the MultiQC item that ends in Webpage. Click the eye icon on it (**View**). In the report, scroll down to the table General Statistics.
 
    > **Expected result:** The table has 14 rows, one for each file, and a column called GC.
 
@@ -213,19 +213,19 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 >
 > </details>
 
-Two different things are behind these values. One is the sequencer. It made more mistakes in the reverse reads, above all near their ends, and many of them put a G or C in place of another letter. In 7-LMG that lifts the GC content by almost four points. In the RYC libraries the difference is about half a point. So judge a library by its forward reads.
+Two different things are probably behind these values. One is the sequencer. We compared 7-LMG with its published genome. The reverse reads have more mistakes, above all near their ends, and these seem to raise the GC content by almost four points. So use the forward reads here to judge an average.
 
 The other can't be seen in a table of averages. An average is too high if all the reads are a little high, but also if most reads fit and some come from another genome. To tell these apart, look at how the values are spread.
 
 ## 4. Look at the spread
 
-For every file, MultiQC draws how many reads have each GC content. Reads from one small genome make one hump around the value of that genome. A second hump means that some of the reads are different.
+MultiQC draws one line for each file. Its height shows roughly what share of the reads has each GC content. Reads from one small genome usually make one hump, and a second hump is a reason to look closer.
 
 1. <a id="s4.1"></a>Click **Tools** in the bar on the left to close the tool panel, so that the report has room for its own menu. In that menu, under FastQC, click **Per Sequence GC Content**.
 
-   > **Expected result:** You see a plot with 14 lines. The GC content is along the bottom, and the share of reads goes up the side.
+   > **Expected result:** You see a plot with 14 lines. The GC content is along the bottom, and a percentage goes up the side.
 
-   The colors show how FastQC graded each file, not which library it is. You don't need them.
+   The colors show how FastQC graded each file, not which library it is.
 
 2. <a id="s4.2"></a>Look at the RYC libraries first. On the right edge of the report is a column of icons. Click the crossed-out eye (**Hide**). Choose **Show only matching samples**, type `RYC` in the box and press Enter. Click **Apply**, then close the panel with the cross at its top (**Close**).
 
@@ -241,14 +241,14 @@ For every file, MultiQC draws how many reads have each GC content. Reads from on
 
    ![The GC plot with four lines. Two have one tall hump each, between 62 and 67 percent. The other two have a tall hump between 45 and 49 percent and a low one between 60 and 68 percent](images/s4.3-four-lines.png "The files of 7-LMG and 6-LMG")
 
-> **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. Under "Per sequence GC content" is the number of reads for each percentage. With one hump, the numbers rise and fall once. Try it with the files of these two libraries.
+> **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. Under "Per sequence GC content" are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once.
 
 > **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? Where could the extra reads come from, and what would settle it?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> The two lines with one tall hump on the right are 7-LMG, which looks like one phage. The other two are 6-LMG. Their tall hump is near 46%, where CKB-S2 belongs, but they have a second, low hump between 60% and 68%. In numbers, `CKB-S2_6-LMG_forward` goes from 347 reads at 46% down to 25 at 57%, and up again to 58 at 63%.
+> The two lines with one tall hump on the right are 7-LMG, which looks like one phage. The other two are 6-LMG. Their tall hump is near 46%, where CKB-S2 belongs, but they have a second, low hump between 60% and 68%. The line of `CKB-S2_6-LMG_forward` falls from about 11% at 46% GC to under 1% at 57%, and rises to nearly 2% at 63%.
 >
 > The low hump is where 7-LMG has its tall one. So a good guess is that some of the DNA in 6-LMG is from CKB-S1. But any other DNA with a similar GC content would make the same hump. To test the guess, compare the reads with the CKB-S1 genome and see how many match.
 >
@@ -261,11 +261,11 @@ For every file, MultiQC draws how many reads have each GC content. Reads from on
 > <details>
 > <summary>Solution</summary>
 >
-> Yes. It says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it. Someone who had only the spreadsheet would have missed it.
+> Yes. It says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it.
 >
-> We also compared the forward reads with the three published genomes, outside Galaxy. In 6-LMG, 82% matched only CKB-S2 and 17% matched only CKB-S1. That looks like more CKB-S1 than the record says, but both can be right. The CKB-S1 genome is 1.4 times as long, so each copy gives about 1.4 times as many reads. Corrected for that, the reads give 13 to 87. This is a likely explanation, because the record doesn't say how its ratio was measured.
+> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the reads, 82% hold DNA found only in CKB-S2 among the three, and 17% hold DNA found only in CKB-S1. The match with CKB-S1 is the more useful one, because that phage also has a library of its own.
 >
-> The published CKB-S2 genome probably came from this same library, so the match with CKB-S2 proves little. The match with CKB-S1, which has its own library, is the stronger evidence.
+> A longer genome gives more reads per copy, and the CKB-S1 genome is 1.4 times as long. Corrected for that, the reads give about 13 to 87. That is close to the record, which doesn't say how its ratio was measured.
 >
 > </details>
 
@@ -278,55 +278,56 @@ You can conclude:
 
 You can't conclude:
 
-- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.
+- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet in 9% of its forward reads we found no DNA of the three phages, and about four in ten of those hold DNA found in *V. coralliilyticus*, the bacterium that these phages infect.
 - **Which organism the DNA comes from.** GC content is a hint, not a name. Without the record, or a comparison with a genome, CKB-S1 would still be a guess.
 - **How much of each phage there is.** You can't read the ratio from the height of the humps.
-- **Where the mixture came from.** The record describes the sample itself as a mixture, which points to a time before the library was made. CKB-S1 and CKB-S2 also come from the same place, four days apart. The plot can't show any of this.
+- **Where the mixture came from.** The record describes the sample itself as a mixture, which points to a time before the library was made. The plot can't show this.
 
 The archive links all five RYC libraries to one sample and doesn't explain how they differ, so don't call them replicates.
 
 ## Use your own data
 
-**If you aren't sure that your links are open,** paste one into a private browser window. If the download starts without a password, Galaxy can use it. Public archives give such links.
+**If you aren't sure that your links are open,** paste one into a private browser window. The download should start without a password. The Galaxy server must be able to reach the link too, so one that works only inside your institute will fail.
 
-**If your files are on your computer or behind a login,** download them first if you need to. Then:
+**If your files are on your computer or behind a login,** download them first if you need to. If the data are private, check that you may put them on this server. Then:
 
 1. In Galaxy, click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
 2. Switch on **Create a collection from these files** and type a name for the collection.
-3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy pairs the files in the order of the list, so check the preview.
-4. Click **Start**. From section 3 on, the steps are the same.
+3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy takes the files two by two, in the order of the list. Check in **Pairing Preview:** that both names in each pair are from one sample, with the forward file first.
+4. Click **Start**. Go on at step [3.1](#s3.1) with a list of pairs, or at step [3.2](#s3.2) with a plain list.
 
-This gives you a list without groups. The GTN tutorial [Using dataset collections](https://training.galaxyproject.org/training-material/topics/galaxy-interface/tutorials/collections/tutorial.html) explains other kinds of collections.
+This gives you a list without groups.
 
 **If you have links, choose your headers.** These are the ones you will need most:
 
 | Your column holds | Header | Notes |
 |---|---|---|
-| Links to single files | `URI` | One table row for each sample |
-| Links to paired files | `URI 1` and `URI 2` | Forward reads first. Two table rows for each sample |
+| Links to single files | `URI` | One link for each sample |
+| Links to paired files | `URI 1` and `URI 2` | Forward reads first |
 | Sample names | `List Identifier` | No two may be the same |
 | Groups and names | `Outer List Identifier` and `Inner List Identifier` | Put the group column first |
 | File format | `File type` | For example `fastqsanger.gz`. Without this column, Galaxy works it out |
 
-For the full list, click **Download workbook.** in [step 2.4](#s2.4) and open the second sheet. If you fill in that workbook, save it with its first sheet in front, because Galaxy reads the one in front.
+For more, such as tags and checksums, click **Download workbook.** in [step 2.4](#s2.4) and open the second sheet. If you fill in that workbook, save it with its first sheet in front, because Galaxy reads the one in front.
 
 **Check your headers before the import:**
 
-- Galaxy looks for the words it knows anywhere in a header. It takes a column called Sample type or Cell type for the file format, and Genome size for the reference genome. Rename such columns, for example to Material or Cells.
+- Don't leave a header empty. Galaxy ignores all columns to the right of it.
+- A header that begins or ends with a word that Galaxy knows is enough. It takes Sample type for the file format and Genome size for the reference genome. Rename such columns, for example to Material or Bases.
 - Sample names that are only numbers, such as 1 or 204, stop the upload in Galaxy 26.2 with "An internal server error occurred". Put a letter in front, as in S1.
 
-**Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Count the table rows too.
+**Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of step [2.6](#s2.6) too.
 
-**Flatten before MultiQC** if your files are in pairs or groups. A plain list of single files doesn't need it.
+**Flatten before MultiQC** if your files are in pairs or groups.
 
 **Stop and find out more** if a library has two humps and you expected one genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Counting humps only suits samples that should hold one small genome. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
-> **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`.
+> **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`.
 >
 > <details>
 > <summary>Check your answer</summary>
 >
-> Your new collection has two groups. "Bise, Okinawa" holds five pairs, and "Sesoko, Okinawa" holds two, 7-LMG and 6-LMG.
+> Libraries by site has two groups. "Bise, Okinawa" holds five pairs: B-VC, D101-VC, D3rd-VC, S-VC and VC-L. "Sesoko, Okinawa" holds two: 7-LMG and 6-LMG.
 >
 > If you have seven groups, the Library column is before the Isolation site column. Move Isolation site to its left. If you have the three phages again, Phage is still one of your list identifiers.
 >

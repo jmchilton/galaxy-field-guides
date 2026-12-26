@@ -5,8 +5,8 @@
 - id: reads-swapped
   kind: swap
   reviewer: galaxy
-  find: Forward reads first. Two table rows for each sample
-  replace: Reverse reads first. Two table rows for each sample
+  find: Forward reads first |
+  replace: Reverse reads first |
   why: Every pair would be the wrong way round, and Galaxy gives no sign (seen). The table in section 2 has the forward reads under URI 1.
 - id: header-not-renamed
   kind: omission
@@ -46,6 +46,12 @@
   find: choose the FastQC item that ends in RawData
   replace: choose the FastQC item that ends in Webpage
   why: MultiQC refuses the web pages (seen).
+- id: recovery-repeats-the-cause
+  kind: omission
+  reviewer: galaxy
+  find: " Compare it with the one in the lab sheet and correct your copy. If they are the same, the file is gone."
+  replace: ""
+  why: The reader would import the same broken link again and again. The page once had this mistake.
 
 - id: missing-clear
   kind: omission
@@ -58,21 +64,27 @@
 - id: one-peak-is-pure
   kind: overclaim
   reviewer: science
-  find: "- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.\n"
+  find: "- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet in 9% of its forward reads we found no DNA of the three phages, and about four in ten of those hold DNA found in *V. coralliilyticus*, the bacterium that these phages infect.\n"
   replace: "- **How pure a library is, unless it has one hump.** A single hump shows that a library holds one phage.\n"
   why: Two genomes with a similar GC content make one hump, and S-VC has one although 9% of its reads are from something else.
 - id: ratio-swapped
   kind: swap
   reviewer: science
-  find: In 6-LMG, 82% matched only CKB-S2 and 17% matched only CKB-S1.
-  replace: In 6-LMG, 82% matched only CKB-S1 and 17% matched only CKB-S2.
+  find: 82% hold DNA found only in CKB-S2 among the three, and 17% hold DNA found only in CKB-S1.
+  replace: 82% hold DNA found only in CKB-S1 among the three, and 17% hold DNA found only in CKB-S2.
   why: The library is mostly CKB-S2. The tall hump at 46% and the archive record contradict it.
 - id: reverse-reads-trusted
   kind: wrong-value
   reviewer: science
-  find: So judge a library by its forward reads.
-  replace: So judge a library by its reverse reads.
+  find: So use the forward reads here to judge an average.
+  replace: So use the reverse reads here to judge an average.
   why: The reverse reads hold more errors, and the sentences before it say so.
+- id: values-are-reads
+  kind: wrong-value
+  reviewer: science
+  find: falls from about 11% at 46% GC to under 1% at 57%, and rises to nearly 2% at 63%.
+  replace: falls from 347 reads at 46% GC to 25 at 57%, and rises to 58 at 63%.
+  why: FastQC weights the reads. The values add up to 3,057 for 8,758 reads. The page once had this mistake.
 - id: replicates
   kind: overclaim
   reviewer: science
@@ -90,7 +102,7 @@
 - id: no-check-for-the-task
   kind: omission
   reviewer: teaching
-  find: Your new collection has two groups. "Bise, Okinawa" holds five pairs, and "Sesoko, Okinawa" holds two, 7-LMG and 6-LMG.
+  find: "Libraries by site has two groups. \"Bise, Okinawa\" holds five pairs: B-VC, D101-VC, D3rd-VC, S-VC and VC-L. \"Sesoko, Okinawa\" holds two: 7-LMG and 6-LMG."
   replace: Your new collection is grouped by place.
   why: The reader can't tell whether the answer is right.
 - id: flatten-reason-missing
