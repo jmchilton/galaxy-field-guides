@@ -41,28 +41,38 @@ existing_material:
 claims:
   - text: The five RYC libraries look alike
     section: What you can and can't conclude
-    support: output
-    evidence: FastQC in run 2026-12-26-explore-1. All ten files have their main peak at 39 or 40% GC
+    support:
+      - kind: output
+        evidence: FastQC in run 2026-12-26-explore-1. All ten files have their main peak at 39 or 40% GC
+      - kind: independent
+        evidence: evals/workbook-import/independent.json. 91 to 99% of the forward reads of each library match only the RYC genome
   - text: Library 6-LMG doesn't look like one genome
     section: What you can and can't conclude
-    support: output
-    evidence: FastQC in run 2026-12-26-explore-1. Both files have a second peak between 58 and 68% GC, 1.6 to 1.8 times as high as the dip before it
+    support:
+      - kind: output
+        evidence: FastQC in run 2026-12-26-explore-1. Both files have a second peak between 58 and 68% GC, 1.6 to 1.8 times as high as the dip before it
+      - kind: independent
+        evidence: evals/workbook-import/independent.json. The forward reads match two genomes
   - text: The sample behind 6-LMG holds two phages, CKB-S1 and CKB-S2, at 11.6 to 88.4
     section: What you can and can't conclude
-    support: source
-    evidence: The description of BioSample SAMD00034152
+    support:
+      - kind: source
+        evidence: The description of BioSample SAMD00034152
   - text: 82% of the forward reads of 6-LMG match only CKB-S2 and 17% match only CKB-S1. In 7-LMG, 98% match CKB-S1
     section: 5. Look closer at one library
-    support: output
-    evidence: evals/workbook-import/independent.json, made by a script that uses no Galaxy tools
+    support:
+      - kind: independent
+        evidence: evals/workbook-import/independent.json, made by a script that uses no Galaxy tools
   - text: A library with one peak isn't proven pure
     section: What you can and can't conclude
-    support: assumption
-    evidence: Follows from what GC content is. Genomes of different species can have the same value
+    support:
+      - kind: assumption
+        evidence: Follows from what GC content is. Genomes of different species can have the same value
   - text: The archive links the five RYC libraries to one sample and doesn't explain how they differ
     section: What you can and can't conclude
-    support: source
-    evidence: ENA lists experiments DRX036147 to DRX036151 under SAMD00034150
+    support:
+      - kind: source
+        evidence: ENA lists experiments DRX036147 to DRX036151 under SAMD00034150
 runs: [2026-12-26-explore-1, 2026-12-26-explore-2]
 reviews: []
 approval: null

@@ -8,6 +8,7 @@
     uv run replays/workbook-import/replay.py                  # a check only
     uv run replays/workbook-import/replay.py --screenshots    # also replace the guide's screenshots
     uv run replays/workbook-import/replay.py --record 2026-12-28-replay-1   # also write runs/workbook-import/<id>/
+    uv run replays/workbook-import/replay.py --window 1280x800    # does it work on a small laptop?
     uv run replays/workbook-import/replay.py --break blank-row              # must fail: tests the replay itself
 
 Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account. Takes about five minutes.
@@ -51,8 +52,8 @@ def rows(path):
 class Guide(Replay):
     """The steps of the guide. Each method is one section."""
 
-    def __init__(self, galaxy, work, broken=None, images=None):
-        super().__init__(SLUG, galaxy, images)
+    def __init__(self, galaxy, work, broken=None, images=None, every_step=False):
+        super().__init__(SLUG, galaxy, images, every_step)
         self.work, self.broken, self.center = work, broken, galaxy.center
 
     # Actions that several steps share
@@ -125,7 +126,7 @@ class Guide(Replay):
             self.page.get_by_text(self.label("More"), exact=True).click()
             entry = self.page.get_by_text(self.label("Rule-based Data Import"), exact=True)
             entry.wait_for()
-            self.screenshot(box={"x": 0, "y": 640, "width": 386, "height": 360})
+            self.screenshot(box={"x": 0, "y": self.page.viewport_size["height"] - 360, "width": 386, "height": 360})
             entry.click()
             self.page.get_by_role("heading", name="Rule Based Data Import").first.wait_for()
             self.page.get_by_text("More", exact=True).click()
@@ -158,7 +159,7 @@ class Guide(Replay):
             self.screenshot(self.rules_table())
         with self.step("s2.8"):
             self.import_as("RYC first three", "a list with 3 fastqsanger.gz pairs")
-            self.screenshot(box={"x": 1105, "y": 40, "width": 295, "height": 320})
+            self.screenshot(box={"x": self.page.viewport_size["width"] - 295, "y": 40, "width": 295, "height": 320})
         with self.step("s2.9"):
             self.look_inside("RYC first three", "B-VC", "D101-VC", "D3rd-VC")
             self.back_to_history()
@@ -196,7 +197,7 @@ class Guide(Replay):
             self.import_as("Phage libraries by isolate", "a nested list with 3 fastqsanger.gz dataset collections")
         with self.step("s3.6"):
             self.look_inside("Phage libraries by isolate", "CKB-S1", "CKB-S2", "RYC")
-            self.screenshot(box={"x": 1105, "y": 40, "width": 295, "height": 420})
+            self.screenshot(box={"x": self.page.viewport_size["width"] - 295, "y": 40, "width": 295, "height": 420})
             self.history.get_by_text("RYC", exact=True).first.click()
             for library in ("B-VC", "D101-VC", "D3rd-VC", "S-VC", "VC-L"):
                 self.history.get_by_text(library, exact=True).first.wait_for()
@@ -313,7 +314,12 @@ def main():
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--record", metavar="RUN_ID")
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
+    parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
+    parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
     args = parser.parse_args()
+    width, height = map(int, args.window.split("x"))
+    if args.screenshots and args.window != parser.get_default("window"):
+        parser.error("the guide's screenshots are always taken at the default size")
     if args.broken and (args.record or args.screenshots):
         parser.error("--break is a test of the replay, so it can't be recorded")
     facts = json.loads(server("status"))
@@ -323,11 +329,11 @@ def main():
     results, failure, guide = [], None, None
     with tempfile.TemporaryDirectory() as work:
         if not args.screenshots:
-            images = Path(work) / "images"
+            images = args.keep or Path(work) / "images"
         images.mkdir(exist_ok=True)
         try:
-            with signed_in(account, scale=2) as galaxy:
-                guide = Guide(galaxy, Path(work), args.broken, images)
+            with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
+                guide = Guide(galaxy, Path(work), args.broken, images, every_step=bool(args.keep))
                 guide.follow()
         except AssertionError as problem:
             failure = str(problem)

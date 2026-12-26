@@ -109,9 +109,10 @@ upstream:
   - url: https://github.com/galaxyproject/galaxy/pull/24113
     kind: bug
     title: The upload icon beside the page title does nothing
-    status: open
+    status: merged
+    fixed_in: "27.0"
     version: 26.2.rc1
     owner: galaxyproject/galaxy
     checked: 2026-12-26
     affects: [ s3.3 ]
-    workaround: Use the wizard instead. The pull request was merged for 27.0 only, so it stays open here until 26.2 has it or the guide needs 27.0.
+    workaround: Use the wizard instead. The fix is in dev only, not in release_26.2.

@@ -101,12 +101,12 @@ class GalaxyPage:
 
 
 @contextlib.contextmanager
-def signed_in(account_path, scale=1):
+def signed_in(account_path, scale=1, size=SIZE):
     """A signed-in GalaxyPage in its own headless browser."""
     account = json.loads(Path(account_path).read_text())
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        context = browser.new_context(viewport=SIZE, device_scale_factor=scale, color_scheme="light", accept_downloads=True)
+        context = browser.new_context(viewport=size, device_scale_factor=scale, color_scheme="light", accept_downloads=True)
         page = context.new_page()
         page.set_default_timeout(20000)
         galaxy = GalaxyPage(page, account)
@@ -118,10 +118,10 @@ def signed_in(account_path, scale=1):
 
 
 class Replay:
-    def __init__(self, slug, galaxy, images=None):
+    def __init__(self, slug, galaxy, images=None, every_step=False):
         self.slug, self.galaxy, self.page = slug, galaxy, galaxy.page
         self.steps = {s["id"]: s for s in yaml.safe_load((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
-        self.images = Path(images) if images else None
+        self.images, self.every_step = Path(images) if images else None, every_step
         self.timings, self.off_route, self.done, self._used, self._now = [], [], [], set(), None
 
     @contextlib.contextmanager
@@ -142,6 +142,9 @@ class Replay:
         assert bool(wanted) == self._shot, f"{step_id}: steps.yml says screenshot {wanted}, and the replay {'took one' if self._shot else 'took none'}"
         seconds = round(time.time() - start)
         self.timings.append({"step": step_id, "seconds": seconds})
+        if self.every_step:
+            self.page.wait_for_timeout(500)
+            self.page.screenshot(path=self.images / f"after-{step_id}.png")
         self.done.append(step_id)
         self._now = None
         print(f"{seconds} s")
@@ -170,13 +173,13 @@ class Replay:
         assert name, f"steps.yml has no screenshot for {self._now}"
         if not self.images:
             return
-        self.page.mouse.move(3, 996)
+        self.page.mouse.move(3, self.page.viewport_size["height"] - 4)
         self.page.wait_for_timeout(600)
         if not full and not box:
             edges = [t.bounding_box() for t in targets]
             left, top = min(b["x"] for b in edges) - pad, min(b["y"] for b in edges) - pad
             right, bottom = max(b["x"] + b["width"] for b in edges) + pad, max(b["y"] + b["height"] for b in edges) + pad
-            left, top, right, bottom = max(0, left), max(0, top), min(SIZE["width"], right), min(SIZE["height"], bottom)
+            left, top, right, bottom = max(0, left), max(0, top), min(self.page.viewport_size["width"], right), min(self.page.viewport_size["height"], bottom)
             box = {"x": left, "y": top, "width": right - left, "height": bottom - top}
         self.page.screenshot(path=self.images / name, clip=None if full else box)
 

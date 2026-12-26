@@ -111,7 +111,7 @@ steps:
       - Raw read data from your current history
       - Dataset collection
       - Run Tool
-    expected: Two new items appear, one ending in Webpage and one in RawData. After about two minutes both are green, with 14 datasets each.
+    expected: The history has two new items, one ending in Webpage and one in RawData. After about two minutes both are green, with 14 datasets each.
     screenshot: null
   - id: s4.3
     labels:
@@ -125,7 +125,7 @@ steps:
     labels:
       - Dataset collection
       - Run Tool
-    expected: Two new items appear, MultiQC Webpage and MultiQC Stats. Both turn green within a minute.
+    expected: The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Both turn green within a minute.
     screenshot: s4.4-multiqc-form.png
   - id: s4.5
     labels:

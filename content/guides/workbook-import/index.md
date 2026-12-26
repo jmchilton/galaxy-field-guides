@@ -1,4 +1,5 @@
 ---
+guide_id: workbook-import
 title: "From a lab spreadsheet to organized data: checking seven phage libraries"
 tease: Turn a spreadsheet of links into named, paired and grouped sequencing data in Galaxy, then find the one library that doesn't look like a single phage.
 date: 2026-12-26
@@ -25,7 +26,7 @@ key_points:
   - An average can hide a mixture, so look at the distribution
 requirements:
   - type: none
-    title: An account on a Galaxy server with version 26.2 or later
+    title: An account on a Galaxy server
   - type: none
     title: A spreadsheet program that can save .xlsx files, such as Excel or LibreOffice
   - type: internal
@@ -306,7 +307,7 @@ You can't conclude:
 - **How much of each phage there is.** You can't read the 12 to 88 ratio from the height of the peaks.
 - **Where the mixture came from.** It could be from the seawater, from picking the phages, or from making the library.
 
-Two more things to know about this data. The archive links all five RYC libraries to one sample and doesn't explain how they differ, so don't call them replicates. And the reverse reads have a slightly higher GC content than the forward reads in every library, so compare forward with forward and reverse with reverse.
+Three more things to know about this data. The archive links all five RYC libraries to one sample and doesn't explain how they differ, so don't call them replicates. The reverse reads have a slightly higher GC content than the forward reads in every library, so compare forward with forward and reverse with reverse. And about 3 in 100 reads of library B-VC have a GC content of 56% or more. That is more than in the other RYC libraries, but too little to interpret here.
 
 ## Use your own data
 
