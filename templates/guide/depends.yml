@@ -1,0 +1,10 @@
+guide: @SLUG@
+galaxy:
+  minimum: "26.2"
+  features: ["TODO: the features that need this version"]
+servers: []
+tools: []
+datasets: []
+files: []
+workflows: []
+upstream: []

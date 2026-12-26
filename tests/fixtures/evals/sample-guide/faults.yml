@@ -1,0 +1,12 @@
+- id: wrong-column
+  kind: wrong-value
+  reviewer: galaxy
+  find: In **on column**, choose `2`.
+  replace: In **on column**, choose `1`.
+  why: Column 1 holds the names, so the sort can't find the heaviest fruit.
+- id: overclaim
+  kind: overclaim
+  reviewer: science
+  find: The table has one fruit of each kind, so it says nothing about mangoes in general.
+  replace: Mangoes are therefore the heaviest fruit.
+  why: One fruit of each kind can't support a claim about a species.

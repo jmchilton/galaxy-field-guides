@@ -1,5 +1,5 @@
 /** Plants one mistake at a time in the sample guide and checks that `pnpm validate` finds it and says what to do. */
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -126,6 +126,31 @@ test.concurrent.each(FAULTS)('finds %s', async (_, file, from, to, message) => {
   const { failed, output } = await validate(root);
   expect(output).toContain(message);
   expect(failed).toBe(true);
+});
+
+test('warns about banned words and semicolons, but not in quotes, code or labels', async () => {
+  const root = copyFixtures();
+  edit(
+    root,
+    page,
+    'Five kinds of fruit',
+    'This pivotal guide is seamless; "delve" and `delve;` and **Delve** are fine. Five kinds'
+  );
+  const { failed, output } = await validate(root);
+  expect(output).toContain('"pivotal" is a banned word');
+  expect(output).toContain('"seamless" is a banned word');
+  expect(output).toContain('not a semicolon');
+  expect(output).toContain('3 warning(s)');
+  expect(failed).toBe(false);
+});
+
+test.each(['tutorial', 'how-to'])('a new %s starts valid, with its gaps listed', (type) => {
+  const root = copyFixtures();
+  const env = { ...process.env, FIELD_GUIDES_ROOT: root };
+  execFileSync('node', ['scripts/new-guide.mjs', 'new-guide', 'galaxy-interface', type], { env });
+  const output = execFileSync('node', ['scripts/validate.mjs', 'new-guide'], { env, encoding: 'utf8' });
+  expect(output).toContain('0 error(s), 0 warning(s)');
+  expect(output).toMatch(/index.md still has \d+ TODO/);
 });
 
 test('a draft may have gaps, and they are listed', async () => {

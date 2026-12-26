@@ -5,6 +5,7 @@ import path from 'node:path';
 import GithubSlugger from 'github-slugger';
 import { listGuides } from './guides.mjs';
 import { FAQ_DIR, ROOT } from './paths.mjs';
+import { proseProblems } from './prose.mjs';
 import { passingLiteralRun } from './status.mjs';
 
 const CONCLUDE = "What you can and can't conclude";
@@ -229,8 +230,14 @@ function checkEvidence(guide, { error }) {
   }
 }
 
+const PARTS = ['index.md', 'steps.yml', 'depends.yml', 'provenance.yml'];
+
 /** What a page still needs before `draft: true` can go. */
 function checkPublishing(guide, gap) {
+  for (const file of PARTS) {
+    const count = fs.readFileSync(path.join(guide.dir, file), 'utf8').match(/\bTODO\b/g)?.length;
+    if (count) gap(`${file} still has ${count} TODO(s)`);
+  }
   const { data, provenance, depends, runs } = guide;
   const newest = data.version_history[0]?.version;
   if (!newest) gap('version_history has no entry');
@@ -268,6 +275,9 @@ export function checkGuide(guide, context, report) {
   }
   if (!guide.page) return;
   for (const problem of guide.page.problems) to.error('index.md', problem.message, problem.line);
+  for (const { message, line: n } of proseProblems(guide.page.tree)) {
+    to.warn('index.md', `${message}. See skills/shared/writing.md`, n);
+  }
   checkSteps(guide, to.error);
   checkImages(guide, to);
   checkLinks(guide, to);
