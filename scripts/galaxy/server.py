@@ -203,9 +203,9 @@ def start_postgres():
         run(PG / "createdb", "-h", PGDATA, "galaxy")
 
 
-def answering():
+def answering(patience=5):
     try:
-        with urllib.request.urlopen(f"{URL}/api/version", timeout=5) as response:
+        with urllib.request.urlopen(f"{URL}/api/version", timeout=patience) as response:
             return json.load(response)
     except (OSError, ValueError):
         return None
@@ -278,7 +278,7 @@ def describe():
     state = running()
     if not state:
         return None
-    version = answering()
+    version = answering(patience=120)  # a busy machine can hold Galaxy up. A stopped one refuses at once
     if not version:
         return None
     facts = {"url": URL, "variant": state["variant"], "commit": state["commit"][:11],

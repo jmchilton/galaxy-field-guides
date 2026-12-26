@@ -44,7 +44,10 @@ MULTIQC_ITEM = re.compile(r"MultiQC on .*: Webpage")
 
 
 def server(*args):
-    return subprocess.run(["uv", "run", str(REPO / "scripts/galaxy/server.py"), *args], check=True, capture_output=True, text=True).stdout
+    done = subprocess.run(["uv", "run", str(REPO / "scripts/galaxy/server.py"), *args], capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"error: the server isn't ready, so nothing was replayed:\n{done.stdout}{done.stderr}")
+    return done.stdout
 
 
 def rows(path):

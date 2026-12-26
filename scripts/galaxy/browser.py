@@ -68,7 +68,7 @@ class GalaxyPage:
     def wait_until_done(self, name, seconds=600):
         """Wait for a green item, as a reader does. Stop at once if it turns red."""
         item = self.item(name)
-        item.wait_for(timeout=30_000)
+        item.wait_for(timeout=180_000)  # Galaxy once answered nothing for 92 s while the machine was very busy
         end = time.time() + seconds
         while time.time() < end:
             look = f"{item.get_attribute('class')} {item.get_attribute('data-state')}"

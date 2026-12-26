@@ -92,4 +92,5 @@ Use it to see which advice in a guide can go once a fix is released. List the br
 - **A job fails:** Galaxy keeps the job's folder in `data/jobs_directory/`. Look there and in the newest log.
 - **A dataset stays grey:** three other jobs are running, or Docker is downloading an image. `docker ps` shows which.
 - **An import fails with a 504 error:** Zenodo was slow. Import again.
+- **Galaxy stops answering for a minute or two:** wait. It happened twice on 2026-12-26 (56 and 92 seconds) while other work kept the machine busy, and it went on by itself each time. The cause isn't known. One stall came a minute after another program had written 1.2 GB to the same disk. Look at `uptime` before you time anything or record a run.
 - **The disk fills up:** `status` warns below 5 GB. Delete histories you made, not other people's files. Docker images are shared with other projects on this machine.
