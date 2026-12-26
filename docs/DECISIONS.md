@@ -196,6 +196,10 @@ The first version imported three libraries with Galaxy's own workbook, then all 
 
 **What would change it:** beginners who fail at renaming headers but could fill in Galaxy's workbook.
 
+## The mistake to find outlasts the bug fixes
+
+The colleague's sheet has one header that Galaxy doesn't know, so all the reverse reads are left out. An empty row would stop being a mistake once [#25538](https://github.com/galaxyproject/galaxy/pull/25538) is released. Checked with Galaxy's parser on 2026-12-26: the header gives 7 rows on `release_26.2` and also with the fixes merged, and the empty row gives 10 rows without them and 14 with them. The warning about empty rows stays in step 2.6 until a release has the fix.
+
 ## Readers find the odd library themselves
 
 Captions, alt text and expected results before the question describe what is visible and don't name the library. Readers also look at the five normal libraries first, because "looks odd" means nothing without them.

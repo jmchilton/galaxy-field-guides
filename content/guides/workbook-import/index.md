@@ -21,7 +21,7 @@ objectives:
   - Compare GC content across libraries and recognize one that may be a mixture
 key_points:
   - Galaxy uses the headers of a spreadsheet to decide what each column means
-  - Count the rows before you import, because Galaxy can stop early without saying so
+  - Count the rows before you import, because Galaxy can leave files out without saying so
   - A collection keeps names, read pairs and groups attached to the files
   - An average can hide a mixture, so look at the distribution
 requirements:
@@ -119,7 +119,7 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
    > <details>
    > <summary>Solution</summary>
    >
-   > Seven libraries with two files each make 14 rows, but the table has 10. CKB-S1 and CKB-S2 are missing. The sheet has an empty row after the fifth library, and Galaxy stopped reading there.
+   > Seven libraries with two files each make 14 rows, but the table has seven, one for each library. All the reverse reads are missing. In the colleague's file, the fourth header is still `Reverse reads`, not `URI 2`. Galaxy doesn't know that header, so it left out the whole column.
    >
    > </details>
 
@@ -132,10 +132,6 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
    The paired-end indicator is a new column at the right end of the table, with 1 for forward and 2 for reverse. Galaxy ignored Collection date and Isolation site, because it doesn't know those headers.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
-
-   > **Likely mistake:** The table has seven rows, one for each library, and no paired-end indicator. Galaxy didn't recognize the header of the reverse reads, so it left those files out.
-   >
-   > **Recovery:** Check that the header is `URI 2`, save the file, click **Back** and upload it again.
 
 7. <a id="s2.7"></a>An orange message asks you to name the collection. Scroll down past the table and type `Phage libraries by isolate` in **Name**. An isolate is a phage picked from one sample. Then click **Import**. This takes about two minutes, and longer when the server or the archive is busy.
 

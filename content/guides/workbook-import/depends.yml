@@ -77,10 +77,10 @@ files:
     owner: Galaxy Field Guides
     sha256: "e36996f1d3a007e1d18c601905742c6d1ae496beaf9ed3d3fd959e1f32dafd4b"
   - path: files/phage_sheet_with_a_mistake.xlsx
-    description: The renamed sheet with an empty row after the fifth library, for step 2.5
+    description: The renamed sheet with one header left as it was, for step 2.5
     version: "1"
     owner: Galaxy Field Guides
-    sha256: "697f203f4519404b9013088e8744e18c59498903fa64b4ddc5461d58aecb745a"
+    sha256: "b91de61687e8a219908af8c6b9146343448cbc8e9899bc6d406c09f4f896fa51"
 workflows: []
 upstream:
   - url: https://github.com/galaxyproject/galaxy/pull/25538
@@ -90,8 +90,8 @@ upstream:
     version: 26.2.rc1
     owner: galaxyproject/galaxy
     checked: 2026-12-26
-    affects: [ s2.5, s2.6 ]
-    workaround: Count two table rows for each library before importing. When it is fixed, s2.5 needs another mistake to find, and the warning in s2.6 can go.
+    affects: [ s2.6 ]
+    workaround: Count two table rows for each library before importing. When a release has the fix, remove the warning in s2.6. The mistake in s2.5 is another one and stays.
   - url: https://github.com/galaxyproject/galaxy/pull/25540
     kind: bug
     title: Sample names that are only numbers stop the upload of an Excel workbook

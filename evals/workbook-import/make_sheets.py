@@ -50,9 +50,9 @@ def first_rows():
     return [[*row[2:4], row[1]] for row in lab_rows()[:3]]
 
 
-def with_blank_row():
-    rows = lab_rows()
-    return [*rows[:5], [None] * len(GALAXY_HEADERS), *rows[5:]]
+def with_unknown_header():
+    """Galaxy ignores a column whose header it doesn't know, here the links to all the reverse reads."""
+    return ["Reverse reads" if header == "URI 2" else header for header in GALAXY_HEADERS]
 
 
 def save(path, headers, rows, title="Libraries"):
@@ -75,7 +75,7 @@ def save(path, headers, rows, title="Libraries"):
 def write_guide_files():
     save(FILES / "phage_lab_sheet.xlsx", LAB_HEADERS, lab_rows())
     save(FILES / "phage_all_libraries.xlsx", GALAXY_HEADERS, lab_rows())
-    save(FILES / "phage_sheet_with_a_mistake.xlsx", GALAXY_HEADERS, with_blank_row())
+    save(FILES / "phage_sheet_with_a_mistake.xlsx", with_unknown_header(), lab_rows())
     check_guide_files()
 
 
@@ -87,7 +87,7 @@ def check_guide_files():
 
     assert read("phage_lab_sheet.xlsx") == (LAB_HEADERS, lab_rows())
     assert read("phage_all_libraries.xlsx") == (GALAXY_HEADERS, lab_rows())
-    assert read("phage_sheet_with_a_mistake.xlsx") == (GALAXY_HEADERS, with_blank_row())
+    assert read("phage_sheet_with_a_mistake.xlsx") == (with_unknown_header(), lab_rows())
     urls = {url for row in lab_rows() for url in row[2:4]}
     assert len(urls) == 14
     print(f"3 files written to {FILES} and read back correctly")
@@ -97,12 +97,12 @@ def write_broken_files(folder):
     """One sheet per mistake. The name says what is wrong."""
     folder.mkdir(parents=True, exist_ok=True)
     rows, headers = lab_rows(), GALAXY_HEADERS
-    save(folder / "blank_row.xlsx", headers, with_blank_row())
+    save(folder / "blank_row.xlsx", headers, [*rows[:5], [None] * len(headers), *rows[5:]])
     save(folder / "missing_link.xlsx", headers, [*rows[:5], [rows[5][0], rows[5][1], None, *rows[5][3:]], rows[6]])
     save(folder / "library_before_phage.xlsx", ["Outer List Identifier", "Inner List Identifier", *headers[2:]],
          [[row[1], row[0], *row[2:]] for row in rows])
     save(folder / "outer_inner_words_swapped.xlsx", ["Inner List Identifier", "Outer List Identifier", *headers[2:]], rows)
-    save(folder / "reverse_not_renamed.xlsx", [*headers[:3], "Reverse reads", *headers[4:]], rows)
+    save(folder / "reverse_not_renamed.xlsx", with_unknown_header(), rows)
     save(folder / "nothing_renamed.xlsx", LAB_HEADERS, rows)
     save(folder / "reads_swapped.xlsx", headers, [[*rows[0][:2], rows[0][3], rows[0][2], *rows[0][4:]], *rows[1:]])
     save(folder / "wrong_type.xlsx", headers, [[*row[:4], "fastqillumina.gz", *row[5:]] for row in rows])

@@ -10,7 +10,7 @@ Three small spreadsheets that list links to sequencing reads from seven librarie
 |---|---|
 | `phage_lab_sheet.xlsx` | The starting point: seven libraries with their phage, two links, file type, date and place |
 | `phage_all_libraries.xlsx` | The lab sheet with four headers renamed for Galaxy |
-| `phage_sheet_with_a_mistake.xlsx` | The same with an empty row after the fifth library, a mistake made on purpose |
+| `phage_sheet_with_a_mistake.xlsx` | The same with the header of the reverse reads left as it was, a mistake made on purpose |
 
 ## Libraries
 
