@@ -18,6 +18,7 @@ Every label comes from steps.yml, so a step fails if the page names something th
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ FILES = REPO / "content/guides" / SLUG / "files"
 BREAKS = {
     "blank-row": "an empty row after the fifth library",
     "swapped-reads": "forward and reverse links of B-VC swapped",
+    "bad-link": "a link to a file that doesn't exist",
     "no-flatten": "FastQC on the nested collection",
 }
 MULTIQC_ITEM = re.compile(r"MultiQC on .*: Webpage")
@@ -90,8 +92,9 @@ class Guide(Replay):
         self.label("Name")
         self.center.get_by_placeholder("Enter a name for your new collection").fill(name)
         self.center.get_by_role("button", name=self.label("Import"), exact=True).click()
-        self.center.get_by_text("Data imported and should be available in your history.").wait_for(timeout=400_000)
+        # Galaxy shows the green message after a failed import too, so the item in the history decides.
         item = self.galaxy.wait_until_done(name)
+        self.center.get_by_text("Data imported and should be available in your history.").wait_for()
         item.get_by_text(description).wait_for()
         return item
 
@@ -175,6 +178,8 @@ class Guide(Replay):
                 sheet.insert_rows(7)
             if self.broken == "swapped-reads":
                 sheet["C2"].value, sheet["D2"].value = sheet["D2"].value, sheet["C2"].value
+            if self.broken == "bad-link":
+                sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036147_9")
             copy = self.work / "phage_all.xlsx"
             book.save(copy)
             if not self.broken:
@@ -327,11 +332,9 @@ def main():
     commit = committed_page(SLUG) if args.record else None
     facts = json.loads(server("status"))
     account = server("new-account", "replay").strip().splitlines()[-1]
-    images = REPO / "content/guides" / SLUG / "images"
     results, failure, guide = [], None, None
     with tempfile.TemporaryDirectory() as work:
-        if not args.screenshots:
-            images = args.keep or Path(work) / "images"
+        images = args.keep or Path(work) / "images"
         images.mkdir(exist_ok=True)
         try:
             with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
@@ -340,6 +343,9 @@ def main():
         except AssertionError as problem:
             failure = str(problem)
             print(f"\nFAIL {failure}")
+        if args.screenshots and not failure:  # all of them or none
+            for picture in images.glob("s*.png"):
+                shutil.copy(picture, REPO / "content/guides" / SLUG / "images")
     if not failure or args.broken:
         state = history_state(Galaxy.from_account(account), checks.HISTORY, checks.CONTENTS)
         found = checks.run_checks(state, ["first", "grouped", "quality"])
@@ -348,8 +354,15 @@ def main():
     if args.record:
         folder = REPO / "runs" / SLUG / args.record
         write_run(folder, SLUG, facts, commit, results, guide, failure)
+        if failure and guide.failure_picture:
+            (folder / "failure.png").write_bytes(guide.failure_picture)
         if results:
             (folder / "state.json").write_text(json.dumps(state, indent=1) + "\n")
+    elif failure and guide.failure_picture:
+        picture = REPO / ".cache" / f"{SLUG}-replay-failure.png"
+        picture.parent.mkdir(exist_ok=True)
+        picture.write_bytes(guide.failure_picture)
+        print(f"The screen at that moment: {picture}")
     for item in guide.off_route if guide else []:
         print(f"Not the reader's route in {item['step']}: {item['why']}")
     sys.exit(1 if failure or not results or not all(r["passed"] for r in results) else 0)

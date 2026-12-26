@@ -125,6 +125,10 @@ Start small. If something is wrong with the spreadsheet, you find out after thre
 
    ![The history with one green item, 1: RYC first three, a list with 3 fastqsanger.gz pairs](images/s2.8-first-collection.png "Six files, shown as one item")
 
+   > **Likely mistake:** Galaxy shows the same green message when a download failed. The item in the history is red then, and its description says 0 pairs. Trust the history, not the message.
+   >
+   > **Recovery:** Click the name of the red item to see which file failed and why. The number 504 means that the archive was too slow. That happened to us twice in one day, and nothing was wrong with the workbook. Go back to the history, click the trash can on the red item and then **Collection and elements**. Click the Galaxy logo at the top left and repeat from step 1 with the same workbook. For any other number, first check the links in your workbook.
+
    The word `fastqsanger.gz` is Galaxy's name for the file format. It is the usual one for compressed sequencing reads.
 
 9. <a id="s2.9"></a>Click the name of the collection in the history to look inside. When you have seen it, click **History: Phage libraries** at the top of the panel to go back.
@@ -183,7 +187,7 @@ You don't need Galaxy's own workbook. Any sheet works if its headers are ones th
 
    > **Expected result:** The history has a second green item, Phage libraries by isolate, described as "a nested list with 3 fastqsanger.gz dataset collections".
 
-   The three collections inside are your three phages. While you wait, answer the question below.
+   If the item is red, use the recovery from your first import. The three collections inside are your three phages. While you wait, answer the question below.
 
 6. <a id="s3.6"></a>Click the name of the new collection, then click RYC.
 

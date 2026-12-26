@@ -15,8 +15,9 @@ A replay repeats a run that already passed. It shows that Galaxy still behaves t
 - Wait for what the reader waits for, such as a green dataset, not for a number of seconds.
 - End with the state checks in `evals/<slug>/`.
 - Subclass `Replay` from `scripts/galaxy/browser.py`. Each step is `with self.step("s2.1")`, and `self.label("Next")` checks the label against `steps.yml`. A step fails if the page names a label that you never used.
+- Find history items with `item()` and wait with `wait_until_done()`, which stops when an item turns red. Galaxy puts hidden text in front of the number of an item that isn't finished, so a search for the whole line only finds green items.
 - Read what is on the screen, not what the script put there: count the rows, read the numbers in the table, count the lines in the plot.
-- Add a few `--break` options that make a real mistake. At least one should get past every step and fail only in the state checks.
+- Add a few `--break` options that make a real mistake. At least one should get past every step and fail only in the state checks, and at least one should turn an item red.
 
 ## Screenshots
 
@@ -30,7 +31,7 @@ A replay repeats a run that already passed. It shows that Galaxy still behaves t
 
 ## Record it
 
-Write `runs/<slug>/<date>-replay-<n>/run.yml` with `kind: replay`, `agent: null` and the `page_commit`, then run `pnpm fingerprint <slug> --run <run-id>`. Record a replay that failed too. Break one step on purpose once, to see that the replay notices.
+Commit the page, then run the replay with `--record <date>-replay-<n>`. It writes `run.yml` with the commit and the fingerprint, and a picture of the screen if it fails. Add the run to `runs` in `provenance.yml`, also when it failed. For a failed run, find the cause and put it in `summary`: the guide, Galaxy, the script or a server elsewhere. Break one step on purpose once, to see that the replay notices.
 
 ## Done when
 

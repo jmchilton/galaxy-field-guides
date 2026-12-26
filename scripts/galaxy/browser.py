@@ -60,19 +60,20 @@ class GalaxyPage:
     def item(self, name):
         """The newest history item whose title is exactly `name`, or matches a pattern."""
         # Only the history panel: the page in the middle can list the same kind of item after a tool has run.
+        # Match the title alone: an unfinished or failed item has hidden status text in front of its number.
         title = name.pattern if isinstance(name, re.Pattern) else re.escape(name)
         return self.page.locator("#current-history-panel, .history-index").first.locator(".content-item").filter(
-            has_text=re.compile(rf"^\s*\d+\s*:\s*{title}")).first
+            has=self.page.locator(".content-title", has_text=re.compile(rf"^\s*{title}\s*$"))).first
 
     def wait_until_done(self, name, seconds=600):
         """Wait for a green item, as a reader does. Stop at once if it turns red."""
         item = self.item(name)
-        item.wait_for(timeout=120_000)
+        item.wait_for(timeout=30_000)
         end = time.time() + seconds
         while time.time() < end:
             look = f"{item.get_attribute('class')} {item.get_attribute('data-state')}"
             if "alert-danger" in look or "error" in look or "failed" in look:
-                raise AssertionError(f"history item {name!r} turned red: {item.inner_text()}")
+                raise AssertionError(f"history item {name!r} turned red: {' '.join(item.text_content().split())}")
             if "alert-success" in look or re.search(r"\bok\b", look):
                 return item
             self.page.wait_for_timeout(1000)
@@ -123,6 +124,7 @@ class Replay:
         self.slug, self.galaxy, self.page = slug, galaxy, galaxy.page
         self.steps = {s["id"]: s for s in yaml.safe_load((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
         self.images, self.every_step = Path(images) if images else None, every_step
+        self.failure_picture = None
         self.timings, self.off_route, self.done, self._used, self._now = [], [], [], set(), None
 
     @contextlib.contextmanager
@@ -134,8 +136,7 @@ class Replay:
         try:
             yield
         except (AssertionError, PlaywrightTimeout) as problem:
-            if self.images:
-                self.page.screenshot(path=self.images / f"failed-{step_id}.png")
+            self.failure_picture = self.page.screenshot(scale="css")
             raise AssertionError(f"{step_id}: {problem}") from problem
         unused = self.labels(step_id) - self._used
         assert not unused, f"{step_id}: the page names {sorted(unused)}, but the replay never used them"

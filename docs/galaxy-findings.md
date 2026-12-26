@@ -40,6 +40,16 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `workbook-import` tells readers to rename such columns.
 
+## 4. "Data imported" is also shown after an import that failed
+
+**Steps:** In a workbook for paired data, change one link to a file that doesn't exist, such as `https://zenodo.org/records/3263975/files/DRX036147_9.fastq.gz`. Upload it, name the collection and click **Import**. Or run `uv run replays/workbook-import/replay.py --break bad-link`.
+
+**Expected:** A message in the middle that the import failed, with the reason.
+
+**Seen:** The green message "Data imported and should be available in your history." The collection in the history is red and has 0 elements. Its name leads to the reason, here "404 Client Error". The text is in `client/src/components/Collections/RulesStandalone.vue`.
+
+**Effect on guides:** `workbook-import` tells readers to trust the history, not the message, and how to import again.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

@@ -49,14 +49,20 @@ FastQC's values for the forward and reverse reads. "Second peak" is the highest 
 | A `Sample type` column alone, holding "phage DNA" | After **Import**: "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')" |
 | A `Genome size` column | Taken as the reference genome. The import works |
 
-One more import failed with "504 Server Error: Gateway Time-out", because Zenodo was slow. Importing again helps.
+One more import failed with "504 Server Error: Gateway Time-out", because Zenodo was slow. Importing again helps. It happened again in 2026-12-26-replay-2.
+
+After a failed import, Galaxy still says "Data imported and should be available in your history." The way back that the page gives was tried after a bad link: open the red item, go back, trash can, **Collection and elements**, Galaxy logo, import the good sheet. The new collection was green after 42 seconds and passed `checks.py --stage grouped`.
 
 ## Time
 
 Waiting took about four and a half minutes in all: two imports, FastQC and MultiQC. A public server can have a queue. The guide's 1 hour 15 minutes is an estimate for a reader new to Galaxy: about 5 minutes of waiting, 25 clicking steps at 1 to 2 minutes, two spreadsheets at 5 minutes, and 15 minutes for reading and the questions. Nobody has timed a person.
 
+## The final task
+
+Both natural answers give two groups, "Bise, Okinawa" with five pairs and "Sesoko, Okinawa" with two, and pass `checks.py --stage task`: replacing the Phage column with Isolation site, and moving Isolation site between Phage and Library with the Phage header left alone. On servers without a Galaxy fix from 2026-12-08, the second could shift the columns, because an ignored column comes first. We couldn't test that.
+
 ## Not checked
 
 - Dragging a file onto the page. The files were chosen in the file dialog.
-- Excel itself. The sheets were written with openpyxl.
+- Excel itself. The sheets were written with openpyxl. LibreOffice opened and saved the filled-in workbook and the renamed lab sheet, and Galaxy read both correctly as far as *Specify Rules*. That was a conversion without a window, not a person typing.
 - Installing the tools from the Tool Shed. It didn't answer all day, so the tools came from tools-iuc on GitHub.

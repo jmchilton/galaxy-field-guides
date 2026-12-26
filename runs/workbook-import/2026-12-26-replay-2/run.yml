@@ -1,0 +1,63 @@
+id: 2026-12-26-replay-2
+guide: workbook-import
+kind: replay
+date: '2026-12-26'
+page_commit: 8dcc28b51928
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65
+  server: local
+account: fresh
+agent: null
+access:
+  - guide-files
+  - browser
+  - galaxy-api
+result: fail
+summary: >-
+  Zenodo answered 504 Gateway Time-out for DRX036147_1.fastq.gz, so the import failed. The script didn't recognise the red item and gave up much later. Its message was: s3.5: Locator.wait_for: Timeout 120000ms exceeded.
+checks: []
+departures: []
+tools:
+  - id: __FLATTEN__
+    version: 1.0.0
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc
+    version: 0.74+galaxy1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc
+    version: 1.35+galaxy8
+timings:
+  - step: s1.1
+    seconds: 0
+  - step: s1.2
+    seconds: 0
+  - step: s1.3
+    seconds: 0
+  - step: s2.1
+    seconds: 1
+  - step: s2.2
+    seconds: 0
+  - step: s2.3
+    seconds: 0
+  - step: s2.4
+    seconds: 0
+  - step: s2.5
+    seconds: 0
+  - step: s2.6
+    seconds: 0
+    note: 'Not the reader''s route: fills in the workbook with a script, not a spreadsheet program'
+  - step: s2.7
+    seconds: 2
+  - step: s2.8
+    seconds: 28
+  - step: s2.9
+    seconds: 1
+  - step: s3.1
+    seconds: 0
+    note: 'Not the reader''s route: renames the headers with a script, not a spreadsheet program'
+  - step: s3.2
+    seconds: 2
+  - step: s3.3
+    seconds: 1
+  - step: s3.4
+    seconds: 7
+fingerprint: steps-58f9e181562b9744
