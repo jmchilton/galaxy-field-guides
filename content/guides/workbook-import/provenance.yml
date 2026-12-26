@@ -56,7 +56,7 @@ claims:
     section: What you can and can't conclude
     support:
       - kind: output
-        evidence: "runs/workbook-import/2026-12-26-explore-1/state.json. FastQC: both files have a second peak between 58 and 68% GC, 1.6 to 1.8 times as high as the dip before it"
+        evidence: "runs/workbook-import/2026-12-26-explore-1/state.json. FastQC: both files have a second peak between 58 and 68% GC, 1.6 to 1.8 times as high as the dip before it, after averaging five neighboring values"
       - kind: independent
         evidence: evals/workbook-import/independent.json. The forward reads match two genomes
   - text: The sample behind 6-LMG holds two phages, CKB-S1 and CKB-S2, at 11.6 to 88.4
@@ -64,7 +64,7 @@ claims:
     support:
       - kind: source
         evidence: The description in https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152
-  - text: 82% of the forward reads of 6-LMG hold DNA found only in CKB-S2 among the three phages, and 17% hold DNA found only in CKB-S1
+  - text: Of the three phages, only CKB-S2 has the DNA found in 82% of the forward reads of 6-LMG, and only CKB-S1 has the DNA found in 17%
     section: 4. Look at the spread
     support:
       - kind: independent
@@ -89,18 +89,18 @@ claims:
     support:
       - kind: independent
         evidence: "evals/workbook-import/independent.json, reads_beside_genome: the reverse reads have 65.2% and the genome under them 61.3%. Wrong bases rise from 0.6% in the first 50 to more than half in the last 50, in a comparison without gaps that makes the later values too high. 11,982 of 13,252 reads could be placed. Not done for the RYC libraries"
-  - text: The record's ratio, 11.6 to 88.4, is close to the share of reads corrected for genome length, about 13 to 87
+  - text: The record's ratio differs a little from the share of reads, perhaps because the longer CKB-S1 genome gives more reads per copy
     section: 4. Look at the spread
     support:
       - kind: independent
-        evidence: "evals/workbook-import/independent.json: 16.8% of reads for 48,157 bases and 81.8% for 34,713 bases give 12.9 to 87.1"
+        evidence: "evals/workbook-import/independent.json: 16.8% of reads for 48,157 bases and 81.8% for 34,713 bases give 12.9 to 87.1, and the record says 11.6 to 88.4"
       - kind: assumption
         evidence: The record's ratio counts copies of the genomes, and both were sequenced equally well. The record doesn't say how it measured
-  - text: The phage CKB-S1 has a library of its own
-    section: 4. Look at the spread
+  - text: FastQC rounds its averages down, and the values behind its GC curve are weighted, so they aren't numbers of reads
+    section: 3. Check every library at once
     support:
-      - kind: source
-        evidence: https://www.ebi.ac.uk/ena/browser/view/PRJDB3920 labels library 7-LMG with CKB-S1
+      - kind: independent
+        evidence: runs/workbook-import/reviews/2026-12-26-science-2.md. The reviewer rebuilt the weighting and got all 101 values of all 14 files, and found every average rounded down
   - text: The mixture was probably there before the library was made
     section: What you can and can't conclude
     support:

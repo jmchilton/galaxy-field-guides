@@ -48,6 +48,12 @@ FastQC's values for the forward and reverse reads. "Second peak" is the highest 
 | A `Sample type` column beside `File type` | Both count as the type. The import works and uses `File type` |
 | A `Sample type` column alone, holding "phage DNA" | After **Import**: "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')" |
 | A `Genome size` column | Taken as the reference genome. The import works |
+| A `Genotype` column alone, holding "wild type" and "mutant" ** | The rules say "Set column C as Type". After **Import**: the same "Unknown error encountered: TypeError" |
+| `Genotype` to the right of `File type` ** | Both count as the type. The import works and uses `File type` |
+| `Genotype` to the left of `File type` ** | The same error. Galaxy uses the leftmost of the two |
+| FastQC on the grouped collection, its RawData flattened, then MultiQC ** | Everything turns green, and the form offers the flattened item. MultiQC lists two samples, `forward` and `reverse`, for 14 reports |
+
+The rows marked ** were tried in a browser later the same day, in new accounts, after the second round of reviews. The first three used a sheet with 7-LMG and 6-LMG only.
 
 One more import failed with "504 Server Error: Gateway Time-out", because Zenodo was slow. Importing again helps. It happened again in 2026-12-26-replay-2.
 

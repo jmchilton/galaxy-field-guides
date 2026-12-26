@@ -47,7 +47,7 @@ steps:
   - id: s2.6
     labels:
       - Back
-    expected: The table has 14 rows. Every link that ends in _1.fastq.gz has the paired indicator 1, and every link that ends in _2.fastq.gz has 2.
+    expected: The table has 14 rows, with the phage in column A and the library in column B. Every link that ends in _1.fastq.gz has the paired indicator 1, and every link that ends in _2.fastq.gz has 2.
     screenshot: s2.6-fourteen-rows.png
   - id: s2.7
     labels:
@@ -112,7 +112,7 @@ steps:
       - Apply
       - name: Close
         icon: true
-    expected: Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. A few have a thin tail to the right that stays below 1%. The title of the plot still says 14 lines.
+    expected: Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. A few have a thin tail to the right, with small bumps that stay below 1%. The title of the plot still says 14 lines.
     screenshot: s4.2-ryc-lines.png
   - id: s4.3
     labels:

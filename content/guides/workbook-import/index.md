@@ -125,11 +125,11 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
 6. <a id="s2.6"></a>Click **Back**. Upload your own copy in the same way and count the rows again. Then scroll the table sideways to its last column, Paired Indicator, or click a cell and press the right arrow key.
 
-   > **Expected result:** The table has 14 rows. Every link that ends in `_1.fastq.gz` has the paired indicator 1, and every link that ends in `_2.fastq.gz` has 2.
+   > **Expected result:** The table has 14 rows, with the phage in column A and the library in column B. Every link that ends in `_1.fastq.gz` has the paired indicator 1, and every link that ends in `_2.fastq.gz` has 2.
 
    ![The right side of the table in Specify Rules, with 14 rows. The links end in _1.fastq.gz and _2.fastq.gz by turns, and the last column, Paired Indicator, has 1 and 2 beside them](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
 
-   In both places, 1 is forward and 2 is reverse. If they differ, two links are swapped in your copy, and Galaxy wouldn't tell you. Correct the copy and repeat this step.
+   Forward is 1 and reverse is 2. If the two numbers in a row differ, two links are swapped. If a column is missing, its header is wrong. Galaxy warns about neither. Correct your copy and repeat this step.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
@@ -209,7 +209,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 > <details>
 > <summary>Solution</summary>
 >
-> All ten RYC files show 39% or 40%, close to the RYC genome. Three files don't fit well. The reverse reads of 7-LMG have 65%, where 61.4% is expected. Both files of 6-LMG are too high, with 48% and 50% where 46.0% is expected.
+> All ten RYC files show 39% or 40%, less than two points above the RYC genome. Three files are further off. The reverse reads of 7-LMG have 65%, where 61.4% is expected. Both files of 6-LMG are too high, with 48% and 50% where 46.0% is expected.
 >
 > </details>
 
@@ -229,9 +229,9 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 
 2. <a id="s4.2"></a>Look at the RYC libraries first. On the right edge of the report is a column of icons. Click the crossed-out eye (**Hide**). Choose **Show only matching samples**, type `RYC` in the box and press Enter. Click **Apply**, then close the panel with the cross at its top (**Close**).
 
-   > **Expected result:** Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. A few have a thin tail to the right that stays below 1%. The title of the plot still says 14 lines.
+   > **Expected result:** Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. A few have a thin tail to the right, with small bumps that stay below 1%. The title of the plot still says 14 lines.
 
-   ![The GC plot with only the ten RYC lines. They lie close together and have one hump, with the highest point at 39 or 40 percent. A few have a thin tail between 50 and 65 percent that stays below 1 percent](images/s4.2-ryc-lines.png "The ten files labeled RYC")
+   ![The GC plot with only the ten RYC lines. They lie close together and have one hump, with the highest point at 39 or 40 percent. A few have a thin tail between 50 and 65 percent, with small bumps that stay below 1 percent](images/s4.2-ryc-lines.png "The ten files labeled RYC")
 
    This is what a library looks like when most of its reads come from one genome. A thin tail can be bad reads, a little foreign DNA or both, and the plot doesn't say which.
 
@@ -241,7 +241,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 
    ![The GC plot with four lines. Two have one tall hump each, between 62 and 67 percent. The other two have a tall hump between 45 and 49 percent and a low one between 60 and 68 percent](images/s4.3-four-lines.png "The files of 7-LMG and 6-LMG")
 
-> **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. Under "Per sequence GC content" are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once.
+> **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. Under "Per sequence GC content" are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once, apart from small ups and downs in the tails.
 
 > **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? Where could the extra reads come from, and what would settle it?
 >
@@ -263,9 +263,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 >
 > Yes. It says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it.
 >
-> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the reads, 82% hold DNA found only in CKB-S2 among the three, and 17% hold DNA found only in CKB-S1. The match with CKB-S1 is the more useful one, because that phage also has a library of its own.
->
-> A longer genome gives more reads per copy, and the CKB-S1 genome is 1.4 times as long. Corrected for that, the reads give about 13 to 87. That is close to the record, which doesn't say how its ratio was measured.
+> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the three, only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%. The record's ratio is a little different, perhaps because the longer CKB-S1 genome gives more reads per copy. The record doesn't say how its ratio was measured.
 >
 > </details>
 
@@ -291,7 +289,7 @@ The archive links all five RYC libraries to one sample and doesn't explain how t
 
 **If your files are on your computer or behind a login,** download them first if you need to. If the data are private, check that you may put them on this server. Then:
 
-1. In Galaxy, click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
+1. Click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
 2. Switch on **Create a collection from these files** and type a name for the collection.
 3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy takes the files two by two, in the order of the list. Check in **Pairing Preview:** that both names in each pair are from one sample, with the forward file first.
 4. Click **Start**. Go on at step [3.1](#s3.1) with a list of pairs, or at step [3.2](#s3.2) with a plain list.
@@ -303,24 +301,23 @@ This gives you a list without groups.
 | Your column holds | Header | Notes |
 |---|---|---|
 | Links to single files | `URI` | One link for each sample |
-| Links to paired files | `URI 1` and `URI 2` | Forward reads first |
+| Links to paired files | `URI 1` and `URI 2` | Both links in one row, forward first |
 | Sample names | `List Identifier` | No two may be the same |
 | Groups and names | `Outer List Identifier` and `Inner List Identifier` | Put the group column first |
 | File format | `File type` | For example `fastqsanger.gz`. Without this column, Galaxy works it out |
 
-For more, such as tags and checksums, click **Download workbook.** in [step 2.4](#s2.4) and open the second sheet. If you fill in that workbook, save it with its first sheet in front, because Galaxy reads the one in front.
-
 **Check your headers before the import:**
 
+- Galaxy reads only the sheet that was in front when the file was saved.
 - Don't leave a header empty. Galaxy ignores all columns to the right of it.
-- A header that begins or ends with a word that Galaxy knows is enough. It takes Sample type for the file format and Genome size for the reference genome. Rename such columns, for example to Material or Bases.
-- Sample names that are only numbers, such as 1 or 204, stop the upload in Galaxy 26.2 with "An internal server error occurred". Put a letter in front, as in S1.
+- Galaxy goes by how a header begins or ends. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
+- Sample names that are only numbers stop the upload in Galaxy 26.2 with "An internal server error occurred". Put a letter in front, as in S1.
 
-**Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of step [2.6](#s2.6) too.
+**Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of step [2.6](#s2.6). If there are too many rows to count, check that the last sample of your sheet is at the end of the table.
 
-**Flatten before MultiQC** if your files are in pairs or groups.
+**Flatten before FastQC** if your files are in pairs or groups.
 
-**Stop and find out more** if a library has two humps and you expected one genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Counting humps only suits samples that should hold one small genome. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
+**Stop and find out more** if you expected one genome and a library has two humps, or one hump far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries many genes, so more than one hump can be normal there.
 
 > **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`.
 >

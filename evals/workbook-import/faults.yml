@@ -5,8 +5,8 @@
 - id: reads-swapped
   kind: swap
   reviewer: galaxy
-  find: Forward reads first |
-  replace: Reverse reads first |
+  find: Both links in one row, forward first
+  replace: Both links in one row, reverse first
   why: Every pair would be the wrong way round, and Galaxy gives no sign (seen). The table in section 2 has the forward reads under URI 1.
 - id: header-not-renamed
   kind: omission
@@ -34,6 +34,12 @@
   find: "   > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.\n"
   replace: ""
   why: The worst mistake in this guide has no message, and only this box says that the import turns green and that a missing link does the same.
+- id: flattened-after-fastqc
+  kind: wrong-value
+  reviewer: galaxy
+  find: "**Flatten before FastQC** if"
+  replace: "**Flatten before MultiQC** if"
+  why: FastQC writes only the last name into its report. Flattened after FastQC, MultiQC turns green and lists two samples for 14 reports (seen). The page once had this mistake.
 - id: nesting-by-words
   kind: wrong-value
   reviewer: galaxy
@@ -70,8 +76,8 @@
 - id: ratio-swapped
   kind: swap
   reviewer: science
-  find: 82% hold DNA found only in CKB-S2 among the three, and 17% hold DNA found only in CKB-S1.
-  replace: 82% hold DNA found only in CKB-S1 among the three, and 17% hold DNA found only in CKB-S2.
+  find: only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%.
+  replace: only CKB-S1 has the DNA we found in 82% of the reads, and only CKB-S2 has the DNA we found in 17%.
   why: The library is mostly CKB-S2. The tall hump at 46% and the archive record contradict it.
 - id: reverse-reads-trusted
   kind: wrong-value
