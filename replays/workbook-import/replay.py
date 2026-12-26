@@ -79,7 +79,12 @@ class Guide(Replay):
         self.galaxy.upload_through(link, path)
         self.center.get_by_text("Use this form to describe rules for importing").wait_for()
         self.page.wait_for_timeout(1000)
-        found = self.table_rows().count()
+        # On a busy computer the table appears some seconds after the rules
+        for _ in range(30):
+            found = self.table_rows().count()
+            if found == expected_rows:
+                break
+            self.page.wait_for_timeout(500)
         assert found == expected_rows, f"the table has {found} rows, and the page says {expected_rows}"
 
     def rules_table(self):
