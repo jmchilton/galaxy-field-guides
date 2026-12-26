@@ -38,4 +38,4 @@ for (const file of ['index.md', 'depends.yml', 'provenance.yml']) {
 }
 const page = readGuide(fill(template('index.md')).split(/^---$/m).slice(2).join('---'));
 fs.writeFileSync(path.join(dir, 'steps.yml'), stringify({ guide: slug, steps: stepRecords(page) }));
-console.log(`Started ${dir}. Replace every TODO, then run: pnpm validate ${slug}`);
+console.log(`Started ${dir}. Replace every TODO, run pnpm sync:gtn, then: pnpm validate ${slug}`);
