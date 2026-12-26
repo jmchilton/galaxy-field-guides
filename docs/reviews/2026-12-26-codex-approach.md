@@ -2,6 +2,28 @@
 
 > Reviewer: gpt-6.3-astra in Codex CLI 0.180.0, high effort, 2026-12-26. It read the files from its prompt and from GitHub, because its shell could not start.
 
+## What we did
+
+We checked each finding against the code, and all of them were right about it. We chose the smaller fix where a larger one would add more paperwork than protection. `docs/DECISIONS.md` has the reasons.
+
+| Finding | Now |
+|---|---|
+| 1, 9 Runs | A literal run that passes needs the page, a browser and saved state. The checker writes the results, and `pnpm test` grades the state again. An exploratory run counts only without extra fixes, on a release, with saved state. **Not done:** a checker version, a list of covered steps and a field for the audit result. Grading again shows more, and the others would be typed by the agent they are about |
+| 2 Approval | The page and the publishing rules use one function. An approval covers the literal run and the needed reviews, and ends when they change. **Open:** how a person proves it was them |
+| 3 Deleted folders | A command writes only to a new folder, or to one that holds nothing but its own files |
+| 4 Galaxy state | `scripts/galaxy/capture.py` saves jobs, sample sheets, workflow runs with reports, notebooks and several histories |
+| 5 Failures | A failed run shows beside its server, and a failed replay at the top of the page. **Open:** scheduled replays |
+| 6 Workflow tests | A test has to give inputs and assert something. `pnpm test:workflow` runs it with Planemo and ties the result to the exact workflow. This also covers workflows from elsewhere |
+| 7 Checkers | `docs/EVALS.md` says to try the nearest wrong result, and to find the job before looking at whether it succeeded |
+| 8 Reader | The reader's copy of the site has only the page, its pictures and its downloads. The three misses are fixed. The reader isn't locked in, and the docs say that an audit is no proof |
+| 10 Fingerprints | They include the final task, FAQs in steps, checksums, tool revisions and workflow addresses. One function expands FAQs |
+| 11 Reviews | Each has its own report and the version of its skill. The page gives plain counts instead of a 50% rule |
+| 12 Claims | Evidence has to name a real file or a listed source, and not only assumptions. **Not done:** IDs for claims. Whether the evidence fits is for the science review |
+| 13 Setup | `node scripts/preflight.mjs` names what is missing. Every check for a tool asks for its exact version. Tools can come from any GitHub repository |
+| 14 Accessibility | The tests cover every draft and fail if a page isn't there |
+| 15 Conversions | Code and picture names are compared exactly. The hub check lists what a real move still needs. **Not done:** separate expected facts for the OTTR chapter |
+| Walkthrough | `AGENTS.md` has the advice that applies to any guide |
+
 # Independent review of Galaxy Field Guides
 
 Reviewed [commit `deb7066`](https://github.com/jmchilton/galaxy-field-guides/tree/deb7066).
