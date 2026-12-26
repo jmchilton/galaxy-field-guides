@@ -133,9 +133,9 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
-7. <a id="s2.7"></a>An orange message asks you to name the collection. Scroll down past the table and type `Phage libraries by isolate` in **Name**. An isolate is a phage picked from one sample. Then click **Import**. This takes about two minutes, and longer when the server or the archive is busy.
+7. <a id="s2.7"></a>An orange message asks you to name the collection. Scroll down past the table and type `Libraries by phage` in **Name**. Then click **Import**. This takes one to four minutes, depending on how busy the server and the archive are.
 
-   > **Expected result:** The history has one green item, Phage libraries by isolate, described as "a nested list with 3 fastqsanger.gz dataset collections".
+   > **Expected result:** The history has one green item, Libraries by phage, described as "a nested list with 3 fastqsanger.gz dataset collections".
 
    A nested list is a list of lists: three phages, each with its own list of libraries. The word `fastqsanger.gz` is Galaxy's name for the usual format of sequencing reads.
 
@@ -168,7 +168,7 @@ Groups tell later tools which samples belong together, for example treated and u
 
 FastQC reads one sequencing file and reports on its quality. MultiQC puts many FastQC reports on one page. Each of your files has three names, such as RYC, B-VC and forward. FastQC uses only the last one, so 14 reports would share two names. First you join the three into one, `RYC_B-VC_forward`.
 
-1. <a id="s3.1"></a>In the bar on the left, click **Tools**. Type `flatten` in the search box and click **Flatten collection**. Under **Input Collection**, check that `Phage libraries by isolate` is chosen. Leave the rest as it is and click **Run Tool**.
+1. <a id="s3.1"></a>In the bar on the left, click **Tools**. Type `flatten` in the search box and click **Flatten collection**. Under **Input Collection**, check that `Libraries by phage` is chosen. Leave the rest as it is and click **Run Tool**.
 
    > **Expected result:** The history has a new item that ends in "(flattened)", described as "a list with 14 fastqsanger.gz datasets".
 
@@ -176,15 +176,19 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    > **Warning:** If you skip this step, nothing turns red. MultiQC then shows two samples, forward and reverse, instead of 14, because each library replaces the one before.
 
-2. <a id="s3.2"></a>Type `fastqc` in the search box and click **FastQC**. Under **Raw read data from your current history**, click the folder icon (**Dataset collection**). Check that the flattened collection is chosen, and click **Run Tool**.
+2. <a id="s3.2"></a>Type `fastqc` in the search box and click **FastQC**. Under **Raw read data from your current history**, an orange box says that no datasets are available, because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**.
 
-   > **Expected result:** The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After about two minutes both are done: they turn green, and their progress bars disappear.
+   > **Expected result:** The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After a few minutes both are done: they turn green, and their progress bars disappear.
+
+   > **Likely mistake:** A FastQC item is red. At least one of its jobs failed, often because the server was too busy.
+   >
+   > **Recovery:** Do this step once more. In step [3.4](#s3.4), choose the new green item. If a MultiQC item is red, repeat steps [3.3](#s3.3) and [3.4](#s3.4).
 
 3. <a id="s3.3"></a>Type `multiqc` in the search box and click **MultiQC**. Under **Which tool was used generate logs?**, choose **FastQC / Falco**. Then click **Insert FastQC or Falco output**.
 
-   > **Expected result:** A new part of the form appears, with the title FastQC or Falco output.
+   > **Expected result:** A gray bar appears in the form, with the title "1: FastQC or Falco output".
 
-4. <a id="s3.4"></a>In the new part, click the folder icon (**Dataset collection**). Open the list beside it and choose the FastQC item that ends in RawData. Click **Run Tool**.
+4. <a id="s3.4"></a>Under the new bar is another orange box. Click the icon with two folders (**Dataset collection**) beside it. Open the list and choose the FastQC item that ends in RawData. Click **Run Tool**.
 
    > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Within a minute both are done: they turn green, and the turning circle in front of their numbers disappears.
 
@@ -223,11 +227,11 @@ For every file, MultiQC draws how many reads have each GC content. Reads from on
 
 2. <a id="s4.2"></a>Look at the RYC libraries first. On the right edge of the report is a column of icons. Click the crossed-out eye (**Hide**). Choose **Show only matching samples**, type `RYC` in the box and press Enter. Click **Apply**, then close the panel with the cross at its top (**Close**).
 
-   > **Expected result:** Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. The title of the plot still says 14 lines.
+   > **Expected result:** Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. A few have a thin tail to the right that stays below 1%. The title of the plot still says 14 lines.
 
-   ![The GC plot with only the ten RYC lines. They lie close together and have one hump, with the highest point at 39 or 40 percent](images/s4.2-ryc-lines.png "The ten files labeled RYC")
+   ![The GC plot with only the ten RYC lines. They lie close together and have one hump, with the highest point at 39 or 40 percent. A few have a thin tail between 50 and 65 percent that stays below 1 percent](images/s4.2-ryc-lines.png "The ten files labeled RYC")
 
-   This is what a library looks like when most of its reads come from one genome.
+   This is what a library looks like when most of its reads come from one genome. A thin tail can be bad reads, a little foreign DNA or both, and the plot doesn't say which.
 
 3. <a id="s4.3"></a>Now the other two libraries. Click the crossed-out eye (**Hide**) again and click **Clear all**. Type `LMG` in the box, press Enter, click **Apply** and close the panel.
 
@@ -248,7 +252,7 @@ For every file, MultiQC draws how many reads have each GC content. Reads from on
 >
 > </details>
 
-4. <a id="s4.4"></a>See what the researchers wrote. Open the [archive record of sample 6-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and read the line Description.
+4. <a id="s4.4"></a>See what the researchers wrote. Open the [archive record of sample 6-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and read the line Description. The archive calls the sample LMG-6.
 
 > **Question:** Does the record agree with what you saw?
 >
@@ -272,7 +276,7 @@ You can conclude:
 
 You can't conclude:
 
-- **That a library is pure because it has one hump.** S-VC shows this. Its lines look like the other RYC lines, yet 9% of its forward reads match none of the three phages. About four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect.
+- **That a library is pure because it has one hump.** S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.
 - **Which organism the DNA comes from.** GC content is a hint, not a name. Without the record, or a comparison with a genome, CKB-S1 would still be a guess.
 - **How much of each phage there is.** You can't read the ratio from the height of the humps.
 - **Where the mixture came from.** The record describes the sample itself as a mixture, which points to a time before the library was made. CKB-S1 and CKB-S2 also come from the same place, four days apart. The plot can't show any of this.
@@ -281,7 +285,14 @@ The archive links all five RYC libraries to one sample and doesn't explain how t
 
 ## Use your own data
 
-**If your files aren't at open links.** Paste a link into a private browser window. If the download starts without a password, Galaxy can use it. Public archives give such links. If yours are on your computer or behind a login, download them, then click **Upload** and **Upload from Computer** in Galaxy. The GTN tutorial [Using dataset collections](https://training.galaxyproject.org/training-material/topics/galaxy-interface/tutorials/collections/tutorial.html) shows how to make a collection from files in your history. From section 3 on, the steps are the same.
+**If your files aren't at open links.** Paste a link into a private browser window. If the download starts without a password, Galaxy can use it. Public archives give such links. If yours don't work that way, use files on your computer:
+
+1. In Galaxy, click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
+2. Switch on **Create a collection from these files** and type a name for the collection.
+3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy pairs the files in the order of the list, so check the preview.
+4. Click **Start**. From section 3 on, the steps are the same.
+
+This makes no groups. The GTN tutorial [Using dataset collections](https://training.galaxyproject.org/training-material/topics/galaxy-interface/tutorials/collections/tutorial.html) explains other kinds of collections.
 
 **If you have links, choose your headers.** These are the ones you will need most:
 

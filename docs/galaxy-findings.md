@@ -60,7 +60,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Works with a keyboard:** the numbered steps, **Next**, **Back**, **Import**, **Download workbook.** and **Drop completed workbook here or click to upload.** The arrow link takes the focus, but Enter does nothing because of finding 1.
 
-**How we know:** the accessibility review pressed Tab through the first page on our server. The rest is from reading the source, and we haven't tried it yet.
+**How we know:** we went through the whole wizard on our server with Tab and Enter, and used the mouse only for the cards.
 
 **Effect on guides:** `workbook-import` says before section 2's steps that two choices need a mouse or a touch screen.
 

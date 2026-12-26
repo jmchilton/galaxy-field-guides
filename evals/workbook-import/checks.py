@@ -6,8 +6,7 @@
     python3 evals/workbook-import/checks.py --account <account file> --save state.json # keep what was read
     python3 evals/workbook-import/checks.py --state state.json                         # check a saved state
 
-Exits 1 if a check fails. Stages: grouped (section 2), quality (3 and 4), task (the final task). The stage first belongs to the
-pages up to a725e85, which started with an import of three libraries.
+Exits 1 if a check fails. Stages: grouped (section 2), quality (3 and 4), task (the final task).
 """
 
 import argparse
@@ -21,6 +20,7 @@ sys.path.insert(0, str(REPO / "scripts/galaxy"))
 from state import Checks, Galaxy, group_sizes, history_state, newest  # noqa: E402
 
 HISTORY = "Phage libraries"
+GROUPED = "Libraries by phage"
 READS = "https://zenodo.org/records/3263975/files"
 # library: (phage, isolation site, experiment, read pairs)
 LIBRARIES = {
@@ -68,23 +68,14 @@ def reads_in_place(c, label, collection, expected):
     c.equal(f"{label}: datatype", sorted({e["ext"] for e in collection["elements"]}), ["fastqsanger.gz"])
 
 
-def sources(path_of, libraries=None):
+def sources(path_of):
     return {(*path_of(name, info), read): f"{READS}/{info[2]}_{mate}.fastq.gz"
-            for name, info in (libraries or LIBRARIES).items() for mate, read in ((1, "forward"), (2, "reverse"))}
-
-
-def check_first(c, state):
-    found = newest(state, "RYC first three")
-    c.true("first import: the collection exists", found, "no collection named 'RYC first three'")
-    if found:
-        c.equal("first import: structure", found["type"], "list:paired")
-        three = {name: LIBRARIES[name] for name in ("B-VC", "D101-VC", "D3rd-VC")}
-        reads_in_place(c, "first import", found, sources(lambda name, _: (name,), three))
+            for name, info in LIBRARIES.items() for mate, read in ((1, "forward"), (2, "reverse"))}
 
 
 def check_grouped(c, state):
-    found = newest(state, "Phage libraries by isolate")
-    c.true("all libraries: the collection exists", found, "no collection named 'Phage libraries by isolate'")
+    found = newest(state, GROUPED)
+    c.true("all libraries: the collection exists", found, f"no collection named {GROUPED!r}")
     if found:
         c.equal("all libraries: structure", found["type"], "list:list:paired")
         if found["type"] == "list:list:paired":
@@ -137,7 +128,7 @@ def check_curves(c, counts):
 
 def check_task(c, state):
     """The final task asks for groups by isolation site. The reader may choose any collection name."""
-    found = newest(state, test=lambda x: x["type"] == "list:list:paired" and x["name"] != "Phage libraries by isolate"
+    found = newest(state, test=lambda x: x["type"] == "list:list:paired" and x["name"] != GROUPED
                    and all(e["source"] for e in x["elements"]) and all((e["tool"] or "").startswith("__DATA_FETCH__") for e in x["elements"]))
     c.true("final task: a second grouped collection exists", found, "no other imported collection with two levels of groups")
     if found:
@@ -145,7 +136,7 @@ def check_task(c, state):
         reads_in_place(c, "final task", found, sources(lambda name, info: (info[1], name)))
 
 
-CHECKS = {"first": check_first, "grouped": check_grouped, "quality": check_quality, "task": check_task}
+CHECKS = {"grouped": check_grouped, "quality": check_quality, "task": check_task}
 
 
 def run_checks(state, stages):

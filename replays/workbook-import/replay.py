@@ -95,6 +95,25 @@ class Guide(Replay):
         item.get_by_text(description).wait_for()
         return item
 
+    def recover(self, name, sheet):
+        """What the page says to do in step 2.7 when the archive was too slow. The labels are in its box, not in steps.yml."""
+        self.note("The archive was too slow (504). Followed the page's recovery.")
+        self.galaxy.item(name).get_by_text(name).first.click()
+        self.history.get_by_text(re.compile("504")).first.wait_for()
+        self.page.get_by_text("History: Phage libraries", exact=True).first.click()
+        self.galaxy.item(name).get_by_role("button", name="Delete").first.click()
+        self.page.get_by_text("Collection and elements", exact=True).locator("visible=true").first.click()
+        self.galaxy.item(name).wait_for(state="detached")
+        self.galaxy.home()
+        self.page.get_by_text("More", exact=True).click()
+        self.page.get_by_text("Rule-based Data Import", exact=True).click()
+        self.page.get_by_text("More", exact=True).click()
+        for card in ("Collections", "External Workbook"):
+            self.center.get_by_text(card, exact=True).click()
+            self.center.get_by_role("button", name="Next", exact=True).click()
+        self.center.get_by_role("button", name="Next", exact=True).click()
+        self.upload(sheet, 14, self.center.get_by_text("Drop completed workbook here or click to upload."))
+
     def look_inside(self, name, *expected):
         self.galaxy.item(name).get_by_text(name).first.click()
         for text in expected:
@@ -165,11 +184,19 @@ class Guide(Replay):
                 self.center.get_by_text(rule).first.wait_for()
             # Only the rules and the table, and nothing below the last row, so that the text stays readable
             table, last = self.rules_table().bounding_box(), self.table_rows().last.bounding_box()
-            self.screenshot(box={**table, "height": last["y"] + last["height"] + 12 - table["y"]})
+            top = self.center.get_by_text(re.compile(r"^\s*Rules\s*$")).locator("visible=true").first.bounding_box()["y"] - 16
+            self.screenshot(box={**table, "y": top, "height": last["y"] + last["height"] + 12 - top})
         with self.step("s2.7"):
-            self.import_as("Phage libraries by isolate", "a nested list with 3 fastqsanger.gz dataset collections")
+            for attempt in range(3):
+                try:
+                    self.import_as("Libraries by phage", "a nested list with 3 fastqsanger.gz dataset collections")
+                    break
+                except AssertionError as problem:
+                    if "504" not in str(problem) or attempt == 2:
+                        raise
+                    self.recover("Libraries by phage", copy)
         with self.step("s2.8"):
-            self.look_inside("Phage libraries by isolate", "CKB-S1", "CKB-S2", "RYC")
+            self.look_inside("Libraries by phage", "CKB-S1", "CKB-S2", "RYC")
             self.screenshot(box={"x": self.page.viewport_size["width"] - 295, "y": 40, "width": 295, "height": 420})
             self.history.get_by_text("a list with 5 fastqsanger.gz pairs").first.wait_for()
             self.history.get_by_text("RYC", exact=True).first.click()
@@ -187,7 +214,7 @@ class Guide(Replay):
             self.label("Tools")
             self.galaxy.open_tool("flatten", self.label("Flatten collection"))
             self.sees("Input Collection", self.center)
-            self.center.get_by_text(re.compile(r"\d+: Phage libraries by isolate")).first.wait_for()
+            self.center.get_by_text(re.compile(r"\d+: Libraries by phage")).first.wait_for()
             run()
             finished(r".*\(flattened\)", 14)
         with self.step("s3.2"):
@@ -197,7 +224,7 @@ class Guide(Replay):
             self.center.get_by_text(re.compile(r"\d+: .*\(flattened\)")).first.wait_for()
             if self.broken == "no-flatten":
                 self.center.locator(".multiselect:visible").first.click()
-                self.page.locator(".multiselect__content-wrapper:visible").get_by_text("Phage libraries by isolate").first.click()
+                self.page.locator(".multiselect__content-wrapper:visible").get_by_text("Libraries by phage").first.click()
             run()
             if self.broken == "no-flatten":
                 self.galaxy.wait_until_done(re.compile("FastQC on .*: RawData"))
@@ -210,7 +237,7 @@ class Guide(Replay):
             self.center.locator(".multiselect:visible").first.click()
             self.page.locator(".multiselect__content-wrapper:visible").get_by_text(self.label("FastQC / Falco"), exact=True).click()
             self.center.get_by_role("button", name=self.label("Insert FastQC or Falco output")).click()
-            self.center.get_by_text("Type of FastQC or Falco output?").wait_for()
+            self.center.get_by_text(re.compile(r"1:\s*FastQC or Falco output")).wait_for()
         with self.step("s3.4"):
             self.center.get_by_role("button", name=self.label("Dataset collection")).first.click()
             chooser = self.center.locator(".multiselect:visible").nth(2)

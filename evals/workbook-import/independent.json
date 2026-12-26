@@ -196,5 +196,13 @@
    "of_these_match_phix": 14,
    "mean_gc_of_the_unmatched": 42.7
   }
+ },
+ "high_gc_reads": {
+  "RYC_B-VC": {
+   "reads_with_gc_of_56_or_more": 206,
+   "of_these_match_no_phage": 170,
+   "their_mean_quality": 16.5,
+   "mean_quality_of_reads_matching_ryc": 34.3
+  }
  }
 }

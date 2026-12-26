@@ -125,7 +125,7 @@ class Replay:
         self.steps = {s["id"]: s for s in yaml.safe_load((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
         self.images, self.every_step = Path(images) if images else None, every_step
         self.failure_picture = None
-        self.timings, self.off_route, self.done, self._used, self._now = [], [], [], set(), None
+        self.timings, self.off_route, self.notes, self.done, self._used, self._now = [], [], {}, [], set(), None
 
     @contextlib.contextmanager
     def step(self, step_id):
@@ -168,6 +168,11 @@ class Replay:
         """Say so when the script can't do what the reader does."""
         self.off_route.append({"step": self._now, "why": why})
 
+    def note(self, what):
+        """Something worth knowing about this step in the run record, such as a recovery that was needed."""
+        self.notes[self._now] = f"{self.notes[self._now]} {what}" if self._now in self.notes else what
+        print(f"({what})", end=" ", flush=True)
+
     def screenshot(self, *targets, pad=12, box=None, full=False):
         """Save this step's screenshot, cropped to the targets."""
         self._shot = True
@@ -205,6 +210,8 @@ def write_run(folder, slug, facts, commit, checks, replay=None, failure=None):
         raise SystemExit(f"error: {folder} exists. Give a new run a new number")
     folder.mkdir(parents=True)
     notes = {item["step"]: f"Not the reader's route: {item['why']}" for item in replay.off_route} if replay else {}
+    for step, what in (replay.notes if replay else {}).items():
+        notes[step] = f"{notes[step]}. {what}" if step in notes else what
     tools = yaml.safe_load((REPO / f"content/guides/{slug}/depends.yml").read_text())["tools"]
     passed = not failure and checks and all(c["passed"] for c in checks)
     record = {

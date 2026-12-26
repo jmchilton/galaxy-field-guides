@@ -15,7 +15,14 @@ from pathlib import Path
 import checks
 
 HERE = Path(__file__).parent
-GOOD = json.loads((checks.REPO / "runs/workbook-import/2026-12-26-explore-1/state.json").read_text())
+
+
+def saved(path):
+    """A saved history. These are from the first version of the page, which gave the collection another name."""
+    return json.loads(path.read_text().replace("Phage libraries by isolate", checks.GROUPED))
+
+
+GOOD = saved(checks.REPO / "runs/workbook-import/2026-12-26-explore-1/state.json")
 
 
 def failures(state, *stages):
@@ -25,7 +32,7 @@ def failures(state, *stages):
 def regrouped(state):
     """The answer to the final task, made from the good history."""
     state = copy.deepcopy(state)
-    task = copy.deepcopy(next(c for c in state["collections"] if c["name"] == "Phage libraries by isolate"))
+    task = copy.deepcopy(next(c for c in state["collections"] if c["name"] == checks.GROUPED))
     task.update(name="By site", number=500)
     for element in task["elements"]:
         element["path"][0] = checks.LIBRARIES[element["path"][1]][1]
@@ -35,10 +42,10 @@ def regrouped(state):
 
 class RealHistories(unittest.TestCase):
     def wrong(self, name, stage="grouped"):
-        return failures(json.loads((HERE / f"wrong_states/{name}.json").read_text()), stage)
+        return failures(saved(HERE / f"wrong_states/{name}.json"), stage)
 
     def test_good_history_passes(self):
-        self.assertEqual(failures(GOOD, "first", "grouped", "quality"), set())
+        self.assertEqual(failures(GOOD, "grouped", "quality"), set())
 
     def test_swapped_pair(self):
         self.assertEqual(self.wrong("reads_swapped"), {"all libraries: every file is in its place"})
@@ -71,8 +78,8 @@ class ChangedHistories(unittest.TestCase):
 
     def test_failed_file(self):
         state = copy.deepcopy(GOOD)
-        next(c for c in state["collections"] if c["type"] == "list:paired")["elements"][0]["state"] = "error"
-        self.assertEqual(failures(state, "first"), {"first import: all files are ok"})
+        next(c for c in state["collections"] if c["name"] == checks.GROUPED)["elements"][0]["state"] = "error"
+        self.assertEqual(failures(state, "grouped"), {"all libraries: all files are ok"})
 
     def test_mixture_swapped_with_a_clean_library(self):
         state = copy.deepcopy(GOOD)

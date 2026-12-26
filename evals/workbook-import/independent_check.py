@@ -10,11 +10,12 @@ Downloads the 14 read files from Zenodo and the three published genomes from ENA
 - matches each forward read to the genomes by shared 25-base sequences. A read counts for a genome
   if it shares at least one 25-mer with that genome only.
 
-Two more calculations explain what the GC content alone doesn't:
+Three more calculations explain what the GC content alone doesn't:
 
 - why reverse reads run high: the GC content of each read of 7-LMG beside that of the piece of the genome
   under it, and the share of wrong bases along the read. The reads are placed without gaps, so a
   missing or extra base makes the values after it too high.
+- what the thin tail of B-VC near 60% GC is.
 - what the reads of S-VC are that match none of the three phages: 25-mers shared with six published
   genomes of the host, Vibrio coralliilyticus, and with PhiX, which many labs add to a sequencing run.
 
@@ -149,6 +150,23 @@ def unmatched_reads(name, folder):
             "mean_gc_of_the_unmatched": round(sum(map(gc_percent, left)) / len(left), 1)}
 
 
+def high_gc_reads(name, folder, limit=56):
+    """Are the forward reads with a high GC content good reads? Mean quality, and how many match no phage."""
+    phages = {p: {kmer for strand in genome(folder / f"{a}.fasta") for kmer in kmers(strand)} for p, a in GENOMES.items()}
+    high, unmatched, quality, ryc_quality = 0, 0, 0, []
+    with gzip.open(folder / f"{LIBRARIES[name]}_1.fastq.gz", "rt") as fh:
+        while fh.readline():
+            read, _, scores = fh.readline().strip(), fh.readline(), fh.readline().strip()
+            mean = sum(map(ord, scores)) / len(scores) - 33
+            found = {p for p, known in phages.items() if not known.isdisjoint(kmers(read))}
+            if "RYC" in found:
+                ryc_quality.append(mean)
+            if gc_percent(read) >= limit:
+                high, unmatched, quality = high + 1, unmatched + (not found), quality + mean
+    return {"reads_with_gc_of_56_or_more": high, "of_these_match_no_phage": unmatched, "their_mean_quality": round(quality / high, 1),
+            "mean_quality_of_reads_matching_ryc": round(sum(ryc_quality) / len(ryc_quality), 1)}
+
+
 def main():
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
@@ -167,7 +185,8 @@ def main():
         files = dict(pool.map(describe, jobs))
     errors = {f"7-LMG_{read}": reads_beside_genome("CKB-S1_7-LMG", "CKB-S1", mate, folder) for mate, read in ((1, "forward"), (2, "reverse"))}
     unmatched = {name: unmatched_reads(name, folder) for name in ("RYC_S-VC", "RYC_D101-VC")}
-    json.dump({"genomes": genomes, "files": files, "reads_beside_genome": errors, "unmatched_reads": unmatched}, sys.stdout, indent=1)
+    json.dump({"genomes": genomes, "files": files, "reads_beside_genome": errors, "unmatched_reads": unmatched,
+               "high_gc_reads": {"RYC_B-VC": high_gc_reads("RYC_B-VC", folder)}}, sys.stdout, indent=1)
     print()
 
 

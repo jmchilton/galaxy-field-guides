@@ -74,6 +74,11 @@ claims:
     support:
       - kind: independent
         evidence: "evals/workbook-import/independent.json, unmatched_reads: 1,028 of 11,963 reads, 433 of them matching one of six V. coralliilyticus genomes. The science review found 1,081 and 462 with a stricter match"
+  - text: The tail of B-VC near 60% GC is mostly reads of poor quality
+    section: What you can and can't conclude
+    support:
+      - kind: independent
+        evidence: "evals/workbook-import/independent.json, high_gc_reads: 170 of the 206 forward reads with 56% GC or more match no phage. Their mean quality is 17, and 34 for the reads that match RYC"
   - text: The published genomes have a GC content of 39.0% (RYC), 61.4% (CKB-S1) and 46.0% (CKB-S2)
     section: 3. Check every library at once
     support:
@@ -106,6 +111,6 @@ claims:
     support:
       - kind: source
         evidence: ENA lists experiments DRX036147 to DRX036151 under SAMD00034150
-runs: [2026-12-26-explore-1, 2026-12-26-explore-2, 2026-12-26-replay-1, 2026-12-26-replay-2, 2026-12-26-replay-3, 2026-12-26-replay-4]
+runs: [2026-12-26-explore-1, 2026-12-26-explore-2, 2026-12-26-replay-1, 2026-12-26-replay-2, 2026-12-26-replay-3, 2026-12-26-replay-4, 2026-12-26-literal-1]
 reviews: []
 approval: null

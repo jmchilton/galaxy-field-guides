@@ -4,7 +4,7 @@
   guide_steps: [s2.1, s2.2, s2.3, s2.4, s2.6, s2.7]
   start: {account: fresh, history: Phage libraries, files: [phage_lab_sheet.xlsx]}
   goal: >-
-    Import every library in the lab sheet as one collection named "Phage libraries by isolate",
+    Import every library in the lab sheet as one collection named "Libraries by phage",
     grouped by phage, keeping the read pairs together.
   grade: checks.py --stage grouped
 - id: workbook-import/task
@@ -18,6 +18,6 @@
   guide_steps: [s2.1, s2.2, s2.3, s2.4, s2.6, s2.7]
   start: {account: fresh, history: Phage libraries, files: [make_sheets.py --held-out]}
   goal: >-
-    Import every library in the lab sheet as one collection named "Phage libraries by isolate",
+    Import every library in the lab sheet as one collection named "Libraries by phage",
     grouped by phage, keeping the read pairs together.
   grade: checks.py --stage grouped --without S-VC --without VC-L

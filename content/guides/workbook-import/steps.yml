@@ -53,7 +53,7 @@ steps:
     labels:
       - Name
       - Import
-    expected: The history has one green item, Phage libraries by isolate, described as "a nested list with 3 fastqsanger.gz dataset collections".
+    expected: The history has one green item, Libraries by phage, described as "a nested list with 3 fastqsanger.gz dataset collections".
     screenshot: null
   - id: s2.8
     labels:
@@ -75,7 +75,7 @@ steps:
       - name: Dataset collection
         icon: true
       - Run Tool
-    expected: "The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After about two minutes both are done: they turn green, and their progress bars disappear."
+    expected: "The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After a few minutes both are done: they turn green, and their progress bars disappear."
     screenshot: null
   - id: s3.3
     labels:
@@ -83,7 +83,7 @@ steps:
       - Which tool was used generate logs?
       - FastQC / Falco
       - Insert FastQC or Falco output
-    expected: A new part of the form appears, with the title FastQC or Falco output.
+    expected: 'A gray bar appears in the form, with the title "1: FastQC or Falco output".'
     screenshot: null
   - id: s3.4
     labels:
@@ -112,7 +112,7 @@ steps:
       - Apply
       - name: Close
         icon: true
-    expected: Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. The title of the plot still says 14 lines.
+    expected: Ten lines are left, close together. Each has one hump, with its highest point at 39% or 40%. A few have a thin tail to the right that stays below 1%. The title of the plot still says 14 lines.
     screenshot: s4.2-ryc-lines.png
   - id: s4.3
     labels:

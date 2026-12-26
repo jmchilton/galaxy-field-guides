@@ -1,0 +1,106 @@
+id: 2026-12-26-literal-1
+guide: workbook-import
+kind: literal
+date: 2026-12-26
+page_commit: a725e85
+galaxy: { version: 26.2.rc1, commit: fe84c387a65, server: local }
+account: fresh
+agent: { model: claude-sonnet-5-6, tool: Claude Code, skill: skills/literal-run }
+access: [ rendered-page, guide-files, browser, guide-links ]
+result: pass-with-departures
+summary: Followed all 26 steps and the final task in about 70 minutes, of which about 22 were an outage of the computer. The final state is right. The coordinator read the reader's commands and found no use of Galaxy's API, source code or other pages. The reader used curl on Galaxy's front page to see whether it was up.
+checks:
+  - { check: "first import: the collection exists", passed: true }
+  - { check: "first import: structure", passed: true }
+  - { check: "first import: names", passed: true }
+  - { check: "first import: every file is in its place", passed: true }
+  - { check: "first import: files", passed: true }
+  - { check: "first import: all files are ok", passed: true }
+  - { check: "first import: datatype", passed: true }
+  - { check: "all libraries: the collection exists", passed: true }
+  - { check: "all libraries: structure", passed: true }
+  - { check: "all libraries: groups", passed: true }
+  - { check: "all libraries: names", passed: true }
+  - { check: "all libraries: every file is in its place", passed: true }
+  - { check: "all libraries: files", passed: true }
+  - { check: "all libraries: all files are ok", passed: true }
+  - { check: "all libraries: datatype", passed: true }
+  - { check: "FastQC: raw data exists", passed: true }
+  - { check: "FastQC: names", passed: true }
+  - { check: "FastQC: version", passed: true }
+  - { check: "FastQC: reads in each file", passed: true }
+  - { check: "GC: the RYC files peak at 38 to 41", passed: true }
+  - { check: "GC: the 7-LMG files peak at 62 to 67", passed: true }
+  - { check: "GC: the 6-LMG files peak at 45 to 48", passed: true }
+  - { check: "GC: both 6-LMG files have a second peak", passed: true }
+  - { check: "GC: no RYC file has one", passed: true }
+  - { check: "MultiQC: report exists", passed: true }
+  - { check: "MultiQC: samples", passed: true }
+  - { check: "MultiQC: version", passed: true }
+  - { check: "final task: a second grouped collection exists", passed: true }
+  - { check: "final task: groups", passed: true }
+  - { check: "final task: names", passed: true }
+  - { check: "final task: every file is in its place", passed: true }
+  - { check: "final task: files", passed: true }
+  - { check: "final task: all files are ok", passed: true }
+  - { check: "final task: datatype", passed: true }
+tools:
+  - { id: __FLATTEN__, version: "1.0.0" }
+  - { id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: "0.74+galaxy1" }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc, version: "1.35+galaxy8" }
+departures:
+  - step: s1.3
+    printed: "Type `Phage libraries` in **Name**"
+    happened: "The form has no visible field called Name. The reader guessed the box that held \"Unnamed history\"."
+    class: guide
+    resolved: true
+    resolution: "The step now describes the box by what it holds"
+  - step: s2.6
+    printed: "Copy the first three libraries, B-VC, D101-VC and D3rd-VC, from the lab sheet into this workbook"
+    happened: "The reader edited all three sheets with short openpyxl scripts, because it had no spreadsheet program."
+    class: agent
+    resolved: true
+    resolution: "The sheets passed Galaxy's checks. Nobody has tested the wording for Excel or LibreOffice yet"
+  - step: s2.8
+    printed: "The history has one green item, RYC first three"
+    happened: "After 3.5 minutes the item was red, because Zenodo answered 504 for one file. The page's recovery worked."
+    class: environment
+    resolved: true
+    resolution: "The page says that imports take longer when the archive is busy, and what 504 means"
+  - step: s2.8
+    printed: "Click the Galaxy logo at the top left and repeat from step 1 with the same workbook"
+    happened: "Section 2 has no step 1. The reader guessed step 2.1."
+    class: guide
+    resolved: true
+    resolution: "The recovery is a numbered list with links to the steps"
+  - step: s4.2
+    printed: "After about two minutes both are green, with 14 datasets each"
+    happened: "The computer ran out of memory, Galaxy stopped for about 10 minutes, and 3 of 14 FastQC jobs failed. Running the tool again worked."
+    class: environment
+    resolved: true
+    resolution: "Not a fault of the page. Other work on the same computer used the memory"
+  - step: s4.2
+    printed: "Nothing on the page about a red FastQC item"
+    happened: "The reader had to decide alone to run the step again."
+    class: guide
+    resolved: true
+    resolution: "The step has a box for a red FastQC or MultiQC item"
+  - step: s4.3
+    printed: "A new part of the form appears, with the title FastQC or Falco output"
+    happened: "A heading with those words is there before the click, so the result looked right too early."
+    class: guide
+    resolved: true
+    resolution: "The expected result names the bar \"1: FastQC or Falco output\""
+  - step: s4.4
+    printed: "Click the folder icon (**Dataset collection**)"
+    happened: "The icon shows two folders, and an orange box said that no datasets were available. The reader guessed that this was the right button."
+    class: guide
+    resolved: true
+    resolution: "The step mentions both"
+  - step: s5.3
+    printed: "Open the archive record of sample 6-LMG"
+    happened: "The record calls the sample LMG-6. The reader assumed that it was the same one."
+    class: guide
+    resolved: true
+    resolution: "Step 4.4 of the new page gives the archive's name"
+fingerprint: steps-58ab967339cd6322
