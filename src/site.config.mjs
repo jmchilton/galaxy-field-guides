@@ -7,10 +7,13 @@
  */
 const idAuthority = process.env.ID_AUTHORITY ?? 'example.org,2026-12-26';
 
+const url = process.env.SITE_URL ?? 'https://field-guides.example.org';
+
 export const SITE = {
   name: 'Galaxy Field Guides',
   description: 'Hands-on Galaxy tutorials for scientists, written by agents and approved by people.',
-  url: process.env.SITE_URL ?? 'https://field-guides.example.org',
+  url,
+  urlIsPlaceholder: /(^|\.)example\.\w+$/.test(new URL(url).hostname),
   idAuthority,
   idAuthorityIsPlaceholder:
     !/^([a-z0-9-]+\.)+[a-z]+,\d{4}-\d{2}-\d{2}$/.test(idAuthority) || /(^|\.)example\./.test(idAuthority),

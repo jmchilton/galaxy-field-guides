@@ -20,6 +20,10 @@
   padding: 0;
 }
 
+.prose .fg-step:first-child {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
 .prose .fg-step + .fg-step {
   border-top: 1px solid var(--gx-line);
 }
@@ -194,6 +198,7 @@
 
 /* Pictures ---------------------------------------------------------------- */
 .prose .fg-figure {
+  position: relative;
   margin: 1rem 0;
 }
 
@@ -208,6 +213,22 @@
   margin-top: 0.5rem;
   color: var(--gx-fg-meta);
   font-size: var(--gx-text-meta);
+}
+
+.fg-figure__full {
+  font-size: var(--gx-text-meta);
+}
+
+/* The picture opens too. The caption stays above the link, so its text can be selected */
+.fg-figure__full::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.fg-figure figcaption {
+  position: relative;
+  z-index: 1;
 }
 
 .fg-missing-image {

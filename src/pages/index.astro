@@ -22,7 +22,7 @@ const pathways = listedPathways();
     </section>
     {pathways.length > 0 && <section aria-labelledby="pathways" class="mt-10">
       <h2 id="pathways" class="mb-3 text-h2 font-bold text-fg-strong">Pathways</h2>
-      <ul class="space-y-2">
+      <ul class="space-y-2" role="list">
         {pathways.map(({ url, data }) => <li>
           <a class="link font-bold" href={url} set:text={data.title} />
           <span class="block">{data.description}</span>

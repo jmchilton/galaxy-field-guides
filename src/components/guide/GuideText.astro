@@ -1,0 +1,21 @@
+---
+/** The guide's text, with the "between" slot after its opening paragraphs. So the story comes before the details. */
+const text = await Astro.slots.render('default');
+const start = text.indexOf('<div class="heading-row">');
+const end = start < 0 ? text.length : start;
+---
+
+<div class="prose" set:html={text.slice(0, end)} />
+<slot name="between" />
+<div class="prose mt-8" set:html={text.slice(end)} />
+
+<script>
+  // A table that fits needs no Tab stop. Without this script every table has one, so none is out of reach
+  const update = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+      else target.removeAttribute('tabindex');
+    }
+  });
+  document.querySelectorAll('.prose .table-wrapper').forEach((wrapper) => update.observe(wrapper));
+</script>

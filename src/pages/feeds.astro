@@ -11,7 +11,7 @@ import { SITE } from '../site.config.mjs';
     <section>
       <h2 class="mb-3 text-h2 font-bold text-fg-strong">Feeds</h2>
       <p class="mb-4">Small corrections don't appear in feeds. New guides and major updates do.</p>
-      <ul class="space-y-2 [&>li]:first-letter:uppercase">
+      <ul class="space-y-2 [&>li]:first-letter:uppercase" role="list">
         {feeds().map(({ path, title }) => <li>
           {title.replace(`${SITE.name}: `, '')}:{' '}
           {Object.entries({ atom: 'Atom', rss: 'RSS', json: 'JSON' }).map(([format, name]) => (

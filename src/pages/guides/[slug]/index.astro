@@ -4,12 +4,22 @@ import PageHeader from '../../../components/PageHeader.astro';
 import AboutGuide from '../../../components/guide/AboutGuide.astro';
 import BeforeYouStart from '../../../components/guide/BeforeYouStart.astro';
 import GuideProgress from '../../../components/guide/GuideProgress.vue';
+import GuideText from '../../../components/guide/GuideText.astro';
 import LinkList from '../../../components/guide/LinkList.astro';
 import StatusList from '../../../components/guide/StatusList.astro';
 import TableOfContents from '../../../components/guide/TableOfContents.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { guideJsonLd } from '../../../lib/json-ld';
-import { allGuides, approver, formatDate, formatDuration, relatedLinks, topics, updated } from '../../../lib/site-data';
+import {
+  absolute,
+  allGuides,
+  draftNotice,
+  formatDate,
+  formatDuration,
+  relatedLinks,
+  topics,
+  updated,
+} from '../../../lib/site-data';
 import { briefStatuses } from '../../../lib/status.mjs';
 
 export async function getStaticPaths() {
@@ -23,6 +33,7 @@ const { data, depends } = guide;
 const { Content, headings } = await render(entry);
 const topic = topics().find((t) => t.slug === data.topic)!;
 const next = relatedLinks(data.follow_up_training, guides);
+const notice = draftNotice(guide);
 const steps = guide.page.steps.map((step) => step.id);
 const contents = [
   { slug: 'before-you-start', text: 'Before you start' },
@@ -62,15 +73,11 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
           <dd>{formatDate(updated(guide))}</dd>
         </div>
       </dl>
+      <p class="mt-3 hidden text-meta print:block">{absolute(guide.url)}</p>
     </PageHeader>
 
-    {data.draft && <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
-      <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-        <strong>This is a draft.</strong>{' '}
-        {approver(guide)
-          ? 'It is approved but not published yet.'
-          : 'Nobody has approved it, and parts may be wrong or missing.'}
-      </p>
+    {notice && <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+      <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6"><strong>{notice.title}</strong> {notice.text}</p>
     </div>}
 
     <div class="layout mx-auto max-w-6xl px-4 sm:px-6">
@@ -91,15 +98,16 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
             <a class="link" href="#about-this-guide">How this guide was made and checked</a>
           </p>
         </div>
-        <BeforeYouStart guide={guide} />
-        <details class="contents-fold panel mt-6 px-5 py-3" data-print="hide">
-          <summary class="cursor-pointer font-bold text-link">On this page</summary>
-          <nav aria-label="On this page" class="mt-3 pb-2"><TableOfContents headings={contents} /></nav>
-        </details>
-
-        <div class="prose mt-8">
+        <GuideText>
           <Content />
-        </div>
+          <Fragment slot="between">
+            <div class="mt-6"><BeforeYouStart guide={guide} /></div>
+            <details class="contents-fold panel mt-6 px-5 py-3" data-print="hide">
+              <summary class="cursor-pointer font-bold text-link">On this page</summary>
+              <nav aria-label="On this page" class="mt-3 pb-2"><TableOfContents headings={contents} /></nav>
+            </details>
+          </Fragment>
+        </GuideText>
 
         <section aria-labelledby="what-to-remember" class="mt-10">
           <h2 id="what-to-remember" class="text-h2 font-bold text-fg-strong">What to remember</h2>

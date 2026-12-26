@@ -12,7 +12,7 @@ const { items, brief = false } = Astro.props;
 const mark = { ok: '✓', info: 'i', problem: '!', missing: '–' };
 ---
 
-<ul class:list={brief ? 'flex flex-wrap gap-x-6 gap-y-1.5 text-meta' : 'space-y-3'}>
+<ul class:list={brief ? 'flex flex-wrap gap-x-6 gap-y-1.5 text-meta' : 'space-y-3'} role="list">
   {items.map(({ level, label, detail, date, person }) => <li class="flex gap-2.5">
     <span class:list={['mark', `mark--${level}`]} aria-hidden="true">
       {mark[level]}

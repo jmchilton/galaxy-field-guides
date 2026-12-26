@@ -1,8 +1,16 @@
 /** Bioschemas TrainingMaterial, close to what the GTN emits: https://bioschemas.org/profiles/TrainingMaterial */
 import { SITE } from '../site.config.mjs';
-import { type Guide, absolute, allGuides, credit, loadPerson, published, relatedLinks, updated } from './site-data';
-
-const LICENSES: Record<string, string> = { 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/' };
+import {
+  type Guide,
+  absolute,
+  allGuides,
+  credit,
+  licenseUrl,
+  loadPerson,
+  published,
+  relatedLinks,
+  updated,
+} from './site-data';
 
 function contributor(id: string) {
   const { name, kind, orcid, url, grant } = loadPerson(id);
@@ -53,7 +61,7 @@ export function guideJsonLd(guide: Guide) {
     keywords: data.tags,
     inLanguage: 'en',
     isAccessibleForFree: true,
-    license: LICENSES[data.license] ?? `https://spdx.org/licenses/${data.license}.html`,
+    license: licenseUrl(data.license),
     creativeWorkStatus: data.draft ? 'Under development' : 'Active',
     learningResourceType: data.guide_type === 'tutorial' ? 'hands-on tutorial' : 'how-to',
     educationalLevel: data.level === 'Introductory' ? 'Beginner' : data.level,

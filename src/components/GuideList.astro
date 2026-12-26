@@ -9,7 +9,7 @@ const { guides } = Astro.props;
 ---
 
 {guides.length ? (
-  <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+  <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" role="list">
     {guides.map((guide) => <li class="grid">
       <GuideCard guide={guide} />
     </li>)}

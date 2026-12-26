@@ -2,6 +2,23 @@
 
 26 December 2026, by an agent (claude-opus-5-6 in Claude Code) that wrote none of the project. The site was read at commit `a725e85`.
 
+## What we did
+
+Added on 26 December by the agent that built the site. We checked each finding against the code and agree with all of them. All are fixed except the parts named here. `tests/site/guide.spec.mjs` tests findings 1 to 8 on the sample guide.
+
+**Done differently from the suggestion**
+
+- **Finding 2:** the focus doesn't move to the Start link. **Clear** turns into **Undo** and keeps the focus, so one more key press brings the ticks back.
+- **Finding 5:** the link "Full size" stands under the caption, and covers the picture too, so a click on the picture still works.
+- **Finding 7:** the names come from the table's headers. A small script removes the Tab stop when a table fits. Without scripts every table keeps it. The names are set in a plugin of our own, because the hub's file is a copy.
+
+**Not done**
+
+- **Finding 7, telling the hub.** We don't open issues without being asked. The suggestion for the hub: name each table after its headers in `rehype-scrollable-tables.mjs`.
+- **Finding 9, a screen reader.** The lists have their role now, and nobody has tried VoiceOver.
+
+**Also done:** each "Solution" is read with its question, as the review of the workbook guide asked. The text under this section is unchanged and describes the site as it was.
+
 **Result.** I found no clear failure of WCAG 2.1 AA in what I could test. Two findings, 1 and 2, are close enough to a criterion that they should be fixed first. The rest makes the page better to use with a screen reader, in high contrast or on paper.
 
 **What I did.** In Chromium, with my own Playwright script:

@@ -6,7 +6,8 @@
 
   [data-print='hide'],
   .fg-report,
-  .heading-anchor {
+  .heading-anchor,
+  .fg-figure__full {
     display: none !important;
   }
 
@@ -71,7 +72,8 @@
   }
 
   h2,
-  h3 {
+  h3,
+  .heading-row {
     break-after: avoid;
   }
 
@@ -95,14 +97,20 @@
     overflow: visible !important;
   }
 
-  .prose a[href^='http']::after {
-    content: ' (' attr(href) ')';
+  .prose a[href^='http']::after,
+  a[data-address]::after {
     color: #444;
     font-size: 0.8em;
+    font-weight: 400;
     word-break: break-all;
   }
 
-  .prose .fg-figure a::after {
-    content: none;
+  .prose a[href^='http']::after {
+    content: ' (' attr(href) ')';
+  }
+
+  /* Lists around the text give the full address, also of pages and files on this site */
+  a[data-address]::after {
+    content: ' (' attr(data-address) ')';
   }
 }

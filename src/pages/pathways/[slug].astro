@@ -36,7 +36,7 @@ function describe(stop: Stop) {
     {data.pathway.map(({ section, description, tutorials }) => <section class="mt-8">
       <h2 class="text-h2 font-bold text-fg-strong">{section}</h2>
       <p class="mb-3">{description}</p>
-      <ol class="panel divide-y divide-line">
+      <ol class="panel divide-y divide-line" role="list">
         {tutorials.map(describe).map(({ title, href, note }) => <li class="px-5 py-3">
           {href ? <a class="link font-bold" href={href} set:text={title} /> : <strong>{title}</strong>}
           <span class="block text-meta text-fg-meta">{note}</span>

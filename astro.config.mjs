@@ -4,11 +4,13 @@ import sitemap from '@astrojs/sitemap';
 import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { toString } from 'mdast-util-to-string';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import { listGuides, loadGuide } from './src/lib/guides.mjs';
 import { FAQ_DIR } from './src/lib/paths.mjs';
 import rehypeScrollableTables from './src/markdown/rehype-scrollable-tables.mjs';
+import rehypeTableNames from './src/markdown/rehype-table-names.mjs';
 import remarkFieldGuide from './src/markdown/remark-field-guide.mjs';
 import { describe, findProblems } from './src/lib/validate.mjs';
 import { SITE, reportUrl } from './src/site.config.mjs';
@@ -42,7 +44,7 @@ export default defineConfig({
     vue(),
     sitemap({ filter: (page) => !draftUrls.includes(new URL(page).pathname) }),
   ],
-  // The hub's processor and rehype plugins, plus our one remark plugin
+  // The hub's processor and rehype plugins, plus our remark plugin and better names for links and tables
   markdown: {
     processor: unified({
       remarkPlugins: [[remarkFieldGuide, { faqDir: FAQ_DIR, reportUrl }]],
@@ -50,9 +52,20 @@ export default defineConfig({
         rehypeSlug,
         [
           rehypeAutolinkHeadings,
-          { behavior: 'append', properties: { class: 'heading-anchor', ariaLabel: 'Link to this section' } },
+          {
+            // Beside the heading, not in it, so that a list of headings holds only the headings
+            behavior: 'after',
+            group: () => ({
+              type: 'element',
+              tagName: 'div',
+              properties: { className: ['heading-row'] },
+              children: [],
+            }),
+            properties: (heading) => ({ className: ['heading-anchor'], ariaLabel: `Link to ${toString(heading)}` }),
+          },
         ],
         rehypeScrollableTables,
+        rehypeTableNames,
       ],
     }),
   },

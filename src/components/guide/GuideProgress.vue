@@ -10,6 +10,8 @@ const props = defineProps<{ slug: string; steps: string[] }>();
 
 const key = `field-guides:${props.slug}:done`;
 const done = ref<string[]>([]);
+/** What Clear removed, until the next tick. */
+const cleared = ref<string[]>([]);
 const next = computed(() => props.steps.find((id) => !done.value.includes(id)));
 const boxes = () => document.querySelectorAll<HTMLInputElement>('input[data-step]');
 
@@ -26,13 +28,19 @@ function read() {
   save();
 }
 
-function clear() {
-  for (const box of boxes()) box.checked = false;
+/** One button for both, so that it keeps the focus. */
+function clearOrUndo() {
+  const back = cleared.value;
+  cleared.value = back.length ? [] : done.value;
+  for (const box of boxes()) box.checked = back.includes(box.dataset.step!);
   read();
 }
 
 function onChange(event: Event) {
-  if (event.target instanceof HTMLInputElement && event.target.dataset.step) read();
+  if (event.target instanceof HTMLInputElement && event.target.dataset.step) {
+    cleared.value = [];
+    read();
+  }
 }
 
 onMounted(() => {
@@ -52,16 +60,25 @@ onUnmounted(() => document.removeEventListener('change', onChange));
 
 <template>
   <section aria-label="Your progress" class="progress">
-    <p class="progress__count">
+    <p class="progress__count" role="status">
       <strong>{{ done.length }}</strong> of {{ steps.length }} steps done
     </p>
-    <ProgressRoot :model-value="done.length" :max="steps.length" aria-label="Steps done" class="progress__bar">
+    <ProgressRoot
+      :model-value="done.length"
+      :max="steps.length"
+      :get-value-label="() => 'Steps done'"
+      :get-value-text="(value, max) => `${value} of ${max} steps`"
+      class="progress__bar"
+    >
       <ProgressIndicator class="progress__fill" :style="{ width: `${(100 * done.length) / steps.length}%` }" />
     </ProgressRoot>
     <p class="progress__actions">
       <a v-if="next" :href="`#${next}`">{{ done.length ? 'Next' : 'Start' }}: step {{ next.slice(1) }}</a>
       <span v-else>All done</span>
-      <button v-if="done.length" type="button" @click="clear">Clear<span class="sr-only"> all ticks</span></button>
+      <button v-if="done.length || cleared.length" type="button" @click="clearOrUndo">
+        {{ cleared.length ? 'Undo' : 'Clear'
+        }}<span class="sr-only">{{ cleared.length ? ' clearing' : '' }} all ticks</span>
+      </button>
     </p>
   </section>
 </template>
@@ -106,6 +123,24 @@ onUnmounted(() => document.removeEventListener('change', onChange));
 .progress button:hover {
   color: var(--gx-link-hover);
   text-decoration-color: var(--gx-link-hover-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__fill {
+    transition: none;
+  }
+}
+
+/* High contrast replaces background colors, which is all the bar has */
+@media (forced-colors: active) {
+  .progress__bar {
+    border: 1px solid CanvasText;
+  }
+
+  .progress__fill {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 
 /* A thin bar that stays in view while there is no side column */

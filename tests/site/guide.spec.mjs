@@ -28,7 +28,16 @@ test('ticks are kept on the device and can be cleared', async ({ page }) => {
   await expect(progress.getByRole('link')).toHaveText('Next: step 1.2');
   await page.reload();
   await expect(tick(page, 's1.1')).toBeChecked();
-  await progress.getByRole('button', { name: 'Clear all ticks' }).click();
+  const clear = progress.getByRole('button', { name: 'Clear all ticks' });
+  await clear.focus();
+  await page.keyboard.press('Enter');
+  await expect(tick(page, 's1.1')).not.toBeChecked();
+  // The same button takes it back, and never loses the focus
+  const undo = progress.getByRole('button', { name: 'Undo clearing all ticks' });
+  await expect(undo).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(tick(page, 's1.1')).toBeChecked();
+  await clear.click();
   await page.reload();
   await expect(tick(page, 's1.1')).not.toBeChecked();
 });
@@ -115,4 +124,85 @@ test('a draft says so, is kept out of search engines and shows missing pictures'
   await expect(page.getByText('This is a draft.')).toBeVisible();
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
   await expect(page.getByText('Picture to come: The disk icon')).toBeVisible();
+});
+
+test('progress is announced, in words', async ({ page }) => {
+  await page.goto(GUIDE);
+  const count = page.getByRole('status');
+  await expect(count).toHaveText('0 of 4 steps done');
+  await expect(page.getByRole('progressbar', { name: 'Steps done' })).toBeVisible();
+  await tick(page, 's1.1').check();
+  await expect(count).toHaveText('1 of 4 steps done');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '1 of 4 steps');
+});
+
+test('high contrast keeps the progress bar and the current page in the menu', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(GUIDE);
+  const style = (locator, property) => locator.evaluate((node, name) => getComputedStyle(node)[name], property);
+  const bar = page.getByRole('progressbar');
+  await tick(page, 's1.1').check();
+  expect(await style(bar, 'borderTopWidth')).toBe('1px');
+  const colors = [await style(bar, 'backgroundColor'), await style(bar.locator('div'), 'backgroundColor')];
+  expect(colors[0]).not.toBe(colors[1]);
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  expect(await style(menu.getByRole('link', { name: 'Guides' }), 'textDecorationLine')).toBe('underline');
+  expect(await style(menu.getByRole('link', { name: 'About' }), 'textDecorationLine')).toBe('none');
+});
+
+test('headings, pictures, boxes, solutions and tables have names that say what they are', async ({ page }) => {
+  await page.goto(GUIDE);
+  await expect(page.getByRole('heading', { name: '2. Sort it', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Link to 2. Sort it' })).toHaveAttribute('href', '#2-sort-it');
+  const picture = page.getByRole('link', { name: 'Full size picture for step 1.2' });
+  await expect(picture).toHaveAttribute('href', /s1\.2-history\.png$/);
+  // A click on the picture opens it too
+  const hit = await page.getByRole('img', { name: /^The history panel/ }).evaluate((image) => {
+    image.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const { x, y, width, height } = image.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2).className;
+  });
+  expect(hit).toBe('fg-figure__full');
+  await expect(page.locator('#s1\\.2').getByRole('note', { name: 'Expected result' })).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Why does' })).toHaveText(
+    'Solution: Why does an alphabetical sort put 90 first?'
+  );
+  const table = page.getByRole('region', { name: 'Table: Fruit, Grams' });
+  await expect(table).toBeVisible();
+  await expect(table).not.toHaveAttribute('tabindex');
+});
+
+test('a table that is too wide can be reached with the keyboard', async ({ page }) => {
+  await page.goto(GUIDE);
+  const table = page.getByRole('region', { name: 'Table: Fruit, Grams' });
+  await table.evaluate((node) => (node.style.width = '40px'));
+  await expect(table).toHaveAttribute('tabindex', '0');
+});
+
+test('the story comes before the details', async ({ page }) => {
+  await page.goto(GUIDE);
+  const top = async (locator) => (await locator.boundingBox()).y;
+  const story = await top(page.getByText('It has five rows and two columns.'));
+  const opening = await top(page.locator('.prose > p').first());
+  const details = await top(page.getByRole('region', { name: 'Before you start' }));
+  expect(opening).toBeLessThan(details);
+  expect(details).toBeLessThan(story);
+});
+
+test('paper shows every address', async ({ page }) => {
+  await page.goto(GUIDE);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByText('/guides/sample-guide/', { exact: false }).first()).toBeVisible();
+  const printed = await page
+    .locator('article a')
+    .evaluateAll((links) =>
+      links
+        .filter((link) => link.checkVisibility() && !link.getAttribute('href').startsWith('#'))
+        .map((link) => [link.textContent.trim(), getComputedStyle(link, '::after').content])
+    );
+  expect(printed.length).toBeGreaterThan(4);
+  // Files named in a step have their address in the list of files
+  const silent = printed.filter(([name, after]) => !after.includes('http') && name !== 'fruit.tsv');
+  expect(silent).toEqual([]);
+  expect(printed.find(([name]) => name === 'fruit.tsv')[1]).toContain('/guides/sample-guide/files/fruit.tsv');
 });

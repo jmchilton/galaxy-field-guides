@@ -1,7 +1,7 @@
 ---
 /** How the page was checked and made, how to cite it, and its history. */
 import { isCurrent, statuses } from '../../lib/status.mjs';
-import { type Guide, approver, citation, formatDate, personName } from '../../lib/site-data';
+import { type Guide, READ, approver, citation, formatDate, licenseUrl, personName } from '../../lib/site-data';
 import { reportUrl } from '../../site.config.mjs';
 import StatusList from './StatusList.astro';
 
@@ -47,7 +47,6 @@ const describeRun = (run: (typeof runs)[number]) =>
   `${formatDate(run.date)}, ${run.kind} run on Galaxy ${run.galaxy.version}` +
   `${run.galaxy.patches.length ? ' with unreleased fixes' : ''}: ${run.result.replaceAll('-', ' ')}` +
   `${run.kind !== 'exploratory' && !isCurrent(guide, run) ? '. The steps have changed since' : ''}`;
-const readNames = { full: 'read in full', partial: 'read in part', abstract: 'abstract only', record: 'record only' };
 ---
 
 <section aria-labelledby="about-this-guide" class="mt-12 border-t border-line-strong pt-8">
@@ -64,7 +63,7 @@ const readNames = { full: 'read in full', partial: 'read in part', abstract: 'ab
         {people.length > 0 && ` ${people.join(' ')}`}
       </p>
       <p class="mt-2">AI agents wrote it. They did this work:</p>
-      <ul class="mt-1 text-meta">
+      <ul class="mt-1 text-meta" role="list">
         {provenance.agents.map((agent) => <li>
           {roleNames[agent.role]}: {agent.model} in {agent.tool}, {formatDate(agent.date)}
         </li>)}
@@ -72,7 +71,7 @@ const readNames = { full: 'read in full', partial: 'read in part', abstract: 'ab
     </div>
     {runs.length > 0 && <div>
       <h3>Runs in Galaxy</h3>
-      <ul class="space-y-2 text-meta">
+      <ul class="space-y-2 text-meta" role="list">
         {runs.map((run) => <li>
           <strong set:text={describeRun(run)} />
           <span class="block">{run.summary}</span>
@@ -81,10 +80,10 @@ const readNames = { full: 'read in full', partial: 'read in part', abstract: 'ab
     </div>}
     <div>
       <h3>Sources</h3>
-      <ul class="space-y-1 text-meta">
+      <ul class="space-y-1 text-meta" role="list">
         {provenance.sources.map((source) => <li>
-          <a class="link" href={source.url} set:text={source.title} />
-          ({readNames[source.read]})
+          <a class="link" href={source.url} data-address={source.url} set:text={source.title} />
+          ({READ[source.read]})
         </li>)}
       </ul>
     </div>
@@ -104,12 +103,15 @@ const readNames = { full: 'read in full', partial: 'read in part', abstract: 'ab
           </details>
         </Fragment>
       )}
-      <p class="mt-2 text-meta">License: {data.license}</p>
+      <p class="mt-2 text-meta">
+        License:
+        <a class="link" href={licenseUrl(data.license)} data-address={licenseUrl(data.license)}>{data.license}</a>
+      </p>
     </div>
     <div>
       <h3>Versions</h3>
       {data.version_history.length ? (
-        <ol class="space-y-1 text-meta">
+        <ol class="space-y-1 text-meta" role="list">
           {data.version_history.map((entry) => <li>
             <strong>{entry.version}</strong>, {formatDate(entry.date)}: {entry.summary}
           </li>)}

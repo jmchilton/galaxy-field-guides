@@ -26,7 +26,7 @@ const tags = [...new Set(guides.flatMap((guide) => guide.data.tags))].sort();
     </section>)}
     {tags.length > 0 && <section aria-labelledby="tags" class="mt-10">
       <h2 id="tags" class="mb-3 text-h2 font-bold text-fg-strong">Tags</h2>
-      <ul class="flex flex-wrap gap-2">
+      <ul class="flex flex-wrap gap-2" role="list">
         {tags.map((tag) => <li>
           <a class="rounded-md bg-surface-tint px-2.5 py-1 text-fg-brand hover:underline" href={`/tags/${tag}/`}>
             {tag}

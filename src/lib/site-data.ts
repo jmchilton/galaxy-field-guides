@@ -83,6 +83,45 @@ export function guideFiles(guide: Guide) {
 const formatBytes = (bytes: number) =>
   bytes < 1000 ? `${bytes} bytes` : bytes < 1e6 ? `${Math.round(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(1)} MB`;
 
+const SERVER = {
+  passed: 'An agent finished this guide here',
+  expected: 'Should work, not tried yet',
+  unavailable: "Doesn't work here",
+  unknown: 'Not checked',
+};
+
+/** What we know about each server the guide names, in words. */
+export const serverNotes = (guide: Guide) =>
+  guide.depends.servers.map((server) => {
+    const toolName = (id: string) => guide.depends.tools.find((tool) => tool.id === id)?.name ?? id;
+    const own = server.tools?.map((tool) => `It has ${toolName(tool.id)} ${tool.version}.`) ?? [];
+    const accounts = server.open_accounts ? 'Anyone can register.' : "You can't register freely.";
+    return {
+      name: server.name,
+      url: server.url,
+      status: SERVER[serverStatus(guide, server)],
+      details: [server.note, ...own, accounts, `Checked ${formatDate(server.checked)}.`].join(' '),
+    };
+  });
+
+/** What a draft says about itself, or null. */
+export const draftNotice = (guide: Guide) =>
+  guide.data.draft
+    ? {
+        title: 'This is a draft.',
+        text: approver(guide)
+          ? 'It is approved but not published yet.'
+          : 'Nobody has approved it, and parts may be wrong or missing.',
+      }
+    : null;
+
+const LICENSES: Record<string, string> = { 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/' };
+
+export const licenseUrl = (id: string) => LICENSES[id] ?? `https://spdx.org/licenses/${id}.html`;
+
+/** How far each source was read. */
+export const READ = { full: 'read in full', partial: 'read in part', abstract: 'abstract only', record: 'record only' };
+
 /** The person who approved this version. Null for a draft that nobody has approved, or that changed since. */
 export function approver(guide: Guide) {
   const id = approvedBy(guide);

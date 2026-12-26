@@ -20,16 +20,29 @@
   font-weight: 700;
 }
 
-.prose h2 {
+/* A heading and the link to it. The row has the space and the line, so the link can stand beside the words */
+.prose .heading-row {
+  display: flex;
+  align-items: baseline;
+  margin: 2rem 0 0.5rem;
+}
+
+.prose .heading-row > :is(h2, h3, h4) {
+  margin: 0;
+}
+
+.prose .heading-row:has(> h2) {
   margin: 2.5rem 0 1rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid color-mix(in srgb, var(--gx-accent-gold) 45%, transparent);
+}
+
+.prose h2 {
   font-size: var(--gx-text-h2);
   line-height: 1.3;
 }
 
 .prose h3 {
-  margin: 2rem 0 0.5rem;
   font-size: var(--gx-text-h3);
   line-height: 1.4;
 }
@@ -56,7 +69,7 @@
   content: '#';
 }
 
-:is(h2, h3, h4):hover > .heading-anchor,
+.heading-row:hover > .heading-anchor,
 .heading-anchor:focus-visible {
   opacity: 1;
 }

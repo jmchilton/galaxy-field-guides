@@ -24,18 +24,40 @@ function setElement(node, tagName, properties) {
   node.data = { ...node.data, hName: tagName, hProperties: { ...node.data?.hProperties, ...properties } };
 }
 
-function renderBox(quote) {
+const hidden = (text) => ({
+  type: 'fieldGuideElement',
+  data: { hName: 'span', hProperties: { className: ['sr-only'] } },
+  children: [{ type: 'text', value: text }],
+});
+
+function renderBox(quote, id) {
   const box = BOXES[boxLabel(quote)];
   if (!box) return;
-  setElement(quote, 'div', { className: ['fg-box', `fg-box--${box.kind}`], role: 'note' });
+  setElement(quote, 'div', { className: ['fg-box', `fg-box--${box.kind}`], role: 'note', ariaLabelledBy: id });
   const [label, following] = quote.children[0].children;
-  label.children = [{ type: 'text', value: plainText(label).slice(0, -1) }];
-  setElement(label, 'strong', { className: ['fg-box__label'] });
+  if (box.summary) nameSolution(quote, box.summary);
+  // The label has a line of its own. A screen reader still needs the colon
+  label.children = [{ type: 'text', value: plainText(label).slice(0, -1) }, hidden(': ')];
+  setElement(label, 'strong', { className: ['fg-box__label'], id });
   if (following?.type === 'text') following.value = following.value.trimStart();
 }
 
+/** Adds the question to "Solution" for screen readers, because a list of controls has many of them. */
+function nameSolution(quote, summary) {
+  const text = plainText({ type: 'paragraph', children: quote.children[0].children.slice(1) });
+  const question = /^.*?[.?](?= |$)/.exec(text)?.[0] ?? text;
+  for (const node of quote.children) {
+    if (node.type !== 'html') continue;
+    node.value = node.value.replace(
+      `<summary>${summary}</summary>`,
+      `<summary>${summary}<span class="sr-only">: ${escapeHtml(question)}</span></summary>`
+    );
+  }
+}
+
 function renderSteps(list, { reportUrl }) {
-  setElement(list, 'ol', { className: ['fg-steps'] });
+  // Safari forgets that a list without numbers is a list, unless it has a role
+  setElement(list, 'ol', { className: ['fg-steps'], role: 'list' });
   for (const item of list.children) {
     const id = stepId(item);
     const number = id.slice(1);
@@ -58,7 +80,7 @@ function renderSteps(list, { reportUrl }) {
   }
 }
 
-function renderFigure(paragraph, dir) {
+function renderFigure(paragraph, dir, step) {
   const [image] = paragraph.children;
   if (dir && !/^(https?:|\/)/.test(image.url) && !fs.existsSync(path.resolve(dir, image.url))) {
     setElement(paragraph, 'p', { className: ['fg-missing-image'] });
@@ -68,9 +90,12 @@ function renderFigure(paragraph, dir) {
   setElement(paragraph, 'figure', { className: ['fg-figure'] });
   const caption = image.title;
   image.title = null;
-  // The column is narrower than a screenshot, so the picture links to its full size
-  paragraph.children = [{ type: 'link', url: image.url, children: [image] }];
   if (caption) paragraph.children.push(element('figcaption', [], [{ type: 'text', value: caption }]));
+  // The column is narrower than a screenshot. The styles stretch this link over the picture
+  const what = step ? ` picture for step ${step}` : ` picture: ${caption ?? image.alt}`;
+  const link = { type: 'link', url: image.url, children: [{ type: 'text', value: 'Full size' }, hidden(what)] };
+  setElement(link, 'a', { className: ['fg-figure__full'] });
+  paragraph.children.push(link);
 }
 
 function renderFaq(name, faqDir) {
@@ -88,6 +113,8 @@ export default function remarkFieldGuide({ faqDir, reportUrl } = {}) {
   return (tree, file) => {
     const dir = file.path ? path.dirname(file.path) : null;
     const report = reportUrl && dir ? (step) => reportUrl(path.basename(dir), step) : null;
+    const stepOf = new Map();
+    let boxes = 0;
     visit(tree, (node, index, parent) => {
       if (node.type === 'html' && faqDir) {
         const name = slotName(node);
@@ -96,10 +123,16 @@ export default function remarkFieldGuide({ faqDir, reportUrl } = {}) {
         parent.children.splice(index, 1, ...faq);
         return [SKIP, index + faq.length];
       }
-      if (node.type === 'blockquote') renderBox(node);
-      if (node.type === 'list' && node.children.every((item) => stepId(item))) renderSteps(node, { reportUrl: report });
+      if (node.type === 'blockquote') renderBox(node, `box-${++boxes}`);
+      if (node.type === 'list' && node.children.every((item) => stepId(item))) {
+        for (const item of node.children) {
+          const step = stepId(item).slice(1);
+          visit(item, 'image', (image) => void stepOf.set(image, step));
+        }
+        renderSteps(node, { reportUrl: report });
+      }
       if (node.type === 'paragraph' && node.children.length === 1 && node.children[0].type === 'image') {
-        renderFigure(node, dir);
+        renderFigure(node, dir, stepOf.get(node.children[0]));
         return SKIP;
       }
     });
