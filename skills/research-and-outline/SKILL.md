@@ -1,0 +1,42 @@
+---
+name: research-and-outline
+description: Decide whether a new Galaxy guide is needed, and write its outline from sources. Use at the start of a new guide, or to check an existing outline before running it.
+---
+
+# Research and outline
+
+You produce an outline that another agent can run in Galaxy, and a list of sources. You don't write the guide.
+
+## 1. Is a guide needed?
+
+Search the [GTN](https://training.galaxyproject.org/), [galaxyproject.org](https://galaxyproject.org/), [docs.galaxyproject.org](https://docs.galaxyproject.org/) and [Galaxy Help](https://help.galaxyproject.org/). Write down where you looked, which version, and what you found.
+
+If good material exists, link to it and cover only what is missing. "Nothing is missing" is a useful answer: say so and stop.
+
+A guide must be about something a reader can do in Galaxy, with a result a script can check in Galaxy's state. Feature lists, news and opinion belong elsewhere.
+
+## 2. Choose the question and the data
+
+- Start from a question a scientist would ask, not from a tool.
+- Prefer public data with a license, a stable address and a published study. Small enough to finish: under an hour of computing, under 1 GB of downloads.
+- Read the study as far as your claims need. Record how far: full, partial, abstract or record.
+- Check sample labels against the archive record. Two sources can disagree.
+- Work out the main results yourself from the data where you can, outside Galaxy. This is the independent check on the Galaxy run later.
+
+## 3. Write the outline
+
+Put it in `planning/guides/<slug>/OUTLINE.md`, with `SOURCES.md` beside it. Use the three outlines there as models. Cover:
+
+1. The question, who it is for, and why this data
+2. Draft metadata, with the fields in `docs/CONTENT.md`
+3. The study, samples, files, sizes, checksums and licenses
+4. Each section: what the reader does, the idea it teaches, the expected result, the likely mistakes, a question
+5. What the result can and can't show
+6. Tools, versions and features needed, and which public servers have them
+7. Open problems
+
+Mark every fact as **checked** (say how) or **unverified**. Expected results stay unverified until the exploratory run.
+
+## Done when
+
+Someone else could run the analysis from the outline, and each expected result says where it came from. Next: `skills/exploratory-run`.

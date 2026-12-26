@@ -1,0 +1,45 @@
+# How to review a guide
+
+All reviewers follow this. Your own skill says what to look at.
+
+## Rules
+
+- You must not have written or run the guide. If you did, stop and ask for a fresh agent, from another model family if there is one.
+- Read the whole rendered page first, as a reader. Then read the files behind it.
+- Look for what is **missing** as well as what is wrong. Agents miss omissions most. For each section, ask what a careful expert would expect to find here.
+- Check numbers and labels against the evidence, not against the rest of the page. The page may be wrong the same way twice.
+- Don't rewrite the guide. Report what is wrong, where, and why it matters to the reader.
+- If you can't check something, say "can't tell" and what you would need. Don't guess.
+- A page with no problems is a possible result. Don't invent findings.
+
+## Report
+
+Save it as `runs/<slug>/reviews/<date>-<kind>.md`:
+
+```markdown
+# Science review of workbook-import
+
+Page commit 1a2b3c4. Reviewer: <model>, <tool>. Read: the page, provenance.yml, the abstract of the study.
+Not checked: the full text of the study, because it isn't open.
+
+## Must fix
+
+1. **s4.2, wrong direction.** The page says "higher in lactation". The table's fold change is pregnant minus lactating, and the value is +2.1. A reader would conclude the opposite. Evidence: runs/…/state.json.
+
+## Should fix
+
+## Rubric
+
+| Criterion | Score | Reason |
+|---|---|---|
+```
+
+"Must fix" is for anything that would give a reader a wrong result, a wrong belief or a dead end. Everything else is "should fix".
+
+## Record it
+
+Add an entry under `reviews` in `content/guides/<slug>/provenance.yml`. The result is `approved` only if "Must fix" is empty. After the fixes, a new review of the changed parts gets a new entry and a new report.
+
+`catch_rate` comes from `skills/test-a-reviewer`. Leave it `null` if you haven't been tested. The page then says "read by an agent", not "checked".
+
+Then run `pnpm validate <slug>`.

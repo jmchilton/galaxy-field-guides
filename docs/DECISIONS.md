@@ -1,0 +1,79 @@
+# Decisions
+
+Choices made while building, so that nobody has to guess why. Add new ones at the end: what we chose, why, and what would change it. "Goal" means a goal in `planning/DESIGN_GOALS.md`.
+
+## Content is plain Markdown, with no custom components (goals 5, 8, 9, 39)
+
+Steps, boxes and solutions are ordinary lists, quotations and `<details>` with fixed first words. One remark plugin and one stylesheet turn them into numbered steps, tick boxes and colored boxes. Goal 9 expected Vue or MDX components.
+
+**Why:** the same file reads correctly on GitHub, in the hub with no changes, and in Quarto, so the source is its own fallback. We tested the hub and Quarto. The plugin and the stylesheet are the portable parts.
+
+**What would change it:** a guide that needs something interactive, such as a quiz that marks answers. Then allow `components: true` for that guide. The hub check already builds pages as MDX.
+
+## Statuses are worked out, never typed (goals 14, 25, 32)
+
+`src/lib/status.mjs` reads the run and review records. Publishing needs a named maintainer's approval, a passing literal run with every departure resolved, and a public server with open accounts. Runs on a Galaxy with unreleased fixes never count. A newer failed run cancels an older pass.
+
+**Why:** a page can't claim more than its evidence, and an agent can't publish by editing one line.
+
+## A replay never counts as a literal run (proposed change to goal 23)
+
+A literal run is needed to publish. A replay is for upkeep and screenshots.
+
+**Why:** a script knows where to click, so it passes even if the page is wrong.
+
+## Evidence doesn't expire (goal 37 was dropped)
+
+The page shows the date and Galaxy version of each check. Nothing turns stale by itself. `pnpm check:online` reports what has changed outside.
+
+## "Checkable" means a script can check Galaxy's state (proposed change to goal 4)
+
+Whether the reader understood is for people to judge. A feature reference isn't in scope.
+
+**What would change it:** a decision to cover wider user documentation.
+
+## Link to GTN FAQs, and embed them only when needed (proposed change to goals 18 to 20)
+
+The converter, the pinning and the drift check work, and the license allows copying (`docs/GTN_FAQS.md`). No guide needs a FAQ inside a step yet, so none is copied. There is no job that opens a pull request with updates, because there is nothing to update.
+
+## Evaluation starts small (proposed change to goal 26)
+
+We record completion, departures, wrong results and the catch rate of reviewers. There is no overall score, no comparison of models, and no public benchmark. Rubric scores from agents are advice, because nobody has compared them with people's.
+
+## OTTR conversion renders in the real template (goal 29)
+
+`pnpm ottr` renders each chapter with Quarto inside OTTR's own template at a pinned commit, and compares every word and part with the guide. Boxes use OTTR's box styles. Questions stay as text with fold-out solutions, not graded quizzes. Leanpub and Coursera copies aren't covered.
+
+## Same versions as the hub, but pnpm (goal 6)
+
+The hub uses npm. We use pnpm because it is stricter about undeclared packages, and nothing in the content depends on it. TypeScript is held at 6, because `astro check` doesn't support 7 yet.
+
+## Vue only where the page must change by itself (goal 6)
+
+Only the progress bar is a Vue component, with Reka UI for its accessible progress element. Tick boxes, fold-outs and the menu are plain HTML and work without JavaScript. Ticks are kept in the reader's browser and never sent anywhere.
+
+## A dark theme now (goal 7)
+
+The hub defines dark values and doesn't use them yet. We do, following the reader's system setting with a switch. The colors are the hub's own, copied and checked for drift.
+
+## Names come from the GTN, without emails (goal 13)
+
+`pnpm sync:gtn` copies only the names, ORCID iDs and titles that pages use, at a pinned commit. The GTN files also hold emails and other details that we don't need.
+
+## Foundry's prose rules are copied in part (goal 21)
+
+We copy two sections of Foundry's documentation skill at a pinned commit. `skills/shared/writing.md` adds rules for tutorials and allows the word "harness". The validator reads the list of banned words from the copy. `foundry-content-cycle` isn't copied.
+
+**What would change it:** Foundry moving the shared rules to their own file.
+
+## One folder of skills for every agent tool (goal 21)
+
+`skills/` is the source. `.claude/skills` and `.agents/skills` are links to it, which is where Claude Code, Codex and others look.
+
+## Placeholder addresses
+
+The site and repository addresses in `src/site.config.mjs` don't exist. "Didn't work?" links open a new issue there, with the guide and step filled in. They will work once the repository address is real, if it is on GitHub.
+
+## Drafts are built but not listed (goal 12)
+
+A draft has a page, marked as a draft and hidden from search engines, so reviewers can open it. Lists show drafts only in `pnpm dev` or with `SHOW_DRAFTS=1`. Feeds, the catalog, `llms.txt` and the sitemap never do, and a check on the built site makes sure.

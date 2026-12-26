@@ -40,6 +40,6 @@ We checked this on 26 December 2026, at GTN commit `862a5e7b50e655665e24f43b9245
 - The footer of a [published FAQ page](https://training.galaxyproject.org/training-material/faqs/galaxy/datasets_import_via_link.html) says: "Content licensed under Creative Commons Attribution 4.0 International License". The page also has `<link rel="license" href="https://spdx.org/licenses/CC-BY-4.0">`.
 - `README.md` says: "The content of the tutorials and website are licensed under the [Creative Commons Attribution 4.0 International License]".
 - `_includes/default-footer.html` shows a different license only if a page sets `license`. `bin/schema-faq.yaml` has no such field.
-- One text points elsewhere. `CONTRIBUTING.md` says: "By contributing, you agree that we may redistribute your work under [this repository's license](LICENSE.md)", and `LICENSE.md` is the MIT License. MIT also allows copying with credit, so both readings permit what we do.
+- One text points elsewhere. `CONTRIBUTING.md` says: `By contributing, you agree that we may redistribute your work under [this repository's license](LICENSE.md)`, and `LICENSE.md` is the MIT License. MIT also allows copying with credit, so both readings permit what we do.
 
 Credit must name the authors, the license, the source and the fact that we changed the format. The converter writes all four.

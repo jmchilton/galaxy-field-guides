@@ -1,0 +1,32 @@
+---
+name: replay-and-screenshots
+description: Write or run the script that repeats a guide's steps in Galaxy and takes its screenshots. Use after a literal run has passed, when a new Galaxy version comes out, or when screenshots are out of date.
+---
+
+# Replay and screenshots
+
+A replay repeats a run that already passed. It shows that Galaxy still behaves the same, and makes the screenshots. It can't show that the text is clear, so it never replaces a literal run.
+
+## Write it
+
+- One script per guide: `replays/<slug>/replay.py`. `docs/GALAXY_SERVER.md` says how to run it. Read the workbook guide's script first and reuse its helpers.
+- Take the steps from the page. Take labels and screenshot names from `steps.yml`, so that a changed label breaks the replay.
+- Click what the reader clicks. Don't open an address directly or call the API where the page has a click. If you must, say so in a comment that names the step.
+- Wait for what the reader waits for, such as a green dataset, not for a number of seconds.
+- End with the state checks in `evals/<slug>/`.
+
+## Screenshots
+
+- Same browser size, light theme, a fresh account, no personal details and no unrelated history.
+- Crop to what the step is about, plus enough around it to find the place. The picture must be readable at 650 pixels wide.
+- Save as `content/guides/<slug>/images/<step>-<name>.png`. Don't draw arrows on it. If it needs an arrow, crop closer or say it in the text.
+- **Open every picture and look at it.** Is it the right moment, with nothing loading, cut off or covered?
+- Write alt text that gives the information, not the look: "The plot has two peaks, at 38% and 45% GC".
+
+## Record it
+
+Write `runs/<slug>/<date>-replay-<n>/run.yml` with `kind: replay` and `agent: null`. Break one step on purpose once, to see that the replay notices.
+
+## Done when
+
+The replay passes twice in a row from a fresh account, and `pnpm validate <slug>` reports no missing pictures.

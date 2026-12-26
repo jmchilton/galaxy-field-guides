@@ -1,0 +1,23 @@
+---
+name: review-teaching
+description: Review whether a bench scientist could learn from a guide. Covers order, explanations, questions, use on own data, and writing. Use before publication and after a rewrite.
+---
+
+# Teaching review
+
+Follow `skills/shared/reviewing.md`. Score T1 to T7 in `skills/shared/rubric.md`. Read `skills/shared/writing.md` first.
+
+Read as a specific person: a biologist with one spreadsheet of samples, no programming, and an hour before a meeting.
+
+## Check
+
+1. **The start.** After the first paragraph, does the reader know the question, the data and what they will have at the end?
+2. **Objectives.** For each one, find where the reader practises it. If they only read about it, it isn't an objective.
+3. **Words.** List every term a biologist might not know, and every Galaxy term. Is each explained when it first matters?
+4. **Clicks and reasons.** Mark stretches of more than about five steps with no reason, and stretches of more than about three paragraphs with nothing to do.
+5. **Questions.** Can the reader answer them by copying a number? Would a wrong idea lead to a wrong answer? Does the solution give the reason?
+6. **Your own data.** Take a different, realistic dataset. Does the section tell you what to change and when to stop? Can the final task be done from what was taught?
+7. **Length.** What could go without loss? Name it.
+8. **Sentences.** Quote the ones that need a second reading.
+
+An agent can't tell what learners find hard. Say "a reader may stumble here", not "readers will".

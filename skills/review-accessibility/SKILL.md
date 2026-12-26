@@ -1,0 +1,28 @@
+---
+name: review-accessibility
+description: Review a guide for readers who use a screen reader, a keyboard, a phone, large text or paper. Use before publication and after new screenshots.
+---
+
+# Accessibility review
+
+Follow `skills/shared/reviewing.md`. Score A1 to A5 in `skills/shared/rubric.md`.
+
+## Run the checks
+
+```sh
+pnpm build && SITE_DIR=dist pnpm test:site   # axe on every page in light, dark, mobile and print
+```
+
+Fix what it finds in the site before you go on. It can't judge meaning, so do the rest by hand, in a browser.
+
+## Check
+
+1. **Without pictures.** Read only the text and the alt text. Can you do every step and learn what each plot shows?
+2. **Without color.** Find "green", "red", "the blue line". Is there also a word, number or shape? Galaxy's green dataset also says how many lines it has.
+3. **Alt text.** Does it give the information the step needs, in one or two sentences, without repeating the caption?
+4. **Pictures.** Look at each one at the width of the page and on a 390 pixel wide screen. Can you read what matters?
+5. **Out of context.** Read the links and headings as lists. Does each make sense?
+6. **Keyboard.** Tab from top to bottom. Tick a step, open a solution, follow "Next".
+7. **Paper.** Print to PDF. Are the solutions there, and is nothing cut off?
+
+Galaxy's own barriers matter too. If a step can't be done with a keyboard, the page should say so and offer another way if there is one.

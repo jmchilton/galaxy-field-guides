@@ -1,0 +1,86 @@
+# Galaxy Field Guides
+
+Tutorials that teach bench scientists to use [Galaxy](https://galaxyproject.org/). Agents research, run, write and review them. People approve them. This repository holds the guides, the site that shows them, and the tools and skills that make them.
+
+Read this page first. It is enough to find everything else.
+
+## Rules that always apply
+
+1. **Never write a result nobody has seen.** Labels, numbers and messages come from a run on a real Galaxy server or a named source.
+2. **Never claim a check that didn't happen.** Pages work out their status from evidence files. Record what you couldn't check.
+3. **Agents can't approve or publish.** Leave `draft: true`. Never put a person's name on a page unless they agreed, and never list an agent as a person.
+4. **Nothing private goes in files.** No passwords, API keys, emails or account names. Report a suspected security problem privately to the person you work for.
+5. **Don't edit generated or copied files**: files named in `vendored.yml`, `content/gtn-faqs/`, `data/gtn.json`, `.cache/`, `dist/`.
+6. **Don't push, deploy, or open issues and pull requests** unless you were asked to.
+
+## Commands
+
+You need Node (see `engines` in `package.json`) and pnpm. The Galaxy scripts also need [uv](https://docs.astral.sh/uv/) and Docker.
+
+| Command | What it does |
+|---|---|
+| `pnpm install && pnpm setup:browser` | Install everything for the site and its tests |
+| `pnpm dev` | The site with drafts, at `http://localhost:4321` |
+| `pnpm validate [slug]` | Check guides. Says what is wrong and what a draft still needs |
+| `pnpm test` | Every check that needs no Galaxy, in under a minute. `--quick` leaves out the browser tests |
+| `pnpm build` | The site, in `dist/`. Drafts are built but not listed |
+| `pnpm new <slug> <topic> [tutorial\|how-to]` | Start a guide |
+| `pnpm steps <slug> --write` | Bring `steps.yml` in line with the page |
+| `pnpm deps:hash <slug>` | Update the checksums of files readers download |
+| `pnpm sync:gtn` | Fetch names and titles for GTN people and tutorials that pages use |
+| `pnpm check:online [slug]` | Compare guides with public servers, upstream bugs and links |
+| `pnpm plant <slug>` | Make a copy with known mistakes, to test a reviewer |
+| `pnpm ottr <slug>` | Convert to a chapter for an OTTR course and check it |
+| `pnpm check:hub <checkout>` | Build a guide inside galaxy-hub and check it |
+| `pnpm vendored`, `pnpm faqs check` | Check files copied from other projects |
+
+If Astro starts in the background because it sees an agent, set `ASTRO_DEV_BACKGROUND=0`.
+
+## Making a guide from an outline
+
+The outlines are in `planning/guides/<slug>/`. Each step below has a skill in `skills/`. Read the skill before you do the step, and commit after each one.
+
+| | Step | Skill | You are done when |
+|---|---|---|---|
+| 1 | Check that the guide is needed, and complete the outline | `research-and-outline` | Another agent could run it |
+| 2 | Do the analysis on a real server | `exploratory-run` | `runs/<slug>/…-explore-1/` holds the evidence |
+| 3 | Write the page and its records | `draft-guide` | `pnpm validate <slug>` shows only later gaps |
+| 4 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
+| 5 | A fresh agent follows only the page. Fix it and repeat | `literal-run` | A run passes with no guide departures |
+| 6 | Write the replay and take the screenshots | `replay-and-screenshots` | The replay passes twice, and you looked at every picture |
+| 7 | Four reviews by agents who didn't write it | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | "Must fix" is empty in each |
+| 8 | Measure how much the reviewers miss | `test-a-reviewer` | `catch_rate` is filled in |
+| 9 | Convert it | `convert-to-ottr` | Nothing was lost |
+| 10 | Hand over to a person | | See below |
+
+Steps 5 and 7 need **new agents** that haven't seen your work. If you can't start one, say so and leave that step open. Don't do it yourself and call it independent.
+
+Steps can turn up reasons to go back. A changed step needs another literal run. `skills/update-guide` has a table of what to repeat.
+
+**Handing over.** Report what was done with the evidence for each step, what `pnpm validate <slug>` still lists, what you couldn't check, and the questions only a person can answer, most useful first.
+
+`content/guides/workbook-import/` is the guide to learn from, with its `evals/`, `replays/` and `runs/`. `tests/fixtures/content/guides/sample-guide/` shows the format in one screen.
+
+## Where things are
+
+`docs/LAYOUT.md` has the full list.
+
+| To learn about | Read |
+|---|---|
+| The page format, the records beside it, statuses, publishing | `docs/CONTENT.md` |
+| Style, and what reviewers look for | `skills/shared/writing.md`, `skills/shared/rubric.md` |
+| The local Galaxy server and accounts | `docs/GALAXY_SERVER.md` |
+| Checks, planted mistakes, what the numbers mean | `docs/EVALS.md` |
+| GTN FAQs, OTTR, galaxy-hub | `docs/GTN_FAQS.md`, `docs/OTTR.md`, `docs/HUB.md` |
+| Why things are the way they are | `planning/DESIGN_GOALS.md`, `docs/DECISIONS.md` |
+
+## Changing the site or the tools
+
+- The rules for guides live once, in `schemas/guide.mjs`, `src/lib/check-guide.mjs` and `src/markdown/guide-syntax.mjs`. The site, the validator and the converters share them. Skills call commands and don't repeat their logic.
+- Follow galaxy-hub: the same Astro, Tailwind, Vue and Reka UI major versions, its color roles, and content it can read unchanged. A choice that makes moving there harder needs an entry in `docs/DECISIONS.md`.
+- Every new rule needs a test that breaks it on purpose. `tests/unit/validate.test.mjs` has a table to add to.
+- After a visual change, look at the page yourself on a wide screen, at half width, on a phone, in dark and in print.
+- Addresses in `src/site.config.mjs` are placeholders until the project has a home.
+- When you make a design choice, add a short entry to `docs/DECISIONS.md`: the choice, why, and what would change it.
+
+Commit small batches with explicit paths. Other agents may be working in the same checkout, so don't use `git add -A` or `git commit -a`.
