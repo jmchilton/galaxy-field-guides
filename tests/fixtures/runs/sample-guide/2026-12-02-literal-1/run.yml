@@ -12,6 +12,7 @@ result: pass-with-departures
 summary: Made up for the tests.
 checks:
   - {check: the sorted dataset starts with mango, passed: true}
+  - {check: all five fruits are there, passed: true}
 departures:
   - step: s2.2
     printed: Click **Run Tool**

@@ -8,7 +8,7 @@ import { sha256 } from './fingerprint.mjs';
 import { folders, listGuides } from './guides.mjs';
 import { FAQ_DIR, ROOT } from './paths.mjs';
 import { proseProblems } from './prose.mjs';
-import { isCurrent, literalRun, newestReview, serverStatus } from './status.mjs';
+import { isCurrent, isExplored, literalRun, newestReview, serverStatus } from './status.mjs';
 import { atLeast } from './versions.mjs';
 import { workflowTools } from './workflow.mjs';
 
@@ -279,6 +279,9 @@ function checkRuns(guide, { error }) {
   for (const run of runs) {
     const { id } = run;
     if (run.guide !== slug) error('provenance.yml', `run ${id} is for the guide ${run.guide}`);
+    if (run.kind !== 'exploratory' && run.result.startsWith('pass') && !run.saved_state) {
+      error('provenance.yml', `run ${id} passed, but runs/${slug}/${id}/state.json is missing, so nobody can check it`);
+    }
     if (!depends || run.kind === 'exploratory' || !isCurrent(guide, run)) continue;
     // The page promises these versions, and Galaxy swaps versions without saying so
     const server = depends.servers.find(({ url }) => withoutSlash(url) === withoutSlash(run.galaxy.server));
@@ -368,8 +371,8 @@ function checkRelease(guide, newest, gap) {
   const literal = literalRun(guide);
   // A run that can't be read was reported already, and nobody knows what it shows
   if (runs.length === provenance.runs.length) {
-    if (!runs.some((run) => run.kind === 'exploratory' && run.result.startsWith('pass'))) {
-      gap('no exploratory run that passed is recorded');
+    if (!isExplored(guide)) {
+      gap('no exploratory run passed on a released Galaxy without extra fixes, with its state saved');
     }
     if (literal.verdict !== 'passed') gap(LITERAL_GAPS[literal.verdict]);
   }
@@ -399,6 +402,10 @@ function checkPublishing(guide, gap) {
   const { data, provenance, depends } = guide;
   if (SITE.idAuthorityIsPlaceholder) {
     gap('feed entries need a permanent ID. Set idAuthority in src/site.config.mjs to a domain the project owns');
+  }
+
+  for (const name of ['checks.py', 'test_checks.py']) {
+    if (!fs.existsSync(path.join(ROOT, 'evals', guide.slug, name))) gap(`evals/${guide.slug}/${name} doesn't exist`);
   }
 
   const newest = data.version_history[0]?.version;

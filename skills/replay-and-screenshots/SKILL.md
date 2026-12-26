@@ -13,7 +13,7 @@ A replay repeats the steps you worked out in the exploratory run. It shows that 
 - Take the steps from the page. Take labels and screenshot names from `steps.yml`, so that a changed label breaks the replay.
 - Click what the reader clicks. Don't open an address directly or call the API where the page has a click. If you must, say so in a comment that names the step.
 - Wait for what the reader waits for, such as a green dataset, not for a number of seconds.
-- End with the state checks in `evals/<slug>/`.
+- End with the state checks in `evals/<slug>/`, and save the state with the run. If the replay leaves out a part, such as the final task, put the checker's arguments in `graded_with`.
 - Subclass `Replay` from `scripts/galaxy/browser.py`. Each step is `with self.step("s2.1")`, and `self.label("Next")` checks the label against `steps.yml`. A step fails if the page names a label that you never used.
 - Find history items with `item()` and wait with `wait_until_done()`, which stops when an item turns red. Galaxy puts hidden text in front of the number of an item that isn't finished, so a search for the whole line only finds green items.
 - Read what is on the screen, not what the script put there: count the rows, read the numbers in the table, count the lines in the plot.

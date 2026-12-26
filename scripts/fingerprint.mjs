@@ -66,7 +66,7 @@ function write(file, find, value) {
   if (old === value) return console.log(`${path.relative('.', file)} already has ${value}`);
   if (old) fail(`It already has ${old}, so it was about another version. Add a new entry instead of changing this one`);
   entry.set('fingerprint', value);
-  fs.writeFileSync(file, document.toString({ lineWidth: 0 }));
+  fs.writeFileSync(file, document.toString({ lineWidth: 0, flowCollectionPadding: false }));
   console.log(`Wrote ${value} to ${path.relative('.', file)}`);
 }
 

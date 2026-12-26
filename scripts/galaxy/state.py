@@ -7,6 +7,7 @@
 """
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -118,6 +119,8 @@ class Checks:
         return [r for r in self.results if not r["passed"]]
 
     def report(self):
+        if os.environ.get("CHECKS_JSON"):  # set by `pnpm grade`, which copies the results into run.yml
+            Path(os.environ["CHECKS_JSON"]).write_text(json.dumps(self.results))
         for r in self.results:
             print(f"{'ok  ' if r['passed'] else 'FAIL'} {r['check']}{': ' + r['detail'] if r['detail'] else ''}")
         print(f"{len(self.results) - len(self.failed)} of {len(self.results)} checks passed")

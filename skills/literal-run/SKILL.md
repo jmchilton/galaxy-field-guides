@@ -25,10 +25,10 @@ Agents work around bad instructions without saying so. The reader's job is to re
 
 Do this before you stop the run, because the audit reads the page.
 
-1. Grade the result with `evals/<slug>/checks.py --account <file> --save <file>`. Don't take the reader's word for it.
+1. Save what Galaxy holds: `evals/<slug>/checks.py --account <file> --save runs/<slug>/<run-id>/state.json`. Don't take the reader's word for the result.
 2. Check what the reader used: `pnpm reader audit <run> <transcript>`. It lists tool calls that may go beyond the page: Galaxy's API, `curl`, other addresses, web searches, files outside the folder, scripts in the page, and messages to other agents. Read each one. Asking whether the server is up is harmless. A search for Galaxy's documentation makes the run invalid: start again. Claude Code keeps transcripts in `~/.claude/projects/` (a subagent's in `subagents/`), Codex in `~/.codex/sessions/`. They hold the password, so never copy one here.
 3. The audit can't see guesses. Compare the reader's clicks with the words on the page where it needed several tries, and add what it didn't report as departures. Compare `answers.md` with the solutions too: a wrong answer can mean an unclear page.
-4. Write `runs/<slug>/<date>-literal-<n>/run.yml` with `kind: literal`, the `page_commit` that `pnpm reader` printed, and the reader's model. Then run `pnpm fingerprint <slug> --run <run-id>`, which records which steps were followed. Copy the reader's notes beside it. Remove account names and passwords.
+4. Write `runs/<slug>/<date>-literal-<n>/run.yml` with `kind: literal`, the `page_commit` that `pnpm reader` printed, and the reader's model. Then run `pnpm fingerprint <slug> --run <run-id>`, which records which steps were followed, and `pnpm grade <slug> <run-id>`, which writes `checks` from the saved state. Never type them. Copy the reader's notes beside it. Remove account names and passwords.
 5. Class each departure: **guide**, **galaxy**, **agent** or **environment**. When in doubt, choose guide.
 6. Fix the page for each guide departure, then set `resolved: true` with what changed. A Galaxy bug is resolved when the page warns about it before the step, or when a release has the fix. Explain agent and environment departures too.
 7. Add the run to `provenance.yml`, also if it failed, and run `pnpm validate <slug>`.

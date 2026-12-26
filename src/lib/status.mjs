@@ -7,16 +7,17 @@ import { atLeast, isBeforeFirstRelease } from './versions.mjs';
 const runNumber = (run) => Number(/-(\d+)$/.exec(run.id)?.[1]);
 const passed = (run) => run.result.startsWith('pass');
 
-/** The newest run of a kind on a Galaxy that readers can have and that is new enough. */
-function newestRun({ runs, depends }, kind) {
-  return runs
-    .filter(
-      ({ kind: k, galaxy: { version, patches } }) =>
-        k === kind &&
-        !patches.length &&
-        !isBeforeFirstRelease(version) &&
-        atLeast(version, depends?.galaxy.minimum ?? '0')
-    )
+/** Whether a run was on a Galaxy that readers can have and that is new enough. */
+const isEligible = ({ depends }, { galaxy: { version, patches } }) =>
+  !patches.length && !isBeforeFirstRelease(version) && atLeast(version, depends?.galaxy.minimum ?? '0');
+
+/** Whether somebody did the analysis there and kept what Galaxy held. Other experiments don't count. */
+export const isExplored = (guide) =>
+  guide.runs.some((run) => run.kind === 'exploratory' && passed(run) && run.saved_state && isEligible(guide, run));
+
+function newestRun(guide, kind) {
+  return guide.runs
+    .filter((run) => run.kind === kind && isEligible(guide, run))
     .sort((a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a))[0];
 }
 

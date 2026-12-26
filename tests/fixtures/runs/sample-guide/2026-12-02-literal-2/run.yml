@@ -12,6 +12,7 @@ result: pass
 summary: Made up for the tests.
 checks:
   - {check: the sorted dataset starts with mango, passed: true}
+  - {check: all five fruits are there, passed: true}
 tools:
   - {id: sort1, version: 1.2.0}
 departures: []

@@ -103,7 +103,8 @@ function loadMarkdown(schema, file, report) {
 export function loadRun(slug, id, report) {
   const file = path.join(ROOT, 'runs', slug, id, 'run.yml');
   const run = loadYaml(runSchema, file, report);
-  if (!run || run.id === id) return run;
+  if (!run) return null;
+  if (run.id === id) return { ...run, saved_state: fs.existsSync(path.join(path.dirname(file), 'state.json')) };
   report(file, `id is ${run.id}, but the folder is ${id}`);
   return null;
 }

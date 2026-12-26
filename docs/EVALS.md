@@ -28,7 +28,7 @@ It needs no knowledge of the guide. It saves every history in the account, with 
 - **workflows**: steps, connections, settings and report template, for each version that ran. **saved_workflows** has those in the account as they are now.
 - **pages**: the text of each notebook, and which datasets and invocations it shows.
 
-`--text` also saves the text of datasets with that name. Pictures aren't saved, only their type and size. Then write `checks.py` so that it reads this file (`--state`). `find`, `shown` and `made_by` in `capture.py` follow the links. `tests/galaxy/test_capture.py` has examples: does the condition of each sample reach the right job, and does the second report show the second run? The workbook guide is older and uses `scripts/galaxy/state.py`, which is enough for a guide with one history and no workflow.
+`--text` also saves the text of datasets with that name. Pictures aren't saved, only their type and size. Then write `checks.py` so that it reads this file (`--state`). `find`, `shown` and `made_by` in `capture.py` follow the links. `tests/galaxy/test_capture.py` has examples: does the condition of each sample reach the right job, and does the second report show the second run? A checker has two uses: `--account <file> --save <file>` reads Galaxy, saves the state and checks it, and `--state <file>` checks a saved state. End with `Checks.report()` from `scripts/galaxy/state.py`, because `pnpm grade` gets the results from there. The workbook guide is older and uses `scripts/galaxy/state.py`, which is enough for a guide with one history and no workflow.
 
 ### What makes a checker worth having
 

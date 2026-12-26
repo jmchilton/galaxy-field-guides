@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 const QUICK = {
   format: ['prettier', ['--check', '--log-level=warn', '.']],
   validate: ['node', ['scripts/validate.mjs']],
+  grade: ['node', ['scripts/grade.mjs']],
   unit: ['vitest', ['run']],
   types: ['astro', ['check', '--minimumSeverity=warning']],
 };

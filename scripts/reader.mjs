@@ -173,7 +173,7 @@ For run.yml:
   galaxy: {version: ${galaxy.version}, commit: ${galaxy.commit}, server: local}
 
 When it has finished:
-  ${fs.existsSync(`evals/${slug}/checks.py`) ? `python3 evals/${slug}/checks.py --account ${accountFile}` : `Check Galaxy's state. evals/${slug}/checks.py doesn't exist yet. The account is in ${accountFile}`}
+  ${fs.existsSync(`evals/${slug}/checks.py`) ? `python3 evals/${slug}/checks.py --account ${accountFile} --save <run folder>/state.json` : `Check Galaxy's state. evals/${slug}/checks.py doesn't exist yet. The account is in ${accountFile}`}
   pnpm reader audit ${run} <transcript>
   pnpm reader stop ${run}`);
 }

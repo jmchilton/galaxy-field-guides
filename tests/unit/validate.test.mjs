@@ -319,9 +319,39 @@ const EVIDENCE = [
   ],
   [
     'a passing run that checked nothing',
-    (r) => edit(r, LITERAL, '  - {check: the sorted dataset starts with mango, passed: true}', '  []'),
+    (r) =>
+      edit(
+        r,
+        LITERAL,
+        '  - {check: the sorted dataset starts with mango, passed: true}\n  - {check: all five fruits are there, passed: true}',
+        '  []'
+      ),
     [],
-    "check Galaxy's state with a script",
+    'grade the saved state',
+  ],
+  [
+    'a literal run without a browser',
+    (r) => edit(r, LITERAL, 'access: [rendered-page, guide-files, browser]', 'access: [guide-files]'),
+    [],
+    'access lacks rendered-page, browser',
+  ],
+  [
+    'a literal run graded on a part of the page',
+    (r) => edit(r, LITERAL, 'departures: []', 'graded_with: [--stage, sorting]\ndepartures: []'),
+    [],
+    'also the final task',
+  ],
+  [
+    'a passing run without its saved state',
+    (r) => fs.rmSync(path.join(r, path.dirname(LITERAL), 'state.json')),
+    [],
+    'state.json is missing, so nobody can check it',
+  ],
+  [
+    'a guide without tests of its checker',
+    (r) => fs.rmSync(path.join(r, 'evals/sample-guide/test_checks.py')),
+    [],
+    "test_checks.py doesn't exist",
   ],
   [
     'a run with another tool version',
@@ -340,7 +370,25 @@ const EVIDENCE = [
     'no exploratory run',
     (r) => edit(r, run('2026-12-01-explore-1'), 'result: pass', 'result: blocked'),
     [],
-    'no exploratory run that passed',
+    'no exploratory run passed',
+  ],
+  [
+    'only an experiment on a Galaxy with extra fixes',
+    (r) =>
+      edit(
+        r,
+        run('2026-12-01-explore-1'),
+        'server: local}',
+        'server: local, patches: [{branch: fix, commit: abcdef1}]}'
+      ),
+    [],
+    'no exploratory run passed',
+  ],
+  [
+    'an exploratory run without its saved state',
+    (r) => fs.rmSync(path.join(r, 'runs/sample-guide/2026-12-01-explore-1/state.json')),
+    [],
+    'no exploratory run passed',
   ],
 
   // Reviews

@@ -329,8 +329,9 @@ agent: {model: claude-opus-5-6, tool: Claude Code, skill: skills/literal-run}   
 access: [rendered-page, guide-files, browser]
 result: pass                  # pass, pass-with-departures, fail or blocked
 summary: Followed all sections. The final plot matched.
-checks:
+checks:                       # written by pnpm grade, never by hand
   - {check: collection_type is list:paired, passed: true}
+graded_with: [--stage, quality]   # optional: arguments for the checker, if it checked only a part. Not for a literal run
 tools:                        # optional: what was installed at the time
   - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: 0.74+galaxy1}
 workflows:                    # optional: a workflow the run used
@@ -348,9 +349,11 @@ departures:
 
 - `access` lists everything the run could see: `rendered-page`, `guide-files`, `browser`, `guide-links`, `outline`, `galaxy-source`, `galaxy-api`, `gxui`. A **literal** run may only use the first four and needs a `fresh` account.
 - `galaxy.patches` is an optional list of `{branch, commit}` for unreleased fixes merged into the server. A patched run is useful evidence, but it never counts towards a status or publication, because readers don't have that version.
-- A literal run that passed needs at least one entry in `checks`, from a script that read Galaxy's state.
+- **A literal run or replay that passed needs `state.json`**: what Galaxy held at the end, saved with `evals/<slug>/checks.py --account <file> --save <file>`. `pnpm grade <slug> <run-id>` runs the checker on it and writes `checks`. `pnpm test` does the same for every run that counts, and fails if the checker finds something else than the record says.
+- A literal run that passed needs `rendered-page` and `browser` in `access`, and is graded on everything the page asks for.
+- **An exploratory run counts** if it passed on a Galaxy that readers can have (see below) and has a `state.json`. Record other experiments too, such as one with unreleased fixes. They don't count.
 - On one day, the run with the higher number is the newer one.
-- The folder can hold any other evidence, such as state as JSON or small screenshots.
+- The folder can hold any other evidence, such as small screenshots.
 - State checks made afterwards by a separate script go in `checks`. They don't count as access.
 - A replay never counts as a literal run.
 
@@ -400,13 +403,13 @@ Runs count only on a Galaxy that readers can have: without `patches`, at least `
 `draft: true` pages build and are marked as drafts, but stay out of the catalog, feeds, sitemap and search engines. To write `draft: false`, `pnpm validate` must find:
 
 1. an `approval` of exactly this version by a person in `maintainers`, not older than the evidence
-2. an exploratory run that passed
+2. an exploratory run that counts
 3. a newest literal run that followed the current steps and passed, with no departures of class `guide` or `galaxy`. Those of class `agent` or `environment` need an explanation
 4. approved science and Galaxy reviews of the current page. Teaching and accessibility reviews aren't required, and the page says if they are missing
 5. no newest review of any kind that asks for changes
 6. no missing screenshots, and every step record matching the page
 7. a server open to ordinary accounts where the guide is expected to work or an agent finished it
-8. an entry in `version_history`, support for every claim, and a test for each workflow kept with the guide
+8. an entry in `version_history`, support for every claim, a test for each workflow kept with the guide, and a tested checker (`evals/<slug>/checks.py` and `test_checks.py`)
 9. a real `idAuthority` in `src/site.config.mjs`, because feed IDs can't change later.
 
 `pnpm validate <slug>` lists what is still missing for a draft without failing. The site refuses to build with a published guide that validation refuses.

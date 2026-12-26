@@ -300,6 +300,7 @@ export const ACCESS = [
   'gxui',
 ];
 const LITERAL_ACCESS = ACCESS.slice(0, 4);
+const LITERAL_NEEDS = ['rendered-page', 'browser'];
 const RUN_NAMES = { exploratory: 'explore', literal: 'literal', replay: 'replay' };
 
 export const runSchema = z
@@ -327,6 +328,7 @@ export const runSchema = z
       .array(z.strictObject({ step: stepId.nullable(), seconds: z.number().nonnegative(), note: text.optional() }))
       .default([]),
     checks: z.array(z.strictObject({ check: text, passed: z.boolean() })),
+    graded_with: z.array(text).default([]),
     departures: z.array(
       z
         .strictObject({
@@ -354,8 +356,20 @@ export const runSchema = z
     }
     if (run.kind !== 'exploratory' && !run.fingerprint) problem(['fingerprint'], `record ${FINGERPRINT_HELP.steps}`);
     if (run.kind !== 'literal') return;
-    if (run.result.startsWith('pass') && !run.checks.length) {
-      problem(['checks'], "check Galaxy's state with a script before calling a literal run passed");
+    if (run.result.startsWith('pass')) {
+      if (!run.checks.length) {
+        problem(
+          ['checks'],
+          `grade the saved state before calling a literal run passed: pnpm grade ${run.guide} ${run.id}`
+        );
+      }
+      if (run.graded_with.length) {
+        problem(['graded_with'], 'grade a literal run on everything the page asks for, also the final task');
+      }
+      const missing = LITERAL_NEEDS.filter((item) => !run.access.includes(item));
+      if (missing.length) {
+        problem(['access'], `a literal reader follows the page in a browser, but access lacks ${missing.join(', ')}`);
+      }
     }
     const extra = run.access.filter((item) => !LITERAL_ACCESS.includes(item));
     if (extra.length) problem(['access'], `a literal run can't use ${extra.join(', ')}`);
