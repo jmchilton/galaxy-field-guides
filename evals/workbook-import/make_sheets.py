@@ -7,6 +7,7 @@
 
     uv run evals/workbook-import/make_sheets.py             # rewrite content/guides/workbook-import/files/
     uv run evals/workbook-import/make_sheets.py --broken D  # write one broken sheet per known mistake to folder D
+    uv run evals/workbook-import/make_sheets.py --held-out D  # a lab sheet with five libraries, see tasks.yml
 
 The lab sheet was made for teaching. Links come from Zenodo record 3263975. Library names,
 phage names, dates and places come from the public archive records listed in LIBRARIES.
@@ -126,5 +127,12 @@ def write_broken_files(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--broken", type=Path)
+    parser.add_argument("--held-out", type=Path)
     args = parser.parse_args()
-    write_broken_files(args.broken) if args.broken else write_guide_files()
+    if args.broken:
+        write_broken_files(args.broken)
+    elif args.held_out:
+        args.held_out.mkdir(parents=True, exist_ok=True)
+        save(args.held_out / "phage_lab_sheet.xlsx", LAB_HEADERS, [row for row in lab_rows() if row[1] not in ("S-VC", "VC-L")])
+    else:
+        write_guide_files()

@@ -1,0 +1,352 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["playwright==1.63.0", "pyyaml>=6", "openpyxl==3.1.5"]
+# ///
+"""Repeat the workbook guide in a browser, take its screenshots and check the result.
+
+    uv run replays/workbook-import/replay.py                  # a check only
+    uv run replays/workbook-import/replay.py --screenshots    # also replace the guide's screenshots
+    uv run replays/workbook-import/replay.py --record 2026-12-28-replay-1   # also write runs/workbook-import/<id>/
+    uv run replays/workbook-import/replay.py --break blank-row              # must fail: tests the replay itself
+
+Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account. Takes about five minutes.
+Every label comes from steps.yml, so a step fails if the page names something the screen doesn't show.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/workbook-import")]
+import checks  # noqa: E402
+from browser import Replay, signed_in, write_run  # noqa: E402
+from state import Galaxy, history_state  # noqa: E402
+
+SLUG = "workbook-import"
+FILES = REPO / "content/guides" / SLUG / "files"
+BREAKS = {
+    "blank-row": "an empty row after the fifth library",
+    "swapped-reads": "forward and reverse links of B-VC swapped",
+    "no-flatten": "FastQC on the nested collection",
+}
+MULTIQC_ITEM = re.compile(r"MultiQC on .*: Webpage")
+
+
+def server(*args):
+    return subprocess.run(["uv", "run", str(REPO / "scripts/galaxy/server.py"), *args], check=True, capture_output=True, text=True).stdout
+
+
+def rows(path):
+    return [list(r) for r in load_workbook(path).active.iter_rows(values_only=True)]
+
+
+class Guide(Replay):
+    """The steps of the guide. Each method is one section."""
+
+    def __init__(self, galaxy, work, broken=None, images=None):
+        super().__init__(SLUG, galaxy, images)
+        self.work, self.broken, self.center = work, broken, galaxy.center
+
+    # Actions that several steps share
+
+    def next(self):
+        self.center.get_by_role("button", name=self.label("Next"), exact=True).click()
+
+    def choose(self, card):
+        self.center.get_by_text(self.label(card), exact=True).click()
+
+    def open_import_page(self):
+        more = self.page.get_by_text(self.label("More"), exact=True)
+        more.click()
+        self.page.get_by_text(self.label("Rule-based Data Import"), exact=True).click()
+        self.page.get_by_role("heading", name="Rule Based Data Import").first.wait_for()
+        return more
+
+    def table_rows(self):
+        return self.center.get_by_text(re.compile(r"^https://zenodo\.org/records/3263975/files/"))
+
+    def upload(self, path, expected_rows):
+        self.galaxy.upload_through(self.page.get_by_text(self.label("Drop completed workbook here or click to upload.")), path)
+        self.center.get_by_text("Use this form to describe rules for importing").wait_for()
+        self.page.wait_for_timeout(1000)
+        found = self.table_rows().count()
+        assert found == expected_rows, f"the table has {found} rows, and the page says {expected_rows}"
+
+    def rules_table(self):
+        return self.center.locator(".rule-builder-body, .rule-collection-builder, .flex-column-container").first
+
+    def import_as(self, name, description):
+        self.center.get_by_text("Name the collection.").wait_for()
+        assert self.center.get_by_text(re.compile(r"^\s*Name:\s*$")).locator("visible=true").count(), f"no field called {self.label('Name')}"
+        self.label("Name")
+        self.center.get_by_placeholder("Enter a name for your new collection").fill(name)
+        self.center.get_by_role("button", name=self.label("Import"), exact=True).click()
+        self.center.get_by_text("Data imported and should be available in your history.").wait_for(timeout=400_000)
+        item = self.galaxy.wait_until_done(name)
+        item.get_by_text(description).wait_for()
+        return item
+
+    def look_inside(self, name, *expected):
+        self.galaxy.item(name).get_by_text(name).first.click()
+        for text in expected:
+            self.history.get_by_text(text, exact=True).first.wait_for()
+
+    def back_to_history(self):
+        self.page.get_by_text(self.label("History: Phage libraries"), exact=True).first.click()
+        self.page.get_by_placeholder("search datasets").wait_for()
+
+    @property
+    def history(self):
+        return self.page.locator("#right, #history-panel, .history-index, #current-history-panel").first
+
+    # The guide
+
+    def meet_the_samples(self):
+        with self.step("s1.1"):
+            headers, *libraries = rows(FILES / "phage_lab_sheet.xlsx")
+            assert [r[0] for r in libraries] == ["RYC"] * 5 + ["CKB-S1", "CKB-S2"]
+        with self.step("s1.2"):
+            # A fresh account has an empty history already, so a reader with one doesn't click the plus sign.
+            self.page.get_by_role("button", name=self.label("Create new history")).wait_for()
+        with self.step("s1.3"):
+            self.label("Name"), self.label("Save")
+            self.galaxy.name_history("Phage libraries")
+
+    def import_three(self):
+        with self.step("s2.1"):
+            self.page.get_by_text(self.label("More"), exact=True).click()
+            entry = self.page.get_by_text(self.label("Rule-based Data Import"), exact=True)
+            entry.wait_for()
+            self.screenshot(box={"x": 0, "y": 640, "width": 386, "height": 360})
+            entry.click()
+            self.page.get_by_role("heading", name="Rule Based Data Import").first.wait_for()
+            self.page.get_by_text("More", exact=True).click()
+        with self.step("s2.2"):
+            self.choose("Collections")
+            self.next()
+        with self.step("s2.3"):
+            self.choose("External Workbook")
+            self.next()
+        with self.step("s2.4"):
+            self.choose("List of Paired Datasets")
+            self.next()
+        with self.step("s2.5"):
+            with self.page.expect_download() as download:
+                self.center.get_by_text(self.label("Download workbook.")).click()
+            assert download.value.suggested_filename == "galaxy_sample_sheet_workbook.xlsx"
+            workbook = self.work / "galaxy_sample_sheet_workbook.xlsx"
+            download.value.save_as(workbook)
+            assert rows(workbook)[0][:3] == ["URI 1 (Forward)", "URI 2 (Reverse)", "List Identifier"]
+        with self.step("s2.6"):
+            self.leaves_route("fills in the workbook with a script, not a spreadsheet program")
+            book = load_workbook(workbook)
+            for line, lab in enumerate(rows(FILES / "phage_lab_sheet.xlsx")[1:4], 2):
+                for column, value in enumerate([lab[2], lab[3], lab[1]], 1):
+                    book.worksheets[0].cell(line, column, value)
+            book.save(workbook)
+            assert [r[:3] for r in rows(workbook)[:4]] == rows(FILES / "phage_first_import.xlsx"), "differs from the finished copy"
+        with self.step("s2.7"):
+            self.upload(workbook, 6)
+            self.screenshot(self.rules_table())
+        with self.step("s2.8"):
+            self.import_as("RYC first three", "a list with 3 fastqsanger.gz pairs")
+            self.screenshot(box={"x": 1105, "y": 40, "width": 295, "height": 320})
+        with self.step("s2.9"):
+            self.look_inside("RYC first three", "B-VC", "D101-VC", "D3rd-VC")
+            self.back_to_history()
+
+    def import_all(self):
+        with self.step("s3.1"):
+            self.leaves_route("renames the headers with a script, not a spreadsheet program")
+            book = load_workbook(FILES / "phage_lab_sheet.xlsx")
+            sheet, new = book.active, {"Phage": "Outer List Identifier", "Library": "Inner List Identifier", "Forward reads": "URI 1", "Reverse reads": "URI 2"}
+            for cell in sheet[1]:
+                cell.value = new.get(cell.value, cell.value)
+            if self.broken == "blank-row":
+                sheet.insert_rows(7)
+            if self.broken == "swapped-reads":
+                sheet["C2"].value, sheet["D2"].value = sheet["D2"].value, sheet["C2"].value
+            copy = self.work / "phage_all.xlsx"
+            book.save(copy)
+            if not self.broken:
+                assert rows(copy) == rows(FILES / "phage_all_libraries.xlsx"), "differs from the finished copy"
+        with self.step("s3.2"):
+            self.galaxy.home()
+            self.open_import_page().click()
+        with self.step("s3.3"):
+            self.choose("Collections")
+            self.next()
+            self.choose("External Workbook")
+            self.next()
+            self.next()
+        with self.step("s3.4"):
+            self.upload(copy, 14)
+            for rule in ("List Identifier(s)", "as URL", "as Type", "as Paired-end Indicator"):
+                self.center.get_by_text(rule).first.wait_for()
+            self.screenshot(self.rules_table())
+        with self.step("s3.5"):
+            self.import_as("Phage libraries by isolate", "a nested list with 3 fastqsanger.gz dataset collections")
+        with self.step("s3.6"):
+            self.look_inside("Phage libraries by isolate", "CKB-S1", "CKB-S2", "RYC")
+            self.screenshot(box={"x": 1105, "y": 40, "width": 295, "height": 420})
+            self.history.get_by_text("RYC", exact=True).first.click()
+            for library in ("B-VC", "D101-VC", "D3rd-VC", "S-VC", "VC-L"):
+                self.history.get_by_text(library, exact=True).first.wait_for()
+            self.back_to_history()
+
+    def check_quality(self):
+        def finished(pattern, count):
+            item = self.galaxy.wait_until_done(re.compile(pattern))
+            item.get_by_text(re.compile(rf"a list with {count} \S+ datasets")).wait_for()
+
+        run = lambda: self.page.get_by_role("button", name=self.label("Run Tool")).first.click()  # noqa: E731
+        with self.step("s4.1"):
+            self.label("Tools")
+            self.galaxy.open_tool("flatten", self.label("Flatten collection"))
+            self.sees("Input Collection", self.center)
+            self.center.get_by_text(re.compile(r"\d+: Phage libraries by isolate")).first.wait_for()
+            run()
+            finished(r".*\(flattened\)", 14)
+        with self.step("s4.2"):
+            self.galaxy.open_tool("fastqc", re.compile(rf"^\s*{self.label('FastQC')}\b"))
+            self.sees("Raw read data from your current history", self.center)
+            self.center.get_by_role("button", name=self.label("Dataset collection")).first.click()
+            self.center.get_by_text(re.compile(r"\d+: .*\(flattened\)")).first.wait_for()
+            if self.broken == "no-flatten":
+                self.center.locator(".multiselect:visible").first.click()
+                self.page.locator(".multiselect__content-wrapper:visible").get_by_text("Phage libraries by isolate").first.click()
+            run()
+            if self.broken == "no-flatten":
+                self.galaxy.wait_until_done(re.compile("FastQC on .*: RawData"))
+            else:
+                finished("FastQC on .*: RawData", 14)
+                finished("FastQC on .*: Webpage", 14)
+        with self.step("s4.3"):
+            self.galaxy.open_tool("multiqc", re.compile(rf"^\s*{self.label('MultiQC')}\b"))
+            self.sees("Which tool was used generate logs?", self.center)
+            self.center.locator(".multiselect:visible").first.click()
+            self.page.locator(".multiselect__content-wrapper:visible").get_by_text(self.label("FastQC / Falco"), exact=True).click()
+            self.center.get_by_role("button", name=self.label("Insert FastQC or Falco output")).click()
+            self.center.get_by_text("Type of FastQC or Falco output?").wait_for()
+        with self.step("s4.4"):
+            self.center.get_by_role("button", name=self.label("Dataset collection")).first.click()
+            chooser = self.center.locator(".multiselect:visible").nth(2)
+            chooser.click()
+            self.page.locator(".multiselect__content-wrapper:visible").get_by_text(re.compile("RawData")).first.click()
+            self.page.keyboard.press("Escape")
+            top = self.center.get_by_text("Which tool was used generate logs?").first.bounding_box()["y"] - 14
+            self.screenshot(box={"x": 395, "y": top, "width": 700, "height": 382})
+            run()
+            self.galaxy.wait_until_done(MULTIQC_ITEM)
+            self.galaxy.wait_until_done(re.compile("MultiQC on .*: Stats"))
+
+    @property
+    def report(self):
+        """The MultiQC page, which Galaxy shows inside a frame."""
+        return next(f for f in reversed(self.page.frames) if "display" in f.url)
+
+    def shown_lines(self):
+        """What a reader sees in the plot: the names of the lines that aren't hidden."""
+        plot = self.report.locator("#fastqc_per_sequence_gc_content_plot")
+        return plot.locator(".scatterlayer .trace:visible").count()
+
+    def show_only(self, text, first):
+        toolbox = self.report.locator("#mqc_hidesamples")
+        self.report.locator("a[href='#mqc_hidesamples']:visible").first.click()
+        toolbox.locator("#mqc_hidesamples_filter").wait_for()
+        if first:
+            self.report.get_by_label(self.label("Show only matching samples")).check()
+        toolbox.locator("#mqc_hidesamples_filter").fill(text)
+        toolbox.locator("#mqc_hidesamples_filter_update").click()
+        toolbox.locator("#mqc_hidesamples_apply", has_text=self.label("Apply")).click()
+        self.report.locator("#mqc-toolbox .btn-close:visible").first.click()
+        self.page.wait_for_timeout(1500)
+
+    def look_closer(self):
+        with self.step("s4.5"):
+            self.galaxy.item(MULTIQC_ITEM).get_by_role("button", name=self.label("View")).or_(
+                self.galaxy.item(MULTIQC_ITEM).locator('[aria-label="View"], [title="View"]')).first.click()
+            self.page.wait_for_timeout(2500)
+            self.report.get_by_text("General Statistics").first.wait_for()
+            table = self.report.locator("table:visible").filter(has_text="Sample Name").first
+            lines = [r.inner_text().split() for r in table.locator("tbody tr").all()]
+            found = {line[0]: re.findall(r"([\d.]+)\s*%", " ".join(line))[1] for line in lines}
+            wanted = {"CKB-S1_7-LMG_forward": "61.0", "CKB-S1_7-LMG_reverse": "65.0", "CKB-S2_6-LMG_forward": "48.0", "CKB-S2_6-LMG_reverse": "50.0"}
+            assert len(found) == 14 and {n: found[n] for n in wanted} == wanted, f"GC content in the table: {found}"
+            assert {v for n, v in found.items() if n.startswith("RYC")} == {"39.0", "40.0"}, f"GC content in the table: {found}"
+            table.evaluate("t => t.scrollIntoView({block: 'end'})")
+            self.screenshot(table, pad=2)
+        with self.step("s5.1"):
+            self.page.locator(".activity-item").get_by_text(self.label("Tools"), exact=True).click()
+            self.page.wait_for_timeout(800)
+            self.report.locator("a:visible").filter(has_text=re.compile(rf"^\s*{self.label('Per Sequence GC Content')}\s*$")).first.click()
+            self.page.wait_for_timeout(2000)
+            assert self.shown_lines() == 14, f"{self.shown_lines()} lines in the plot"
+        with self.step("s5.2"):
+            self.show_only("6-LMG", first=True)
+            assert self.shown_lines() == 2, f"{self.shown_lines()} lines in the plot"
+            self.screenshot(self.report.locator("#fastqc_per_sequence_gc_content_plot"), pad=0)
+        with self.step("s5.3"):
+            self.show_only("7-LMG", first=False)
+            assert self.shown_lines() == 4, f"{self.shown_lines()} lines in the plot"
+            self.screenshot(self.report.locator("#fastqc_per_sequence_gc_content_plot"), pad=0)
+
+    def follow(self):
+        self.meet_the_samples()
+        self.import_three()
+        self.import_all()
+        self.check_quality()
+        self.look_closer()
+        self.finish()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--screenshots", action="store_true")
+    parser.add_argument("--record", metavar="RUN_ID")
+    parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
+    args = parser.parse_args()
+    if args.broken and (args.record or args.screenshots):
+        parser.error("--break is a test of the replay, so it can't be recorded")
+    facts = json.loads(server("status"))
+    account = server("new-account", "replay").strip().splitlines()[-1]
+    commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()
+    images = REPO / "content/guides" / SLUG / "images"
+    results, failure, guide = [], None, None
+    with tempfile.TemporaryDirectory() as work:
+        if not args.screenshots:
+            images = Path(work) / "images"
+        images.mkdir(exist_ok=True)
+        try:
+            with signed_in(account, scale=2) as galaxy:
+                guide = Guide(galaxy, Path(work), args.broken, images)
+                guide.follow()
+        except AssertionError as problem:
+            failure = str(problem)
+            print(f"\nFAIL {failure}")
+    if not failure or args.broken:
+        state = history_state(Galaxy.from_account(account), checks.HISTORY, checks.CONTENTS)
+        found = checks.run_checks(state, ["first", "grouped", "quality"])
+        found.report()
+        results = found.results
+    if args.record:
+        folder = REPO / "runs" / SLUG / args.record
+        write_run(folder, SLUG, facts, commit, results, guide, failure)
+        if results:
+            (folder / "state.json").write_text(json.dumps(state, indent=1) + "\n")
+        print(f"Recorded in {folder}")
+    for item in guide.off_route if guide else []:
+        print(f"Not the reader's route in {item['step']}: {item['why']}")
+    sys.exit(1 if failure or not results or not all(r["passed"] for r in results) else 0)
+
+
+if __name__ == "__main__":
+    main()

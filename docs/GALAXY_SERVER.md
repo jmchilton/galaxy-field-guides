@@ -41,6 +41,20 @@ Use a fresh account for every run, so that nothing from an earlier run is on the
 
 A literal reader gets the username and the password, never the file or the API key.
 
+## Replays and checks
+
+```sh
+uv run replays/workbook-import/replay.py                       # repeat a guide in a browser, then check the result
+python3 evals/workbook-import/checks.py --account <file>       # check a history that somebody made
+```
+
+`replay.py` makes its own account. For another guide, copy its shape and reuse these:
+
+- `scripts/galaxy/browser.py`: signing in, histories, the tool panel, waiting for green items, screenshots. `Replay` compares every step with `steps.yml`. A label that the page names and the script doesn't use, or the other way round, is an error.
+- `scripts/galaxy/state.py`: reads a history as plain data, with collections, datatypes, source addresses and tool versions.
+
+A replay needs the server, and the unit tests don't. `pnpm test` runs `evals/<slug>/test_checks.py`, which tests the checks on saved histories.
+
 ## Tools
 
 `install-tools` reads `tools` in the guide's `depends.yml`. Each Tool Shed tool needs its `version` and `revision`. The script installs that revision, then asks Galaxy for the exact version, because Galaxy can answer with a near one. It also lets the tool's HTML reports run their scripts, which public servers allow for tools like MultiQC. Without that the report looks empty.

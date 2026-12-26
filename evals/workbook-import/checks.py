@@ -12,6 +12,7 @@ Exits 1 if a check fails. Stages: first (section 2), grouped (3), quality (4 and
 import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -66,9 +67,9 @@ def reads_in_place(c, label, collection, expected):
     c.equal(f"{label}: datatype", sorted({e["ext"] for e in collection["elements"]}), ["fastqsanger.gz"])
 
 
-def sources(path_of, libraries=LIBRARIES):
+def sources(path_of, libraries=None):
     return {(*path_of(name, info), read): f"{READS}/{info[2]}_{mate}.fastq.gz"
-            for name, info in libraries.items() for mate, read in ((1, "forward"), (2, "reverse"))}
+            for name, info in (libraries or LIBRARIES).items() for mate, read in ((1, "forward"), (2, "reverse"))}
 
 
 def check_first(c, state):
@@ -86,7 +87,7 @@ def check_grouped(c, state):
     if found:
         c.equal("all libraries: structure", found["type"], "list:list:paired")
         if found["type"] == "list:list:paired":
-            c.equal("all libraries: groups", group_sizes(found), {"RYC": 5, "CKB-S1": 1, "CKB-S2": 1})
+            c.equal("all libraries: groups", group_sizes(found), dict(Counter(info[0] for info in LIBRARIES.values())))
         reads_in_place(c, "all libraries", found, sources(lambda name, info: (info[0], name)))
 
 
@@ -135,12 +136,11 @@ def check_curves(c, counts):
 
 def check_task(c, state):
     """The final task asks for groups by isolation site. The reader may choose any collection name."""
-    sites = {"Bise, Okinawa": 5, "Sesoko, Okinawa": 2}
     found = newest(state, test=lambda x: x["type"] == "list:list:paired" and x["name"] != "Phage libraries by isolate"
                    and all(e["source"] for e in x["elements"]) and all((e["tool"] or "").startswith("__DATA_FETCH__") for e in x["elements"]))
     c.true("final task: a second grouped collection exists", found, "no other imported collection with two levels of groups")
     if found:
-        c.equal("final task: groups", group_sizes(found), sites)
+        c.equal("final task: groups", group_sizes(found), dict(Counter(info[1] for info in LIBRARIES.values())))
         reads_in_place(c, "final task", found, sources(lambda name, info: (info[1], name)))
 
 
@@ -162,7 +162,10 @@ def main():
     parser.add_argument("--history", default=HISTORY)
     parser.add_argument("--stage", action="append", choices=list(CHECKS), help="repeat for more than one")
     parser.add_argument("--save", type=Path)
+    parser.add_argument("--without", action="append", default=[], choices=list(LIBRARIES), help="a library the held-out sheet leaves out")
     args = parser.parse_args()
+    for name in args.without:
+        del LIBRARIES[name]
     state = json.loads(args.state.read_text()) if args.state else history_state(Galaxy.from_account(args.account), args.history, CONTENTS)
     if args.save:
         args.save.write_text(json.dumps(state, indent=1) + "\n")

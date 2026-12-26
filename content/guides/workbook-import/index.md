@@ -215,9 +215,9 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
 2. <a id="s4.2"></a>Type `fastqc` in the search box and click **FastQC**. Under **Raw read data from your current history**, click the folder icon (**Dataset collection**). Check that the flattened collection is chosen, and click **Run Tool**.
 
-   > **Expected result:** Two new items appear, one ending in Webpage and one in RawData. After about two minutes both are green, with 14 datasets each.
+   > **Expected result:** The history has two new items, one ending in Webpage and one in RawData. After about two minutes both are green, with 14 datasets each.
 
-   With one click you started 14 jobs, one for each file.
+   With one click you started 14 jobs, one for each file. The middle of the page lists the results one by one. You don't need them.
 
 3. <a id="s4.3"></a>Type `multiqc` in the search box and click **MultiQC**. Under **Which tool was used generate logs?**, choose **FastQC / Falco**. Then click **Insert FastQC or Falco output**.
 
@@ -225,15 +225,17 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
 4. <a id="s4.4"></a>In the new part, click the folder icon (**Dataset collection**). Open the list beside it and choose the FastQC item that ends in RawData. Click **Run Tool**.
 
-   > **Expected result:** Two new items appear, MultiQC Webpage and MultiQC Stats. Both turn green within a minute.
+   > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Both turn green within a minute.
 
    ![The MultiQC form with FastQC / Falco chosen as the tool and the FastQC RawData collection chosen as the input](images/s4.4-multiqc-form.png "MultiQC needs the raw data, not the web pages")
 
-5. <a id="s4.5"></a>On the MultiQC Webpage item, click the eye icon (**View**).
+5. <a id="s4.5"></a>In the history, find the MultiQC item that ends in Webpage. Click the eye icon on it (**View**).
 
    > **Expected result:** The report opens with a table, General Statistics, that has 14 rows. The column with the GC content shows 39% or 40% for every RYC file, 61% and 65% for 7-LMG, and 48% and 50% for 6-LMG.
 
    ![The table of 14 files with their GC content. The ten RYC files have 39 or 40 percent, the two 7-LMG files 61 and 65, and the two 6-LMG files 48 and 50](images/s4.5-general-statistics.png "Average GC content of each file")
+
+   MultiQC counts the reads in millions, so the column Seqs shows 0.0 M. That is normal for files this small.
 
 The five RYC libraries look alike, as their label says. That answers the first question.
 
@@ -259,6 +261,8 @@ The five RYC libraries look alike, as their label says. That answers the first q
    > **Expected result:** Two lines are left, the forward and the reverse reads of 6-LMG. Each has a tall peak between 45% and 49% and a second, low bump between 60% and 68%.
 
    ![The GC plot with only the two 6-LMG lines. Both have a tall peak between 45 and 49 percent and a clear low bump between 60 and 68 percent](images/s5.2-second-bump.png "Library 6-LMG has two peaks")
+
+   The title of the plot still says 14 lines, although you see two.
 
 3. <a id="s5.3"></a>Click the crossed-out eye again. Type `7-LMG` in the box, click the plus sign and then **Apply**. Close the panel. Move the pointer over a line to see its name.
 

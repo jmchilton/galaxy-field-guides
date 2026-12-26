@@ -77,3 +77,39 @@ The site and repository addresses in `src/site.config.mjs` don't exist. "Didn't 
 ## Drafts are built but not listed (goal 12)
 
 A draft has a page, marked as a draft and hidden from search engines, so reviewers can open it. Lists show drafts only in `pnpm dev` or with `SHOW_DRAFTS=1`. Feeds, the catalog, `llms.txt` and the sitemap never do, and a check on the built site makes sure.
+
+## The test server is the release, and fixes are a second mode (goal 23)
+
+`server.py start` runs `release_26.2` unmodified. `start --fixes` adds the open workbook fixes. Both share one database and one set of accounts, and only one runs at a time.
+
+**Why:** a guide must match what readers have. The second mode shows which warnings can go once a fix is out.
+
+**What would change it:** a fix that changes the database. Then it needs its own database.
+
+## Galaxy scripts are Python with their packages listed inside
+
+`uv run` reads each script's packages from its first lines, so there is no Python environment to look after. State checks use only Python itself, so CI, skills and people can run them anywhere.
+
+## Pinned tools can come from GitHub
+
+`install-tools --from-github` loads tools from a tools-iuc commit under their Tool Shed names. The Tool Shed didn't answer for all of 2026-12-26.
+
+**What would change it:** nothing, if the Tool Shed is up. It stays the normal way.
+
+## The workbook guide asks a question that GC content can answer
+
+It asks whether libraries with one label look alike, and whether any looks like more than one phage. The outline asked whether each library holds the phage on its label, which GC content can't show.
+
+## The workbook guide uses the wizard twice, not the upload icon
+
+The icon does nothing on 26.2 (`docs/galaxy-findings.md`). When a release fixes it, section 3 can lose a step.
+
+## Two lines instead of fourteen colors (goal 7)
+
+MultiQC colors all lines by FastQC's grade. The guide has the reader hide the other libraries in the report, which leaves two lines and then four. Shape and position show the result, so color isn't needed.
+
+**What would change it:** a MultiQC with colors and dashes by sample.
+
+## The lab sheet was made for teaching, and says so
+
+Every name, date, place and link in it is from public records, but no lab wrote it. The guide says "imagine", and the file's description says it was made for teaching.

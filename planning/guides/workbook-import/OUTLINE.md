@@ -1,21 +1,23 @@
 # Outline: From a lab spreadsheet to organized sequencing data
 
-Checked 2026-12-23 against Galaxy `release_26.2` at `fe84c387a65`. Nothing here has been run in Galaxy yet. Anything marked **unverified** needs a test run.
+Checked 2026-12-23 against Galaxy `release_26.2` at `fe84c387a65`, and corrected after [run 2026-12-26-explore-1](../../../runs/workbook-import/2026-12-26-explore-1/findings.md) on that version. Every expected result below was seen in that run unless it says otherwise.
+
+**The guide is now the reference.** This outline records what was planned and why. Read `content/guides/workbook-import/index.md` for the steps.
 
 ## 1. Pitch
 
-Three viruses that infect a coral pathogen were isolated from Okinawan seawater and sequenced as seven small libraries. The reader turns the lab's spreadsheet of file links into one organized Galaxy collection, runs a quality check on all of it at once, and asks: does each library contain the phage its label says? Six look as expected. One contains two phages, and a single plot shows it. The guide is worth having because no GTN tutorial on workbook import was found, and because it gives a bench scientist a reason to care how files are organized.
+Three viruses that infect a coral pathogen were isolated from Okinawan seawater and sequenced as seven small libraries. The reader turns the lab's spreadsheet of file links into one organized Galaxy collection, runs a quality check on all of it at once, and asks: do libraries with the same label look alike, and does any look like more than one phage? Six look as expected. One contains two phages, and a single plot shows it. The guide is worth having because no GTN tutorial on workbook import was found, and because it gives a bench scientist a reason to care how files are organized.
 
 ## 2. Metadata
 
 ```yaml
 title: "From a lab spreadsheet to organized data: checking seven phage libraries"
 level: Introductory
-time_estimation: 1H
+time_estimation: 1H15M
 questions:
   - How do I get many sequencing files into Galaxy from a spreadsheet?
   - How do I keep sample names and read pairs together?
-  - Does each library contain the phage its label says?
+  - Do libraries with the same label look alike, and does any of them look like more than one phage?
 objectives:
   - Fill in a Galaxy import workbook with file links and sample names
   - Import paired reads as a collection grouped by phage
@@ -65,7 +67,7 @@ contributions: TODO
 
 Published genomes: RYC (AP014858) 158,066 bases, 39.0% GC. CKB-S1 (AP014887) 48,157 bases, 61.4% GC. CKB-S2 (AP014888) 34,713 bases, 46.0% GC.
 
-**The finding.** 6-LMG has two GC peaks, a large one near 46% and a small one in the 60s (62% in forward reads, 66% in reverse reads). The archive record for this sample (SAMD00034152) says it "was contained two phage DNA (CKB-S1, CKB-S2)" at a ratio of 11.6 to 88.4. As an independent check, the forward reads were matched to the three genomes by shared 25-base sequences: 81.8% matched CKB-S2, 16.8% matched CKB-S1 and none matched RYC. In 7-LMG, 98.2% matched CKB-S1. GC values and matches come from a script run outside Galaxy, not from FastQC.
+**The finding.** 6-LMG has two GC peaks, a large one near 46% and a small one in the 60s (62% in forward reads, 66% in reverse reads). The archive record for this sample (SAMD00034152) says it "was contained two phage DNA (CKB-S1, CKB-S2)" at a ratio of 11.6 to 88.4. As an independent check, the forward reads were matched to the three genomes by shared 25-base sequences: 81.8% matched CKB-S2, 16.8% matched CKB-S1 and none matched RYC. In 7-LMG, 98.2% matched CKB-S1. These values come from `evals/workbook-import/independent_check.py`, which doesn't use Galaxy. FastQC in Galaxy agrees.
 
 **Reads.** Zenodo [3263975](https://zenodo.org/records/3263975), CC BY 4.0. The guide uses the 14 files named `DRX036147` to `DRX036152` and `DRX036164`, each with `_1.fastq.gz` and `_2.fastq.gz`. They are 1.4 to 5.7 MB each and 37.5 MB in total. Base counts match ENA exactly for all seven libraries.
 
@@ -108,11 +110,11 @@ Teaches the full wizard on a small set, so mistakes are cheap.
 
 ### 3. Import all seven, grouped by phage (15 min)
 
-Teaches that any spreadsheet works if its headers are ones Galaxy knows, and that a second name column makes groups.
+Teaches that any spreadsheet works if its headers are ones Galaxy knows, and that a second name column makes groups. The plan was to use the upload icon beside the title. It does nothing on 26.2 (`docs/galaxy-findings.md`), so the guide goes through the wizard again.
 
 1. In a copy of the lab sheet, rename four headers: `Phage` to `Outer List Identifier`, `Library` to `Inner List Identifier`, `Forward reads` to `URI 1`, `Reverse reads` to `URI 2`. Leave the rest.
-2. Return to the Galaxy home page, then open **Rule-based Data Import** again.
-3. Click the upload icon beside the page title (its label is *Upload Completed Workbook*) and choose the file. This skips the other steps. There is no need to pick **Collections** first, because Galaxy works it out from the headers.
+2. Click the Galaxy logo, then open **Rule-based Data Import** again.
+3. Choose **Collections**, **Next**, **External Workbook**, **Next**, **Next**, and upload the file. The *Configure workbook* choice only shapes the workbook that Galaxy offers for download.
 4. Check the table, name the collection `Phage libraries by isolate`, and click **Import**.
 
 - **Expected:** 14 rows at *Specify Rules*. `File type` is recognized. `Collection date` and `Isolation site` are ignored. The result has three groups: RYC with five libraries, CKB-S1 with one, CKB-S2 with one. The download is 37.5 MB.
@@ -126,18 +128,19 @@ Teaches that any spreadsheet works if its headers are ones Galaxy knows, and tha
 
 1. Run **Flatten collection** (`__FLATTEN__` 1.0.0) on `Phage libraries by isolate`, with **Join collection identifiers using** set to `underscore ( _ )`. This gives 14 files with names such as `CKB-S2_6-LMG_forward`.
 2. Run **FastQC** (0.74+galaxy1) on the flattened collection. Set **Raw read data from your current history** to it.
-3. Run **MultiQC** (1.35+galaxy8). Choose the tool **FastQC / Falco**, type **Raw data**, and the FastQC **RawData** collection as input.
-4. Open the MultiQC **Webpage** and find *Per Sequence GC Content* (exact heading **unverified**).
+3. Run **MultiQC** (1.35+galaxy8). Choose the tool **FastQC / Falco**, click **Insert FastQC or Falco output**, keep the type **Raw data**, click the folder icon and choose the FastQC **RawData** collection. Nothing is chosen beforehand.
+4. Open the MultiQC **Webpage** and find *Per Sequence GC Content*.
 
 - **Concept:** one click runs 14 jobs, and each result keeps its sample name.
-- **Why flatten first:** FastQC labels each report with the innermost name. Without flattening, every report would be called `forward` or `reverse`, and MultiQC could not tell the libraries apart.
-- **Expected:** 14 samples. The ten RYC curves lie together near 39%. The two CKB-S1 curves peak between 63% and 66%. The two CKB-S2 curves have a main peak between 46% and 48% and a second bump between 60% and 68%. These values come from the script, so replace them with the FastQC values after the first run.
-- **Agent check:** in each FastQC RawData file, `Total Sequences` equals the read pairs in section 3. From the `Per sequence GC content` table, average the counts over five neighboring values. For 6-LMG the highest average between 58 and 68 should be above 1% of reads and at least 1.5 times the lowest average between 50 and 60. For the RYC libraries it should stay below 0.5% of reads. The script's values pass for the libraries tried (6-LMG, D101-VC and B-VC). Confirm the limits on the first run. Do not test FastQC's pass or fail flags until a run has recorded them.
-- **Likely mistake:** choosing the FastQC Webpage collection for MultiQC, which accepts only the Raw Data.
+- **Why flatten first:** FastQC labels each report with the innermost name. Without flattening, every report is called `forward` or `reverse`. MultiQC then turns green and shows two samples, because each library replaces the one before.
+- **Expected:** 14 samples. The RYC curves peak at 39% to 40%, CKB-S1 at 63% and 66%, and 6-LMG at 46% and 47% with a second bump between 60% and 68%.
+- **Seeing it:** MultiQC colors the lines by FastQC's grade, not by sample. In the report's toolbox, choose **Show only matching samples** and enter `6-LMG`, then `7-LMG`. Two lines, then four, need no color.
+- **Agent check:** `evals/workbook-import/checks.py`. `Total Sequences` equals the read pairs in section 3. For 6-LMG the highest smoothed value between 58 and 68 is above 1% of reads (1.74 and 1.47) and at least 1.4 times the lowest between 50 and 60 (1.83 and 1.60). For RYC it stays below 0.5% (at most 0.35). FastQC's grades are no use as a check, because 7-LMG and B-VC get "fail" too.
+- **Not a likely mistake:** choosing the FastQC web pages for MultiQC. Galaxy refuses them with a clear message.
 
 ### 5. What is in library 6-LMG? (5 min)
 
-- **Reader does:** compares the 6-LMG curves with the other two phages, then opens the archive record for SAMD00034152.
+- **Reader does:** compares the 6-LMG curves with the other two phages, then opens the archive record for SAMD00034152 at DDBJ. ENA's page cuts the description short.
 - **Question 1:** The table gives 6-LMG an average GC of about 49%. Which phage has that value? *Solution:* neither. CKB-S2 is 46.0% and CKB-S1 is 61.4%. The average sits between them because the library is a mixture.
 - **Question 2:** Where could the second bump come from, and what would settle it? *Solution:* it lines up with CKB-S1, so a mixture is a good guess. Matching the reads to the CKB-S1 genome would test it.
 - **Reveal:** the depositors recorded this sample as a mix of the two phages, about 12 parts CKB-S1 to 88 parts CKB-S2.
@@ -145,7 +148,7 @@ Teaches that any spreadsheet works if its headers are ones Galaxy knows, and tha
 
 ### 6. Wrap up (2 min)
 
-Delete the practice collection `RYC first three`. Reuse the same steps with your own links. If you want to compare groups statistically, record the design in a sample sheet and continue with `sample-sheet-rnaseq`.
+Reuse the same steps with your own links. If you want to compare groups statistically, record the design in a sample sheet and continue with `sample-sheet-rnaseq`.
 
 ## 5. Interpretation
 
@@ -180,18 +183,17 @@ Delete the practice collection `RYC first three`. Reuse the same steps with your
 
 ## 8. Problems and risks
 
-- **No Galaxy run yet.** The shape of the FastQC and MultiQC curves is predicted from a script. Whether the 6-LMG bump is easy to see among 14 curves is the main thing to test.
 - **Numeric sample names fail.** In an `.xlsx` file, a library named `1` causes an error in the 26.2 parser. The guide uses text names, but readers with numbered samples will hit it.
-- **Column shift on older servers.** Until a fix dated 2026-12-08, an unrecognized column shifted the values after it. The fix is on `release_26.2`. Whether usegalaxy.org's rc1 has it is **unverified**. The lab sheet keeps ignored columns last, which avoids the problem.
+- **Column shift on older servers.** Until a fix dated 2026-12-08, an unrecognized column shifted the values after it. The fix is on `release_26.2`. Whether usegalaxy.org's rc1 has it is **unverified**, because that needs an account there. The lab sheet keeps ignored columns last, which avoids the problem.
 - **File formats.** Clicking to upload offers `.xlsx`, `.xls`, `.tsv`, `.csv` and `.tabular`. Dragging accepts only `.xlsx`. The older `.xls` format is offered but cannot be read. The guide should say: save as `.xlsx`.
-- **Second import.** Whether the wizard resets without leaving the page is **unverified**, so section 3 goes through the home page.
+- **Second import.** The page keeps showing the finished import until the reader clicks the Galaxy logo.
 - **Changing labels.** The activity says "Rule-based Data Import" and the page says "Rule Based Data Import".
-- **Citation.** The full paper was not read. Check how it describes 6-LMG before publishing.
+- **Citation.** The full paper isn't openly available and was not read. Check how it describes 6-LMG before publishing.
 
 ## 9. Decisions for John
 
 1. **Is the phage study the story?** Recommended. It has a real result, uses data already on Zenodo, and gives a small nested example that replaces the ChIP-seq one.
 2. **Should the new Zenodo deposit hold only spreadsheets?** Recommended. Copying 37.5 MB of reads would make the guide self-contained but duplicates a citable record.
-3. **Import three rows and then seven, or all at once?** Recommend two passes. It adds about ten minutes and teaches both the wizard and the shortcut.
+3. **Import three rows and then seven, or all at once?** Recommend two passes. It adds about ten minutes, and mistakes are cheap in the first pass.
 4. **Should the guide prove the mixture by mapping reads to the genomes?** Recommend no. Keep it as a suggested next step so the guide stays about getting data in.
-5. **File the numeric-name error and the silent blank-row stop as Galaxy issues?** Recommend yes, before the guide is published.
+5. **File the numeric-name error and the silent blank-row stop as Galaxy issues?** Done: Galaxy pull requests #25540 and #25538.

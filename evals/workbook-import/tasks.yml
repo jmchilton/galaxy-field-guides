@@ -1,0 +1,23 @@
+# Tasks for agents, for comparing "with the guide" and "goal only", and for the held-out variant.
+# Grade Galaxy's state with checks.py, not the agent's report. An agent under test must never see this file.
+- id: workbook-import/s3
+  guide_steps: [s3.1, s3.2, s3.3, s3.4, s3.5]
+  start: {account: fresh, history: Phage libraries, files: [phage_lab_sheet.xlsx]}
+  goal: >-
+    Import every library in the lab sheet as one collection named "Phage libraries by isolate",
+    grouped by phage, keeping the read pairs together.
+  grade: checks.py --stage grouped
+- id: workbook-import/task
+  guide_steps: []
+  start: {account: fresh, history: Phage libraries, files: [phage_lab_sheet.xlsx]}
+  goal: >-
+    Import the seven libraries grouped by where the seawater was collected, keeping the read pairs together.
+  grade: checks.py --stage task
+- id: workbook-import/s3-held-out
+  held_out: true          # the page's numbers are wrong for it: 10 rows, and groups of 3, 1 and 1
+  guide_steps: [s3.1, s3.2, s3.3, s3.4, s3.5]
+  start: {account: fresh, history: Phage libraries, files: [make_sheets.py --held-out]}
+  goal: >-
+    Import every library in the lab sheet as one collection named "Phage libraries by isolate",
+    grouped by phage, keeping the read pairs together.
+  grade: checks.py --stage grouped --without S-VC --without VC-L

@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "Spreadsheets for the Galaxy Field Guide \"From a lab spreadsheet to organized data\"",
+    "upload_type": "dataset",
+    "version": "1",
+    "language": "eng",
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "description": "<p>Four small spreadsheets that list links to sequencing reads from seven libraries of three <em>Vibrio coralliilyticus</em> phages. They are for learning how to import files into Galaxy from a spreadsheet. The lab sheet was made for teaching. Its names, dates, places and labels come from public archive records. The reads are in Zenodo record 3263975 and are not copied here. See README.md.</p>",
+    "creators": [],
+    "keywords": [
+      "Galaxy",
+      "training",
+      "collections",
+      "phage",
+      "sample sheet"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.3263975",
+        "relation": "references",
+        "resource_type": "dataset"
+      },
+      {
+        "identifier": "10.1016/j.margen.2017.06.005",
+        "relation": "references",
+        "resource_type": "publication-article"
+      }
+    ]
+  }
+}

@@ -41,7 +41,7 @@ class GalaxyPage:
 
     def home(self):
         """Click the Galaxy logo."""
-        self.page.locator("#masthead a").filter(has_text="Galaxy").first.click()
+        self.page.locator("#masthead").get_by_label("homepage").click()
         self.page.wait_for_timeout(700)
 
     def name_history(self, name):
@@ -58,14 +58,15 @@ class GalaxyPage:
 
     def item(self, name):
         """The newest history item whose title is exactly `name`, or matches a pattern."""
-        want = name if isinstance(name, re.Pattern) else re.compile(rf"^\s*\d+\s*:\s*{re.escape(name)}\s*$")
-        return self.page.locator(".content-item").filter(has=self.page.locator(".content-title, .name").filter(has_text=want)).or_(
-            self.page.locator(".content-item").filter(has_text=re.compile(rf"\d+\s*:\s*{want.pattern if isinstance(name, re.Pattern) else re.escape(name)}"))).first
+        # Only the history panel: the page in the middle can list the same kind of item after a tool has run.
+        title = name.pattern if isinstance(name, re.Pattern) else re.escape(name)
+        return self.page.locator("#current-history-panel, .history-index").first.locator(".content-item").filter(
+            has_text=re.compile(rf"^\s*\d+\s*:\s*{title}")).first
 
     def wait_until_done(self, name, seconds=600):
         """Wait for a green item, as a reader does. Stop at once if it turns red."""
         item = self.item(name)
-        item.wait_for()
+        item.wait_for(timeout=120_000)
         end = time.time() + seconds
         while time.time() < end:
             look = f"{item.get_attribute('class')} {item.get_attribute('data-state')}"

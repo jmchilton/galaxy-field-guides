@@ -19,3 +19,31 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 **Why tests miss it:** Galaxy's browser tests put the file straight into the hidden input and never click the icon.
 
 **Effect on guides:** `workbook-import` uses the wizard instead of the shortcut.
+
+## 2. `GET /api/whoami` fails with the bootstrap admin key
+
+**Steps:** Set `bootstrap_admin_api_key`, then ask for `/api/whoami` with that key.
+
+**Expected:** A description of the admin, or a clear message that this key has no user.
+
+**Seen:** Status 500, `'BootstrapAdminUser' object has no attribute 'to_dict'`.
+
+**Effect on guides:** None. `scripts/galaxy/server.py` doesn't use that address with that key.
+
+## 3. A column that only holds `Sample type` ends in a JavaScript error
+
+**Steps:** In a workbook for paired data, add a column `Sample type` with the text `phage DNA`, and no `File type` column. Upload it, name the collection and click **Import**.
+
+**Expected:** A message that `phage DNA` isn't a file type, before the import starts.
+
+**Seen:** "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')". With a `File type` column as well, Galaxy uses that one and the import works.
+
+**Effect on guides:** `workbook-import` tells readers to rename such columns.
+
+## Already reported
+
+- A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
+- Memory use grows with the width of the sheet: [#25539](https://github.com/galaxyproject/galaxy/pull/25539)
+- Sample names that are only numbers fail in Excel workbooks: [#25540](https://github.com/galaxyproject/galaxy/pull/25540)
+
+We ran the guide's broken sheets with all three merged, and they did what they say. See `runs/workbook-import/2026-12-26-explore-2/findings.md`.
