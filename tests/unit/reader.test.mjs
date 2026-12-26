@@ -8,8 +8,8 @@ import {
   browserConfig,
   browserScript,
   instructions,
+  readTranscript,
   suspicious,
-  toolCalls,
 } from '../../scripts/lib/reader.mjs';
 
 const TEMPLATE = fs.readFileSync('skills/literal-run/reader.md', 'utf8');
@@ -86,16 +86,50 @@ describe('the audit of a transcript', () => {
       }),
       '{"half',
     ];
-    expect(toolCalls(lines)).toEqual([
-      { tool: 'Bash', input: { command: 'ls' } },
-      { tool: 'shell', input: { command: ['ls', 'x'] } },
-    ]);
+    expect(readTranscript(lines)).toEqual({
+      calls: [
+        { tool: 'Bash', input: { command: 'ls' } },
+        { tool: 'shell', input: { command: ['ls', 'x'] } },
+      ],
+      unread: 1,
+      unknown: [],
+    });
+  });
+
+  it('reads searches, connected tools and commands of newer transcripts, and names what it can’t read', () => {
+    const { calls, unknown } = readTranscript(
+      [
+        { type: 'turn_context', payload: { cwd: '/home/me/projects' } },
+        { payload: { type: 'web_search_call', id: 'a', action: { query: 'galaxy' } } },
+        { type: 'item.completed', item: { type: 'web_search', id: 'b', query: 'galaxy' } },
+        { payload: { item: { type: 'McpToolCall', id: 'c', server: 'web', tool: 'open', arguments: {} } } },
+        { payload: { item: { type: 'CommandExecution', id: 'd', command: 'ls', cwd: '/x' } } },
+        { payload: { type: 'browser_exec_begin' } },
+      ].map((entry) => JSON.stringify(entry))
+    );
+    expect(calls.map(({ tool }) => tool)).toEqual(['web_search_call', 'web_search', 'web.open', 'CommandExecution']);
+    expect(calls[0].cwd).toBe('/home/me/projects');
+    expect(unknown).toEqual(['browser_exec_begin']);
+    expect(suspicious(calls, allowed)).toHaveLength(4);
+  });
+
+  it('looks at the folder a command ran in', () => {
+    const at = (cwd, command, input) =>
+      suspicious([{ tool: 'Bash', input: { command, ...input }, cwd }], allowed).flatMap((call) => call.reasons);
+    const elsewhere = 'it ran in another folder: /home/me/projects';
+    expect(at('/home/me/projects', 'cat OUTLINE.md')).toEqual([elsewhere]);
+    expect(at(allowed.folder, 'cat OUTLINE.md', { workdir: '/home/me/projects' })).toEqual([elsewhere]);
+    expect(at('/home/me/projects', 'cd ~/readers/a/reader-2; ls')).toContain(elsewhere);
+    expect(at('/home/me/projects', 'cd ~/readers/a/reader && cat notes.md')).toEqual([]);
+    expect(at('/home/me/projects', `sleep 5; ${allowed.folder}/browser snapshot`)).toEqual([]);
+    expect(at(allowed.folder, 'cat notes.md')).toEqual([]);
   });
 
   const allowed = {
     folder: '/home/me/readers/a/reader',
     home: '/home/me',
-    addresses: ['http://localhost:1/guides/a/', 'http://127.0.0.1:8262/', 'https://zenodo.org/records/1'],
+    galaxy: 'http://127.0.0.1:8262',
+    addresses: ['http://localhost:1/guides/a/', 'https://zenodo.org/records/1'],
   };
   const reasons = (tool, input) => suspicious([{ tool, input }], allowed).flatMap((call) => call.reasons);
   const bash = (command) => reasons('Bash', { command });
@@ -115,6 +149,10 @@ describe('the audit of a transcript', () => {
     ['./browser eval "1"', './browser eval'],
     ['cat ~/projects/guide/index.md', 'a path outside the folder: /home/me/projects/guide/index.md'],
     ['cat ../state.json', 'a path above the folder'],
+    [
+      './browser goto http://localhost:1/guides/a/record.json',
+      "an address that isn't on the page: http://localhost:1/guides/a/record.json",
+    ],
     ['./browser goto http://localhost:1/guides/', "an address that isn't on the page: http://localhost:1/guides/"],
     [
       './browser goto https://training.galaxyproject.org',

@@ -208,6 +208,8 @@ Captions, alt text and expected results before the question describe what is vis
 
 `pnpm reader` builds from Git into its own folder, because builds and edits by others changed or blocked the page during the first run. The reader's browser command leaves out scripts, storage, requests and the console. That doesn't stop a reader that wants to cheat, since it still has a shell. So `pnpm reader audit` lists suspicious calls in the transcript, and a person or agent judges them. It is tuned to list too many.
 
+The reader's copy of the site has only the page, its pictures and its downloads. `pnpm reader audit` helps with reviewing the transcript, and a clean one is no proof that the reader used only the page.
+
 **What would change it:** a sandbox in which the reader has only the browser.
 
 ## Literal runs come after the reviews

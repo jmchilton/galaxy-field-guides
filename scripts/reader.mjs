@@ -19,7 +19,7 @@ import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
-import { browserConfig, browserScript, instructions, suspicious, toolCalls } from './lib/reader.mjs';
+import { browserConfig, browserScript, instructions, readTranscript, suspicious } from './lib/reader.mjs';
 
 const RUNTIME = process.env.GFG_RUNTIME ?? path.join(os.homedir(), 'projects/galaxy-field-guides-runtime');
 const READERS = path.join(RUNTIME, 'readers');
@@ -92,8 +92,21 @@ async function galaxyFacts(slug, content) {
   return facts;
 }
 
+/** Leaves the guide's page with its pictures and downloads. The records, the other pages and the feeds hold answers. */
+function keepOnlyPage(site, slug) {
+  const folder = path.join('guides', slug);
+  for (const entry of fs.readdirSync(site, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.relative(site, path.join(entry.parentPath, entry.name));
+    const ours =
+      file.startsWith(folder + path.sep) && !['record.json', 'index.md'].includes(path.relative(folder, file));
+    const look = !file.startsWith(`guides${path.sep}`) && /\.(css|js|svg|png|webp|jpe?g|ico|woff2?)$/.test(file);
+    if (!ours && !look && file !== '404.html') fs.rmSync(path.join(site, file));
+  }
+}
+
 /** Builds from Git, not from the working folder, so nobody's edits can reach the page while it is read. */
-function buildPage(folder, content) {
+function buildPage(folder, slug, content) {
   const commit = output('git', ['rev-parse', '--short=12', 'HEAD']);
   const source = path.join(folder, 'source');
   fs.mkdirSync(source, { recursive: true });
@@ -107,6 +120,7 @@ function buildPage(folder, content) {
     fail(`The page doesn't build:\n${`${error.stdout}${error.stderr}`.slice(-3000)}`);
   }
   fs.rmSync(source, { recursive: true });
+  keepOnlyPage(path.join(folder, 'site'), slug);
   return commit;
 }
 
@@ -131,7 +145,7 @@ async function start(slug, content) {
   const folder = path.join(READERS, run);
   const reader = path.join(folder, 'reader');
   fs.mkdirSync(path.join(reader, 'browser-files'), { recursive: true });
-  const commit = buildPage(folder, content && root);
+  const commit = buildPage(folder, slug, content && root);
 
   const accountFile = output('uv', ['run', '-q', 'scripts/galaxy/server.py', 'new-account', 'reader']);
   const port = await freePort();
@@ -214,7 +228,7 @@ function audit(run, transcript) {
   if (!transcript || !fs.existsSync(transcript)) fail('Usage: pnpm reader audit <run> <transcript.jsonl>');
   const file = path.join(state.site, 'guides', state.slug, 'index.html');
   if (!fs.existsSync(file)) fail('The page is gone. Run the audit before pnpm reader stop');
-  const addresses = [state.page, `${state.galaxy}/`, state.galaxy];
+  const addresses = [state.page];
   visit(unified().use(rehypeParse).parse(fs.readFileSync(file, 'utf8')), { tagName: 'main' }, (main) => {
     visit(main, { tagName: 'a' }, ({ properties }) => {
       const url = new URL(String(properties.href ?? ''), state.page);
@@ -223,16 +237,18 @@ function audit(run, transcript) {
         addresses.push(url.href.replace(/#.*/, ''));
     });
   });
-  const calls = toolCalls(fs.readFileSync(transcript, 'utf8').split('\n'));
+  const { calls, unread, unknown } = readTranscript(fs.readFileSync(transcript, 'utf8').split('\n'));
   if (!calls.length) fail('No tool calls found. Is this the transcript, as JSON lines?');
-  const found = suspicious(calls, { folder: state.reader, home: os.homedir(), addresses });
+  const found = suspicious(calls, { folder: state.reader, home: os.homedir(), galaxy: state.galaxy, addresses });
   const { password } = readJson(state.account);
   for (const { index, tool, reasons, text } of found) {
     const shown = text.replaceAll(password, '<password>').replace(/\s+/g, ' ').slice(0, 300);
     console.log(`${index}. ${tool}: ${reasons.join('; ')}\n   ${shown}`);
   }
+  if (unread) console.log(`${unread} lines can't be read, so the transcript may be incomplete`);
+  if (unknown.length) console.log(`Events this audit doesn't know, so look for them yourself: ${unknown.join(', ')}`);
   console.log(
-    `${calls.length} tool calls, ${found.length} to look at. A listed call isn't always wrong, and this list can miss some.`
+    `${calls.length} tool calls, ${found.length} to look at. A listed call isn't always wrong. This is help for reading the transcript, not proof that the reader used only the page.`
   );
 }
 

@@ -46,61 +46,91 @@ export function instructions(template, values) {
   return text;
 }
 
-/** Every tool call in a transcript: Claude Code's and Codex's JSON lines, or anything shaped like them. */
-export function toolCalls(lines) {
+const plain = (type) =>
+  String(type ?? '')
+    .replaceAll('_', '')
+    .toLowerCase();
+/** Names of events that are tool calls, for Claude Code and several versions of Codex: tool_use, WebSearch, ... */
+const CALL = /(call|tooluse|commandexecution|websearch|filechange|extension)$/;
+const RESULT = /(output|result)$/;
+/** Events that look like tools and aren't: lists of tools and bookkeeping. */
+const NO_CALL = /^(additionaltools|tooladdition|toolreference|toolsused|callstarted)$/;
+
+function inputOf({ arguments: given, input, action, name, type, ...rest }) {
+  const value = given ?? input ?? action;
+  if (value === undefined) return rest;
+  if (typeof value !== 'string') return value ?? {};
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === 'object' ? parsed : { command: value };
+  } catch {
+    return { command: value };
+  }
+}
+
+/**
+ * Every tool call in a transcript of JSON lines, with the folder it ran in, and what this can't read.
+ * @returns {{ calls: { tool: string, input: object, cwd?: string }[], unread: number, unknown: string[] }}
+ */
+export function readTranscript(lines) {
   const calls = [];
   const seen = new Set(); // A transcript can hold the same call twice
+  const unknown = new Set();
+  let unread = 0;
+  let cwd;
   const look = (value) => {
     if (Array.isArray(value)) return value.forEach(look);
     if (!value || typeof value !== 'object') return;
-    const id = value.call_id ?? value.id;
-    if (value.type === 'tool_use') {
-      if (!seen.has(id)) calls.push({ tool: value.name, input: value.input ?? {} });
-      return void (id && seen.add(id));
-    }
-    if (['function_call', 'custom_tool_call', 'local_shell_call'].includes(value.type)) {
-      let input = value.arguments ?? value.input ?? value.action ?? {};
-      try {
-        if (typeof input === 'string') input = JSON.parse(input);
-      } catch {
-        input = { command: input };
-      }
-      if (!seen.has(id)) calls.push({ tool: value.name ?? 'shell', input });
-      return void (id && seen.add(id));
-    }
+    const type = plain(value.type);
     // Results can quote other transcripts
-    if (['tool_result', 'function_call_output'].includes(value.type)) return;
+    if (RESULT.test(type) || NO_CALL.test(type)) return;
+    if (CALL.test(type)) {
+      const id = value.call_id ?? value.id;
+      const tool = value.server ? `${value.server}.${value.tool}` : (value.name ?? value.type);
+      if (!seen.has(id)) calls.push({ tool, input: inputOf(value), ...(cwd && { cwd }) });
+      return void (id && seen.add(id));
+    }
+    if (/tool|exec|search|command|fetch|browse|mcp/.test(type)) unknown.add(value.type);
     Object.values(value).forEach(look);
   };
   for (const line of lines) {
     if (!line.trim()) continue;
     try {
       const entry = JSON.parse(line);
+      cwd = entry.cwd ?? entry.payload?.cwd ?? cwd;
       look(entry.message ?? entry.payload ?? entry);
     } catch {
-      // The last line may be half written
+      unread += 1;
     }
   }
-  return calls;
+  return { calls, unread, unknown: [...unknown] };
 }
 
 const HOUSEKEEPING =
-  /^(SubagentHandback|ToolSearch|TaskStop|TaskOutput|Monitor|TodoWrite|Task(Create|Update|List|Get)|update_plan)$/;
-const FILES = /^(Read|Write|Edit|MultiEdit|NotebookEdit|view_image|apply_patch|Grep|Glob)$/;
-const SHELL = /^(Bash|shell|exec_command|shell_command|local_shell|container\.exec)$/;
+  /^(SubagentHandback|ToolSearch|TaskStop|TaskOutput|Monitor|TodoWrite|Task(Create|Update|List|Get)|update_plan|wait)$/;
+const FILES = /^(FileChange|file_change|Read|Write|Edit|MultiEdit|NotebookEdit|view_image|apply_patch|Grep|Glob)$/;
+const SHELL =
+  /^(CommandExecution|command_execution|exec|Bash|shell|exec_command|shell_command|local_shell|container\.exec)$/;
 /** Real folders only: `/Run tool/` in a search is no path. */
 const REAL_PATHS = /^\/(home|Users|root|tmp|var|private|etc|opt|mnt|srv|proc|usr\/(?!bin\/))/;
 
+/** Whether every part of a command waits, or starts with a path in the reader's folder. The rest depends on where it runs. */
+const runsAnywhere = (command, folder) =>
+  command.split(/&&|\|\||[;\n]/).every((part) => {
+    const text = part.trim().replace(/^["']/, '');
+    return !text || /^(sleep|echo|date|true)\b/.test(text) || text.startsWith(`${folder}/`);
+  });
+
 /**
  * Tool calls that may have used more than the page. A person decides: a false alarm costs a look, a miss costs the run.
- * @param {{ tool: string, input: object }[]} calls
- * @param {{ folder: string, home: string, addresses: string[] }} allowed The reader's folder, and where it may go
+ * @param {{ tool: string, input: object, cwd?: string }[]} calls
+ * @param {{ folder: string, home: string, galaxy: string, addresses: string[] }} allowed The reader's folder, Galaxy, and
+ *   the page with the addresses on it. Nothing else under the page's address is allowed
  */
-export function suspicious(calls, { folder, home, addresses }) {
+export function suspicious(calls, { folder, home, galaxy, addresses }) {
   const inside = (file) => file === folder || file.startsWith(`${folder}/`);
-  const known = (url) =>
-    addresses.some((address) => url === address || (address.endsWith('/') && url.startsWith(address)));
-  return calls.flatMap(({ tool, input }, index) => {
+  const known = (url) => url === galaxy || url.startsWith(`${galaxy}/`) || addresses.includes(url);
+  return calls.flatMap(({ tool, input, cwd }, index) => {
     const reasons = [];
     const text = [input.command ?? input.cmd ?? input.file_path ?? input.path ?? JSON.stringify(input)]
       .flat()
@@ -113,6 +143,17 @@ export function suspicious(calls, { folder, home, addresses }) {
       const outside = paths.filter((file) => !inside(file.replace(/\/$/, '')) && REAL_PATHS.test(file));
       if (outside.length) reasons.push(`a path outside the folder: ${[...new Set(outside)].slice(0, 3).join(', ')}`);
       if (/(^|[\s"'/])\.\.(\/|\s|$)/.test(full)) reasons.push('a path above the folder');
+    }
+    const where = input.workdir ?? input.cwd ?? input.working_directory ?? cwd;
+    const entersFolder = inside(/^\s*cd\s+["']?([^"'\s;&|]+)/.exec(full)?.[1] ?? '');
+    if (
+      SHELL.test(tool) &&
+      where &&
+      !inside(where.replace(/\/$/, '')) &&
+      !entersFolder &&
+      !runsAnywhere(full, folder)
+    ) {
+      reasons.push(`it ran in another folder: ${where}`);
     }
     if (SHELL.test(tool)) {
       if (/\b(curl|wget|nc|httpie|urllib|requests\.|fetch\()/.test(full)) reasons.push('a request without the browser');
