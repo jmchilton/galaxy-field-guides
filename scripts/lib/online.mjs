@@ -14,7 +14,7 @@ export async function checkServer(server, { galaxy, tools }, get) {
   const { version_major: major, version_minor: minor } = answer.json;
   const version = [major, minor].filter(Boolean).join('.');
   if (version !== server.galaxy_version) news.push(`${server.name} now runs ${version}, not ${server.galaxy_version}`);
-  if (!atLeast(major, galaxy.minimum)) {
+  if (!atLeast(version, galaxy.minimum)) {
     if (claimed) problems.push(`${server.name} runs ${version}, but the guide needs ${galaxy.minimum}`);
     return { problems, news };
   }

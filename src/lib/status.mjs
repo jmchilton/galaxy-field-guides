@@ -2,17 +2,20 @@
  * Decides what evidence counts, and what a page may say about it. The validator uses the same rules for publishing.
  * Nothing here is written by hand, so a page can't claim too much. The newest evidence always wins.
  */
-import { atLeast, isDevelopment } from './versions.mjs';
+import { atLeast, isBeforeFirstRelease } from './versions.mjs';
 
 const runNumber = (run) => Number(/-(\d+)$/.exec(run.id)?.[1]);
 const passed = (run) => run.result.startsWith('pass');
 
-/** The newest run of a kind on a Galaxy that readers can have: released or a release candidate, and new enough. */
+/** The newest run of a kind on a Galaxy that readers can have and that is new enough. */
 function newestRun({ runs, depends }, kind) {
   return runs
     .filter(
       ({ kind: k, galaxy: { version, patches } }) =>
-        k === kind && !patches.length && !isDevelopment(version) && atLeast(version, depends?.galaxy.minimum ?? '0')
+        k === kind &&
+        !patches.length &&
+        !isBeforeFirstRelease(version) &&
+        atLeast(version, depends?.galaxy.minimum ?? '0')
     )
     .sort((a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a))[0];
 }

@@ -2,14 +2,23 @@
 
 const numbers = (version) => /^\d+(\.\d+)*/.exec(version)?.[0].split('.').map(Number) ?? [];
 
-/** Compares only the parts that `minimum` states, so a release candidate of 26.2 is at least 26.2. */
+const isDev = (version) => /dev/.test(version);
+
+/**
+ * Compares only the parts that `minimum` states, so a release candidate of 26.2 is at least 26.2.
+ * 26.2.1.dev0 comes before 26.2.1, so it is at least 26.2 but not 26.2.1.
+ */
 export function atLeast(version, minimum) {
   const have = numbers(version);
-  for (const [i, needed] of numbers(minimum).entries()) {
+  const wanted = numbers(minimum);
+  for (const [i, needed] of wanted.entries()) {
     if ((have[i] ?? 0) !== needed) return (have[i] ?? 0) > needed;
   }
-  return have.length > 0;
+  return have.length > (isDev(version) ? wanted.length : 0);
 }
 
-/** Code between releases. Release candidates aren't development versions. */
-export const isDevelopment = (version) => /dev/.test(version);
+/**
+ * A development version from before the first release, such as 26.3.dev0 or 26.3.0.dev0.
+ * 26.2.1.dev0 is 26.2.0 with later fixes, which public servers run, so it isn't one. Nor is a release candidate.
+ */
+export const isBeforeFirstRelease = (version) => isDev(version) && !(numbers(version)[2] >= 1);

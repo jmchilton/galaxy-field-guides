@@ -122,7 +122,7 @@ A run covers what a reader does: the steps with their boxes, downloads, data, to
 
 **Left out of the steps:** screenshots, because they are taken after the run, and text between steps. So anything the reader must do goes in a step. **Left out of the page:** what `pnpm check:online` reports, so that weekly upkeep doesn't cancel an approval.
 
-**What would change it:** too many repeated reviews for small corrections. Then a review could cover parts of a page.
+**What would change it:** full reviews after every page change slowing real work. The coordinator chose to keep them for now, and we'll revisit it then. A review could cover parts of a page.
 
 ## A corrected page needs a new literal run (goal 32)
 
@@ -140,13 +140,13 @@ Both must be about the current page. A newest review of any kind that asks for c
 
 An organisation or a grant can't. "Approved" appears only while the approval covers the current version. A pathway needs a maintainer and an approval too, because it also tells readers what to do.
 
-## Release candidates count, development versions don't
+## Runs count from the first release candidate on
 
-A release candidate is shown exactly, such as 26.2.rc1. usegalaxy.org runs one.
+A release candidate (26.2.rc1) and a release with later fixes (26.1.3.dev0, 26.2.1.dev0) count, because public servers run them. On 26 December 2026 usegalaxy.org ran a release candidate, and usegalaxy.eu and usegalaxy.org.au reported 26.1.3.dev0. A `dev` version from before the first release (26.3.dev0, 26.3.0.dev0) never counts, because it can still change a lot. The page always shows the exact version.
 
-**Side effect:** usegalaxy.eu and usegalaxy.org.au reported 26.1.3.dev0 on 26 December 2026, which is the 26.1 release with later fixes. A literal run there wouldn't count. Such a server can still be marked `expected`.
+26.2.1.dev0 comes before 26.2.1. It is new enough for a guide that needs 26.2, but not for one that needs 26.2.1. The rules are in `src/lib/versions.mjs`.
 
-**What would change it:** a wish to publish on evidence from those servers. `isDevelopment` in `src/lib/versions.mjs` would then allow three-part versions such as 26.2.1.dev0 and still refuse 26.3.dev0.
+At first no `dev` version counted, so no run on usegalaxy.eu or usegalaxy.org.au could have supported publication.
 
 ## The site refuses to build around the rules
 

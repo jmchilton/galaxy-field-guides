@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { approvedBy, briefStatuses, literalRun, serverStatus, statuses } from '../../src/lib/status.mjs';
-import { atLeast, isDevelopment } from '../../src/lib/versions.mjs';
+import { atLeast, isBeforeFirstRelease } from '../../src/lib/versions.mjs';
 
 const NOW = { steps: 'steps-now', page: 'page-now', release: 'release-now' };
 const URL = 'https://galaxy.example.org';
@@ -158,6 +158,20 @@ test('compares Galaxy versions', () => {
   expect(atLeast('27.0', '26.2')).toBe(true);
   expect(atLeast('26.1.3.dev0', '26.2')).toBe(false);
   expect(atLeast('26.2', '26.2.1')).toBe(false);
-  expect(isDevelopment('26.3.dev0')).toBe(true);
-  expect(isDevelopment('26.2.rc1')).toBe(false);
+  // Fixes on the way to 26.2.1 may not all be there yet
+  expect(atLeast('26.2.1.dev0', '26.2')).toBe(true);
+  expect(atLeast('26.2.1.dev0', '26.2.1')).toBe(false);
+  expect(atLeast('26.2.2.dev0', '26.2.1')).toBe(true);
+});
+
+test.each(['26.3.dev0', '26.3.0.dev0'])('%s comes before a first release and never counts', (version) => {
+  expect(isBeforeFirstRelease(version)).toBe(true);
+  const early = run({ galaxy: { version, server: URL, patches: [] } });
+  expect(literalRun(guide([early])).verdict).toBe('none');
+});
+
+test.each(['26.2.1.dev0', '26.2.0', '26.2.rc1'])('%s counts and is shown exactly', (version) => {
+  expect(isBeforeFirstRelease(version)).toBe(false);
+  const later = run({ galaxy: { version, server: URL, patches: [] } });
+  expect(labels([later])).toContain(`Followed by an agent on Galaxy ${version}`);
 });

@@ -389,7 +389,7 @@ Nobody writes a status. The site works it out from these files, so a page can't 
 | Checked by an expert | The newest `expert` review approved this page |
 | X approved this version | The approval is by a maintainer, for the newest version, with the current fingerprint |
 
-Runs count only on a Galaxy that readers can have: without `patches`, at least `galaxy.minimum`, and not a `dev` version. Release candidates count and are shown exactly, such as 26.2.rc1.
+Runs count only on a Galaxy that readers can have: without `patches`, at least `galaxy.minimum`, and not a `dev` version from before the first release, such as 26.3.dev0 or 26.3.0.dev0. A release with later fixes (26.2.1.dev0) and a release candidate (26.2.rc1) count. The page always shows the exact version.
 
 ## Publishing
 

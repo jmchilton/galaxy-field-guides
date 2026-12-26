@@ -300,8 +300,14 @@ const EVIDENCE = [
     'changed since the newest literal run',
   ],
   [
-    'a run on a development version',
+    'a run on a version before its first release',
     (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 26.3.dev0'),
+    [],
+    'changed since the newest literal run',
+  ],
+  [
+    'a run on a version before its first release, with three numbers',
+    (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 26.3.0.dev0'),
     [],
     'changed since the newest literal run',
   ],
@@ -529,6 +535,7 @@ const ALLOWED = [
       ),
     [],
   ],
+  ['a release with later fixes', (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 26.2.1.dev0'), []],
   ['a release candidate', (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 26.2.rc1'), []],
   [
     'another tool version on that server',

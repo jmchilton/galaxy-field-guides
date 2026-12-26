@@ -39,6 +39,16 @@ describe('servers', () => {
     expect((await checkServer({ ...server, status: 'unavailable' }, depends, get)).problems).toEqual([]);
   });
 
+  test('a minimum can be a point release', async () => {
+    const get = answers({
+      'https://example.org/api/version': VERSION,
+      'https://example.org/api/tools/sort1': { version: '1.2.0' },
+    });
+    const needs = (minimum) => checkServer(server, { ...depends, galaxy: { minimum } }, get);
+    expect((await needs('26.2.1')).problems).toEqual([]);
+    expect((await needs('26.2.2')).problems[0]).toContain('the guide needs 26.2.2');
+  });
+
   test('says when an unavailable server catches up', async () => {
     const get = answers({
       'https://example.org/api/version': VERSION,
