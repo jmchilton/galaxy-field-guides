@@ -30,6 +30,11 @@ sources:
     version: "AP014858.1, AP014887.1, AP014888.1"
     read: full
     used_for: The GC content of each genome and the comparison with the reads
+  - title: "Twelve chromosomes of six Vibrio coralliilyticus strains, and PhiX174 (J02482)"
+    url: https://www.ebi.ac.uk/ena/browser/view/CP009264
+    version: "CP009264, CP009265, CP009617, CP009618, CP020453, CP020454, CP016556, CP016557, CP024627, CP024628, CP120719, CP120720"
+    read: full
+    used_for: What the reads of S-VC are that match none of the phages
   - title: "Datasets for Collections: Rule Based Uploader tutorial"
     url: https://zenodo.org/records/3263975
     version: "3263975"
@@ -60,15 +65,42 @@ claims:
       - kind: source
         evidence: The description of BioSample SAMD00034152
   - text: 82% of the forward reads of 6-LMG match only CKB-S2 and 17% match only CKB-S1. In 7-LMG, 98% match CKB-S1
-    section: 5. Look closer at one library
+    section: 4. Look at the spread
     support:
       - kind: independent
         evidence: evals/workbook-import/independent.json, made by a script that uses no Galaxy tools
-  - text: A library with one peak isn't proven pure
+  - text: A library with one hump isn't proven pure. In S-VC, 9% of the forward reads match none of the three phages, and about four in ten of those match the host
     section: What you can and can't conclude
     support:
+      - kind: independent
+        evidence: "evals/workbook-import/independent.json, unmatched_reads: 1,028 of 11,963 reads, 433 of them matching one of six V. coralliilyticus genomes. The science review found 1,081 and 462 with a stricter match"
+  - text: The published genomes have a GC content of 39.0% (RYC), 61.4% (CKB-S1) and 46.0% (CKB-S2)
+    section: 3. Check every library at once
+    support:
+      - kind: independent
+        evidence: "evals/workbook-import/independent.json, genomes"
+  - text: Mistakes near the ends of the reverse reads raise their GC content, by almost four points in 7-LMG
+    section: 3. Check every library at once
+    support:
+      - kind: independent
+        evidence: "evals/workbook-import/independent.json, reads_beside_genome: the reverse reads have 65.2% and the genome under them 61.3%. Wrong bases rise from 0.6% in the first 50 to more than half in the last 50, in a comparison without gaps that makes the later values too high"
+  - text: The record's ratio and the share of reads agree once genome length is counted, as a likely explanation
+    section: 4. Look at the spread
+    support:
+      - kind: independent
+        evidence: "evals/workbook-import/independent.json: 16.8% of reads for 48,157 bases and 81.8% for 34,713 bases give 12.9 to 87.1"
       - kind: assumption
-        evidence: Follows from what GC content is. Genomes of different species can have the same value
+        evidence: The record doesn't say how its ratio was measured
+  - text: The published CKB-S2 genome probably came from library 6-LMG
+    section: 4. Look at the spread
+    support:
+      - kind: assumption
+        evidence: 6-LMG is the only library labeled CKB-S2 in PRJDB3920. The abstract doesn't say which library each genome came from
+  - text: The mixture was probably there before the library was made
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: The description of BioSample SAMD00034152 is about the sample. The records of SAMD00034152 and SAMD00034153 give the same place, 2014-09-01 and 2014-08-28
   - text: The archive links the five RYC libraries to one sample and doesn't explain how they differ
     section: What you can and can't conclude
     support:

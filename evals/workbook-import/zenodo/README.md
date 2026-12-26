@@ -1,6 +1,6 @@
 # Spreadsheets for the Galaxy Field Guide "From a lab spreadsheet to organized data"
 
-Four small spreadsheets that list links to sequencing reads from seven libraries of three *Vibrio coralliilyticus* phages. They are for learning how to import files into Galaxy from a spreadsheet. The reads themselves are in [Zenodo record 3263975](https://zenodo.org/records/3263975) and are not copied here.
+Three small spreadsheets that list links to sequencing reads from seven libraries of three *Vibrio coralliilyticus* phages. They are for learning how to import files into Galaxy from a spreadsheet. The reads themselves are in [Zenodo record 3263975](https://zenodo.org/records/3263975) and are not copied here.
 
 **The lab sheet was made for teaching.** It is written the way a lab might write it, but no lab used it. The names, dates, places and labels in it come from public archive records.
 
@@ -9,9 +9,8 @@ Four small spreadsheets that list links to sequencing reads from seven libraries
 | File | What it is |
 |---|---|
 | `phage_lab_sheet.xlsx` | The starting point: seven libraries with their phage, two links, file type, date and place |
-| `phage_first_import.xlsx` | Three libraries under the headers of the workbook that Galaxy offers |
 | `phage_all_libraries.xlsx` | The lab sheet with four headers renamed for Galaxy |
-| `phage_all_libraries.tsv` | The same table as text |
+| `phage_sheet_with_a_mistake.xlsx` | The same with an empty row after the fifth library, a mistake made on purpose |
 
 ## Libraries
 
@@ -26,6 +25,8 @@ Four small spreadsheets that list links to sequencing reads from seven libraries
 | CKB-S2 | 6-LMG | DRX036164 | DRR039936 | SAMD00034152 | 2014-09-01 | Sesoko, Okinawa | 8,758 |
 
 The record of SAMD00034152 says that this sample held two phages, CKB-S1 and CKB-S2, at a ratio of 11.6 to 88.4.
+
+The sequencing project holds an eighth library, of a fourth phage called OB14. It is left out because its reads are not in the Zenodo record.
 
 The links are `https://zenodo.org/records/3263975/files/<experiment>_1.fastq.gz` for forward reads and `_2.fastq.gz` for reverse reads.
 

@@ -2,11 +2,12 @@
 """Is Galaxy in the state the workbook guide promises? Needs only Python.
 
     python3 evals/workbook-import/checks.py --account <account file>                   # everything
-    python3 evals/workbook-import/checks.py --account <account file> --stage grouped   # after section 3
+    python3 evals/workbook-import/checks.py --account <account file> --stage grouped   # after section 2
     python3 evals/workbook-import/checks.py --account <account file> --save state.json # keep what was read
     python3 evals/workbook-import/checks.py --state state.json                         # check a saved state
 
-Exits 1 if a check fails. Stages: first (section 2), grouped (3), quality (4 and 5), task (the final task).
+Exits 1 if a check fails. Stages: grouped (section 2), quality (3 and 4), task (the final task). The stage first belongs to the
+pages up to a725e85, which started with an import of three libraries.
 """
 
 import argparse
@@ -31,7 +32,7 @@ LIBRARIES = {
     "7-LMG": ("CKB-S1", "Sesoko, Okinawa", "DRX036152", 13252),
     "6-LMG": ("CKB-S2", "Sesoko, Okinawa", "DRX036164", 8758),
 }
-STAGES = ["first", "grouped", "quality", "task"]
+STAGES = ["grouped", "quality", "task"]
 
 
 # What to keep from the text of a dataset

@@ -14,7 +14,6 @@ phage names, dates and places come from the public archive records listed in LIB
 """
 
 import argparse
-import csv
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
@@ -35,7 +34,7 @@ LIBRARIES = [
 ]
 LAB_HEADERS = ["Phage", "Library", "Forward reads", "Reverse reads", "File type", "Collection date", "Isolation site"]
 GALAXY_HEADERS = ["Outer List Identifier", "Inner List Identifier", "URI 1", "URI 2", "File type", "Collection date", "Isolation site"]
-FIRST_HEADERS = ["URI 1 (Forward)", "URI 2 (Reverse)", "List Identifier"]
+FIRST_HEADERS = ["URI 1 (Forward)", "URI 2 (Reverse)", "List Identifier"]  # as in the workbook Galaxy makes for a list of pairs
 
 
 def links(experiment):
@@ -49,6 +48,11 @@ def lab_rows():
 
 def first_rows():
     return [[*row[2:4], row[1]] for row in lab_rows()[:3]]
+
+
+def with_blank_row():
+    rows = lab_rows()
+    return [*rows[:5], [None] * len(GALAXY_HEADERS), *rows[5:]]
 
 
 def save(path, headers, rows, title="Libraries"):
@@ -70,10 +74,8 @@ def save(path, headers, rows, title="Libraries"):
 
 def write_guide_files():
     save(FILES / "phage_lab_sheet.xlsx", LAB_HEADERS, lab_rows())
-    save(FILES / "phage_first_import.xlsx", FIRST_HEADERS, first_rows())
     save(FILES / "phage_all_libraries.xlsx", GALAXY_HEADERS, lab_rows())
-    with open(FILES / "phage_all_libraries.tsv", "w", newline="") as fh:
-        csv.writer(fh, delimiter="\t", lineterminator="\n").writerows([GALAXY_HEADERS, *lab_rows()])
+    save(FILES / "phage_sheet_with_a_mistake.xlsx", GALAXY_HEADERS, with_blank_row())
     check_guide_files()
 
 
@@ -84,21 +86,18 @@ def check_guide_files():
         return rows[0], rows[1:]
 
     assert read("phage_lab_sheet.xlsx") == (LAB_HEADERS, lab_rows())
-    assert read("phage_first_import.xlsx") == (FIRST_HEADERS, first_rows())
     assert read("phage_all_libraries.xlsx") == (GALAXY_HEADERS, lab_rows())
-    with open(FILES / "phage_all_libraries.tsv") as fh:
-        assert list(csv.reader(fh, delimiter="\t")) == [GALAXY_HEADERS, *lab_rows()]
+    assert read("phage_sheet_with_a_mistake.xlsx") == (GALAXY_HEADERS, with_blank_row())
     urls = {url for row in lab_rows() for url in row[2:4]}
     assert len(urls) == 14
-    print(f"4 files written to {FILES} and read back correctly")
+    print(f"3 files written to {FILES} and read back correctly")
 
 
 def write_broken_files(folder):
     """One sheet per mistake. The name says what is wrong."""
     folder.mkdir(parents=True, exist_ok=True)
     rows, headers = lab_rows(), GALAXY_HEADERS
-    blank = [None] * len(headers)
-    save(folder / "blank_row.xlsx", headers, [*rows[:5], blank, *rows[5:]])
+    save(folder / "blank_row.xlsx", headers, with_blank_row())
     save(folder / "missing_link.xlsx", headers, [*rows[:5], [rows[5][0], rows[5][1], None, *rows[5][3:]], rows[6]])
     save(folder / "library_before_phage.xlsx", ["Outer List Identifier", "Inner List Identifier", *headers[2:]],
          [[row[1], row[0], *row[2:]] for row in rows])

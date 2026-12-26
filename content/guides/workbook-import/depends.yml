@@ -71,21 +71,16 @@ files:
     version: "1"
     owner: Galaxy Field Guides
     sha256: "51394794a700472d1c818c2150e3a907ce9b4fff71bb7ca166bf6c4b08b622c7"
-  - path: files/phage_first_import.xlsx
-    description: The finished workbook for section 2, with three libraries
-    version: "1"
-    owner: Galaxy Field Guides
-    sha256: "7cb212b73eb1871e80c5c90b866b75ef936d5c5f06e6e430162d3b5eb13c531f"
   - path: files/phage_all_libraries.xlsx
-    description: The lab sheet with its headers renamed for Galaxy, for section 3
+    description: The lab sheet with its headers renamed for Galaxy, for section 2
     version: "1"
     owner: Galaxy Field Guides
     sha256: "e36996f1d3a007e1d18c601905742c6d1ae496beaf9ed3d3fd959e1f32dafd4b"
-  - path: files/phage_all_libraries.tsv
-    description: The same table as text
+  - path: files/phage_sheet_with_a_mistake.xlsx
+    description: The renamed sheet with an empty row after the fifth library, for step 2.5
     version: "1"
     owner: Galaxy Field Guides
-    sha256: "233894a09afcbae8ba765349672792638d1ef5f96eaf3257afbac4e12ed39a93"
+    sha256: "697f203f4519404b9013088e8744e18c59498903fa64b4ddc5461d58aecb745a"
 workflows: []
 upstream:
   - url: https://github.com/galaxyproject/galaxy/pull/25538
@@ -95,8 +90,8 @@ upstream:
     version: 26.2.rc1
     owner: galaxyproject/galaxy
     checked: 2026-12-26
-    affects: [ s2.6, s3.4 ]
-    workaround: Count two table rows for each library before importing. Remove the warning in s3.4 and the sentence in s2.6.
+    affects: [ s2.5, s2.6 ]
+    workaround: Count two table rows for each library before importing. When it is fixed, s2.5 needs another mistake to find, and the warning in s2.6 can go.
   - url: https://github.com/galaxyproject/galaxy/pull/25540
     kind: bug
     title: Sample names that are only numbers stop the upload of an Excel workbook
@@ -106,13 +101,3 @@ upstream:
     checked: 2026-12-26
     affects: []
     workaround: Put a letter in front of the number. The advice is under "Use your own data".
-  - url: https://github.com/galaxyproject/galaxy/pull/24113
-    kind: bug
-    title: The upload icon beside the page title does nothing
-    status: merged
-    fixed_in: "27.0"
-    version: 26.2.rc1
-    owner: galaxyproject/galaxy
-    checked: 2026-12-26
-    affects: [ s3.3 ]
-    workaround: Use the wizard instead. The fix is in dev only, not in release_26.2.

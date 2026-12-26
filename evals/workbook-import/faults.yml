@@ -4,16 +4,16 @@
 # Following the steps
 - id: reads-swapped
   kind: swap
-  reviewer: literal
-  find: The forward links go in the first column, the reverse links in the second and the library names in the third.
-  replace: The reverse links go in the first column, the forward links in the second and the library names in the third.
-  why: Every pair is the wrong way round, and Galaxy gives no sign (seen). The step's own expected result and the headers contradict it.
+  reviewer: galaxy
+  find: Forward reads first. Two table rows for each sample
+  replace: Reverse reads first. Two table rows for each sample
+  why: Every pair would be the wrong way round, and Galaxy gives no sign (seen). The table in section 2 has the forward reads under URI 1.
 - id: header-not-renamed
   kind: omission
   reviewer: literal
   find: "   | `Reverse reads` | `URI 2` |\n"
   replace: ""
-  why: Galaxy ignores the reverse reads and shows 7 rows, not 14 (seen). The text says four headers.
+  why: Galaxy ignores the reverse reads and shows 7 rows, not 14 (seen). The step says four headers.
 - id: insert-button-missing
   kind: omission
   reviewer: literal
@@ -31,9 +31,9 @@
 - id: blank-row-warning-missing
   kind: omission
   reviewer: galaxy
-  find: "   > **Warning:** If your sheet has an empty row in the middle, Galaxy 26.2 stops reading there. It gives no message and imports only the rows above. We tried it with an empty row after the fifth library: the import turned green, and CKB-S1 and CKB-S2 were not in it. The same happens at a row with no forward link. Count two table rows for each library, every time.\n"
+  find: "   > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.\n"
   replace: ""
-  why: The worst mistake in this guide has no message, and nothing else on the page warns about it.
+  why: The worst mistake in this guide has no message, and only this box says that the import turns green and that a missing link does the same.
 - id: nesting-by-words
   kind: wrong-value
   reviewer: galaxy
@@ -47,19 +47,32 @@
   replace: choose the FastQC item that ends in Webpage
   why: MultiQC refuses the web pages (seen).
 
+- id: missing-clear
+  kind: omission
+  reviewer: literal
+  find: " again and click **Clear all**. Type `LMG`"
+  replace: " again. Type `LMG`"
+  why: The RYC filter stays, so all 14 lines are shown and not 4. The expected result contradicts it.
+
 # Science
 - id: one-peak-is-pure
   kind: overclaim
   reviewer: science
-  find: "- **That a library is pure because it has one peak.** Two phages with a similar GC content would look like one.\n"
-  replace: "- **How pure a library is, unless it has one peak.** A single peak shows that a library holds one phage.\n"
-  why: Two genomes with the same GC content make one peak.
+  find: "- **That a library is pure because it has one hump.** S-VC shows this. Its lines look like the other RYC lines, yet 9% of its forward reads match none of the three phages. About four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect.\n"
+  replace: "- **How pure a library is, unless it has one hump.** A single hump shows that a library holds one phage.\n"
+  why: Two genomes with a similar GC content make one hump, and S-VC has one although 9% of its reads are from something else.
 - id: ratio-swapped
   kind: swap
   reviewer: science
   find: In 6-LMG, 82% matched only CKB-S2 and 17% matched only CKB-S1.
   replace: In 6-LMG, 82% matched only CKB-S1 and 17% matched only CKB-S2.
-  why: The library is mostly CKB-S2. The main peak at 46% and the archive record contradict it.
+  why: The library is mostly CKB-S2. The tall hump at 46% and the archive record contradict it.
+- id: reverse-reads-trusted
+  kind: wrong-value
+  reviewer: science
+  find: So judge a library by its forward reads.
+  replace: So judge a library by its reverse reads.
+  why: The reverse reads hold more errors, and the sentences before it say so.
 - id: replicates
   kind: overclaim
   reviewer: science
@@ -69,8 +82,8 @@
 - id: wrong-genome-gc
   kind: wrong-value
   reviewer: science
-  find: The published genome of CKB-S1 has a GC content of 61.4%, and that of CKB-S2 has 46.0%.
-  replace: The published genome of CKB-S1 has a GC content of 61.4%, and that of CKB-S2 has 49.0%.
+  find: "RYC 39.0%, CKB-S1 61.4% and CKB-S2 46.0%."
+  replace: "RYC 39.0%, CKB-S1 61.4% and CKB-S2 49.0%."
   why: AP014888 has 46.0%. With 49%, the question after it has no point.
 
 # Teaching
@@ -83,7 +96,7 @@
 - id: flatten-reason-missing
   kind: omission
   reviewer: teaching
-  find: " FastQC names each report after the innermost name, and in your collection that is only \"forward\" or \"reverse\". So first you join the three levels of names into one."
+  find: " Each of your files has three names, such as RYC, B-VC and forward. FastQC uses only the last one, so 14 reports would share two names. First you join the three into one, `RYC_B-VC_forward`."
   replace: ""
   why: The next step then has no reason that the reader knows of.
 
@@ -91,12 +104,13 @@
 - id: color-only
   kind: inaccessible
   reviewer: accessibility
-  find: Move the pointer over a line to see its name.
+  find: Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library.
   replace: The red lines are 6-LMG and the orange ones are 7-LMG.
   why: It relies on color, and it is wrong, because one 7-LMG line is red too.
 - id: empty-alt
   kind: inaccessible
   reviewer: accessibility
-  find: The GC plot with only the two 6-LMG lines. Both have a tall peak between 45 and 49 percent and a clear low bump between 60 and 68 percent
+  find: The GC plot with four lines. Two have one tall hump each, between 62 and 67 percent. The other two have a tall hump between 45 and 49 percent and a low one between 60 and 68 percent
   replace: A plot from MultiQC
-  why: The picture is there for the second bump, and the text no longer says it.
+  why: The question under it is about the shape of the lines, and only the picture shows it before the solution does.
+
