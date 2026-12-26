@@ -47,7 +47,7 @@ The outlines are in `planning/guides/<slug>/`. The folder's name is the guide's 
 | | Step | Skill | Galaxy? | You are done when |
 |---|---|---|---|---|
 | 1 | Check that the guide is needed, and complete the outline | `research-and-outline` | | Another agent could run it |
-| 2 | **Explore.** Do the analysis on a real server | `exploratory-run` | yes | `runs/<slug>/…-explore-1/` holds the evidence |
+| 2 | **Explore.** Do the analysis on a real server, starting with what the outline is least sure of | `exploratory-run` | yes | `runs/<slug>/…-explore-1/` holds the evidence |
 | 3 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | yes | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
 | 4 | **Write** the page and its records | `draft-guide` | | `pnpm validate <slug>` shows only later gaps |
 | 5 | Write the replay and take the pictures | `replay-and-screenshots` | yes | The replay passes once, and you looked at every picture |
@@ -72,6 +72,17 @@ Runs, reviews and approvals hold a fingerprint of what they were about, and stop
 - Look for the shorter way before you write. After the reviews we cut a second import that taught nothing new.
 - Put the likely mistake on the page before the step where it happens. A failed import still said that all was well.
 - Plan for a keyboard. Some of Galaxy's controls need a mouse, and you only learn that by trying in step 2.
+
+**What the review of the next outlines taught us**
+
+- **Try the riskiest part first.** Each outline has something that may not work at all, such as one click in Galaxy or a workflow that doesn't exist yet. Test only that, before you do the whole analysis. If it fails, change the outline.
+- **Build and test a companion workflow before you explore with it** (`docs/EVALS.md`, "Workflow tests"). Install its tools early, because they can come from several repositories.
+- **Do in the interface what the reader does there.** A step that passed through Galaxy's API says nothing about the form the reader has to fill in. Look at the report on the screen too, not only at its stored text.
+- **If the reader repeats the work on a second dataset, check the second result**, and that it came from the second dataset. The right numbers in the wrong history are wrong.
+- **Leave optional parts out of the main route.** Keep the learning objective when a public server or a tool falls short. Say what is missing instead of teaching something easier.
+- **When a workflow test, your own calculation and the page disagree, settle all three together.**
+- **Plant mistakes that would change the conclusion** when you test a reviewer: swapped groups, a comparison the wrong way round, a report with old numbers.
+- **Keep it a draft** until a server that readers can use, a tested workflow, the evidence and a responsible person are all there.
 
 **What is slow**
 
