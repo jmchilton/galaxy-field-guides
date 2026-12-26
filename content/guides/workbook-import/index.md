@@ -77,7 +77,7 @@ A sequencing library is a set of short DNA pieces made from one sample. The sequ
 
 ## 2. Import the spreadsheet
 
-Galaxy can import every file in a spreadsheet at once. It looks at the headers to decide what each column means, and it doesn't know the ones this lab chose. So you first rename four of them. Two of the new headers give each file two names, the phage and the library, and Galaxy uses the first one to make groups.
+Galaxy can import every file in a spreadsheet at once. It uses the headers to decide what each column means, and it doesn't know the ones this lab chose. So you first rename four of them. Two of the new headers give each file two names, the phage and the library, and Galaxy uses the first one to make groups.
 
 In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2.3 and 2.4 react only to a mouse or a touch screen. We found no way to make them with a keyboard.
 
@@ -202,7 +202,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    The column Seqs counts reads in millions, so it shows 0.0 M for files this small.
 
-> **Question:** The published genomes have these GC contents: RYC 39.0%, CKB-S1 61.4% and CKB-S2 46.0%. The report leaves out the decimals, so 39% can mean anything up to 39.9%. Do the five RYC libraries agree, as you expected? Which files don't fit their label?
+> **Question:** The published genomes have these GC contents: RYC 39.0%, CKB-S1 61.4% and CKB-S2 46.0%. FastQC rounds its averages down, so 39.0% in the table can mean anything up to 39.9%. Do the five RYC libraries agree, as you expected? Which files don't fit their label?
 >
 > <details>
 > <summary>Solution</summary>
@@ -211,7 +211,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 >
 > </details>
 
-Two different things are behind these values. One is the sequencer, which made more mistakes in the reverse reads, above all near their ends, and here the mistakes turned more letters into G or C than back. In 7-LMG that lifts the GC content by almost four points. In the RYC libraries the difference is about half a point. So judge a library by its forward reads.
+Two different things are behind these values. One is the sequencer. It made more mistakes in the reverse reads, above all near their ends, and many of them put a G or C in place of another letter. In 7-LMG that lifts the GC content by almost four points. In the RYC libraries the difference is about half a point. So judge a library by its forward reads.
 
 The other can't be seen in a table of averages. An average is too high if all the reads are a little high, but also if most reads fit and some come from another genome. To tell these apart, look at how the values are spread.
 
@@ -285,14 +285,16 @@ The archive links all five RYC libraries to one sample and doesn't explain how t
 
 ## Use your own data
 
-**If your files aren't at open links.** Paste a link into a private browser window. If the download starts without a password, Galaxy can use it. Public archives give such links. If yours don't work that way, use files on your computer:
+**If you aren't sure that your links are open,** paste one into a private browser window. If the download starts without a password, Galaxy can use it. Public archives give such links.
+
+**If your files are on your computer or behind a login,** download them first if you need to. Then:
 
 1. In Galaxy, click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
 2. Switch on **Create a collection from these files** and type a name for the collection.
 3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy pairs the files in the order of the list, so check the preview.
 4. Click **Start**. From section 3 on, the steps are the same.
 
-This makes no groups. The GTN tutorial [Using dataset collections](https://training.galaxyproject.org/training-material/topics/galaxy-interface/tutorials/collections/tutorial.html) explains other kinds of collections.
+This gives you a list without groups. The GTN tutorial [Using dataset collections](https://training.galaxyproject.org/training-material/topics/galaxy-interface/tutorials/collections/tutorial.html) explains other kinds of collections.
 
 **If you have links, choose your headers.** These are the ones you will need most:
 
@@ -315,7 +317,7 @@ For the full list, click **Download workbook.** in [step 2.4](#s2.4) and open th
 
 **Flatten before MultiQC** if your files are in pairs or groups. A plain list of single files doesn't need it.
 
-**Stop and find out more** if a library has two humps and you expected one genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. This only makes sense for samples that should hold one small genome. Samples such as gut or soil hold many, and RNA libraries hold many genes. More than one hump can be normal there.
+**Stop and find out more** if a library has two humps and you expected one genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. This test only suits samples that should hold one small genome. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
 > **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`.
 >
