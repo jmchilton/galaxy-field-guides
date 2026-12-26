@@ -150,5 +150,51 @@
    "most_common_gc": 48,
    "percent_of_reads_with_gc_56_or_more": 19.3
   }
+ },
+ "reads_beside_genome": {
+  "7-LMG_forward": {
+   "reads_placed": 12654,
+   "mean_gc_of_reads": 61.6,
+   "mean_gc_of_genome_under_them": 61.2,
+   "percent_wrong_in_each_50_bases": [
+    0.6,
+    0.5,
+    0.9,
+    1.6,
+    3.2,
+    8.9,
+    38.2
+   ]
+  },
+  "7-LMG_reverse": {
+   "reads_placed": 11982,
+   "mean_gc_of_reads": 65.2,
+   "mean_gc_of_genome_under_them": 61.3,
+   "percent_wrong_in_each_50_bases": [
+    0.6,
+    1.6,
+    4.6,
+    11.0,
+    22.7,
+    37.9,
+    57.2
+   ]
+  }
+ },
+ "unmatched_reads": {
+  "RYC_S-VC": {
+   "forward_reads": 11963,
+   "match_none_of_the_phages": 1028,
+   "of_these_match_the_host": 433,
+   "of_these_match_phix": 79,
+   "mean_gc_of_the_unmatched": 46.7
+  },
+  "RYC_D101-VC": {
+   "forward_reads": 10819,
+   "match_none_of_the_phages": 138,
+   "of_these_match_the_host": 9,
+   "of_these_match_phix": 14,
+   "mean_gc_of_the_unmatched": 42.7
+  }
  }
 }
