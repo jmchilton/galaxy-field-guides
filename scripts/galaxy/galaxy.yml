@@ -1,0 +1,38 @@
+# Template for the local server's configuration. server.py fills in the @NAMES@ and
+# writes the result, which holds secrets, to the runtime folder outside this repository.
+# Anything a reader would notice stays at Galaxy's default.
+galaxy:
+  config_dir: "@CONFIG@"
+  data_dir: "@DATA@"
+  tool_config_file: "@ROOT@/lib/galaxy/config/sample/tool_conf.xml.sample,@GITHUB_TOOLS@"
+  database_connection: "postgresql:///galaxy?host=@PGSOCKET@"
+  galaxy_infrastructure_url: "@URL@"
+  id_secret: "@ID_SECRET@"
+  bootstrap_admin_api_key: "@ADMIN_KEY@"
+  # Accounts are made by server.py. The sign-up form isn't part of any guide.
+  user_activation_on: false
+  enable_celery_tasks: false
+  # Finished runs are deleted by hand, so keep what a failed job leaves behind.
+  cleanup_job: onsuccess
+  retry_metadata_internally: false
+  conda_auto_install: false
+  conda_auto_init: false
+  log_level: INFO
+  job_config:
+    runners:
+      local:
+        load: galaxy.jobs.runners.local:LocalJobRunner
+        workers: 3
+    execution:
+      default: docker
+      environments:
+        docker:
+          runner: local
+          docker_enabled: true
+          docker_sudo: false
+          docker_net: none
+          docker_memory: 4g
+    limits:
+      - type: environment_total_concurrent_jobs
+        id: docker
+        value: 3

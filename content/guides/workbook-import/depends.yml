@@ -1,0 +1,24 @@
+guide: workbook-import
+galaxy:
+  minimum: "26.2"
+  features: [Rule-based Data Import from a workbook]
+servers: []
+tools:
+  - id: __FLATTEN__
+    name: Flatten collection
+    version: "1.0.0"
+    owner: Galaxy
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc
+    name: FastQC
+    version: "0.74+galaxy1"
+    revision: "2c64fded1286"
+    owner: IUC
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc
+    name: MultiQC
+    version: "1.35+galaxy8"
+    revision: "66e6787bdab8"
+    owner: IUC
+datasets: []
+files: []
+workflows: []
+upstream: []
