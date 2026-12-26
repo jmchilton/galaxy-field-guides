@@ -8,7 +8,7 @@ existing_material:
   date: @DATE@
   result: "TODO: what exists, and what this guide adds"
 claims:
-  - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: assumption, evidence: TODO}
+  - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: [{kind: assumption, evidence: TODO}]}
 runs: []
 reviews: []
 approval: null

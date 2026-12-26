@@ -13,10 +13,11 @@ import {
   stepsSchema,
   topicsSchema,
 } from '../../schemas/guide.mjs';
+import { fingerprints, pathwayFingerprint } from './fingerprint.mjs';
 import { readGuide } from '../markdown/guide-syntax.mjs';
 import { GUIDES_DIR, PATHWAYS_DIR, ROOT } from './paths.mjs';
 
-const folders = (dir) =>
+export const folders = (dir) =>
   fs.existsSync(dir)
     ? fs
         .readdirSync(dir, { withFileTypes: true })
@@ -100,7 +101,20 @@ function loadMarkdown(schema, file, report) {
 
 /** @param {string} slug @param {string} id @param {Report} report */
 export function loadRun(slug, id, report) {
-  return loadYaml(runSchema, path.join(ROOT, 'runs', slug, id, 'run.yml'), report);
+  const file = path.join(ROOT, 'runs', slug, id, 'run.yml');
+  const run = loadYaml(runSchema, file, report);
+  if (!run || run.id === id) return run;
+  report(file, `id is ${run.id}, but the folder is ${id}`);
+  return null;
+}
+
+function tryFingerprints(dir) {
+  try {
+    return fingerprints(dir);
+  } catch {
+    // The file at fault is reported when it is loaded
+    return null;
+  }
 }
 
 /**
@@ -123,6 +137,7 @@ export function loadGuide(slug, report) {
     steps: loadYaml(stepsSchema, path.join(dir, 'steps.yml'), report),
     depends: loadYaml(dependsSchema, path.join(dir, 'depends.yml'), report),
     provenance,
+    fingerprints: tryFingerprints(dir),
     runs: (provenance?.runs ?? []).map((id) => loadRun(slug, id, report)).filter((run) => run !== null),
   };
 }
@@ -135,14 +150,15 @@ export function loadTopics(report) {
 /** @param {Report} report */
 export function loadPathways(report) {
   return folders(PATHWAYS_DIR).flatMap((slug) => {
-    const loaded = loadMarkdown(pathwaySchema, path.join(PATHWAYS_DIR, slug, 'index.md'), report);
-    return loaded ? [{ slug, url: `/pathways/${slug}/`, ...loaded }] : [];
+    const file = path.join(PATHWAYS_DIR, slug, 'index.md');
+    const loaded = loadMarkdown(pathwaySchema, file, report);
+    return loaded ? [{ slug, file, url: `/pathways/${slug}/`, fingerprint: pathwayFingerprint(file), ...loaded }] : [];
   });
 }
 
 /**
  * Names and titles copied from the GTN by `pnpm sync:gtn`.
- * @returns {{ people: Record<string, { name: string, kind: string, orcid?: string }>,
+ * @returns {{ people: Record<string, { name: string, kind: string, orcid?: string, url?: string, grant?: string }>,
  *   topics: Record<string, string>, tutorials: Record<string, string> }}
  */
 export function loadGtn() {

@@ -24,6 +24,15 @@ describe('servers', () => {
     expect((await checkServer(server, depends, get)).problems).toEqual(['example: Sort is 1.3.0, not 1.2.0']);
   });
 
+  test('a server may have its own version of a tool', async () => {
+    const get = answers({
+      'https://example.org/api/version': VERSION,
+      'https://example.org/api/tools/sort1': { version: '1.1.0' },
+    });
+    const own = { ...server, tools: [{ id: 'sort1', version: '1.1.0' }] };
+    expect((await checkServer(own, depends, get)).problems).toEqual([]);
+  });
+
   test('an old Galaxy is a problem only where we said the guide works', async () => {
     const get = answers({ 'https://example.org/api/version': { version_major: '26.1', version_minor: '3' } });
     expect((await checkServer(server, depends, get)).problems[0]).toContain('the guide needs 26.2');

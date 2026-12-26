@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SHOW_DRAFTS, SITE } from '../site.config.mjs';
 import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guides.mjs';
-import { statuses } from './status.mjs';
+import { approvedBy, serverStatus, statuses } from './status.mjs';
 
 /** Validation gives the full list of problems; here the first one stops the build. */
 const stop = (file: string, message: string): never => {
@@ -42,8 +42,7 @@ export function formatDuration(estimate: string) {
 
 const gtn = loadGtn();
 
-export const loadPerson = (id: string): { name: string; kind: string; orcid?: string } =>
-  gtn.people[id] ?? { name: id, kind: 'person' };
+export const loadPerson = (id: string) => gtn.people[id] ?? { name: id, kind: 'person' };
 
 export const personName = (id: string) => loadPerson(id).name;
 
@@ -84,20 +83,34 @@ export function guideFiles(guide: Guide) {
 const formatBytes = (bytes: number) =>
   bytes < 1000 ? `${bytes} bytes` : bytes < 1e6 ? `${Math.round(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(1)} MB`;
 
+/** The person who approved this version. Null for a draft that nobody has approved, or that changed since. */
+export function approver(guide: Guide) {
+  const id = approvedBy(guide);
+  return id && loadPerson(id).kind === 'person' ? id : null;
+}
+
+/** Who wrote it and who approved it, for places away from the page. */
+export function credit(guide: Guide) {
+  const id = approver(guide);
+  const authors = (guide.data.contributions.authorship ?? []).map(personName);
+  const writers = authors.length ? `${authors.join(', ')} and AI agents` : 'AI agents';
+  return `Written by ${writers}${id ? `, approved by ${personName(id)}` : '. No person has approved it yet'}`;
+}
+
 export function citation(guide: Guide) {
   const authors = (guide.data.contributions.authorship ?? []).map(personName);
   const version = guide.data.version_history[0]?.version;
-  const year = published(guide).slice(0, 4);
+  const year = updated(guide).slice(0, 4);
   const url = absolute(guide.url);
   const who = authors.length ? authors.join(', ') : SITE.name;
   return {
-    text: `${who} (${year}). ${guide.data.title}. ${authors.length ? `${SITE.name}. ` : ''}${version ? `Version ${version}. ` : ''}${url}`,
+    text: `${who} (${year}). ${guide.data.title}. ${authors.length ? `${SITE.name}. ` : ''}${version ? `Version ${version}. ` : ''}${credit(guide)}. ${url}`,
     bibtex: [
       `@misc{field-guides-${guide.slug},`,
       `  author = {${authors.length ? authors.join(' and ') : `{${SITE.name}}`}},`,
       `  title = {${guide.data.title}},`,
       `  year = {${year}},`,
-      ...(version ? [`  note = {Version ${version}},`] : []),
+      `  note = {${version ? `Version ${version}. ` : ''}${credit(guide)}},`,
       `  howpublished = {\\url{${url}}}`,
       '}',
     ].join('\n'),
@@ -115,6 +128,7 @@ export function catalogEntry(guide: Guide) {
     title: data.title,
     tease: data.tease,
     draft: data.draft,
+    credit: credit(guide),
     guide_type: data.guide_type,
     topic: data.topic,
     tags: data.tags,
@@ -126,7 +140,12 @@ export function catalogEntry(guide: Guide) {
     edam_ontology: data.edam_ontology,
     zenodo_link: data.zenodo_link ?? null,
     galaxy: guide.depends.galaxy,
-    servers: guide.depends.servers.map(({ name, url, status, checked }) => ({ name, url, status, checked })),
+    servers: guide.depends.servers.map((server) => ({
+      name: server.name,
+      url: server.url,
+      status: serverStatus(guide, server),
+      checked: server.checked,
+    })),
     license: data.license,
     published: data.draft ? null : published(guide),
     updated: data.draft ? null : updated(guide),

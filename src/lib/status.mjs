@@ -1,87 +1,172 @@
-/** Works out what a page may say about its checks. Nothing here is written by hand, so a page can't claim too much. */
+/**
+ * Decides what evidence counts, and what a page may say about it. The validator uses the same rules for publishing.
+ * Nothing here is written by hand, so a page can't claim too much. The newest evidence always wins.
+ */
+import { atLeast, isDevelopment } from './versions.mjs';
 
-const latest = (items) => items.toSorted((a, b) => b.date.localeCompare(a.date))[0];
+const runNumber = (run) => Number(/-(\d+)$/.exec(run.id)?.[1]);
+const passed = (run) => run.result.startsWith('pass');
 
-/** Runs on a Galaxy with unreleased fixes say nothing about the version a reader will use. */
-const onReleasedGalaxy = (runs, kind) => runs.filter((run) => run.kind === kind && run.galaxy.patches.length === 0);
-
-/** The newest literal run on a released Galaxy, if it passed with every departure resolved. */
-export function passingLiteralRun(runs) {
-  const run = latest(onReleasedGalaxy(runs, 'literal'));
-  if (!run?.result.startsWith('pass')) return null;
-  return run.departures.every((departure) => departure.resolved) ? run : null;
+/** The newest run of a kind on a Galaxy that readers can have: released or a release candidate, and new enough. */
+function newestRun({ runs, depends }, kind) {
+  return runs
+    .filter(
+      ({ kind: k, galaxy: { version, patches } }) =>
+        k === kind && !patches.length && !isDevelopment(version) && atLeast(version, depends?.galaxy.minimum ?? '0')
+    )
+    .sort((a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a))[0];
 }
 
-const REVIEW_SUBJECT = {
-  science: 'Science',
-  galaxy: 'Galaxy steps',
-  teaching: 'Teaching',
-  accessibility: 'Accessibility',
-};
+/** Whether a run was about the steps as they are now. */
+export const isCurrent = (guide, run) => run.fingerprint === guide.fingerprints?.steps;
 
 /**
- * @typedef {{ level: 'ok' | 'info' | 'missing', label: string, detail?: string, person?: string, date?: string }} Status
+ * What the newest literal run shows, on any server or on the one given.
+ * - passed: the page was enough
+ * - departures: the reader finished, but the page or Galaxy was wrong somewhere
+ * - failed: the reader didn't finish
+ * - earlier: the steps have changed since
+ */
+export function literalRun(guide, server) {
+  const same = (run) => run.galaxy.server.replace(/\/$/, '') === server.replace(/\/$/, '');
+  const run = newestRun(server ? { ...guide, runs: guide.runs.filter(same) } : guide, 'literal');
+  if (!run) return { run: null, verdict: 'none' };
+  if (!isCurrent(guide, run)) return { run, verdict: 'earlier' };
+  if (!passed(run)) return { run, verdict: 'failed' };
+  const excused = run.departures.every((d) => ['agent', 'environment'].includes(d.class) && d.resolved);
+  return { run, verdict: excused ? 'passed' : 'departures' };
+}
+
+/**
+ * `passed` when an agent finished the current steps there. Otherwise what depends.yml says.
+ * @returns {'passed' | 'expected' | 'unavailable' | 'unknown'}
+ */
+export const serverStatus = (guide, server) =>
+  server.status !== 'unavailable' && literalRun(guide, server.url).verdict === 'passed' ? 'passed' : server.status;
+
+/** On one day, a review of the current page is newer than one of an earlier version. Then the worse result wins. */
+export function newestReview({ provenance, fingerprints }, kind) {
+  const current = (review) => review.fingerprint === fingerprints?.page;
+  const review = (provenance?.reviews ?? [])
+    .filter((r) => r.kind === kind)
+    .sort(
+      (a, b) =>
+        b.date.localeCompare(a.date) ||
+        Number(current(b)) - Number(current(a)) ||
+        Number(a.result === 'approved') - Number(b.result === 'approved')
+    )[0];
+  return review ? { review, current: current(review) } : null;
+}
+
+/** The person who approved exactly this version, or null. */
+export function approvedBy({ data, provenance, fingerprints }) {
+  const approval = provenance?.approval;
+  return approval &&
+    data?.maintainers.includes(approval.by) &&
+    approval.version === data.version_history[0]?.version &&
+    approval.fingerprint === fingerprints?.release
+    ? approval.by
+    : null;
+}
+
+/**
+ * ok: true. info: true, with a limit. problem: something went wrong. missing: not done, or done for an earlier version.
+ * @typedef {{ level: 'ok' | 'info' | 'problem' | 'missing', label: string, detail?: string, person?: string,
+ *   date?: string, unreviewed?: string }} Status
  */
 
-/** Statuses in the order shown. `level`: ok, info (true, with a limit) or missing. */
-export function statuses({ runs, provenance }) {
+/** @returns {Status} */
+function literalStatus(guide) {
+  const { run, verdict } = literalRun(guide);
+  if (!run) return { level: 'missing', label: 'No agent has completed this guide from the page alone yet' };
+  const on = `on Galaxy ${run.galaxy.version}`;
+  const { date } = run;
+  if (verdict === 'passed') {
+    const detail = 'An agent with a new account completed the guide using only this page.';
+    return { level: 'ok', label: `Followed by an agent ${on}`, detail, date };
+  }
+  if (verdict === 'earlier') {
+    const detail = `That was ${on}. The steps, files or tools have changed since, and nobody has followed them again.`;
+    return { level: 'missing', label: 'Only an earlier version was followed by an agent', detail, date };
+  }
+  return verdict === 'failed'
+    ? { level: 'problem', label: `The last agent to follow this page didn't finish, ${on}`, detail: run.summary, date }
+    : {
+        level: 'problem',
+        label: `An agent finished ${on}, but the page was wrong in places`,
+        detail: run.summary,
+        date,
+      };
+}
+
+/** @returns {Status[]} */
+function replayStatus(guide) {
+  const run = newestRun(guide, 'replay');
+  if (!run) return [];
+  const { date } = run;
+  const on = `on Galaxy ${run.galaxy.version}`;
+  if (!isCurrent(guide, run)) {
+    return [{ level: 'missing', label: `Only an earlier version was replayed by a script, ${on}`, date }];
+  }
+  if (run.result !== 'pass') {
+    return [{ level: 'problem', label: `A script couldn't repeat the steps ${on}`, detail: run.summary, date }];
+  }
+  const detail =
+    'A script repeated the steps. This shows that Galaxy still behaves the same, not that the text is clear.';
+  return [{ level: 'ok', label: `Replayed by a script ${on}`, detail, date }];
+}
+
+const SUBJECTS = { science: 'science', galaxy: 'Galaxy steps', teaching: 'teaching', accessibility: 'accessibility' };
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
+/** @returns {Status} */
+function reviewStatus(guide, kind) {
+  const expert = kind === 'expert';
+  const subject = expert ? 'science' : SUBJECTS[kind];
+  const newest = newestReview(guide, kind);
+  const unreviewed = expert ? 'by an expert' : subject;
+  if (!newest) {
+    const label = expert ? 'No expert has checked the science' : `Nobody has reviewed the ${subject}`;
+    return { level: 'missing', label, unreviewed };
+  }
+  const { review, current } = newest;
+  const { date, reviewer, catch_rate: rate } = review;
+  const person = 'person' in reviewer ? reviewer.person : undefined;
+  if (review.result !== 'approved') {
+    const who = expert ? 'An expert' : person ? 'A person' : 'An agent';
+    const detail = current ? undefined : 'That was about an earlier version of the page. Nobody has looked again.';
+    return { level: 'problem', label: `${who} asked for changes to the ${subject}`, detail, person, date };
+  }
+  if (!current) {
+    const label = expert
+      ? 'An expert checked only an earlier version'
+      : `${capital(subject)}: only an earlier version was reviewed`;
+    return { level: 'missing', label, person, date };
+  }
+  if (expert) return { level: 'ok', label: 'Checked by an expert', person, date };
+  if (person) return { level: 'ok', label: `${capital(subject)} checked by a person`, person, date };
+  if (!rate) {
+    const detail = "This reviewer hasn't been tested on planted mistakes, so we don't know how many it misses.";
+    return { level: 'info', label: `${capital(subject)} read by an agent`, detail, date };
+  }
+  // A reviewer that misses most mistakes hasn't checked anything
+  const verb = rate.caught * 2 >= rate.planted ? 'checked' : 'read';
+  const label = `${capital(subject)} ${verb} by an agent that caught ${rate.caught} of ${rate.planted} planted mistakes`;
+  return { level: 'info', label, date };
+}
+
+/** Everything a page says about its checks, in the order shown. */
+export const statuses = (guide) => [
+  literalStatus(guide),
+  ...replayStatus(guide),
+  ...[...Object.keys(SUBJECTS), 'expert'].map((kind) => reviewStatus(guide, kind)),
+];
+
+/** The same for the top of the page, with the reviews nobody did on one line. */
+export function briefStatuses(guide) {
+  const all = statuses(guide);
+  const unreviewed = all.flatMap((status) => status.unreviewed ?? []);
   /** @type {Status[]} */
-  const result = [];
-  const literal = passingLiteralRun(runs);
-  result.push(
-    literal
-      ? {
-          level: 'ok',
-          label: `Followed by an agent on Galaxy ${literal.galaxy.version}`,
-          detail: 'An agent with a new account completed the guide using only this page.',
-          date: literal.date,
-        }
-      : { level: 'missing', label: 'No agent has completed this guide from the page alone yet' }
-  );
-
-  const replay = latest(onReleasedGalaxy(runs, 'replay').filter((run) => run.result === 'pass'));
-  if (replay) {
-    result.push({
-      level: 'ok',
-      label: `Replayed by a script on Galaxy ${replay.galaxy.version}`,
-      detail: 'A script repeated the steps. This shows that Galaxy still behaves the same, not that the text is clear.',
-      date: replay.date,
-    });
-  }
-
-  for (const [kind, subject] of Object.entries(REVIEW_SUBJECT)) {
-    const review = latest(provenance.reviews.filter((r) => r.kind === kind));
-    if (review?.result !== 'approved') continue;
-    if ('person' in review.reviewer) {
-      result.push({
-        level: 'ok',
-        label: `${subject} checked by a person`,
-        person: review.reviewer.person,
-        date: review.date,
-      });
-    } else if (review.catch_rate) {
-      const { caught, planted } = review.catch_rate;
-      result.push({
-        level: 'info',
-        label: `${subject} checked by an agent`,
-        detail: `In a test with planted mistakes, this reviewer caught ${caught} of ${planted}.`,
-        date: review.date,
-      });
-    } else {
-      result.push({
-        level: 'info',
-        label: `${subject} read by an agent`,
-        detail: "This reviewer hasn't been tested on planted mistakes, so we don't know how many it misses.",
-        date: review.date,
-      });
-    }
-  }
-
-  const expert = latest(provenance.reviews.filter((r) => r.kind === 'expert' && r.result === 'approved'));
-  result.push(
-    expert
-      ? { level: 'ok', label: 'Checked by an expert', person: expert.reviewer.person, date: expert.date }
-      : { level: 'missing', label: 'No expert has checked the science' }
-  );
-  return result;
+  const missing = unreviewed.length ? [{ level: 'missing', label: `Not reviewed: ${unreviewed.join(', ')}` }] : [];
+  return [...all.filter((status) => !status.unreviewed), ...missing];
 }

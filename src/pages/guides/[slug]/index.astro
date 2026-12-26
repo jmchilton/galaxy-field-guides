@@ -9,8 +9,8 @@ import StatusList from '../../../components/guide/StatusList.astro';
 import TableOfContents from '../../../components/guide/TableOfContents.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { guideJsonLd } from '../../../lib/json-ld';
-import { allGuides, formatDate, formatDuration, relatedLinks, topics, updated } from '../../../lib/site-data';
-import { statuses } from '../../../lib/status.mjs';
+import { allGuides, approver, formatDate, formatDuration, relatedLinks, topics, updated } from '../../../lib/site-data';
+import { briefStatuses } from '../../../lib/status.mjs';
 
 export async function getStaticPaths() {
   return (await getCollection('guides')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -66,7 +66,10 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
 
     {data.draft && <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
       <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-        <strong>This is a draft.</strong> Nobody has approved it, and parts may be wrong or missing.
+        <strong>This is a draft.</strong>{' '}
+        {approver(guide)
+          ? 'It is approved but not published yet.'
+          : 'Nobody has approved it, and parts may be wrong or missing.'}
       </p>
     </div>}
 
@@ -83,7 +86,7 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
 
       <div class="min-w-0">
         <div class="mb-6">
-          <StatusList items={statuses(guide)} brief />
+          <StatusList items={briefStatuses(guide)} brief />
           <p class="mt-2 text-meta" data-print="hide">
             <a class="link" href="#about-this-guide">How this guide was made and checked</a>
           </p>

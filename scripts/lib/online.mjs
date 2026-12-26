@@ -1,16 +1,14 @@
 /** Compares what a guide depends on with what is out there now. `get(url)` returns `{ ok, status, json }`. */
-
-const atLeast = (version, minimum) => {
-  const [a, b] = [version, minimum].map((text) => text.split('.').map(Number));
-  return a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]);
-};
+import { atLeast } from '../../src/lib/versions.mjs';
 
 /** Problems break the guide for a reader. News needs an edit to depends.yml. */
 export async function checkServer(server, { galaxy, tools }, get) {
   const problems = [];
   const news = [];
   const base = server.url.replace(/\/$/, '');
-  const claimed = ['passed', 'expected'].includes(server.status);
+  const claimed = server.status === 'expected';
+  // A server may have its own version of a tool
+  const wanted = tools.map((tool) => ({ ...tool, ...server.tools?.find(({ id }) => id === tool.id) }));
   const answer = await get(`${base}/api/version`);
   if (!answer.ok) return { problems: claimed ? [`${server.name} doesn't answer (${answer.status})`] : [], news };
   const { version_major: major, version_minor: minor } = answer.json;
@@ -22,7 +20,7 @@ export async function checkServer(server, { galaxy, tools }, get) {
   }
   const missing = [];
   await Promise.all(
-    tools.map(async (tool) => {
+    wanted.map(async (tool) => {
       const found = await get(`${base}/api/tools/${tool.id}`);
       // Galaxy answers with another version when the one asked for isn't installed
       if (!found.ok) missing.push(`${tool.name} ${tool.version} isn't installed`);

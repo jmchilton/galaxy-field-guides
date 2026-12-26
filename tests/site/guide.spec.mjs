@@ -5,6 +5,20 @@ test.skip(Boolean(process.env.SITE_DIR), 'needs the sample guide');
 const GUIDE = '/guides/sample-guide/';
 const tick = (page, id) => page.locator(`input[data-step="${id}"]`);
 
+test('the page says who approved it, and shows what the evidence supports', async ({ page }) => {
+  await page.goto(GUIDE);
+  const about = page.getByRole('region', { name: 'About this guide' });
+  await expect(about).toContainText('Fixture Person approved this version and is responsible for it.');
+  await expect(about).toContainText('pass with departures. The steps have changed since');
+  await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
+  await expect(page.getByRole('region', { name: 'Before you start' })).toContainText(
+    'An agent finished this guide here'
+  );
+
+  await page.goto('/guides/draft-guide/');
+  await expect(page.getByRole('region', { name: 'About this guide' })).not.toContainText('approved by');
+});
+
 test('ticks are kept on the device and can be cleared', async ({ page }) => {
   await page.goto(GUIDE);
   const progress = page.getByRole('region', { name: 'Your progress' });

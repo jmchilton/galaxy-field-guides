@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
-import { sha256 } from '../src/lib/check-guide.mjs';
+import { sha256 } from '../src/lib/fingerprint.mjs';
 import { GUIDES_DIR } from '../src/lib/paths.mjs';
 
 const slug = process.argv[2];

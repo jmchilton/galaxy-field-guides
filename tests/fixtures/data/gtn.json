@@ -1,5 +1,10 @@
 {
-  "people": { "fixture-person": { "name": "Fixture Person", "kind": "person" } },
+  "people": {
+    "fixture-person": { "name": "Fixture Person", "kind": "person" },
+    "fixture-tester": { "name": "Fixture Tester", "kind": "person" },
+    "fixture-institute": { "name": "Fixture Institute", "kind": "organisation", "url": "https://example.org/institute" },
+    "fixture-grant": { "name": "Fixture Grant", "kind": "grant", "url": "https://example.org/grant", "grant": "12345" }
+  },
   "topics": { "introduction": "Introduction to Galaxy Analyses" },
   "tutorials": { "introduction/galaxy-intro-short": "A short introduction to Galaxy" }
 }

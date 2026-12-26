@@ -41,8 +41,51 @@ test('the page describes itself as Bioschemas TrainingMaterial', async ({ page }
   expect(data['http://purl.org/dc/terms/conformsTo']['@id']).toBe(
     'https://bioschemas.org/profiles/TrainingMaterial/1.0-RELEASE'
   );
-  expect(data.author[0].name).toBe('Fixture Person');
+});
+
+test('programs can see that agents wrote the guide and who is responsible for it', async ({ page }) => {
+  await page.goto('/guides/sample-guide/');
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+  expect(data.digitalSourceType).toBe('https://schema.org/TrainedAlgorithmicMediaDigitalSource');
+  expect(data.creditText).toBe('Written by AI agents, approved by Fixture Person');
+  expect(data.publishingPrinciples).toMatch(/\/about\/$/);
+  expect(data.maintainer).toEqual([{ '@type': 'Person', name: 'Fixture Person' }]);
+  // The maintainer didn't write it, and agents are never listed as authors
+  expect(data.author.map((author) => author['@type'])).toEqual(['Organization']);
+  expect(data.contributor.map((person) => person.name)).toEqual(['Fixture Tester']);
   expect(JSON.stringify(data)).not.toContain('example-model');
+});
+
+test('training registries can read the mentions, funding and prerequisites', async ({ page }) => {
+  await page.goto('/guides/sample-guide/');
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+  // TeSS rejects the whole guide if one mention has no address
+  for (const mention of data.mentions) expect(mention.url, mention.name).toMatch(/^https:/);
+  const mentioned = data.mentions.map((mention) => mention.name);
+  expect(mentioned).toEqual(['Galaxy', 'Count fruit', 'Made-up fruit weights']);
+  expect(data.funding).toMatchObject([{ '@type': 'Grant', name: 'Fixture Grant', identifier: '12345' }]);
+  expect(data.funder).toMatchObject([{ '@type': 'Organization', name: 'Fixture Institute' }]);
+  expect(data.competencyRequired[0]).toMatch(/^\[A short introduction to Galaxy\]\(https:/);
+});
+
+test('feed entries say who wrote them, under an ID that never changes', async ({ request }) => {
+  const [atom, rss, json] = await Promise.all(
+    ['atom', 'rss', 'json'].map((format) => read(request, `/feed.${format}`))
+  );
+  const id = 'tag:fixtures.invalid,2026-01-01:sample-guide:1.0';
+  const { feed } = parser.parse(atom);
+  expect(feed.id).toBe('tag:fixtures.invalid,2026-01-01:feed:all');
+  expect(feed.subtitle).toContain('written by agents');
+  expect(feed.entry[0].id).toBe(id);
+  const item = parser.parse(rss).rss.channel.item[0];
+  expect(item.guid['#text']).toBe(id);
+  const [entry] = JSON.parse(json).items;
+  expect(entry.id).toBe(id);
+  for (const text of [feed.entry[0].summary, item.description, entry.summary]) {
+    expect(text).toContain('Written by AI agents, approved by a named person.');
+  }
+  // An empty feed has a believable date too
+  expect(parser.parse(await read(request, '/updates/feed.atom')).feed.updated).toBe('2026-01-01T00:00:00Z');
 });
 
 test('the catalog, llms.txt and records list published guides only', async ({ request }) => {

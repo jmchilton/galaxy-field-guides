@@ -19,20 +19,32 @@ existing_material:
 claims:
   - text: Mango is the heaviest fruit in this table
     section: What you can and can't conclude
-    support: output
-    evidence: The sorted table from s2.2
-runs: [2026-12-02-literal-1]
+    support:
+      - kind: output
+        evidence: The sorted table from s2.2
+      - kind: independent
+        evidence: The five weights, compared by eye
+runs: [2026-12-01-explore-1, 2026-12-02-literal-1, 2026-12-02-literal-2]
 reviews:
   - kind: science
     reviewer: {model: example-model-1, tool: Example Agent}
     date: 2026-12-02
     result: approved
     report: runs/sample-guide/reviews/2026-12-02-science.md
+    fingerprint: page-236fe67f2419cb6f
     catch_rate: {planted: 10, caught: 7, false_alarms: 1, evidence: runs/sample-guide/reviews/2026-12-02-science.md}
+  - kind: galaxy
+    reviewer: {model: example-model-1, tool: Example Agent}
+    date: 2026-12-02
+    result: approved
+    report: runs/sample-guide/reviews/2026-12-02-science.md
+    fingerprint: page-236fe67f2419cb6f
+    catch_rate: null
   - kind: teaching
     reviewer: {model: example-model-1, tool: Example Agent}
     date: 2026-12-02
     result: approved
     report: runs/sample-guide/reviews/2026-12-02-science.md
+    fingerprint: page-236fe67f2419cb6f
     catch_rate: null
-approval: {by: fixture-person, date: 2026-12-03, version: "1.0"}
+approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-56ebee75e3bd1612}

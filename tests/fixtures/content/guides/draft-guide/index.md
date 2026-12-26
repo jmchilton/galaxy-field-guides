@@ -3,6 +3,7 @@ title: "Draft fixture: a how-to with nothing finished"
 tease: A made-up draft. It has a missing screenshot and no runs, so the tests can check how drafts look.
 date: 2026-12-05
 draft: true
+guide_id: draft-guide
 guide_type: how-to
 topic: transcriptomics
 tags: [tables]

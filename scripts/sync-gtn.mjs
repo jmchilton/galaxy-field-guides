@@ -21,12 +21,17 @@ const ignore = () => {};
 const guides = listGuides()
   .map((slug) => loadGuide(slug, ignore))
   .filter((guide) => guide.data);
-const ids = guides.flatMap(({ data }) => [...data.maintainers, ...Object.values(data.contributions).flat()]);
+const pathways = loadPathways(ignore);
+const ids = [
+  ...guides.flatMap(({ data }) => [...data.maintainers, ...Object.values(data.contributions).flat()]),
+  ...guides.flatMap(({ provenance }) => (provenance?.reviews ?? []).flatMap(({ reviewer }) => reviewer.person ?? [])),
+  ...pathways.flatMap(({ data }) => data.maintainers),
+];
 const wanted = guides
   .flatMap(({ data }) => [...data.requirements, ...data.follow_up_training])
   .filter((item) => item.type === 'internal')
   .map((item) => ({ topic: item.topic_name, tutorials: item.tutorials ?? [] }));
-for (const entry of loadPathways(ignore).flatMap((p) => p.data.pathway.flatMap((section) => section.tutorials))) {
+for (const entry of pathways.flatMap((p) => p.data.pathway.flatMap((section) => section.tutorials))) {
   if ('topic' in entry) wanted.push({ topic: entry.topic, tutorials: [entry.name] });
 }
 
@@ -39,7 +44,14 @@ if (ids.length) {
     const kind = id in contributors ? 'person' : id in organisations ? 'organisation' : id in grants ? 'grant' : null;
     if (!kind) throw new Error(`"${id}" isn't in the GTN's CONTRIBUTORS, ORGANISATIONS or GRANTS files at ${commit}`);
     const entry = { ...contributors, ...organisations, ...grants }[id];
-    people[id] = { name: entry.name ?? id, kind, ...(entry.orcid ? { orcid: entry.orcid } : {}) };
+    people[id] = {
+      name: entry.name ?? id,
+      kind,
+      ...(entry.orcid ? { orcid: entry.orcid } : {}),
+      // A person's address may be private. An organisation's and a grant's are not
+      ...(kind !== 'person' && entry.url ? { url: entry.url } : {}),
+      ...(kind === 'grant' && entry.funding_id ? { grant: String(entry.funding_id) } : {}),
+    };
   }
 }
 

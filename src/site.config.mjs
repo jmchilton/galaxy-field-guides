@@ -1,10 +1,19 @@
 /**
  * Settings to change before the site goes public. The addresses here are placeholders, not real sites.
  */
+/**
+ * Starts the ID of every feed entry: a domain the project owns, and a day on which it owned it (RFC 4151). Unlike the
+ * address of the site it can never change, or readers get every guide again. Guides can't be published before it is set.
+ */
+const idAuthority = process.env.ID_AUTHORITY ?? 'example.org,2026-12-26';
+
 export const SITE = {
   name: 'Galaxy Field Guides',
   description: 'Hands-on Galaxy tutorials for scientists, written by agents and approved by people.',
   url: process.env.SITE_URL ?? 'https://field-guides.example.org',
+  idAuthority,
+  idAuthorityIsPlaceholder:
+    !/^([a-z0-9-]+\.)+[a-z]+,\d{4}-\d{2}-\d{2}$/.test(idAuthority) || /(^|\.)example\./.test(idAuthority),
   /** The Git repository. Reports of problems open an issue here. */
   repository: process.env.REPOSITORY_URL ?? 'https://field-guides.example.org/repository',
 };

@@ -1,7 +1,9 @@
 ---
 title: "Sample guide: sort a table of fruit"
 tease: A made-up guide that uses every pattern in docs/CONTENT.md. It exists so that the tests have something small to build.
-date: 2026-12-01
+date: 2026-12-03
+draft: false
+guide_id: sample-guide
 guide_type: tutorial
 topic: galaxy-interface
 tags: [upload, tables]
@@ -24,7 +26,8 @@ follow_up_training:
     link: https://help.galaxyproject.org/
 edam_ontology: [topic_3077]
 contributions:
-  authorship: [fixture-person]
+  testing: [fixture-tester]
+  funding: [fixture-grant, fixture-institute]
 maintainers: [fixture-person]
 version_history:
   - version: "1.0"

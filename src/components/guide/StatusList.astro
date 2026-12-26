@@ -9,7 +9,7 @@ interface Props {
   brief?: boolean;
 }
 const { items, brief = false } = Astro.props;
-const mark = { ok: '✓', info: 'i', missing: '–' };
+const mark = { ok: '✓', info: 'i', problem: '!', missing: '–' };
 ---
 
 <ul class:list={brief ? 'flex flex-wrap gap-x-6 gap-y-1.5 text-meta' : 'space-y-3'}>
@@ -46,6 +46,11 @@ const mark = { ok: '✓', info: 'i', missing: '–' };
   .mark--ok {
     background: var(--gx-ok-bg);
     color: var(--gx-ok-fg);
+  }
+
+  .mark--problem {
+    background: var(--gx-warn-bg);
+    color: var(--gx-warn-fg);
   }
 
   .mark--info {

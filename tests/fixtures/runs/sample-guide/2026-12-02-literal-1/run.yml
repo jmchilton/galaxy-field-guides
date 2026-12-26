@@ -3,6 +3,7 @@ guide: sample-guide
 kind: literal
 date: 2026-12-02
 page_commit: "0000000"
+fingerprint: steps-0000000000000000
 galaxy: {version: 26.2.0, commit: null, server: https://galaxy.example.org}
 account: fresh
 agent: {model: example-model-2, tool: Example Agent, skill: skills/literal-run}

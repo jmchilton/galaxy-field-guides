@@ -19,19 +19,24 @@ export interface Feed {
   entries: Entry[];
 }
 
+/** An ID that stays the same if the site moves or a guide is renamed (RFC 4151). */
+const tag = (name: string) => `tag:${SITE.idAuthority}:${name}`;
+
+/** Entries travel without the page, so each says how it was made. */
+const BYLINE = 'Written by AI agents, approved by a named person.';
+
 function entries(guides: Guide[]): Entry[] {
   return guides
-    .flatMap(({ data, url, slug }) =>
+    .flatMap(({ data, url }) =>
       data.version_history.flatMap(({ version, date, change, summary }): Entry[] =>
         change === 'minor'
           ? []
           : [
               {
-                // A tag address (RFC 4151) stays the same if the site moves
-                id: `tag:field-guides,${date}:${slug}:${version}`,
+                id: tag(`${data.guide_id}:${version}`),
                 url: absolute(url),
                 title: change === 'new' ? data.title : `Updated: ${data.title}`,
-                summary: change === 'new' ? data.tease : summary,
+                summary: `${change === 'new' ? data.tease : summary} ${BYLINE}`,
                 date: `${date}T00:00:00Z`,
                 change,
                 tags: [data.topic, ...data.tags],
@@ -45,7 +50,7 @@ function entries(guides: Guide[]): Entry[] {
 export function feeds(): Feed[] {
   const guides = publishedGuides();
   const all = entries(guides);
-  const tags = [...new Set(guides.flatMap((guide) => guide.data.tags))].sort();
+  const allTags = [...new Set(guides.flatMap((guide) => guide.data.tags))].sort();
   return [
     { path: '', title: SITE.name, entries: all },
     { path: 'new', title: `${SITE.name}: new guides`, entries: all.filter((entry) => entry.change === 'new') },
@@ -55,10 +60,10 @@ export function feeds(): Feed[] {
       title: `${SITE.name}: ${title}`,
       entries: entries(guides.filter((guide) => guide.data.topic === slug)),
     })),
-    ...tags.map((tag) => ({
-      path: `tags/${tag}`,
-      title: `${SITE.name}: ${tag}`,
-      entries: entries(guides.filter((guide) => guide.data.tags.includes(tag))),
+    ...allTags.map((name) => ({
+      path: `tags/${name}`,
+      title: `${SITE.name}: ${name}`,
+      entries: entries(guides.filter((guide) => guide.data.tags.includes(name))),
     })),
   ];
 }
@@ -71,9 +76,10 @@ export const formats = {
     type: 'application/atom+xml',
     render: ({ path, title, entries }: Feed, self: string) => `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <id>${xml(self)}</id>
+  <id>${xml(tag(`feed:${path || 'all'}`))}</id>
   <title>${xml(title)}</title>
-  <updated>${entries[0]?.date ?? '1970-01-01T00:00:00Z'}</updated>
+  <subtitle>${xml(SITE.description)}</subtitle>
+  <updated>${entries[0]?.date ?? `${SITE.idAuthority.split(',')[1]}T00:00:00Z`}</updated>
   <link rel="self" type="application/atom+xml" href="${xml(self)}"/>
   <link rel="alternate" type="text/html" href="${xml(feedPage(path))}"/>
   <author><name>${xml(SITE.name)}</name></author>
@@ -86,7 +92,7 @@ ${entries
     <published>${entry.date}</published>
     <updated>${entry.date}</updated>
     <summary>${xml(entry.summary)}</summary>
-${entry.tags.map((tag) => `    <category term="${xml(tag)}"/>`).join('\n')}
+${entry.tags.map((name) => `    <category term="${xml(name)}"/>`).join('\n')}
   </entry>
 `
   )
@@ -110,7 +116,7 @@ ${entries
       <link>${xml(entry.url)}</link>
       <pubDate>${new Date(entry.date).toUTCString()}</pubDate>
       <description>${xml(entry.summary)}</description>
-${entry.tags.map((tag) => `      <category>${xml(tag)}</category>`).join('\n')}
+${entry.tags.map((name) => `      <category>${xml(name)}</category>`).join('\n')}
     </item>
 `
   )
@@ -126,6 +132,7 @@ ${entry.tags.map((tag) => `      <category>${xml(tag)}</category>`).join('\n')}
           version: 'https://jsonfeed.org/version/1.1',
           title,
           description: SITE.description,
+          authors: [{ name: SITE.name, url: SITE.url }],
           home_page_url: feedPage(path),
           feed_url: self,
           language: 'en',

@@ -1,11 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import { passingLiteralRun, statuses } from '../../src/lib/status.mjs';
+import { approvedBy, briefStatuses, literalRun, serverStatus, statuses } from '../../src/lib/status.mjs';
+import { atLeast, isDevelopment } from '../../src/lib/versions.mjs';
 
+const NOW = { steps: 'steps-now', page: 'page-now', release: 'release-now' };
+const URL = 'https://galaxy.example.org';
 const run = (overrides = {}) => ({
+  id: '2026-12-02-literal-1',
   kind: 'literal',
   date: '2026-12-02',
   result: 'pass',
-  galaxy: { version: '26.2.0', patches: [] },
+  fingerprint: 'steps-now',
+  galaxy: { version: '26.2.0', server: URL, patches: [] },
+  summary: 'What happened.',
   departures: [],
   ...overrides,
 });
@@ -13,45 +19,145 @@ const review = (overrides = {}) => ({
   kind: 'science',
   date: '2026-12-02',
   result: 'approved',
+  fingerprint: 'page-now',
   reviewer: { model: 'm', tool: 't' },
   catch_rate: null,
   ...overrides,
 });
-const labels = (runs, reviews = []) => statuses({ runs, provenance: { reviews } }).map((status) => status.label);
+const guide = (runs = [], reviews = []) => ({
+  runs,
+  fingerprints: NOW,
+  depends: { galaxy: { minimum: '26.2' } },
+  provenance: { reviews },
+});
+const labels = (runs, reviews) => statuses(guide(runs, reviews)).map((status) => status.label);
+const replay = (overrides) => run({ id: '2026-12-02-replay-1', kind: 'replay', ...overrides });
 
-describe('what a page may say about its checks', () => {
-  test('a clean literal run counts', () => {
+describe('runs', () => {
+  test('a clean literal run counts, and a release candidate is named exactly', () => {
     expect(labels([run()])).toContain('Followed by an agent on Galaxy 26.2.0');
+    const candidate = run({ galaxy: { version: '26.2.rc1', server: 'local', patches: [] } });
+    expect(labels([candidate])).toContain('Followed by an agent on Galaxy 26.2.rc1');
   });
 
-  test('an open departure, a failure or unreleased fixes do not', () => {
-    expect(passingLiteralRun([run({ departures: [{ resolved: false }] })])).toBeNull();
-    expect(passingLiteralRun([run({ result: 'fail' })])).toBeNull();
-    expect(passingLiteralRun([run({ galaxy: { version: '26.2.0', patches: [{}] } })])).toBeNull();
+  test('a run of earlier steps stays visible and does not count', () => {
+    expect(labels([run({ fingerprint: 'steps-old' })])).toContain('Only an earlier version was followed by an agent');
+    expect(labels([replay({ fingerprint: 'steps-old' })]).join()).toContain('Only an earlier version was replayed');
   });
 
-  test('a newer failure replaces an older pass', () => {
-    expect(passingLiteralRun([run(), run({ date: '2026-12-05', result: 'fail' })])).toBeNull();
+  test('the newest run wins, however the runs are listed', () => {
+    const failed = run({ id: '2026-12-02-literal-10', result: 'fail' });
+    const second = run({ id: '2026-12-02-literal-2' });
+    for (const runs of [
+      [second, failed],
+      [failed, second],
+    ]) {
+      expect(literalRun(guide(runs)).verdict).toBe('failed');
+      expect(labels(runs)).toContain("The last agent to follow this page didn't finish, on Galaxy 26.2.0");
+    }
+  });
+
+  test('a failed replay replaces an older one that passed', () => {
+    const failed = replay({
+      id: '2026-12-20-replay-1',
+      date: '2026-12-20',
+      result: 'fail',
+      galaxy: { version: '26.3.0', server: URL, patches: [] },
+    });
+    const shown = labels([replay(), failed]);
+    expect(shown).toContain("A script couldn't repeat the steps on Galaxy 26.3.0");
+    expect(shown.join()).not.toContain('Replayed by a script');
   });
 
   test('a replay is not a literal run', () => {
-    const shown = labels([run({ kind: 'replay' })]);
+    const shown = labels([replay()]);
     expect(shown).toContain('No agent has completed this guide from the page alone yet');
     expect(shown).toContain('Replayed by a script on Galaxy 26.2.0');
   });
 
-  test('an agent reviewer without a catch rate only "read" the page', () => {
-    expect(labels([], [review()])).toContain('Science read by an agent');
-    expect(labels([], [review({ catch_rate: { planted: 10, caught: 7 } })])).toContain('Science checked by an agent');
+  test('only mistakes by the agent or its surroundings are excused, and only if explained', () => {
+    const verdict = (departure) => literalRun(guide([run({ departures: [departure] })])).verdict;
+    expect(verdict({ class: 'agent', resolved: true })).toBe('passed');
+    expect(verdict({ class: 'agent', resolved: false })).toBe('departures');
+    expect(verdict({ class: 'guide', resolved: true })).toBe('departures');
+    expect(verdict({ class: 'galaxy', resolved: true })).toBe('departures');
   });
 
-  test('a review that asked for changes shows nothing', () => {
-    expect(labels([], [review(), review({ date: '2026-12-03', result: 'changes-requested' })]).join()).not.toContain(
-      'Science r'
+  test('an agent finished on a server only if a literal run without fixes passed there', () => {
+    const server = { url: `${URL}/`, status: 'expected' };
+    const patched = run({ galaxy: { version: '26.2.0', server: URL, patches: [{}] } });
+    expect(serverStatus(guide([run()]), server)).toBe('passed');
+    expect(serverStatus(guide([run()]), { ...server, status: 'unavailable' })).toBe('unavailable');
+    for (const other of [
+      replay(),
+      run({ kind: 'exploratory' }),
+      patched,
+      run({ galaxy: { ...patched.galaxy, server: 'local', patches: [] } }),
+    ]) {
+      expect(serverStatus(guide([other]), server)).toBe('expected');
+    }
+  });
+});
+
+describe('reviews', () => {
+  test('the words fit how well the reviewer does', () => {
+    const rate = (caught) => labels([], [review({ catch_rate: { planted: 10, caught } })]);
+    expect(labels([], [review()])).toContain('Science read by an agent');
+    expect(rate(7)).toContain('Science checked by an agent that caught 7 of 10 planted mistakes');
+    expect(rate(0)).toContain('Science read by an agent that caught 0 of 10 planted mistakes');
+  });
+
+  test('an objection shows, also from an expert who approved before', () => {
+    const expert = { kind: 'expert', reviewer: { person: 'someone' } };
+    const later = { date: '2026-12-03', result: 'changes-requested' };
+    const shown = labels([], [review(later), review(), review(expert), review({ ...expert, ...later })]);
+    expect(shown).toContain('An agent asked for changes to the science');
+    expect(shown).toContain('An expert asked for changes to the science');
+    expect(shown.join()).not.toMatch(/Science read|Checked by an expert/);
+  });
+
+  test('on one day the worse review wins, whatever the order', () => {
+    const both = [review(), review({ result: 'changes-requested' })];
+    for (const reviews of [both, both.toReversed()]) {
+      expect(labels([], reviews)).toContain('An agent asked for changes to the science');
+    }
+  });
+
+  test('a review of an earlier version says so', () => {
+    expect(labels([], [review({ fingerprint: 'page-old' })])).toContain(
+      'Science: only an earlier version was reviewed'
     );
   });
 
-  test('the missing expert is always stated', () => {
-    expect(labels([run()], [review()])).toContain('No expert has checked the science');
+  test('what nobody reviewed is stated, on one line at the top', () => {
+    expect(labels([run()])).toContain('No expert has checked the science');
+    expect(labels([run()])).toContain('Nobody has reviewed the teaching');
+    expect(briefStatuses(guide([run()], [review()])).map((status) => status.label)).toEqual([
+      'Followed by an agent on Galaxy 26.2.0',
+      'Science read by an agent',
+      'Not reviewed: Galaxy steps, teaching, accessibility, by an expert',
+    ]);
   });
+});
+
+test('an approval is for one version, by a maintainer', () => {
+  const approval = { by: 'someone', version: '1.0', fingerprint: 'release-now' };
+  const data = { maintainers: ['someone'], version_history: [{ version: '1.0' }] };
+  const by = (change = {}) =>
+    approvedBy({ data, fingerprints: NOW, provenance: { approval: { ...approval, ...change } } });
+  expect(by()).toBe('someone');
+  expect(by({ fingerprint: 'release-old' })).toBeNull();
+  expect(by({ version: '0.9' })).toBeNull();
+  expect(by({ by: 'other' })).toBeNull();
+  expect(approvedBy({ data, fingerprints: NOW, provenance: { approval: null } })).toBeNull();
+});
+
+test('compares Galaxy versions', () => {
+  expect(atLeast('26.2.rc1', '26.2')).toBe(true);
+  expect(atLeast('26.10', '26.2')).toBe(true);
+  expect(atLeast('27.0', '26.2')).toBe(true);
+  expect(atLeast('26.1.3.dev0', '26.2')).toBe(false);
+  expect(atLeast('26.2', '26.2.1')).toBe(false);
+  expect(isDevelopment('26.3.dev0')).toBe(true);
+  expect(isDevelopment('26.2.rc1')).toBe(false);
 });

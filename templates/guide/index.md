@@ -3,6 +3,7 @@ title: "TODO: what the reader will do, in plain words"
 tease: "TODO: one or two sentences with the question, the data and what the reader ends up with."
 date: @DATE@
 draft: true
+guide_id: @SLUG@
 guide_type: @TYPE@
 topic: @TOPIC@
 tags: [todo]

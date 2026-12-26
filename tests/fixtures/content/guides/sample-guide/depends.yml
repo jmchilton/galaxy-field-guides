@@ -5,17 +5,27 @@ galaxy:
 servers:
   - name: galaxy.example.org
     url: https://galaxy.example.org
-    status: passed
+    status: expected
     open_accounts: true
     galaxy_version: 26.2.0
     checked: 2026-12-02
     note: Made up for the tests.
 tools:
+  - id: toolshed.g2.bx.psu.edu/repos/example/count_fruit/count_fruit
+    name: Count fruit
+    version: 0.1.0+galaxy1
+    owner: Example
+    revision: 0123456789ab
   - id: sort1
     name: Sort
     version: 1.2.0
     owner: Galaxy
-datasets: []
+datasets:
+  - name: Made-up fruit weights
+    url: https://example.org/fruit
+    version: "1"
+    owner: Galaxy Field Guides
+    license: CC-BY-4.0
 files:
   - path: files/fruit.tsv
     description: Five made-up fruit weights

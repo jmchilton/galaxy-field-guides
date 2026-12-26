@@ -4,10 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, expect, test } from 'vitest';
+import { parse, stringify } from 'yaml';
+import { refresh } from '../refresh-fixtures.mjs';
 
 const FIXTURES = path.resolve('tests/fixtures');
 const GUIDE = 'content/guides/sample-guide';
-const RUN = 'runs/sample-guide/2026-12-02-literal-1/run.yml';
 const temporary = [];
 afterAll(() => temporary.forEach((dir) => fs.rmSync(dir, { recursive: true })));
 
@@ -18,12 +19,12 @@ function copyFixtures() {
   return root;
 }
 
-const validate = (root) =>
+const validate = (root, env = {}, slugs = ['sample-guide']) =>
   new Promise((resolve) => {
     execFile(
       'node',
-      ['scripts/validate.mjs', 'sample-guide'],
-      { env: { ...process.env, FIELD_GUIDES_ROOT: root } },
+      ['scripts/validate.mjs', ...slugs],
+      { env: { ...process.env, FIELD_GUIDES_ROOT: root, ...env } },
       (error, stdout, stderr) => resolve({ failed: Boolean(error), output: stdout + stderr })
     );
   });
@@ -32,7 +33,10 @@ function edit(root, file, from, to) {
   const target = path.join(root, file);
   const text = fs.readFileSync(target, 'utf8');
   if (!text.includes(from)) throw new Error(`${file} has no "${from}"`);
-  fs.writeFileSync(target, text.replace(from, to));
+  fs.writeFileSync(
+    target,
+    text.replace(from, () => to)
+  );
 }
 
 test('the sample guide is valid', async () => {
@@ -46,7 +50,7 @@ const FAULTS = [
   // Frontmatter
   ['an unknown field', page, 'level: Introductory', 'level: Introductory\nauthor: someone', 'author'],
   ['a wrong level', page, 'level: Introductory', 'level: Easy', 'level'],
-  ['an impossible date', page, 'date: 2026-12-01', 'date: 2026-13-01', 'not a real date'],
+  ['an impossible date', page, 'date: 2026-12-03', 'date: 2026-13-01', 'not a real date'],
   ['a topic nobody defined', page, 'topic: galaxy-interface', 'topic: cooking', "isn't in content/topics.yml"],
   ['an unknown person', page, 'maintainers: [fixture-person]', 'maintainers: [nobody]', 'pnpm sync:gtn'],
   ['broken YAML', page, 'tags: [upload', 'tags: [upload]]', 'not valid YAML'],
@@ -80,14 +84,7 @@ const FAULTS = [
   ['HTML the hub would mangle', page, '## 2. Sort it', '## 2. Sort it\n\n<div>hello</div>', "<div> isn't allowed"],
   ['braces MDX would run', page, 'Mango is the heaviest', '{Mango} is the heaviest', 'MDX'],
   ['a changed download', `${GUIDE}/files/fruit.tsv`, 'mango', 'melon', 'pnpm deps:hash sample-guide'],
-  // Evidence and publishing
-  [
-    'a server nobody ran it on',
-    `${GUIDE}/depends.yml`,
-    'url: https://galaxy.example.org',
-    'url: https://other.example.org',
-    'Use expected',
-  ],
+  // Records
   [
     'a claim about a missing section',
     `${GUIDE}/provenance.yml`,
@@ -96,35 +93,20 @@ const FAULTS = [
     "isn't on the page",
   ],
   [
-    'a missing run',
+    'a claim with no support',
     `${GUIDE}/provenance.yml`,
-    'runs: [2026-12-02-literal-1]',
-    'runs: [2026-12-02-literal-2]',
-    'run.yml',
+    'evidence: The sorted table',
+    'evidence: none #',
+    'say what supports',
   ],
   [
     'a missing review report',
     `${GUIDE}/provenance.yml`,
-    'reviews/2026-12-02-science.md\n    catch_rate: {',
-    'reviews/none.md\n    catch_rate: {',
-    "none.md doesn't exist",
+    'report: runs/sample-guide/reviews/2026-12-02-science.md',
+    'report: runs/sample-guide/reviews/none.md',
+    "none.md, which doesn't exist",
   ],
-  ['no maintainer', page, 'maintainers: [fixture-person]', 'maintainers: []', 'no person has agreed'],
-  [
-    'an approval of an older version',
-    `${GUIDE}/provenance.yml`,
-    'version: "1.0"',
-    'version: "0.9"',
-    'version 0.9 was approved',
-  ],
-  ['an unresolved departure', RUN, 'resolved: true', 'resolved: false', 'every departure resolved'],
-  [
-    'a run on an unreleased Galaxy',
-    RUN,
-    'server: https://galaxy.example.org}',
-    'server: https://galaxy.example.org, patches: [{title: a fix, url: "https://example.org/pr/1"}]}',
-    'released Galaxy',
-  ],
+  ['a missing draft field', page, 'draft: false\n', '', 'write draft: true, or draft: false'],
 ];
 
 test.concurrent.each(FAULTS)('finds %s', async (_, file, from, to, message) => {
@@ -135,6 +117,529 @@ test.concurrent.each(FAULTS)('finds %s', async (_, file, from, to, message) => {
   expect(failed).toBe(true);
 });
 
+const RUNS = 'runs/sample-guide';
+const provenance = `${GUIDE}/provenance.yml`;
+const depends = `${GUIDE}/depends.yml`;
+const run = (id) => `${RUNS}/${id}/run.yml`;
+const LITERAL = run('2026-12-02-literal-2');
+const science = '  - kind: science\n';
+
+/** Copies a run under a new ID, changed and with the current fingerprint. Listed first, so the order can't help. */
+function addRun(root, from, id, changes = {}, { listed = true } = {}) {
+  fs.mkdirSync(path.join(root, RUNS, id));
+  const text = fs.readFileSync(path.join(root, run(from)), 'utf8');
+  const record = { ...parse(text), id, date: id.slice(0, 10), ...changes };
+  fs.writeFileSync(path.join(root, run(id)), stringify(record));
+  if (listed) edit(root, provenance, 'runs: [', `runs: [${id}, `);
+}
+
+function addReview(root, review) {
+  const file = path.join(root, provenance);
+  const record = parse(fs.readFileSync(file, 'utf8'));
+  const base = record.reviews.find((r) => r.kind === review.kind) ?? record.reviews[0];
+  record.reviews.push({ ...base, ...review });
+  record.approval.date = '2026-12-20';
+  fs.writeFileSync(file, stringify(record));
+}
+const changesRequested = { result: 'changes-requested', date: '2026-12-10' };
+const allNew = ['steps', 'page', 'release'];
+
+/**
+ * Rules about evidence: what is broken, how, which evidence is then renewed (so that only this rule can fail),
+ * and the one error expected.
+ */
+const EVIDENCE = [
+  // Evidence belongs to one version of the page
+  [
+    'a step changed after the run',
+    (r) => edit(r, page, 'choose `2`', 'choose `1`'),
+    ['page', 'release'],
+    'changed since the newest literal run',
+  ],
+  [
+    'a warning in a step removed after the run',
+    (r) => edit(r, page, '   > **Warning:** An alphabetical sort puts 90 above 200, with no message.\n', ''),
+    ['page', 'release'],
+    'changed since the newest literal run',
+  ],
+  [
+    'a tool version changed after the run',
+    (r) => edit(r, depends, '0.1.0+galaxy1', '0.2.0+galaxy1'),
+    ['page', 'release'],
+    'changed since the newest literal run',
+  ],
+  [
+    'a newer Galaxy needed than the run used',
+    (r) => {
+      edit(r, depends, 'minimum: "26.2"', 'minimum: "26.3"');
+      edit(r, depends, 'galaxy_version: 26.2.0', 'galaxy_version: 26.3.0');
+    },
+    allNew,
+    'no agent has followed the page',
+  ],
+  [
+    'a conclusion changed after the reviews',
+    (r) => edit(r, page, 'heaviest fruit in this table.', 'heaviest fruit in the world.'),
+    ['release'],
+    'changed since the newest science review',
+    2,
+  ],
+  [
+    'a page changed after approval',
+    (r) => edit(r, provenance, 'kind: independent', 'kind: assumption'),
+    ['page'],
+    'it has changed since it was approved',
+  ],
+  [
+    'a maintainer added after approval',
+    (r) => edit(r, page, 'maintainers: [fixture-person]', 'maintainers: [fixture-person, fixture-tester]'),
+    ['page'],
+    'it has changed since it was approved',
+  ],
+  [
+    'an approval of an older version',
+    (r) => edit(r, provenance, 'version: "1.0", fingerprint', 'version: "0.9", fingerprint'),
+    allNew,
+    'version 0.9 was approved',
+  ],
+  [
+    'an approval older than the evidence',
+    (r) => edit(r, provenance, 'date: 2026-12-03, version', 'date: 2026-12-01, version'),
+    allNew,
+    'before the newest run or review',
+  ],
+
+  // The newest evidence wins
+  [
+    'a failed run later that day',
+    (r) => addRun(r, '2026-12-02-literal-2', '2026-12-02-literal-10', { result: 'fail' }),
+    [],
+    'did not pass',
+  ],
+  [
+    'a run nobody listed',
+    (r) => addRun(r, '2026-12-02-literal-2', '2026-12-05-literal-1', { result: 'fail' }, { listed: false }),
+    [],
+    "isn't listed under runs",
+  ],
+  [
+    'a listed run that is missing',
+    (r) => edit(r, provenance, 'runs: [', 'runs: [2026-12-02-literal-3, '),
+    [],
+    'missing file',
+  ],
+  [
+    'an objection after an approval',
+    (r) => addReview(r, { kind: 'science', ...changesRequested }),
+    [],
+    'the newest science review asks for changes',
+  ],
+  [
+    'an objection on the same day',
+    (r) => addReview(r, { kind: 'galaxy', result: 'changes-requested' }),
+    [],
+    'the newest galaxy review asks for changes',
+  ],
+  [
+    'an objection in a review that is not required',
+    (r) => addReview(r, { kind: 'accessibility', ...changesRequested }),
+    [],
+    'accessibility review asks for changes',
+  ],
+  [
+    'an expert who objects',
+    (r) =>
+      addReview(r, {
+        kind: 'expert',
+        reviewer: { person: 'fixture-tester' },
+        sources_read: ['https://example.org/fruit'],
+        ...changesRequested,
+      }),
+    [],
+    'the newest expert review asks for changes',
+  ],
+
+  // What a literal run must show
+  [
+    'a mistake in the page that was fixed without a new run',
+    (r) =>
+      edit(r, LITERAL, 'result: pass\n', 'result: pass-with-departures\n') ??
+      edit(
+        r,
+        LITERAL,
+        'departures: []',
+        'departures: [{step: s2.2, printed: a, happened: b, class: guide, resolved: true, resolution: Fixed}]'
+      ),
+    [],
+    'found mistakes in the page',
+  ],
+  [
+    'a departure nobody explained',
+    (r) =>
+      edit(r, LITERAL, 'result: pass\n', 'result: pass-with-departures\n') ??
+      edit(
+        r,
+        LITERAL,
+        'departures: []',
+        'departures: [{step: s2.2, printed: a, happened: b, class: agent, resolved: false, resolution: null}]'
+      ),
+    [],
+    'has an unresolved departure',
+    2,
+  ],
+  [
+    'a run with unreleased fixes',
+    (r) =>
+      edit(
+        r,
+        LITERAL,
+        'server: https://galaxy.example.org}',
+        'server: https://galaxy.example.org, patches: [{branch: fix, commit: abcdef1}]}'
+      ),
+    [],
+    'changed since the newest literal run',
+  ],
+  [
+    'a run on a development version',
+    (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 26.3.dev0'),
+    [],
+    'changed since the newest literal run',
+  ],
+  [
+    'a run on an old Galaxy',
+    (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 24.0.0'),
+    [],
+    'changed since the newest literal run',
+  ],
+  [
+    'a passing run that checked nothing',
+    (r) => edit(r, LITERAL, '  - {check: the sorted dataset starts with mango, passed: true}', '  []'),
+    [],
+    "check Galaxy's state with a script",
+  ],
+  [
+    'a run with another tool version',
+    (r) => edit(r, LITERAL, 'version: 1.2.0', 'version: 1.1.0'),
+    [],
+    'used sort1 1.1.0, but depends.yml has 1.2.0',
+  ],
+  [
+    'a run whose ID hides its date',
+    (r) => edit(r, LITERAL, 'date: 2026-12-02', 'date: 2026-12-01'),
+    [],
+    'call this run 2026-12-01-literal-<number>',
+  ],
+  ['a run in the future', (r) => addRun(r, '2026-12-02-literal-2', '2098-12-02-literal-1'), [], 'in the future'],
+  [
+    'no exploratory run',
+    (r) => edit(r, run('2026-12-01-explore-1'), 'result: pass', 'result: blocked'),
+    [],
+    'no exploratory run that passed',
+  ],
+
+  // Reviews
+  [
+    'a missing science review',
+    (r) => edit(r, provenance, science, '  - kind: accessibility\n'),
+    [],
+    'it has no science review',
+  ],
+  [
+    'a missing Galaxy review',
+    (r) => edit(r, provenance, '  - kind: galaxy\n', '  - kind: accessibility\n'),
+    [],
+    'it has no galaxy review',
+  ],
+  [
+    'an expert who read nothing',
+    (r) => addReview(r, { kind: 'expert', reviewer: { person: 'fixture-tester' } }),
+    [],
+    'sources_read',
+  ],
+  [
+    'a catch rate without evidence',
+    (r) => edit(r, provenance, 'evidence: runs/', 'evidence: evals/'),
+    [],
+    "which doesn't exist",
+  ],
+
+  // People
+  [
+    'no maintainer',
+    (r) => edit(r, page, 'maintainers: [fixture-person]', 'maintainers: []'),
+    allNew,
+    "who isn't a maintainer",
+    2,
+  ],
+  [
+    'an organisation as maintainer',
+    (r) => edit(r, page, 'maintainers: [fixture-person]', 'maintainers: [fixture-person, fixture-institute]'),
+    allNew,
+    '"fixture-institute" is an organisation. A maintainer must be a person',
+  ],
+  [
+    'a grant as reviewer',
+    (r) => addReview(r, { kind: 'accessibility', reviewer: { person: 'fixture-grant' } }),
+    [],
+    'A reviewer must be a person',
+  ],
+  [
+    'a reviewer nobody knows',
+    (r) => addReview(r, { kind: 'accessibility', reviewer: { person: 'nobody-at-all' } }),
+    [],
+    'pnpm sync:gtn',
+  ],
+  [
+    'a person as funder',
+    (r) => edit(r, page, 'funding: [fixture-grant', 'funding: [fixture-tester, fixture-grant'),
+    allNew,
+    'Funding comes from',
+  ],
+
+  // Versions
+  [
+    'a new version at the end of the list',
+    (r) =>
+      edit(
+        r,
+        page,
+        '    summary: First version\n',
+        '    summary: First version\n  - version: "2.0"\n    date: 2026-12-10\n    change: major\n    summary: More\n'
+      ),
+    allNew,
+    'put the newest version first',
+    3,
+  ],
+  [
+    'the same version twice',
+    (r) =>
+      edit(
+        r,
+        page,
+        'version_history:\n',
+        'version_history:\n  - version: "1.0"\n    date: 2026-12-10\n    change: major\n    summary: More\n'
+      ),
+    allNew,
+    'version 1.0 is listed twice',
+  ],
+  [
+    'a first date that differs',
+    (r) => edit(r, page, '\ndate: 2026-12-03', '\ndate: 2026-12-01'),
+    allNew,
+    'Use the same date',
+  ],
+
+  // What the guide depends on
+  [
+    'an expected server that is too old',
+    (r) => edit(r, depends, 'galaxy_version: 26.2.0', 'galaxy_version: 25.0.4'),
+    [],
+    'marked expected but runs 25.0.4',
+  ],
+  [
+    'a server version of an unknown tool',
+    (r) =>
+      edit(
+        r,
+        depends,
+        '    open_accounts: true\n',
+        '    open_accounts: true\n    tools: [{ id: other, version: "1" }]\n'
+      ),
+    allNew,
+    "which isn't under tools",
+  ],
+  [
+    'advice that every reader can do without',
+    (r) =>
+      edit(
+        r,
+        depends,
+        'upstream: []',
+        'upstream: [{url: https://example.org/1, kind: bug, title: A bug, status: merged, fixed_in: "26.2", version: "26.1", owner: x, checked: 2026-12-01, affects: [], workaround: Do this}]'
+      ),
+    allNew,
+    'every reader has the fix',
+  ],
+  [
+    'a server nobody can join',
+    (r) => edit(r, depends, 'open_accounts: true', 'open_accounts: false'),
+    allNew,
+    'no server open to ordinary accounts',
+  ],
+];
+
+test.concurrent.each(EVIDENCE)('refuses to publish with %s', async (_, change, renewed, message, errors = 1) => {
+  const root = copyFixtures();
+  change(root);
+  if (renewed.length) refresh(root, renewed);
+  const { failed, output } = await validate(root);
+  expect(output).toContain(message);
+  // Nothing else is wrong, so the rule under test did the work
+  expect(output).toContain(`${errors} error(s)`);
+  expect(failed).toBe(true);
+});
+
+const ALLOWED = [
+  [
+    'a typo fixed in the introduction',
+    (r) => edit(r, page, 'Five kinds of fruit', 'Five sorts of fruit'),
+    ['page', 'release'],
+  ],
+  [
+    'a new screenshot',
+    (r) => edit(r, page, 'one green dataset named fruit.tsv]', 'one green item named fruit.tsv]'),
+    ['page', 'release'],
+  ],
+  [
+    'steps wrapped over other lines',
+    (r) => edit(r, page, 'Open the tool **Sort**. In **on column**', 'Open the tool **Sort**.\n   In **on column**'),
+    [],
+  ],
+  [
+    'a server that was looked at again',
+    (r) =>
+      edit(
+        r,
+        depends,
+        'galaxy_version: 26.2.0\n    checked: 2026-12-02',
+        'galaxy_version: 26.2.1\n    checked: 2026-12-12'
+      ),
+    [],
+  ],
+  [
+    'a fix in a release that readers may not have',
+    (r) =>
+      edit(
+        r,
+        depends,
+        'upstream: []',
+        'upstream: [{url: https://example.org/1, kind: bug, title: A bug, status: merged, fixed_in: "27.0", version: "26.2", owner: x, checked: 2026-12-01, affects: [], workaround: Do this}]'
+      ),
+    allNew,
+  ],
+  [
+    'a slip by the agent, explained',
+    (r) =>
+      edit(r, LITERAL, 'result: pass\n', 'result: pass-with-departures\n') ??
+      edit(
+        r,
+        LITERAL,
+        'departures: []',
+        'departures: [{step: s2.2, printed: a, happened: b, class: agent, resolved: true, resolution: It clicked twice}]'
+      ),
+    [],
+  ],
+  ['a release candidate', (r) => edit(r, LITERAL, 'version: 26.2.0', 'version: 26.2.rc1'), []],
+  [
+    'another tool version on that server',
+    (r) => {
+      edit(
+        r,
+        depends,
+        '    open_accounts: true\n',
+        '    open_accounts: true\n    tools: [{ id: sort1, version: 1.1.0 }]\n'
+      );
+      edit(r, LITERAL, 'version: 1.2.0', 'version: 1.1.0');
+    },
+    allNew,
+  ],
+  [
+    'a new review after an objection that day',
+    (r) =>
+      addReview(r, {
+        kind: 'science',
+        result: 'changes-requested',
+        date: '2026-12-02',
+        fingerprint: 'page-1111111111111111',
+      }),
+    [],
+  ],
+];
+
+test.concurrent.each(ALLOWED)('allows %s', async (_, change, renewed) => {
+  const root = copyFixtures();
+  change(root);
+  if (renewed.length) refresh(root, renewed);
+  expect((await validate(root)).output).toContain('0 error(s), 0 warning(s)');
+});
+
+const WORKFLOW = {
+  a_galaxy_workflow: 'true',
+  steps: { 0: { tool_id: null }, 1: { tool_id: 'sort1', tool_version: '1.2.0' } },
+};
+const workflowEntry =
+  'workflows: [{name: Sort fruit, path: files/sort.ga, version: "1", owner: us, test: evals/sample-guide/sort-test.yml}]';
+
+function addWorkflow(root, { workflow = WORKFLOW, entry = workflowEntry } = {}) {
+  fs.writeFileSync(path.join(root, GUIDE, 'files/sort.ga'), JSON.stringify(workflow));
+  fs.writeFileSync(path.join(root, 'evals/sample-guide/sort-test.yml'), '[]');
+  edit(root, depends, 'workflows: []', entry);
+  edit(
+    root,
+    depends,
+    'files:\n',
+    `files:\n  - {path: files/sort.ga, description: The steps, version: "1", owner: us, sha256: "${'0'.repeat(64)}"}\n`
+  );
+  execFileSync('node', ['scripts/deps-hash.mjs', 'sample-guide'], { env: { ...process.env, FIELD_GUIDES_ROOT: root } });
+  refresh(root);
+}
+
+test.concurrent.each([
+  ['a good one', {}, '0 error(s)'],
+  [
+    'another tool version',
+    { workflow: { ...WORKFLOW, steps: { 1: { tool_id: 'sort1', tool_version: '9.9.9' } } } },
+    'uses sort1 9.9.9, but tools says 1.2.0',
+  ],
+  ['no workflow in the file', { workflow: {} }, "isn't a Galaxy workflow"],
+  ['no test', { entry: workflowEntry.replace(', test: evals/sample-guide/sort-test.yml', '') }, 'has no test'],
+  ['a missing test', { entry: workflowEntry.replace('sort-test', 'other-test') }, "has a test that doesn't exist"],
+  [
+    'a version that differs from files',
+    { entry: workflowEntry.replace('version: "1"', 'version: "2"') },
+    'is version 2, but files says 1',
+  ],
+])('checks a companion workflow: %s', async (_, options, message) => {
+  const root = copyFixtures();
+  addWorkflow(root, options);
+  expect((await validate(root)).output).toContain(message);
+});
+
+test('a run records the workflow it used, with its invocation', async () => {
+  const root = copyFixtures();
+  addWorkflow(root);
+  edit(
+    root,
+    LITERAL,
+    'departures: []',
+    'departures: []\nworkflows: [{name: Sort fruit, version: "2", invocation: abc123}]'
+  );
+  expect((await validate(root)).output).toContain('used Sort fruit 2, but depends.yml has 1');
+});
+
+test('nothing can be published under a placeholder ID, and a draft is told so', async () => {
+  const placeholder = { ID_AUTHORITY: 'field-guides.example.org,2026-12-26' };
+  expect((await validate(FIXTURES, placeholder)).output).toContain(
+    "can't be published: feed entries need a permanent ID"
+  );
+});
+
+test('a pathway needs a maintainer who approved it as it is', async () => {
+  const pathway = 'content/pathways/fruit-basics/index.md';
+  const changed = copyFixtures();
+  edit(changed, pathway, 'Do these in order', 'Do these in any order');
+  expect((await validate(changed, {}, [])).output).toContain('it has changed since it was approved');
+  const nobody = copyFixtures();
+  edit(nobody, pathway, 'maintainers: [fixture-person]', 'maintainers: []');
+  expect((await validate(nobody, {}, [])).output).toContain('no person has agreed to maintain it');
+});
+
+test('two guides cannot share a permanent ID', async () => {
+  const root = copyFixtures();
+  edit(root, 'content/guides/draft-guide/index.md', 'guide_id: draft-guide', 'guide_id: sample-guide');
+  expect((await validate(root)).output).toContain('guide_id sample-guide is also used by draft-guide');
+});
+
 test('warns about banned words and semicolons, but not in quotes, code or labels', async () => {
   const root = copyFixtures();
   edit(
@@ -143,6 +648,7 @@ test('warns about banned words and semicolons, but not in quotes, code or labels
     'Five kinds of fruit',
     'This pivotal guide is seamless; "delve" and `delve;` and **Delve** are fine. Five kinds'
   );
+  refresh(root);
   const { failed, output } = await validate(root);
   expect(output).toContain('"pivotal" is a banned word');
   expect(output).toContain('"seamless" is a banned word');
@@ -162,7 +668,7 @@ test.each(['tutorial', 'how-to'])('a new %s starts valid, with its gaps listed',
 
 test('a draft may have gaps, and they are listed', async () => {
   const root = copyFixtures();
-  edit(root, page, 'date: 2026-12-01', 'date: 2026-12-01\ndraft: true');
+  edit(root, page, 'draft: false', 'draft: true');
   edit(root, page, 'maintainers: [fixture-person]', 'maintainers: []');
   const { failed, output } = await validate(root);
   expect(output).toContain('Before publishing:');

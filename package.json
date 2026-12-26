@@ -16,6 +16,7 @@
     "validate": "node scripts/validate.mjs",
     "new": "node scripts/new-guide.mjs",
     "steps": "node scripts/steps.mjs",
+    "fingerprint": "node scripts/fingerprint.mjs",
     "deps:hash": "node scripts/deps-hash.mjs",
     "sync:gtn": "node scripts/sync-gtn.mjs",
     "faqs": "node scripts/faqs.mjs",

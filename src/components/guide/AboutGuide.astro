@@ -1,7 +1,7 @@
 ---
 /** How the page was checked and made, how to cite it, and its history. */
-import { statuses } from '../../lib/status.mjs';
-import { type Guide, citation, formatDate, personName } from '../../lib/site-data';
+import { isCurrent, statuses } from '../../lib/status.mjs';
+import { type Guide, approver, citation, formatDate, personName } from '../../lib/site-data';
 import { reportUrl } from '../../site.config.mjs';
 import StatusList from './StatusList.astro';
 
@@ -26,9 +26,27 @@ const roleNames = {
 const people = Object.entries(data.contributions).flatMap(([role, ids]) =>
   ids?.length ? [`${role[0].toUpperCase()}${role.slice(1)}: ${ids.map(personName).join(', ')}.`] : []
 );
+const names = (ids: string[]) => ids.map(personName).join(' and ');
+
+/** Only the person who approved this very version is said to have approved it. */
+function responsibility() {
+  const { maintainers } = data;
+  if (!maintainers.length) return 'Nobody has agreed to maintain this guide yet, so it stays a draft.';
+  const by = approver(guide);
+  if (by) {
+    const others = maintainers.filter((id) => id !== by);
+    const also = others.length ? ` ${names(others)} also ${others.length > 1 ? 'maintain' : 'maintains'} it.` : '';
+    return `${personName(by)} approved this version and is responsible for it.${also}`;
+  }
+  const agreed = `${names(maintainers)} agreed to maintain this guide.`;
+  return provenance.approval
+    ? `${agreed} The page has changed since it was approved, and nobody has approved this version.`
+    : `${agreed} Nobody has approved it yet.`;
+}
 const describeRun = (run: (typeof runs)[number]) =>
   `${formatDate(run.date)}, ${run.kind} run on Galaxy ${run.galaxy.version}` +
-  `${run.galaxy.patches.length ? ' with unreleased fixes' : ''}: ${run.result.replaceAll('-', ' ')}`;
+  `${run.galaxy.patches.length ? ' with unreleased fixes' : ''}: ${run.result.replaceAll('-', ' ')}` +
+  `${run.kind !== 'exploratory' && !isCurrent(guide, run) ? '. The steps have changed since' : ''}`;
 const readNames = { full: 'read in full', partial: 'read in part', abstract: 'abstract only', record: 'record only' };
 ---
 
@@ -42,12 +60,10 @@ const readNames = { full: 'read in full', partial: 'read in part', abstract: 'ab
     <div>
       <h3>Who made it</h3>
       <p>
-        {data.maintainers.length
-          ? `Maintained by ${data.maintainers.map(personName).join(', ')}, who approved it and answers for it.`
-          : 'Nobody has agreed to maintain this guide yet, so it stays a draft.'}
+        {responsibility()}
         {people.length > 0 && ` ${people.join(' ')}`}
       </p>
-      <p class="mt-2">Agents did this work:</p>
+      <p class="mt-2">AI agents wrote it. They did this work:</p>
       <ul class="mt-1 text-meta">
         {provenance.agents.map((agent) => <li>
           {roleNames[agent.role]}: {agent.model} in {agent.tool}, {formatDate(agent.date)}

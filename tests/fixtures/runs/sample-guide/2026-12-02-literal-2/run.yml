@@ -1,0 +1,17 @@
+id: 2026-12-02-literal-2
+guide: sample-guide
+kind: literal
+date: 2026-12-02
+page_commit: "1111111"
+fingerprint: steps-b54f401a97a092d4
+galaxy: {version: 26.2.0, commit: null, server: https://galaxy.example.org}
+account: fresh
+agent: {model: example-model-2, tool: Example Agent, skill: skills/literal-run}
+access: [rendered-page, guide-files, browser]
+result: pass
+summary: Made up for the tests.
+checks:
+  - {check: the sorted dataset starts with mango, passed: true}
+tools:
+  - {id: sort1, version: 1.2.0}
+departures: []

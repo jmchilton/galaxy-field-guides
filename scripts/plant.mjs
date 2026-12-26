@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse } from 'yaml';
+import { parse, parseDocument } from 'yaml';
 import { z } from 'astro/zod';
 import { formatIssues } from '../schemas/guide.mjs';
 import { GUIDES_DIR, ROOT } from '../src/lib/paths.mjs';
@@ -39,7 +39,7 @@ const unknown = wanted?.find((id) => !parsed.data.some((fault) => fault.id === i
 if (unknown) fail(`There is no fault ${unknown} in ${file}`);
 const faults = parsed.data.filter((fault) => !wanted || wanted.includes(fault.id));
 
-let page = fs.readFileSync(path.join(GUIDES_DIR, slug, 'index.md'), 'utf8');
+let page = fs.readFileSync(path.join(GUIDES_DIR, slug, 'index.md'), 'utf8').replace(/^draft: false$/m, 'draft: true');
 for (const { id, find, replace } of faults) {
   const parts = page.split(find);
   if (parts.length !== 2) fail(`${id}: the text to change appears ${parts.length - 1} times in the page, not once`);
@@ -51,9 +51,16 @@ fs.rmSync(root, { recursive: true, force: true });
 const guide = path.join(root, 'content/guides', slug);
 fs.cpSync(path.join(GUIDES_DIR, slug), guide, { recursive: true });
 fs.writeFileSync(path.join(guide, 'index.md'), page);
-// The run records are not copied, so nothing may point to them
+// The evidence is about the page without mistakes, and an earlier review would give answers away
 const provenance = path.join(guide, 'provenance.yml');
-fs.writeFileSync(provenance, fs.readFileSync(provenance, 'utf8').replace(/^runs:[\s\S]*?(?=^\w)/m, 'runs: []\n'));
+const record = parseDocument(fs.readFileSync(provenance, 'utf8'));
+for (const [key, empty] of [
+  ['runs', []],
+  ['reviews', []],
+  ['approval', null],
+])
+  record.set(key, record.createNode(empty));
+fs.writeFileSync(provenance, record.toString({ lineWidth: 0 }));
 for (const shared of ['content/topics.yml', 'content/gtn-faqs', 'data']) {
   const source = path.join(ROOT, shared);
   if (fs.existsSync(source)) fs.cpSync(source, path.join(root, shared), { recursive: true });

@@ -1,22 +1,42 @@
 /** Bioschemas TrainingMaterial, close to what the GTN emits: https://bioschemas.org/profiles/TrainingMaterial */
 import { SITE } from '../site.config.mjs';
-import { type Guide, absolute, allGuides, loadPerson, published, relatedLinks, updated } from './site-data';
+import { type Guide, absolute, allGuides, credit, loadPerson, published, relatedLinks, updated } from './site-data';
 
 const LICENSES: Record<string, string> = { 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/' };
 
-function person(id: string) {
-  const { name, kind, orcid } = loadPerson(id);
+function contributor(id: string) {
+  const { name, kind, orcid, url, grant } = loadPerson(id);
   return {
     '@type': kind === 'person' ? 'Person' : kind === 'grant' ? 'Grant' : 'Organization',
     name,
     ...(orcid ? { '@id': `https://orcid.org/${orcid}` } : {}),
+    ...(url ? { url } : {}),
+    ...(grant ? { identifier: grant } : {}),
   };
 }
 
+const isGrant = (id: string) => loadPerson(id).kind === 'grant';
+
+/** TeSS rejects a whole guide if one mention has no address, so tools built into Galaxy are left out. */
+function mentions({ depends }: Guide) {
+  const tools = depends.tools.flatMap(({ id, name, version }) => {
+    const [, owner, repository] = /^toolshed\.g2\.bx\.psu\.edu\/repos\/([^/]+)\/([^/]+)\//.exec(id) ?? [];
+    if (!owner) return [];
+    const url = `https://toolshed.g2.bx.psu.edu/view/${owner}/${repository}`;
+    return [{ '@type': 'SoftwareApplication', name, softwareVersion: version, identifier: id, url }];
+  });
+  return [
+    { '@type': 'SoftwareApplication', name: 'Galaxy', url: 'https://galaxyproject.org/' },
+    ...tools,
+    ...depends.datasets.map(({ name, url }) => ({ '@type': 'Dataset', name, url })),
+  ];
+}
+
 export function guideJsonLd(guide: Guide) {
-  const { data, depends } = guide;
+  const { data } = guide;
   const url = absolute(guide.url);
-  const { authorship = [], funding = [], ...others } = data.contributions;
+  const { authorship = [], editing = [], funding = [], ...others } = data.contributions;
+  const helpers = new Set([...editing, ...Object.values(others).flatMap((ids) => ids ?? [])]);
   const organisation = { '@type': 'Organization', name: SITE.name, url: SITE.url };
   return {
     '@context': 'https://schema.org',
@@ -34,7 +54,7 @@ export function guideJsonLd(guide: Guide) {
     inLanguage: 'en',
     isAccessibleForFree: true,
     license: LICENSES[data.license] ?? `https://spdx.org/licenses/${data.license}.html`,
-    creativeWorkStatus: data.draft ? 'Draft' : 'Active',
+    creativeWorkStatus: data.draft ? 'Under development' : 'Active',
     learningResourceType: data.guide_type === 'tutorial' ? 'hands-on tutorial' : 'how-to',
     educationalLevel: data.level === 'Introductory' ? 'Beginner' : data.level,
     audience: { '@type': 'EducationalAudience', educationalRole: 'Students and researchers' },
@@ -48,18 +68,20 @@ export function guideJsonLd(guide: Guide) {
       termCode: id,
       url: `https://edamontology.org/${id}`,
     })),
+    // Text in Markdown, which training registries show with its name
     competencyRequired: relatedLinks(data.requirements, allGuides()).map(({ title, href }) =>
-      href ? absolute(href) : title
+      href ? `[${title}](${absolute(href)})` : title
     ),
-    mentions: depends.tools.map((tool) => ({
-      '@type': 'SoftwareApplication',
-      name: tool.name,
-      softwareVersion: tool.version,
-      identifier: tool.id,
-    })),
-    author: authorship.length ? authorship.map(person) : [organisation],
-    contributor: [...new Set([...data.maintainers, ...Object.values(others).flatMap((ids) => ids ?? [])])].map(person),
-    funder: funding.map(person),
+    mentions: mentions(guide),
+    // schema.org allows only people and organisations as authors, so the agents are named in words
+    creditText: credit(guide),
+    digitalSourceType: `https://schema.org/${authorship.length || editing.length ? 'CompositeWith' : ''}TrainedAlgorithmicMediaDigitalSource`,
+    publishingPrinciples: absolute('/about/'),
+    author: authorship.length ? authorship.map(contributor) : [organisation],
+    maintainer: data.maintainers.map(contributor),
+    contributor: [...helpers].filter((id) => !authorship.includes(id)).map(contributor),
+    funder: funding.filter((id) => !isGrant(id)).map(contributor),
+    funding: funding.filter(isGrant).map(contributor),
     publisher: organisation,
     ...(data.draft
       ? {}

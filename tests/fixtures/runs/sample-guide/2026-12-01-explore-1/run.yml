@@ -1,0 +1,13 @@
+id: 2026-12-01-explore-1
+guide: sample-guide
+kind: exploratory
+date: 2026-12-01
+page_commit: null
+galaxy: {version: 26.2.0, commit: null, server: local}
+account: fresh
+agent: {model: example-model-1, tool: Example Agent, skill: skills/exploratory-run}
+access: [browser, outline, galaxy-api]
+result: pass
+summary: Made up for the tests.
+checks: []
+departures: []

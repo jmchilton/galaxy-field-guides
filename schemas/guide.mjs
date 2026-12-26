@@ -19,7 +19,22 @@ const date = z.preprocess(
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'dates look like 2026-12-01')
     .refine((value) => !Number.isNaN(Date.parse(value)), 'not a real date')
+    // A day of slack, because it is already tomorrow somewhere
+    .refine((value) => !(Date.parse(value) > Date.now() + 86_400_000), 'this date is in the future')
 );
+
+const FINGERPRINT_HELP = {
+  steps: 'the version of the steps that was followed. Run: pnpm fingerprint <slug> --run <run-id>',
+  page: 'the version of the page that was reviewed. Run: pnpm fingerprint <slug> --review <kind>',
+  release: 'the version that was approved. Run: pnpm fingerprint <slug> --approval',
+};
+/** What a run, review or approval was about. See src/lib/fingerprint.mjs. */
+const fingerprint = (name) =>
+  z
+    .string({ error: `record ${FINGERPRINT_HELP[name]}` })
+    .regex(new RegExp(`^${name}-[0-9a-f]{16}$`), `record ${FINGERPRINT_HELP[name]}`);
+
+const draft = z.boolean({ error: 'write draft: true, or draft: false for a published page' });
 
 export const CONTRIBUTION_ROLES = [
   'authorship',
@@ -33,6 +48,22 @@ export const CONTRIBUTION_ROLES = [
   'data',
 ];
 
+/** Newest first. Runs, feeds and the approval all rely on the order. */
+const versionHistory = z
+  .array(z.strictObject({ version, date, change: z.enum(['new', 'major', 'minor']), summary: text }))
+  .default([])
+  .superRefine((entries, ctx) => {
+    entries.forEach((entry, i) => {
+      const problem = (key, message) => ctx.addIssue({ code: 'custom', path: [i, key], message });
+      const older = entries[i + 1];
+      if (entries.findIndex((other) => other.version === entry.version) !== i) {
+        problem('version', `version ${entry.version} is listed twice`);
+      }
+      if (older && older.date > entry.date) problem('date', 'put the newest version first');
+      if ((entry.change === 'new') !== !older) problem('change', 'the oldest version, and only that one, is "new"');
+    });
+  });
+
 const relatedMaterial = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('internal'), topic_name: text, tutorials: z.array(text).optional() }),
   z.strictObject({ type: z.literal('external'), title: text, link: httpUrl }),
@@ -44,7 +75,10 @@ export const frontmatterSchema = z.strictObject({
   title: text.max(90),
   tease: text.min(40).max(220),
   date,
-  draft: z.boolean().default(false),
+  draft,
+  guide_id: z
+    .string({ error: 'add guide_id, normally the folder name. It never changes, even if the guide is renamed' })
+    .pipe(slug),
   guide_type: z.enum(['tutorial', 'how-to']),
   topic: slug,
   tags: z.array(slug).min(1).max(8),
@@ -64,9 +98,7 @@ export const frontmatterSchema = z.strictObject({
   answer_histories: z.array(z.strictObject({ label: text, history: httpUrl, date: date.optional() })).optional(),
   contributions: z.partialRecord(z.enum(CONTRIBUTION_ROLES), z.array(text).min(1)),
   maintainers: z.array(text),
-  version_history: z
-    .array(z.strictObject({ version, date, change: z.enum(['new', 'major', 'minor']), summary: text }))
-    .default([]),
+  version_history: versionHistory,
   redirect_from: z.array(z.string().regex(/^\/\S+\/$/, 'start and end with /')).default([]),
   license: text.default('CC-BY-4.0'),
 });
@@ -97,8 +129,11 @@ export const dependsSchema = z.strictObject({
     z.strictObject({
       name: text,
       url: httpUrl,
-      status: z.enum(['passed', 'expected', 'unavailable', 'unknown']),
+      status: z.enum(['expected', 'unavailable', 'unknown'], {
+        error: 'use expected, unavailable or unknown. The page works out from the runs where an agent finished',
+      }),
       open_accounts: z.boolean(),
+      tools: z.array(z.strictObject({ id: text, version })).optional(),
       galaxy_version: version.nullable(),
       checked: date,
       note: text,
@@ -142,8 +177,17 @@ export const dependsSchema = z.strictObject({
   ),
   workflows: z.array(
     z
-      .strictObject({ name: text, url: httpUrl.optional(), path: text.optional(), ...owned })
-      .refine((w) => w.url || w.path, 'give a url or a path')
+      .strictObject({
+        name: text,
+        url: httpUrl.optional(),
+        path: z
+          .string()
+          .regex(/^files\/\S+$/, 'keep the workflow in files/')
+          .optional(),
+        test: text.optional(),
+        ...owned,
+      })
+      .refine((w) => Boolean(w.url) !== Boolean(w.path), 'give a url, or a path if it is kept with the guide')
   ),
   upstream: z.array(
     z.strictObject({
@@ -151,6 +195,7 @@ export const dependsSchema = z.strictObject({
       kind: z.enum(['bug', 'pull_request']),
       title: text,
       status: z.enum(['open', 'merged', 'released', 'closed']),
+      fixed_in: version.optional(),
       ...owned,
       checked: date,
       affects: z.array(stepId),
@@ -201,8 +246,15 @@ export const provenanceSchema = z.strictObject({
       z.strictObject({
         text,
         section: text,
-        support: z.enum(['output', 'source', 'assumption']),
-        evidence: text,
+        support: z
+          .array(
+            z.strictObject({
+              kind: z.enum(['output', 'source', 'independent', 'assumption']),
+              evidence: text.refine((value) => !/^(none|n\/a|-+)$/i.test(value), 'say what supports the claim'),
+            }),
+            { error: 'write support as a list: support: [{kind: output, evidence: ...}]' }
+          )
+          .min(1),
       })
     )
     .min(1),
@@ -215,6 +267,8 @@ export const provenanceSchema = z.strictObject({
         date,
         result: z.enum(['approved', 'changes-requested']),
         report: z.string().regex(/^runs\/\S+$/, 'reports live under runs/<slug>/'),
+        fingerprint: fingerprint('page'),
+        sources_read: z.array(httpUrl).optional(),
         catch_rate: z
           .strictObject({
             planted: z.number().int().positive(),
@@ -227,8 +281,12 @@ export const provenanceSchema = z.strictObject({
           .default(null),
       })
       .refine((review) => review.kind !== 'expert' || 'person' in review.reviewer, 'an expert review needs a person')
+      .refine(
+        (review) => review.kind !== 'expert' || review.sources_read?.length,
+        'list the sources the expert has read (sources_read)'
+      )
   ),
-  approval: z.strictObject({ by: text, date, version }).nullable(),
+  approval: z.strictObject({ by: text, date, version, fingerprint: fingerprint('release') }).nullable(),
 });
 
 export const ACCESS = [
@@ -242,6 +300,7 @@ export const ACCESS = [
   'gxui',
 ];
 const LITERAL_ACCESS = ACCESS.slice(0, 4);
+const RUN_NAMES = { exploratory: 'explore', literal: 'literal', replay: 'replay' };
 
 export const runSchema = z
   .strictObject({
@@ -250,6 +309,7 @@ export const runSchema = z
     kind: z.enum(['exploratory', 'literal', 'replay']),
     date,
     page_commit: commit.nullable(),
+    fingerprint: fingerprint('steps').nullable().default(null),
     galaxy: z.strictObject({
       version,
       commit: commit.nullable(),
@@ -262,6 +322,7 @@ export const runSchema = z
     result: z.enum(['pass', 'pass-with-departures', 'fail', 'blocked']),
     summary: text,
     tools: z.array(z.strictObject({ id: text, version })).default([]),
+    workflows: z.array(z.strictObject({ name: text, version, invocation: text })).default([]),
     timings: z
       .array(z.strictObject({ step: stepId.nullable(), seconds: z.number().nonnegative(), note: text.optional() }))
       .default([]),
@@ -287,7 +348,15 @@ export const runSchema = z
     if (run.result.startsWith('pass') && run.checks.some((check) => !check.passed)) {
       problem(['result'], 'a run with a failed check did not pass');
     }
+    const name = `${run.date}-${RUN_NAMES[run.kind]}-`;
+    if (!run.id.startsWith(name) || !/^\d+$/.test(run.id.slice(name.length))) {
+      problem(['id'], `call this run ${name}<number>, because the number tells which of two runs on a day is newer`);
+    }
+    if (run.kind !== 'exploratory' && !run.fingerprint) problem(['fingerprint'], `record ${FINGERPRINT_HELP.steps}`);
     if (run.kind !== 'literal') return;
+    if (run.result.startsWith('pass') && !run.checks.length) {
+      problem(['checks'], "check Galaxy's state with a script before calling a literal run passed");
+    }
     const extra = run.access.filter((item) => !LITERAL_ACCESS.includes(item));
     if (extra.length) problem(['access'], `a literal run can't use ${extra.join(', ')}`);
     if (run.account !== 'fresh') problem(['account'], 'a literal run needs a fresh account');
@@ -300,7 +369,9 @@ export const topicsSchema = z.array(z.strictObject({ slug, title: text, descript
 export const pathwaySchema = z.strictObject({
   title: text.max(90),
   description: text,
-  draft: z.boolean().default(false),
+  draft,
+  maintainers: z.array(text),
+  approval: z.strictObject({ by: text, date, fingerprint: fingerprint('release') }).nullable(),
   topics: z.array(slug).min(1),
   tags: z.array(slug).min(1),
   pathway: z

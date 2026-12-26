@@ -1,6 +1,7 @@
 ---
 /** What the guide answers, what the reader needs, and where it works. */
 import { type Guide, allGuides, formatDate, guideFiles, relatedLinks } from '../../lib/site-data';
+import { serverStatus } from '../../lib/status.mjs';
 import LinkList from './LinkList.astro';
 
 interface Props {
@@ -10,7 +11,8 @@ const { guide } = Astro.props;
 const { data, depends } = guide;
 const requirements = relatedLinks(data.requirements, allGuides());
 const files = guideFiles(guide);
-const serverStatus = {
+const toolName = (id: string) => depends.tools.find((tool) => tool.id === id)?.name ?? id;
+const serverText = {
   passed: 'An agent finished this guide here',
   expected: 'Should work, not tried yet',
   unavailable: "Doesn't work here",
@@ -54,9 +56,11 @@ const serverStatus = {
     <ul class="grid gap-3 md:grid-cols-2">
       {depends.servers.map((server) => <li class="border-l-4 border-line-strong pl-3">
         <a class="link font-bold" href={server.url} set:text={server.name} />
-        <span class="block font-bold">{serverStatus[server.status]}</span>
+        <span class="block font-bold">{serverText[serverStatus(guide, server)]}</span>
         <span class="block text-meta text-fg-meta">
-          {server.note} {server.open_accounts ? 'Anyone can register.' : "You can't register freely."} Checked{' '}
+          {server.note}{' '}
+          {server.tools?.map((tool) => `It has ${toolName(tool.id)} ${tool.version}. `)}
+          {server.open_accounts ? 'Anyone can register.' : "You can't register freely."} Checked{' '}
           {formatDate(server.checked)}.
         </span>
       </li>)}

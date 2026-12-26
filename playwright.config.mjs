@@ -8,7 +8,7 @@ const port = 4702;
 const outDir = process.env.SITE_DIR ?? '.cache/test-site';
 const build = process.env.SITE_DIR
   ? ''
-  : 'SHOW_DRAFTS=1 FIELD_GUIDES_ROOT=tests/fixtures astro build && node scripts/check-site.mjs .cache/test-site && ';
+  : 'SHOW_DRAFTS=1 ID_AUTHORITY=fixtures.invalid,2026-01-01 FIELD_GUIDES_ROOT=tests/fixtures astro build && node scripts/check-site.mjs .cache/test-site && ';
 
 export default defineConfig({
   testDir: 'tests/site',

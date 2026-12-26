@@ -1,12 +1,16 @@
 /** The rules in docs/CONTENT.md that need more than one file to check. */
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import GithubSlugger from 'github-slugger';
-import { listGuides } from './guides.mjs';
+import { REVIEW_KINDS } from '../../schemas/guide.mjs';
+import { SITE } from '../site.config.mjs';
+import { sha256 } from './fingerprint.mjs';
+import { folders, listGuides } from './guides.mjs';
 import { FAQ_DIR, ROOT } from './paths.mjs';
 import { proseProblems } from './prose.mjs';
-import { passingLiteralRun } from './status.mjs';
+import { isCurrent, literalRun, newestReview, serverStatus } from './status.mjs';
+import { atLeast } from './versions.mjs';
+import { workflowTools } from './workflow.mjs';
 
 const CONCLUDE = "What you can and can't conclude";
 const OWN_DATA = 'Use your own data';
@@ -15,8 +19,6 @@ const straightQuotes = (text) => text.replaceAll('’', "'");
 const labelName = (label) => (typeof label === 'string' ? label : label.name);
 const sameList = (a, b) => a.length === b.length && a.every((item, i) => item === b[i]);
 const show = (list) => (list.length ? list.map((item) => `"${item}"`).join(', ') : 'nothing');
-
-export const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 /** The step records a page implies, in the shape of steps.yml. Keeps which labels are icons from `existing`. */
 export function stepRecords(page, existing) {
@@ -148,13 +150,44 @@ function checkLinks(guide, { error, warn, gap }) {
   }
 }
 
+/** Agents, organisations and grants can't answer for a page or judge it as an expert. */
+export function personProblem(id, gtn, role) {
+  const entry = gtn.people[id];
+  if (!entry) return `"${id}" isn't in data/gtn.json. Run: pnpm sync:gtn`;
+  return entry.kind === 'person'
+    ? null
+    : `"${id}" is ${entry.kind === 'grant' ? 'a grant' : 'an organisation'}. ${role} must be a person`;
+}
+
+function checkNames({ data, provenance }, error, gtn) {
+  const person = (file, id, role) => {
+    const problem = personProblem(id, gtn, role);
+    if (problem) error(file, problem);
+  };
+  for (const id of data.maintainers) person('index.md', id, 'A maintainer');
+  for (const id of data.contributions.reviewing ?? []) person('index.md', id, 'A reviewer');
+  if (provenance?.approval) person('provenance.yml', provenance.approval.by, 'The approver');
+  for (const { reviewer } of provenance?.reviews ?? []) {
+    if ('person' in reviewer) person('provenance.yml', reviewer.person, 'A reviewer');
+  }
+  for (const id of new Set(Object.values(data.contributions).flat())) {
+    if (!gtn.people[id]) error('index.md', `"${id}" isn't in data/gtn.json. Run: pnpm sync:gtn`);
+  }
+  for (const id of data.contributions.funding ?? []) {
+    if (gtn.people[id]?.kind === 'person')
+      error('index.md', `"${id}" is a person. Funding comes from an organisation or a grant`);
+  }
+}
+
 function checkMetadata(guide, { error, gap }, { topics, gtn }) {
   const { data } = guide;
   if (!topics.some((topic) => topic.slug === data.topic)) {
     error('index.md', `topic "${data.topic}" isn't in content/topics.yml (${topics.map((t) => t.slug).join(', ')})`);
   }
-  for (const id of new Set([...data.maintainers, ...Object.values(data.contributions).flat()])) {
-    if (!gtn.people[id]) error('index.md', `"${id}" isn't in data/gtn.json. Run: pnpm sync:gtn`);
+  checkNames(guide, error, gtn);
+  const first = data.version_history.at(-1)?.date;
+  if (!data.draft && first && data.date !== first) {
+    error('index.md', `date is ${data.date}, but the first version is from ${first}. Use the same date`);
   }
   const existing = listGuides();
   for (const item of [...data.requirements, ...data.follow_up_training]) {
@@ -186,30 +219,92 @@ function checkSections(guide, { error }) {
 
 const withoutSlash = (url) => url.replace(/\/$/, '');
 
-function checkEvidence(guide, { error }) {
-  const { depends, provenance, runs, page } = guide;
+function checkDepends({ slug, dir, depends, page }, { error }) {
+  if (!depends) return;
   const stepIds = new Set(page.steps.map((step) => step.id));
-  const headings = page.headings.map((heading) => straightQuotes(heading.text));
-  for (const server of depends?.servers ?? []) {
-    const passed = runs.some(
-      (run) => withoutSlash(run.galaxy.server) === withoutSlash(server.url) && run.result.startsWith('pass')
-    );
-    if (server.status === 'passed' && !passed) {
-      error('depends.yml', `${server.name} is marked passed, but no run in provenance.yml passed there. Use expected`);
+  const minimum = depends.galaxy.minimum;
+  const tools = new Map(depends.tools.map((tool) => [tool.id, tool.version]));
+  for (const server of depends.servers) {
+    if (server.status === 'expected' && !(server.galaxy_version && atLeast(server.galaxy_version, minimum))) {
+      const has = server.galaxy_version ? `runs ${server.galaxy_version}` : 'has no galaxy_version';
+      error('depends.yml', `${server.name} is marked expected but ${has}, and the guide needs ${minimum}`);
+    }
+    for (const { id } of server.tools ?? []) {
+      if (!tools.has(id)) error('depends.yml', `${server.name} has its own version of ${id}, which isn't under tools`);
     }
   }
-  for (const item of depends?.upstream ?? []) {
-    if (item.status === 'released' && item.workaround) {
+  for (const item of depends.upstream) {
+    const readersHaveIt = item.fixed_in ? atLeast(minimum, item.fixed_in) : item.status === 'released';
+    if (item.workaround && readersHaveIt) {
       error(
         'depends.yml',
-        `"${item.title}" is released. Remove the advice "${item.workaround}" from the page, then set workaround to null`
+        `every reader has the fix for "${item.title}". Remove the advice "${item.workaround}" from the page, then set workaround to null`
       );
     }
     for (const id of item.affects) {
       if (!stepIds.has(id)) error('depends.yml', `"${item.title}" affects ${id}, which isn't on the page`);
     }
   }
-  for (const claim of provenance?.claims ?? []) {
+  for (const workflow of depends.workflows) {
+    const fail = (message) => error('depends.yml', `the workflow "${workflow.name}" ${message}`);
+    if (workflow.test && !fs.existsSync(path.join(ROOT, workflow.test)))
+      fail(`has a test that doesn't exist: ${workflow.test}`);
+    if (!workflow.path) continue;
+    const file = depends.files.find((entry) => entry.path === workflow.path);
+    if (!file) {
+      fail(`is kept with the guide, so list ${workflow.path} under files too. Then run: pnpm deps:hash ${slug}`);
+      continue;
+    }
+    if (file.version !== workflow.version) fail(`is version ${workflow.version}, but files says ${file.version}`);
+    if (!fs.existsSync(path.join(dir, workflow.path))) continue;
+    try {
+      for (const { id, version } of workflowTools(path.join(dir, workflow.path))) {
+        if (tools.get(id) !== version)
+          fail(`uses ${id} ${version}, but tools says ${tools.get(id) ?? 'nothing about it'}`);
+      }
+    } catch (problem) {
+      fail(`can't be read: ${workflow.path} ${problem.message.split('\n')[0]}`);
+    }
+  }
+}
+
+function checkRuns(guide, { error }) {
+  const { slug, depends, provenance, runs } = guide;
+  if (!provenance) return;
+  for (const id of folders(path.join(ROOT, 'runs', slug))) {
+    if (id !== 'reviews' && !provenance.runs.includes(id)) {
+      error('provenance.yml', `runs/${slug}/${id} isn't listed under runs. List every run, also one that failed`);
+    }
+  }
+  for (const run of runs) {
+    const { id } = run;
+    if (run.guide !== slug) error('provenance.yml', `run ${id} is for the guide ${run.guide}`);
+    if (!depends || run.kind === 'exploratory' || !isCurrent(guide, run)) continue;
+    // The page promises these versions, and Galaxy swaps versions without saying so
+    const server = depends.servers.find(({ url }) => withoutSlash(url) === withoutSlash(run.galaxy.server));
+    const used = [
+      ...run.tools.map((tool) => ({
+        ...tool,
+        wanted: (server?.tools ?? []).concat(depends.tools).find(({ id: other }) => other === tool.id)?.version,
+      })),
+      ...run.workflows.map(({ name, version }) => ({
+        id: name,
+        version,
+        wanted: depends.workflows.find((workflow) => workflow.name === name)?.version,
+      })),
+    ];
+    for (const { id: name, version, wanted } of used) {
+      if (version !== wanted) {
+        error('provenance.yml', `run ${id} used ${name} ${version}, but depends.yml has ${wanted ?? 'no such entry'}`);
+      }
+    }
+  }
+}
+
+function checkEvidence({ page, provenance }, { error }) {
+  if (!provenance) return;
+  const headings = page.headings.map((heading) => straightQuotes(heading.text));
+  for (const claim of provenance.claims) {
     if (!headings.includes(straightQuotes(claim.section))) {
       error(
         'provenance.yml',
@@ -217,20 +312,83 @@ function checkEvidence(guide, { error }) {
       );
     }
   }
-  for (const review of provenance?.reviews ?? []) {
-    if (!fs.existsSync(path.join(ROOT, review.report))) {
-      error('provenance.yml', `the ${review.kind} review report ${review.report} doesn't exist`);
+  const sources = provenance.sources.map((source) => source.url);
+  for (const { kind, report, catch_rate: rate, sources_read: read = [] } of provenance.reviews) {
+    for (const file of [report, rate?.evidence]) {
+      if (file && !fs.existsSync(path.join(ROOT, file))) {
+        error('provenance.yml', `the ${kind} review points to ${file}, which doesn't exist`);
+      }
     }
-  }
-  for (const id of provenance?.runs ?? []) {
-    const run = runs.find((r) => r.id === id);
-    if (!run)
-      error('provenance.yml', `run ${id}: runs/${guide.slug}/${id}/run.yml is missing, invalid, or has another id`);
-    else if (run.guide !== guide.slug) error('provenance.yml', `run ${id} is for the guide ${run.guide}`);
+    for (const url of read) {
+      if (!sources.includes(url)) error('provenance.yml', `the ${kind} review read ${url}, which isn't under sources`);
+    }
   }
 }
 
+/** Reviews without which a guide can't be published. */
+const NEEDED_REVIEWS = ['science', 'galaxy'];
 const PARTS = ['index.md', 'steps.yml', 'depends.yml', 'provenance.yml'];
+
+const LITERAL_GAPS = {
+  none: 'no agent has followed the page on a Galaxy that readers have (a literal run)',
+  earlier: 'the steps, files or tools have changed since the newest literal run',
+  failed: 'the newest literal run did not pass',
+  departures:
+    'the newest literal run found mistakes in the page or in Galaxy. Fix them, then have a new reader follow it',
+};
+
+function checkReviews(guide, gap) {
+  for (const kind of REVIEW_KINDS) {
+    const newest = newestReview(guide, kind);
+    if (newest && newest.review.result !== 'approved') gap(`the newest ${kind} review asks for changes`);
+    else if (!NEEDED_REVIEWS.includes(kind)) continue;
+    else if (!newest) gap(`it has no ${kind} review`);
+    else if (!newest.current) gap(`the page has changed since the newest ${kind} review`);
+  }
+}
+
+/** The same rules for a guide and a pathway. `evidence`: dates of what the approval rests on. */
+export function checkApproval({ maintainers, approval, fingerprint, evidence = [] }, gap) {
+  if (maintainers.length === 0) gap('no person has agreed to maintain it (maintainers)');
+  if (!approval) return gap('no maintainer has approved it (approval)');
+  if (!maintainers.includes(approval.by)) gap(`it was approved by ${approval.by}, who isn't a maintainer`);
+  if (fingerprint && approval.fingerprint !== fingerprint) gap('it has changed since it was approved');
+  if (evidence.some((date) => date > approval.date)) {
+    gap(`it was approved on ${approval.date}, before the newest run or review`);
+  }
+}
+
+/** The runs, the reviews and the approval. */
+function checkRelease(guide, newest, gap) {
+  const { data, provenance, runs } = guide;
+  for (const run of runs) {
+    if (JSON.stringify(run).includes('TODO')) gap(`runs/${guide.slug}/${run.id}/run.yml still has a TODO`);
+    if (run.departures.some((departure) => !departure.resolved)) gap(`run ${run.id} has an unresolved departure`);
+  }
+  const literal = literalRun(guide);
+  // A run that can't be read was reported already, and nobody knows what it shows
+  if (runs.length === provenance.runs.length) {
+    if (!runs.some((run) => run.kind === 'exploratory' && run.result.startsWith('pass'))) {
+      gap('no exploratory run that passed is recorded');
+    }
+    if (literal.verdict !== 'passed') gap(LITERAL_GAPS[literal.verdict]);
+  }
+  checkReviews(guide, gap);
+  const { approval } = provenance;
+  const reviews = NEEDED_REVIEWS.flatMap((kind) => newestReview(guide, kind)?.review ?? []);
+  checkApproval(
+    {
+      maintainers: data.maintainers,
+      approval,
+      fingerprint: guide.fingerprints?.release,
+      evidence: [literal.run, ...reviews].flatMap((item) => item?.date ?? []),
+    },
+    gap
+  );
+  if (newest && approval && approval.version !== newest) {
+    gap(`version ${approval.version} was approved, but the newest is ${newest}`);
+  }
+}
 
 /** What a page still needs before `draft: true` can go. */
 function checkPublishing(guide, gap) {
@@ -238,27 +396,27 @@ function checkPublishing(guide, gap) {
     const count = fs.readFileSync(path.join(guide.dir, file), 'utf8').match(/\bTODO\b/g)?.length;
     if (count) gap(`${file} still has ${count} TODO(s)`);
   }
-  const { data, provenance, depends, runs } = guide;
+  const { data, provenance, depends } = guide;
+  if (SITE.idAuthorityIsPlaceholder) {
+    gap('feed entries need a permanent ID. Set idAuthority in src/site.config.mjs to a domain the project owns');
+  }
+
   const newest = data.version_history[0]?.version;
   if (!newest) gap('version_history has no entry');
-  if (data.maintainers.length === 0) gap('no person has agreed to maintain it (maintainers)');
-  if (!provenance?.approval) gap('no maintainer has approved it (approval in provenance.yml)');
-  else {
-    const { by, version } = provenance.approval;
-    if (!data.maintainers.includes(by)) gap(`it was approved by ${by}, who isn't a maintainer`);
-    if (newest && version !== newest) gap(`version ${version} was approved, but the newest is ${newest}`);
+  if (provenance) checkRelease(guide, newest, gap);
+
+  const open = (depends?.servers ?? []).filter((server) => server.open_accounts);
+  if (!open.some((server) => ['passed', 'expected'].includes(serverStatus(guide, server)))) {
+    gap('no server open to ordinary accounts is marked expected, and no agent finished on one');
   }
-  if (!passingLiteralRun(runs)) {
-    gap('the newest literal run on a released Galaxy must pass with every departure resolved, and none does');
-  }
-  if (!depends?.servers.some((server) => server.open_accounts && ['passed', 'expected'].includes(server.status))) {
-    gap('no server open to ordinary accounts is marked passed or expected');
+  for (const { name, path: file, test } of depends?.workflows ?? []) {
+    if (file && !test) gap(`the workflow "${name}" has no test`);
   }
 }
 
 /** Runs every rule on one loaded guide. `report(level, file, message, line?)`, level: error, warning or gap. */
 export function checkGuide(guide, context, report) {
-  const draft = guide.data?.draft ?? false;
+  const draft = guide.data?.draft ?? true;
   const at = (file) => path.join(guide.dir, file);
   const line = (n) => (n ? n + guide.offset : undefined);
   const to = {
@@ -283,6 +441,8 @@ export function checkGuide(guide, context, report) {
   checkLinks(guide, to);
   checkMetadata(guide, to, context);
   checkSections(guide, to);
+  checkDepends(guide, to);
+  checkRuns(guide, to);
   checkEvidence(guide, to);
   checkPublishing(guide, to.gap);
 }
