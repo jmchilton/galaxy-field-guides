@@ -36,7 +36,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Expected:** A message that `phage DNA` isn't a file type, before the import starts.
 
-**Seen:** "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')". With a `File type` column as well, Galaxy uses that one and the import works.
+**Seen:** "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')". With a `File type` column as well, Galaxy uses the leftmost of the two: the import works if that is `File type`, and fails in the same way if it isn't. `Genotype` does the same, because it ends in "type".
 
 **Effect on guides:** `workbook-import` tells readers to rename such columns.
 
