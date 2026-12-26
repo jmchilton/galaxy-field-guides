@@ -54,7 +54,8 @@ const plain = (type) =>
 const CALL = /(call|tooluse|commandexecution|websearch|filechange|extension)$/;
 const RESULT = /(output|result)$/;
 /** Events that look like tools and aren't: lists of tools and bookkeeping. */
-const NO_CALL = /^(additionaltools|tooladdition|toolreference|toolsused|callstarted)$/;
+const NO_CALL =
+  /^(tool|additionaltools|tooladdition|toolreference|toolsused|callstarted|queuedcommand|mcpinstructionsdelta|deferredtools(delta|record))$/;
 
 function inputOf({ arguments: given, input, action, name, type, ...rest }) {
   const value = given ?? input ?? action;
