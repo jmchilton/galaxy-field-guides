@@ -6,6 +6,7 @@
 |---|---|---|
 | Is Galaxy in the right state after the steps? | `scripts/galaxy/capture.py` saves it, and a script checks it | `evals/<slug>/checks.py` |
 | Is the printed page enough? | A fresh agent follows it: `skills/literal-run` | `runs/<slug>/<date>-literal-<n>/` |
+| Does the guide's workflow give the right result? | Planemo runs its test: `pnpm test:workflow` | `evals/<slug>/*-tests.yml` |
 | Does Galaxy still behave the same? | A script repeats the steps: `skills/replay-and-screenshots` | `replays/<slug>/`, `runs/<slug>/<date>-replay-<n>/` |
 | Do reviewers notice mistakes? | Planted mistakes: `skills/test-a-reviewer` | `evals/<slug>/faults.yml`, `reviewers.md` |
 | Can scientists learn from it? | Watch people use it. Nobody has done this yet | |
@@ -37,6 +38,28 @@ It needs no knowledge of the guide. It saves every history in the account, with 
 - **Follow the links.** A right number in the wrong place is wrong. Check that the report was made from the files that the reader made, with the settings from the page, in the right history.
 - **Check everything the page asks for**, also the final task.
 - **Break it on purpose.** Swap two names, turn the comparison round, remove a result, point the report at the older run. Each must fail the check that is about it.
+
+## Workflow tests
+
+A guide that uses a workflow needs a test for it, also when the workflow comes from somewhere else, such as the IWC. Write it in [Planemo's format](https://planemo.readthedocs.io/en/latest/test_format.html), or copy the one from the workflow's own repository, and name it under `workflows` in `depends.yml`:
+
+```yaml
+- doc: Four samples, two conditions
+  job:                                  # every input that the workflow asks for
+    Samples: {class: Collection, collection_type: list, elements: [...]}
+  outputs:
+    Significant genes:
+      asserts:
+        has_line: {line: "YAL001C\t2.1\tup"}
+```
+
+```sh
+pnpm test:workflow <slug>     # needs Galaxy with the guide's tools
+```
+
+This runs Planemo on exactly the workflow in `depends.yml` and writes `<test>.result.json` beside the test. `pnpm validate` refuses a test file that is empty, gives no inputs or asserts nothing. It also wants a passing result for this workflow, this test, and a Galaxy that readers have.
+
+Assert what the guide says, such as the direction of a change and not only that a table exists. Try the test once with a wrong input, such as two swapped labels, and see it fail.
 
 ## Planted mistakes
 

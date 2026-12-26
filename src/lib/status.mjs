@@ -8,7 +8,7 @@ const runNumber = (run) => Number(/-(\d+)$/.exec(run.id)?.[1]);
 const passed = (run) => run.result.startsWith('pass');
 
 /** Whether a run was on a Galaxy that readers can have and that is new enough. */
-const isEligible = ({ depends }, { galaxy: { version, patches } }) =>
+export const isEligible = ({ depends }, { galaxy: { version, patches } }) =>
   !patches.length && !isBeforeFirstRelease(version) && atLeast(version, depends?.galaxy.minimum ?? '0');
 
 /** Whether somebody did the analysis there and kept what Galaxy held. Other experiments don't count. */

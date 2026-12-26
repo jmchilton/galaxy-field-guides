@@ -12,13 +12,14 @@ import {
   NEEDED_REVIEWS,
   guideApprovalProblems,
   isCurrent,
+  isEligible,
   isExplored,
   literalRun,
   newestReview,
   serverStatus,
 } from './status.mjs';
 import { atLeast } from './versions.mjs';
-import { workflowTools } from './workflow.mjs';
+import { resultFile, testProblem, workflowTools } from './workflow.mjs';
 
 const CONCLUDE = "What you can and can't conclude";
 const OWN_DATA = 'Use your own data';
@@ -255,8 +256,14 @@ function checkDepends({ slug, dir, depends, page }, { error }) {
   }
   for (const workflow of depends.workflows) {
     const fail = (message) => error('depends.yml', `the workflow "${workflow.name}" ${message}`);
-    if (workflow.test && !fs.existsSync(path.join(ROOT, workflow.test)))
-      fail(`has a test that doesn't exist: ${workflow.test}`);
+    if (workflow.test) {
+      const test = path.join(ROOT, workflow.test);
+      const problem = fs.existsSync(test) ? testProblem(test) : "doesn't exist";
+      if (problem) fail(`has a test that can't show anything: ${workflow.test} ${problem}`);
+    }
+    if (workflow.url && !/[0-9a-f]{7,40}/.test(workflow.url)) {
+      fail('can change without notice. Use an address that names a commit');
+    }
     if (!workflow.path) continue;
     const file = depends.files.find((entry) => entry.path === workflow.path);
     if (!file) {
@@ -404,10 +411,27 @@ function checkPublishing(guide, gap) {
   if (!open.some((server) => ['passed', 'expected'].includes(serverStatus(guide, server)))) {
     gap('no server open to ordinary accounts is marked expected, and no agent finished on one');
   }
-  for (const { name, path: file, test } of depends?.workflows ?? []) {
-    if (file && !test) gap(`the workflow "${name}" has no test`);
+  for (const workflow of depends?.workflows ?? []) {
+    const problem = workflowTestGap(guide, workflow);
+    if (problem) gap(`the workflow "${workflow.name}" ${problem}`);
   }
 }
+
+/** Whether the tests passed on exactly this workflow, on a Galaxy that readers have. */
+function workflowTestGap(guide, { path: file, url, test }) {
+  if (!test) return 'has no test';
+  const recorded = path.join(ROOT, resultFile(test));
+  const command = `Run pnpm test:workflow ${guide.slug}`;
+  if (!fs.existsSync(recorded)) return `was never tested. ${command}`;
+  const result = JSON.parse(fs.readFileSync(recorded, 'utf8'));
+  const same = file ? result.workflow_sha256 === hashOf(path.join(guide.dir, file)) : result.source === url;
+  if (!same || result.test_sha256 !== hashOf(path.join(ROOT, test))) return `or its test changed since. ${command}`;
+  if (!isEligible(guide, { galaxy: { patches: [], ...result.galaxy } }))
+    return `was tested on another Galaxy. ${command}`;
+  return result.tests.length && result.tests.every(({ status }) => status === 'success') ? null : 'failed its test';
+}
+
+const hashOf = (file) => (fs.existsSync(file) ? sha256(file) : null);
 
 /** Runs every rule on one loaded guide. `report(level, file, message, line?)`, level: error, warning or gap. */
 export function checkGuide(guide, context, report) {

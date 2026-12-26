@@ -32,6 +32,7 @@ You need Node (see `engines` in `package.json`) and pnpm. The Galaxy scripts als
 | `pnpm check:online [slug]` | Compare guides with public servers, upstream bugs and links |
 | `pnpm reader <slug>` | Set up a literal run: page, account, browser, instructions. Then `pnpm reader audit` and `pnpm reader stop` |
 | `pnpm grade <slug> <run-id>` | Run the guide's checker on the state saved with a run, and write the result into `run.yml` |
+| `pnpm test:workflow <slug>` | Test the guide's workflows with Planemo on the local Galaxy |
 | `pnpm plant <slug>` | Make a copy with known mistakes, to test a reviewer |
 | `pnpm ottr <slug>` | Convert to a chapter for an OTTR course and check it |
 | `pnpm check:hub <checkout>` | Build a guide inside galaxy-hub and check it |

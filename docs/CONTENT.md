@@ -243,8 +243,8 @@ files:                        # everything in files/
     sha256: <64 hex digits>
 workflows:                    # [] if there are none
   - name: Check many libraries
-    path: files/check_libraries.ga   # or url, if it isn't kept with the guide
-    test: evals/workbook-import/check_libraries-tests.yml
+    path: files/check_libraries.ga   # or url: an address that names a commit, if it isn't kept with the guide
+    test: evals/workbook-import/check_libraries-tests.yml   # Planemo's format. See docs/EVALS.md
     version: "1"
     owner: Galaxy Field Guides
 upstream:                     # bugs and unmerged changes
@@ -411,7 +411,7 @@ Runs count only on a Galaxy that readers can have: without `patches`, at least `
 5. no newest review of any kind that asks for changes
 6. no missing screenshots, and every step record matching the page
 7. a server open to ordinary accounts where the guide is expected to work or an agent finished it
-8. an entry in `version_history`, support for every claim, a test for each workflow kept with the guide, and a tested checker (`evals/<slug>/checks.py` and `test_checks.py`)
+8. an entry in `version_history`, support for every claim, a passing test for each workflow (`pnpm test:workflow`), and a tested checker (`evals/<slug>/checks.py` and `test_checks.py`)
 9. a real `idAuthority` in `src/site.config.mjs`, because feed IDs can't change later.
 
 `pnpm validate <slug>` lists what is still missing for a draft without failing. The site refuses to build with a published guide that validation refuses.

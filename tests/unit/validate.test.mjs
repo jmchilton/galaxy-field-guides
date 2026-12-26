@@ -1,5 +1,6 @@
 /** Plants one mistake at a time in the sample guide and checks that `pnpm validate` finds it and says what to do. */
 import { execFile, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -635,9 +636,25 @@ const WORKFLOW = {
 const workflowEntry =
   'workflows: [{name: Sort fruit, path: files/sort.ga, version: "1", owner: us, test: evals/sample-guide/sort-test.yml}]';
 
-function addWorkflow(root, { workflow = WORKFLOW, entry = workflowEntry } = {}) {
-  fs.writeFileSync(path.join(root, GUIDE, 'files/sort.ga'), JSON.stringify(workflow));
-  fs.writeFileSync(path.join(root, 'evals/sample-guide/sort-test.yml'), '[]');
+const WORKFLOW_TEST = '- job: {Fruit: fruit.tsv}\n  outputs: {sorted: {asserts: {has_text: {text: mango}}}}\n';
+const hash = (text) => createHash('sha256').update(text).digest('hex');
+
+function addWorkflow(
+  root,
+  { workflow = WORKFLOW, entry = workflowEntry, test: tests = WORKFLOW_TEST, result = {} } = {}
+) {
+  const content = JSON.stringify(workflow);
+  fs.writeFileSync(path.join(root, GUIDE, 'files/sort.ga'), content);
+  fs.writeFileSync(path.join(root, 'evals/sample-guide/sort-test.yml'), tests);
+  const recorded = {
+    source: 'files/sort.ga',
+    workflow_sha256: hash(content),
+    test_sha256: hash(tests),
+    galaxy: { version: '26.2.0' },
+    tests: [{ test: 'sort', status: 'success' }],
+    ...result,
+  };
+  if (result) fs.writeFileSync(path.join(root, 'evals/sample-guide/sort-test.result.json'), JSON.stringify(recorded));
   edit(root, depends, 'workflows: []', entry);
   edit(
     root,
@@ -658,7 +675,27 @@ test.concurrent.each([
   ],
   ['no workflow in the file', { workflow: {} }, "isn't a Galaxy workflow"],
   ['no test', { entry: workflowEntry.replace(', test: evals/sample-guide/sort-test.yml', '') }, 'has no test'],
-  ['a missing test', { entry: workflowEntry.replace('sort-test', 'other-test') }, "has a test that doesn't exist"],
+  ['a missing test', { entry: workflowEntry.replace('sort-test', 'other-test') }, "other-test.yml doesn't exist"],
+  ['a test file without tests', { test: '[]' }, 'has no tests in it'],
+  ['a test without inputs', { test: '- outputs: {sorted: {file: a.tsv}}' }, 'gives the workflow no inputs in test 1'],
+  [
+    'a test that asserts nothing',
+    { test: '- job: {Fruit: a}\n  outputs: {sorted: {asserts: {}}, list: {element_tests: {a: {}}}}' },
+    'checks no output in test 1',
+  ],
+  ['a workflow never tested', { result: null }, 'was never tested. Run pnpm test:workflow sample-guide'],
+  ['a workflow changed after its test', { result: { workflow_sha256: '0' } }, 'or its test changed since'],
+  ['a failed test', { result: { tests: [{ test: 'sort', status: 'failure' }] } }, 'failed its test'],
+  [
+    'a test on a Galaxy that nobody has',
+    { result: { galaxy: { version: '26.3.dev0' } } },
+    'was tested on another Galaxy',
+  ],
+  [
+    'an address that can change',
+    { entry: workflowEntry.replace('path: files/sort.ga', 'url: https://example.org/main/sort.ga') },
+    'names a commit',
+  ],
   [
     'a version that differs from files',
     { entry: workflowEntry.replace('version: "1"', 'version: "2"') },

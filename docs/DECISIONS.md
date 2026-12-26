@@ -228,6 +228,10 @@ Checks in a run record used to be typed. Now `state.json` is saved with the run,
 
 The first version left out the final task, although readers do it and the checker grades it. FAQ text inside a step, checksums of datasets, revisions of tools and addresses of workflows were missing too. The fingerprints of the recorded runs were calculated again from the pages in Git.
 
+## Workflow tests run here and their results are kept
+
+`pnpm test:workflow` runs Planemo on the local Galaxy, and the result is tied to the workflow and the test by checksum. CI doesn't run it, because it has no Galaxy.
+
 ## An approval covers the evidence behind it
 
 The approval's fingerprint includes the newest literal run with its state, and the newest science and Galaxy reviews with their reports. A new one of these needs a new approval. A replay doesn't, so upkeep of a published guide doesn't stop the site from building. The page and the publishing rules now ask the same function.

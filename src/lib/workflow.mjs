@@ -23,3 +23,36 @@ export function workflowTools(file) {
   walk(workflow.steps);
   return tools;
 }
+
+const isObject = (value) => Boolean(value) && typeof value === 'object';
+
+/** Whether an expected output in a Planemo test says anything that could turn out false. */
+function asserts(output) {
+  if (!isObject(output)) return output !== undefined && output !== null; // the value of a parameter
+  const nested = output.element_tests ?? output.elements;
+  if (nested) return Object.values(nested).some(asserts);
+  return (
+    (isObject(output.asserts) && Object.keys(output.asserts).length > 0) ||
+    ['file', 'path', 'location', 'md5', 'checksum'].some((key) => output[key])
+  );
+}
+
+/** What is wrong with a workflow's test file, or null. */
+export function testProblem(file) {
+  let tests;
+  try {
+    tests = parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    return `can't be read: ${error.message.split('\n')[0]}`;
+  }
+  if (!Array.isArray(tests) || !tests.length) return 'has no tests in it';
+  for (const [index, test] of tests.entries()) {
+    const which = `test ${index + 1}`;
+    if (!isObject(test?.job) || !Object.keys(test.job).length) return `gives the workflow no inputs in ${which} (job)`;
+    if (!Object.values(test.outputs ?? {}).some(asserts)) return `checks no output in ${which} (outputs, with asserts)`;
+  }
+  return null;
+}
+
+/** Where `pnpm test:workflow` writes what Planemo found. */
+export const resultFile = (test) => test.replace(/\.ya?ml$/, '') + '.result.json';
