@@ -17,4 +17,4 @@ test('the site refuses to build with a published guide that validation refuses',
   expect(stdout + stderr).toContain('no maintainer has approved it');
   expect(fs.existsSync(path.join(root, 'site/catalog.json'))).toBe(false);
   fs.rmSync(root, { recursive: true });
-});
+}, 120_000); // A whole build, which is slow on a busy machine

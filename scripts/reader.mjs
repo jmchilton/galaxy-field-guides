@@ -151,7 +151,11 @@ async function start(slug, content) {
   fs.writeFileSync(prompt, instructions(template, { page, galaxy: galaxy.url, folder: reader }));
 
   // Try both, so that the reader doesn't lose time on our mistakes
-  if (!(await fetch(page).catch(() => null))?.ok) fail(`${page} doesn't answer. Run: pnpm reader stop ${run}`);
+  let answer = null;
+  for (let tries = 0; !answer && tries < 60; tries++) {
+    answer = await fetch(page).catch(() => new Promise((resolve) => setTimeout(resolve, 500, null)));
+  }
+  if (!answer?.ok) fail(`${page} doesn't answer. Run: pnpm reader stop ${run}`);
   try {
     output('./browser', ['open', page], { cwd: reader });
     const seen = output('./browser', ['snapshot'], { cwd: reader });

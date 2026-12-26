@@ -79,7 +79,7 @@ Runs, reviews and approvals hold a fingerprint of what they were about, and stop
 | First job of each tool | Minutes, while Docker downloads its image. Run each tool once before you time anything |
 | One replay of the first guide | About 4 minutes, and longer on a busy machine |
 | One literal run | About an hour |
-| `pnpm test` | One or two minutes |
+| `pnpm test` | One or two minutes. More than three on a busy machine |
 | `pnpm check:hub` | Many minutes and the most memory. Leave it to CI unless you changed the site or a converter |
 
 Do **one heavy thing at a time**: a build, a browser test, a replay or a literal run. Two at once used up 14 GB of memory and stopped Galaxy in the middle of a run. Agents share one Galaxy server, so read `docs/GALAXY_SERVER.md` before you start or stop it. Writing, reviewing text and `pnpm validate` can go on beside anything. Stop only processes that you started, by their ID.
