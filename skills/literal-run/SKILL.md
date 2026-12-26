@@ -12,7 +12,7 @@ Agents work around bad instructions without saying so. The reader's job is to re
 ## Coordinator: prepare
 
 1. Commit the page. Note the commit: it goes in `page_commit`.
-2. Build and serve it: `pnpm build && pnpm preview`.
+2. Build and serve it: `pnpm build && pnpm preview`. Until the run ends, nobody may build into `dist/`. Other builds can go elsewhere, for example with `OUT_DIR=.cache/site`.
 3. Start Galaxy without unreleased fixes and make a fresh account (`docs/GALAXY_SERVER.md`).
 4. Make an empty folder outside this repository for the reader's notes and downloads.
 5. Start a new agent there, not a copy of yourself, with the instructions below. Use another model family than the writer's if you can. Give it a browser with its own profile and nothing else. Don't tell it what the guide should show, what you doubt, or that a mistake may be planted.

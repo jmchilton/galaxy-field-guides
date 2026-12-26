@@ -98,6 +98,10 @@ Boxes can go inside a step (indented) or between steps and paragraphs.
 
 Put it on a line of its own. This is galaxy-hub's own way to include a snippet. The file must exist in `content/gtn-faqs/`; see [`GTN_FAQS.md`](GTN_FAQS.md) for adding one. The text comes with its title, authors, license and source link. We link to FAQs unless a reader needs one in the middle of a step. The step must still make sense without it, because GitHub shows nothing there.
 
+## The opening
+
+Start with one to three paragraphs before the first `##` heading: the question, the data and what the reader will have at the end. The page shows them first, and puts "Before you start" (questions, objectives, requirements, files, servers) after them. So don't refer to that box as "above".
+
 ## Sections every guide needs
 
 - `## What you can and can't conclude`: what the result supports, what it doesn't, and how sure we are. Each conclusion also has an entry under `claims` in `provenance.yml`.

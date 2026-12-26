@@ -11,10 +11,10 @@ Scores from agents are advice. Nobody has compared them with people's scores yet
 | | Criterion |
 |---|---|
 | S1* | Every conclusion follows from the output, a source or a stated assumption, and the page says which |
-| S2* | Numbers, units, directions (up or down, which group is the reference) and sample labels are right |
-| S3* | "What you can and can't conclude" names the limits that matter for this data, not general caution |
+| S2* | Numbers, units, directions (up or down, which group is the reference) and sample labels are right. The key ones agree with a separate calculation from the raw data |
+| S3* | "What you can and can't conclude" names the limits that matter for this data, not general caution. The page follows its own advice for every sample |
 | S4 | The method suits the question and the data. Where a common alternative would change the answer, the page says so |
-| S5 | Statistics are explained correctly in plain words: what the cutoff controls, what a P value is about |
+| S5 | Statistics are explained correctly in plain words: what the cutoff controls, what a P value is about. Numbers that seem to disagree are explained |
 | S6 | Sources are primary, read far enough for the claim, and cited where the claim is made |
 
 ## Galaxy steps
@@ -33,9 +33,9 @@ Scores from agents are advice. Nobody has compared them with people's scores yet
 | | Criterion |
 |---|---|
 | T1 | The question is clear in the first paragraph, and each section says why it comes next |
-| T2 | The reader can do what the objectives say, and each objective is practised |
+| T2 | The reader can do what the objectives say, and each objective is practised, not only read about |
 | T3 | New ideas come when they are needed, a few at a time, in words the reader knows |
-| T4 | Questions make the reader use the result, not copy it. Solutions give the reason |
+| T4 | Questions make the reader use the result, not copy it. Solutions give the reason. No caption or expected result gives the answer away |
 | T5 | "Use your own data" says what to change, what is assumed and when to stop. The final task can be done with what was taught |
 | T6 | The time and level are honest, and nothing needed is missing from the requirements |
 | T7 | The writing follows `writing.md` |
@@ -48,7 +48,7 @@ Scores from agents are advice. Nobody has compared them with people's scores yet
 | A2* | Alt text gives the information the picture is there for |
 | A3 | Screenshots are cropped to what matters and readable at the width of the page |
 | A4 | Links and headings make sense when read out of context |
-| A5 | The page works with a keyboard, on a phone and in print |
+| A5 | The page works with a keyboard, on a phone and in print. Galaxy steps that need a mouse are announced before they start |
 
 ## Reproducibility
 

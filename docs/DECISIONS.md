@@ -167,3 +167,25 @@ Sections can't be optional, because progress, literal runs, tools and servers be
 ## Retired guides aren't marked yet (goal 27)
 
 No guide has been published, so none can be retired. `skills/update-guide` says what to do by hand. The first retirement should add a field that shows a notice, leaves the guide out of lists, and sets `creativeWorkStatus` to "Archived".
+
+## The story comes before the details
+
+The opening paragraphs stand above "Before you start". On a phone the story used to begin three screens down. It now begins at the end of the first one, after the title, the draft notice and the short list of checks. That list stays on top, because readers should see early how far to trust a page.
+
+**What would change it:** readers who miss that they need an account or an hour. The time and the Galaxy version are in the header for that reason.
+
+## One button clears and brings back the ticks
+
+**Clear** becomes **Undo** until the next tick. A question before clearing would interrupt everybody, and one button never loses the keyboard focus. The review suggested moving the focus to the Start link, but then **Undo** would be harder to find.
+
+## A picture has one link, "Full size"
+
+The link stands under the picture and also covers it, so a click on the picture still works. Before, the alt text was the link's name, and nothing said that a picture would open.
+
+## The lost-content check compares one list of parts (goal 34)
+
+Counting parts missed 12 kinds of change, such as two swapped pictures. Now the guide and the copy both become one list of words, each with its place and style. The OTTR and hub checks share it. The guide's side is made by an ordinary Markdown renderer, not by our converter, so a mistake in the converter can't hide itself. The list of parts around the text (`requiredParts`) is written by hand, so a new field on the page needs a line there.
+
+## The browser tests have their own small server
+
+`astro preview` allows one server for each checkout. The tests failed while a literal reader used it, so `tests/serve.mjs` serves the test site. Builds use `--force`, because Astro keeps rendered Markdown and doesn't notice a change to one of our plugins.

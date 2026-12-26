@@ -25,4 +25,4 @@ Fix what it finds in the site before you go on. It can't judge meaning, so do th
 6. **Keyboard.** Tab from top to bottom. Tick a step, open a solution, follow "Next".
 7. **Paper.** Print to PDF. Are the solutions there, and is nothing cut off?
 
-Galaxy's own barriers matter too. If a step can't be done with a keyboard, the page should say so and offer another way if there is one.
+Galaxy's own barriers matter too. Compare the page with the keyboard notes in the exploratory run's `findings.md`, and try the steps yourself on a local server. If a step needs a mouse, the page must say so before the reader starts, and offer another way if there is one.

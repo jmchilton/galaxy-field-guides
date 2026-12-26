@@ -21,6 +21,7 @@ The outline says what should happen. You find out what does. Everything the guid
 - Look for results that are wrong with no message. These matter most. Finish the analysis with the mistake in it, because some only show at the end, and some never do.
 - Compare the results with the values you calculated outside Galaxy. If they differ, find out why before going on.
 - Test a button by clicking it as a person would. Galaxy's own tests sometimes go around a button that doesn't work.
+- **Do the steps again with the keyboard only**: Tab, Shift+Tab, Enter, Space and the arrow keys. For each step write down whether you could reach every control, see where the focus was, and tell what was chosen. If a step needs a mouse, look for another way to the same result. Do this in the exploratory run, because the writer has to warn readers before they get stuck.
 - Read the plots yourself. If the guide will say "a second peak", you must be able to see it.
 
 ## Save the evidence
@@ -29,7 +30,7 @@ In `runs/<slug>/<date>-explore-<n>/`:
 
 - `run.yml`, with `kind: exploratory` and `page_commit: null`. If you ran a workflow, record its version and invocation under `workflows`
 - `state.json`: what the history holds, written by `evals/<slug>/checks.py --save` (it uses `scripts/galaxy/state.py`)
-- `findings.md`: what differs from the outline, the messages you saw, the timings, ideas for the text
+- `findings.md`: what differs from the outline, the messages you saw, the timings, the steps that need a mouse, ideas for the text
 - small screenshots of anything a writer needs to see. Keep files over 1 MB out of Git and say where they are.
 
 Save no passwords, API keys or account files.
@@ -47,8 +48,9 @@ Write `evals/<slug>/checks.py` and `test_checks.py` while you remember what can 
 
 - Correct the outline and mark its expected results as seen in this run.
 - Fill in `depends.yml`: tools, versions, datasets, servers, and each Galaxy bug you met with the step it affects.
+- Describe barriers for keyboard users in `docs/galaxy-findings.md` too, like any other problem in Galaxy.
 - Report a suspected security problem privately to the person you work for, never in a file here.
 
 ## Done when
 
-You reached the end, every expected result links to this run, and nothing in the outline is still unverified without a reason. Next: `skills/draft-guide`.
+You reached the end, you tried each step with the keyboard, every expected result links to this run, and nothing in the outline is still unverified without a reason. Next: `skills/draft-guide`.

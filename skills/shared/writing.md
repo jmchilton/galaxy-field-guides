@@ -31,6 +31,9 @@ Our readers know their biology and their data. Many are new to Galaxy, and many 
 - Every number comes from a run or a named source. Don't round in a way that changes a comparison.
 - Separate what the data show, what the authors of the study say, and what we think.
 - Say what the result can't show, next to where a reader might assume it does.
+- If two numbers on the page seem to disagree, explain the difference where the second one appears.
+- "Slightly", "most" and "similar" need a number beside them, for each group they describe.
+- Leave the finding to the reader where you can. Captions and expected results describe the screen, not the conclusion.
 
 ## Before you hand over
 

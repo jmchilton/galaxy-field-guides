@@ -22,7 +22,7 @@ You need Node (see `engines` in `package.json`) and pnpm. The Galaxy scripts als
 | `pnpm install && pnpm setup:browser` | Install everything for the site and its tests |
 | `pnpm dev` | The site with drafts, at `http://localhost:4321` |
 | `pnpm validate [slug]` | Check guides. Says what is wrong and what a draft still needs |
-| `pnpm test` | Every check that needs no Galaxy, in under a minute. `--quick` leaves out the browser tests |
+| `pnpm test` | Every check that needs no Galaxy, in one or two minutes. `--quick` leaves out the browser tests |
 | `pnpm build` | The site, in `dist/`. Drafts are built but not listed |
 | `pnpm new <slug> <topic> [tutorial\|how-to]` | Start a guide |
 | `pnpm steps <slug> --write` | Bring `steps.yml` in line with the page |
@@ -51,7 +51,7 @@ The outlines are in `planning/guides/<slug>/`. Each step below has a skill in `s
 | 6 | Write the replay and take the screenshots | `replay-and-screenshots` | The replay passes twice, and you looked at every picture |
 | 7 | Four reviews by agents who didn't write it. Finish the page and its pictures first | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | The newest of each approves the page as it is |
 | 8 | Measure how much the reviewers miss | `test-a-reviewer` | `catch_rate` is filled in |
-| 9 | Convert it | `convert-to-ottr` | Nothing was lost |
+| 9 | Convert it | `convert-to-ottr` | `pnpm ottr` reports no difference, and you read the chapter |
 | 10 | Hand over to a person | | See below |
 
 Steps 5 and 7 need **new agents** that haven't seen your work. If you can't start one, say so and leave that step open. Don't do it yourself and call it independent.

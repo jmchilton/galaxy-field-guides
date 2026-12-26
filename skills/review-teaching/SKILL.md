@@ -12,10 +12,10 @@ Read as a specific person: a biologist with one spreadsheet of samples, no progr
 ## Check
 
 1. **The start.** After the first paragraph, does the reader know the question, the data and what they will have at the end?
-2. **Objectives.** For each one, find where the reader practises it. If they only read about it, it isn't an objective.
+2. **Objectives.** For each one, find where the reader practises it. If they only read about it, it isn't an objective. Is everything they build used later?
 3. **Words.** List every term a biologist might not know, and every Galaxy term. Is each explained when it first matters?
-4. **Clicks and reasons.** Mark stretches of more than about five steps with no reason, and stretches of more than about three paragraphs with nothing to do.
-5. **Questions.** Can the reader answer them by copying a number? Would a wrong idea lead to a wrong answer? Does the solution give the reason?
+4. **Clicks and reasons.** Mark stretches of more than about five steps with no reason in the main text, and stretches of more than about three paragraphs with nothing to do.
+5. **Questions.** Can the reader answer them by copying a number? Would a wrong idea lead to a wrong answer? Does the solution give the reason? Does a caption or an expected result give the answer away?
 6. **Your own data.** Take a different, realistic dataset. Does the section tell you what to change and when to stop? Can the final task be done from what was taught?
 7. **Length.** What could go without loss? Name it.
 8. **Sentences.** Quote the ones that need a second reading.
