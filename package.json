@@ -1,0 +1,61 @@
+{
+  "name": "galaxy-field-guides",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": "^22.23.4 || ^24.16.0 || >=26.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "validate": "node scripts/validate.mjs",
+    "steps": "node scripts/steps.mjs",
+    "deps:hash": "node scripts/deps-hash.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vue": "^7.1.7",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@galaxyproject/brand-tokens": "^0.1.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
+    "lucide-static": "^1.96.0",
+    "mdast-util-to-string": "^4.0.0",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-slug": "^6.0.0",
+    "reka-ui": "^2.13.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "tailwindcss": "^4.3.5",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "vue": "^3.5.48",
+    "yaml": "^2.9.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "fast-xml-parser": "^5.12.2",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

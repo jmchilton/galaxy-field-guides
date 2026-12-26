@@ -1,0 +1,5 @@
+{
+  "people": {
+    "fixture-person": { "name": "Fixture Person", "kind": "person" }
+  }
+}

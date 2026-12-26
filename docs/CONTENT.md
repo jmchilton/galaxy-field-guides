@@ -218,6 +218,7 @@ tools:
     name: FastQC
     version: 0.74+galaxy1
     owner: IUC
+    revision: 0123456789ab    # optional: the Tool Shed changeset, 12 hex digits
 datasets:
   - name: Vibrio phage reads
     url: https://zenodo.org/records/3263975
@@ -307,6 +308,10 @@ result: pass                  # pass, pass-with-departures, fail or blocked
 summary: Followed all sections. The final plot matched.
 checks:
   - {check: collection_type is list:paired, passed: true}
+tools:                        # optional: what was installed at the time
+  - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: 0.74+galaxy1}
+timings:                      # optional: supports time_estimation
+  - {step: s2.6, seconds: 95, note: download of three libraries}
 departures:
   - step: s2.4
     printed: Click **Next**
@@ -317,6 +322,8 @@ departures:
 ```
 
 - `access` lists everything the run could see: `rendered-page`, `guide-files`, `browser`, `guide-links`, `outline`, `galaxy-source`, `galaxy-api`, `gxui`. A **literal** run may only use the first four and needs a `fresh` account.
+- `galaxy.patches` is an optional list of `{branch, commit}` for unreleased fixes merged into the server. A patched run is useful evidence, but it never counts towards a status or publication, because readers don't have that version.
+- The folder can hold any other evidence, such as state as JSON or small screenshots.
 - State checks made afterwards by a separate script go in `checks`. They don't count as access.
 - A replay never counts as a literal run.
 
@@ -327,8 +334,8 @@ Nobody writes a status. The site works it out from these files, so a page can't 
 | The page shows | When |
 |---|---|
 | Draft | `draft: true` |
-| Followed by an agent on Galaxy 26.2 | The latest literal run passed and has no unresolved departures |
-| Replayed by a script on Galaxy 26.3 | A replay run passed |
+| Followed by an agent on Galaxy 26.2 | The latest literal run without patches passed and has no unresolved departures |
+| Replayed by a script on Galaxy 26.3 | A replay run without patches passed |
 | Science checked by an agent; the agent caught 7 of 10 planted mistakes | An approved agent review with a `catch_rate` |
 | Science read by an agent that hasn't been tested on planted mistakes | An approved agent review without one |
 | Checked by an expert | An approved `expert` review by a person |

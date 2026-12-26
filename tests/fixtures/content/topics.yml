@@ -1,0 +1,10 @@
+# Topic slugs reuse GTN topic names where one fits.
+- slug: galaxy-interface
+  title: Using Galaxy
+  description: Getting data in, organizing it, and turning an analysis into something you can repeat.
+- slug: sequence-analysis
+  title: Sequence analysis
+  description: Checking and working with sequencing reads.
+- slug: transcriptomics
+  title: Gene expression
+  description: Measuring RNA and comparing it between groups of samples.

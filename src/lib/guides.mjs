@@ -1,0 +1,107 @@
+/** Loads guides with their records. Used by the site, the validator and the converters. */
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import { parse as parseYaml } from 'yaml';
+import {
+  dependsSchema,
+  formatIssues,
+  frontmatterSchema,
+  pathwaySchema,
+  provenanceSchema,
+  runSchema,
+  stepsSchema,
+  topicsSchema,
+} from '../../schemas/guide.mjs';
+import { readGuide } from '../markdown/guide-syntax.mjs';
+import { GUIDES_DIR, PATHWAYS_DIR, ROOT } from './paths.mjs';
+
+const folders = (dir) =>
+  fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+        .map((entry) => entry.name)
+        .sort()
+    : [];
+
+export const listGuides = () => folders(GUIDES_DIR);
+
+/** Checks `data` and returns the parsed value, or null after reporting each problem. */
+function check(schema, data, file, report) {
+  const result = schema.safeParse(data);
+  if (result.success) return result.data;
+  for (const message of formatIssues(result.error)) report(file, message);
+  return null;
+}
+
+function loadYaml(schema, file, report) {
+  if (!fs.existsSync(file)) {
+    report(file, 'missing file. See docs/CONTENT.md for its fields');
+    return null;
+  }
+  try {
+    return check(schema, parseYaml(fs.readFileSync(file, 'utf8')), file, report);
+  } catch (error) {
+    report(file, `not valid YAML: ${error.message.split('\n')[0]}`);
+    return null;
+  }
+}
+
+function loadMarkdown(schema, file, report) {
+  if (!fs.existsSync(file)) {
+    report(file, 'missing file');
+    return null;
+  }
+  try {
+    const source = fs.readFileSync(file, 'utf8');
+    const { data, content } = matter(source);
+    const parsed = check(schema, data, file, report);
+    // Lines counted from the start of the file, so messages match an editor
+    const offset = source.slice(0, source.length - content.length).split('\n').length - 1;
+    return parsed && { data: parsed, body: content, offset };
+  } catch (error) {
+    report(file, `the frontmatter is not valid YAML: ${error.message.split('\n')[0]}`);
+    return null;
+  }
+}
+
+export function loadRun(slug, id, report) {
+  return loadYaml(runSchema, path.join(ROOT, 'runs', slug, id, 'run.yml'), report);
+}
+
+/** `report(file, message, line?)` receives problems. Parts that can't be read are null. */
+export function loadGuide(slug, report) {
+  const dir = path.join(GUIDES_DIR, slug);
+  const index = loadMarkdown(frontmatterSchema, path.join(dir, 'index.md'), report);
+  const provenance = loadYaml(provenanceSchema, path.join(dir, 'provenance.yml'), report);
+  return {
+    slug,
+    dir,
+    url: `/guides/${slug}/`,
+    data: index?.data ?? null,
+    body: index?.body ?? null,
+    offset: index?.offset ?? 0,
+    page: index && readGuide(index.body),
+    steps: loadYaml(stepsSchema, path.join(dir, 'steps.yml'), report),
+    depends: loadYaml(dependsSchema, path.join(dir, 'depends.yml'), report),
+    provenance,
+    runs: (provenance?.runs ?? []).map((id) => loadRun(slug, id, report)).filter(Boolean),
+  };
+}
+
+export function loadTopics(report) {
+  return loadYaml(topicsSchema, path.join(ROOT, 'content/topics.yml'), report) ?? [];
+}
+
+export function loadPathways(report) {
+  return folders(PATHWAYS_DIR).flatMap((slug) => {
+    const loaded = loadMarkdown(pathwaySchema, path.join(PATHWAYS_DIR, slug, 'index.md'), report);
+    return loaded ? [{ slug, url: `/pathways/${slug}/`, ...loaded }] : [];
+  });
+}
+
+export function loadPeople() {
+  const file = path.join(ROOT, 'data/contributors.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).people : {};
+}
