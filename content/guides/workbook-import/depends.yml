@@ -9,7 +9,7 @@ servers:
     open_accounts: true
     galaxy_version: 26.2.rc1
     checked: 2026-12-26
-    note: Has both tools at these versions. We looked without signing in and followed no steps there. To test there: the final task with the Phage header left alone and Isolation site moved to the left of Library. It depends on Galaxy commit b77a8ae2f33 of 2026-12-08, and nobody knows whether this server has it. Without it, an ignored column shifts the ones after it.
+    note: "Has both tools at these versions. We looked without signing in and followed no steps there. To test there: the final task with the Phage header left alone and Isolation site moved to the left of Library. It depends on Galaxy commit b77a8ae2f33 of 2026-12-08, and nobody knows whether this server has it. Without it, an ignored column shifts the ones after it."
   - name: usegalaxy.eu
     url: https://usegalaxy.eu
     status: unknown
