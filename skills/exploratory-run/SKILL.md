@@ -15,11 +15,12 @@ The outline says what should happen. You find out what does. Everything the guid
 
 ## Do the analysis
 
-- Work in a browser at 1280 by 800 or larger, the way a reader would. You may look things up in the API or Galaxy's source, and must record that in `access`.
+- Work in your own browser at 1280 by 800 or larger, the way a reader would. `scripts/galaxy/browser.py` has helpers for scripts. You may look things up in the API or Galaxy's source, and must record that in `access`.
 - At each step write down the exact label you clicked, what appeared, how long it took, and anything that surprised you.
 - Try the likely mistakes on purpose. Copy the real message or describe the wrong result. Check that the recovery works.
-- Look for results that are wrong with no message. These matter most.
+- Look for results that are wrong with no message. These matter most. Finish the analysis with the mistake in it, because some only show at the end, and some never do.
 - Compare the results with the values you calculated outside Galaxy. If they differ, find out why before going on.
+- Test a button by clicking it as a person would. Galaxy's own tests sometimes go around a button that doesn't work.
 - Read the plots yourself. If the guide will say "a second peak", you must be able to see it.
 
 ## Save the evidence
@@ -27,11 +28,20 @@ The outline says what should happen. You find out what does. Everything the guid
 In `runs/<slug>/<date>-explore-<n>/`:
 
 - `run.yml`, with `kind: exploratory` and `page_commit: null`. If you ran a workflow, record its version and invocation under `workflows`
-- `state.json`: the history's datasets, collections, tool versions and settings, read through the API
+- `state.json`: what the history holds, written by `evals/<slug>/checks.py --save` (it uses `scripts/galaxy/state.py`)
 - `findings.md`: what differs from the outline, the messages you saw, the timings, ideas for the text
 - small screenshots of anything a writer needs to see. Keep files over 1 MB out of Git and say where they are.
 
 Save no passwords, API keys or account files.
+
+## Then write the state checks
+
+Write `evals/<slug>/checks.py` and `test_checks.py` while you remember what can go wrong. Start from the workbook guide's.
+
+- Save the state of real wrong histories in `evals/<slug>/wrong_states/`, one mistake each, and test that the right check fails on each.
+- Counting isn't enough. Two swapped files have the same number of reads, so compare the address each file came from.
+- Set limits between the good value and the wrong one, and write both down.
+- Work out the main result once without Galaxy, with a script that shares no code with the tools: `independent_check.py`.
 
 ## Afterwards
 

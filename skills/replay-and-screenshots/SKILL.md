@@ -14,12 +14,17 @@ A replay repeats a run that already passed. It shows that Galaxy still behaves t
 - Click what the reader clicks. Don't open an address directly or call the API where the page has a click. If you must, say so in a comment that names the step.
 - Wait for what the reader waits for, such as a green dataset, not for a number of seconds.
 - End with the state checks in `evals/<slug>/`.
+- Subclass `Replay` from `scripts/galaxy/browser.py`. Each step is `with self.step("s2.1")`, and `self.label("Next")` checks the label against `steps.yml`. A step fails if the page names a label that you never used.
+- Read what is on the screen, not what the script put there: count the rows, read the numbers in the table, count the lines in the plot.
+- Add a few `--break` options that make a real mistake. At least one should get past every step and fail only in the state checks.
 
 ## Screenshots
 
 - Same browser size, light theme, a fresh account, no personal details and no unrelated history.
 - Crop to what the step is about, plus enough around it to find the place. The picture must be readable at 650 pixels wide.
 - Save as `content/guides/<slug>/images/<step>-<name>.png`. Don't draw arrows on it. If it needs an arrow, crop closer or say it in the text.
+- Run once with `--keep <folder>`, which also saves the whole window after each step. Compare each with the words on the page. This finds text that is wrong although every label is right.
+- Run once with `--window 1280x800`. Some menus disappear in a small window.
 - **Open every picture and look at it.** Is it the right moment, with nothing loading, cut off or covered?
 - Write alt text that gives the information, not the look: "The plot has two peaks, at 38% and 45% GC".
 
