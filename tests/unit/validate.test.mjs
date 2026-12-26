@@ -69,6 +69,13 @@ const FAULTS = [
   ['a broken anchor', page, '[fruit.tsv](files/fruit.tsv)', '[step nine](#s9.9)', 'there is no #s9.9'],
   ['a missing file', page, '(files/fruit.tsv)', '(files/other.tsv)', "files/other.tsv doesn't exist"],
   ['a vague link', page, '[fruit.tsv](files/fruit.tsv)', '[here](https://example.org/)', "doesn't say where it goes"],
+  [
+    'a bare address',
+    page,
+    'Any table with numbers',
+    'See https://example.org/x. Any table with numbers',
+    'not as a bare address',
+  ],
   ['a missing FAQ', page, 'gtn-faqs/sample_faq', 'gtn-faqs/other_faq', 'docs/GTN_FAQS.md'],
   ['HTML the hub would mangle', page, '## 2. Sort it', '## 2. Sort it\n\n<div>hello</div>', "<div> isn't allowed"],
   ['braces MDX would run', page, 'Mango is the heaviest', '{Mango} is the heaviest', 'MDX'],

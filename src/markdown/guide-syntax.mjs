@@ -181,8 +181,8 @@ export function readGuide(markdown) {
         page.images.push({ url: node.url, alt: node.alt ?? '', title: node.title, line: line(node) });
         break;
       case 'link':
-        if (markdown[node.position.start.offset] === '<')
-          problem(node, 'write links as [text](https://...), not <https://...>');
+        if (markdown[node.position.start.offset] !== '[')
+          problem(node, 'write links as [text](https://...), not as a bare address');
         page.links.push({ url: node.url, text: plainText(node), line: line(node) });
         break;
       case 'html': {

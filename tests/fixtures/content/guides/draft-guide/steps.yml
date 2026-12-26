@@ -1,6 +1,18 @@
 guide: draft-guide
 steps:
   - id: s1.1
-    labels: [{ name: "Save", icon: true }]
+    labels:
+      - name: Save
+        icon: true
     expected: A green message says the page was saved.
     screenshot: s1.1-save.png
+  - id: s2.1
+    labels:
+      - Rules
+    expected: "Three things appear:"
+    screenshot: null
+  - id: s2.7
+    labels:
+      - Rules
+    expected: null
+    screenshot: null

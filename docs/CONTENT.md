@@ -108,7 +108,7 @@ These two headings have no number, because they hold no steps. Headings go down 
 
 galaxy-hub can also read a page as MDX, where a few characters mean something else. So outside code:
 
-- write `<https://example.org>` links as `[text](https://example.org)`
+- write links as `[text](https://example.org)`, never as a bare address
 - don't use `{` or `}`
 - write "less than" or put `<` in code
 - close HTML tags: `<a id="s1.1"></a>`, `<br />`

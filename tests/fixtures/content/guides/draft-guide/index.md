@@ -28,6 +28,54 @@ maintainers: []
 
    ![The disk icon at the top right of the page editor](images/s1.1-save.png)
 
+## 2. Survive awkward Markdown
+
+Prices such as $5 and $6, an account like @galaxyproject, about ~3 minutes, 10^6^ reads and snake_case_names stay as they are. So does "a quotation" -- with dashes... and *emphasis*, ~~deletions~~ and 2 * 3 * 4.
+- A list straight after a paragraph
+- With `c4<0` and `{"json": true}` in code
+    - And a nested item
+
+1. <a id="s2.1"></a>Paste this into **Rules**:
+
+   ```json
+   {"rules": [{"type": "add_column_metadata", "value": "$1 < 2"}]}
+   ```
+
+   > **Expected result:** Three things appear:
+   > 1. A list
+   > 2. A table
+   > 3. Nothing else
+   >
+   > | Name | Reads<br />(million) | Note |
+   > |:--|--:|---|
+   > | `a_1` | 1.5 | 5% of \| all |
+   > | b | 20 | |
+
+   Then look at [the numbers](https://example.org/a_b?c=1&d=2#e) again.
+   > **Tip:** This box follows a paragraph with no blank line.
+2. <a id="s2.7"></a>Press <kbd>Ctrl</kbd> and click **Rules** again. H<sub>2</sub>O is not involved.
+
+   - One
+
+     A second paragraph in the item.
+   - Two
+
+> **Question:** Is 3 less than 5?
+>
+> <details>
+> <summary>Solution</summary>
+>
+> Yes:
+>
+> - 3 is smaller
+> - see [step 2.1](#s2.1)
+>
+> ```text
+> 3 < 5
+> ```
+>
+> </details>
+
 ## What you can and can't conclude
 
 Nothing yet.

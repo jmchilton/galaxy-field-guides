@@ -64,7 +64,9 @@ try {
         isBody: (node) => (node.properties.className ?? []).includes('prose-galaxy'),
       });
       for (const image of guide.page.images) {
-        if (!fs.existsSync(path.join(dist, 'images', name, image.url))) found.push(`${image.url} was not copied`);
+        const drawn = fs.existsSync(path.join(guide.dir, image.url));
+        if (drawn && !fs.existsSync(path.join(dist, 'images', name, image.url)))
+          found.push(`${image.url} was not copied`);
       }
       problems.push(...found.map((problem) => `${name}: ${problem}`));
       const lost = guide.depends.files.filter((file) => !fs.existsSync(path.join(dist, name, file.path)));

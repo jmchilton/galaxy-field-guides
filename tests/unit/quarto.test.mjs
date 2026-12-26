@@ -37,7 +37,22 @@ describe('Markdown to Quarto', () => {
 });
 
 describe('the check for lost content', () => {
-  const { content } = matter(fs.readFileSync('tests/fixtures/content/guides/draft-guide/index.md', 'utf8'));
+  const content = `## 1. Do one thing
+
+1. <a id="s1.1"></a>Click the disk icon (**Save**).
+
+   > **Expected result:** A green message says the page was saved.
+
+   ![The disk icon at the top right of the page editor](images/s1.1-save.png)
+
+## What you can and can't conclude
+
+Nothing yet.
+
+## Use your own data
+
+Nothing changes.
+`;
   const copy = `<h2>1. Do one thing</h2><ol><li id="s1.1"><p>Click the disk icon (<strong>Save</strong>).</p>
     <div><p><strong>Expected result:</strong> A green message says the page was saved.</p></div>
     <img src="x/s1.1-save.png" alt="The disk icon at the top right of the page editor"></li></ol>

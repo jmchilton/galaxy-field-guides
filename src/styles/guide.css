@@ -104,6 +104,17 @@
   }
 }
 
+.prose kbd {
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--gx-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--gx-surface-2);
+  color: var(--gx-fg);
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 0.875em;
+}
+
 /* Boxes ------------------------------------------------------------------- */
 .fg-box {
   --box-fg: var(--gx-info-fg);

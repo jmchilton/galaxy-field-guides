@@ -15,16 +15,17 @@ const words = (text) =>
     .split(/\s+/)
     .filter(Boolean);
 
-const BLOCKS = new Set(['paragraph', 'heading', 'tableCell', 'listItem', 'code', 'html']);
+const BLOCKS = new Set(['paragraph', 'heading', 'tableCell', 'listItem', 'code', 'break']);
+const PHRASING = new Set(['paragraph', 'heading', 'tableCell', 'link', 'strong', 'emphasis', 'delete']);
 
 /** Words in reading order. Picture captions and alt text are compared separately. */
 function sourceWords(tree) {
   let text = '';
-  visit(tree, (node) => {
-    if (BLOCKS.has(node.type)) text += ' ';
+  visit(tree, (node, _, parent) => {
+    const inlineHtml = node.type === 'html' && PHRASING.has(parent.type) && !node.value.startsWith('<br');
+    if (BLOCKS.has(node.type) || (node.type === 'html' && !inlineHtml)) text += ' ';
     if (node.type === 'html') text += node.value.replace(/<[^>]*>/g, '');
     else if ('value' in node) text += node.value;
-    else if (node.type === 'break') text += ' ';
   });
   return words(text);
 }
