@@ -26,8 +26,10 @@ const guides = (wanted.length ? wanted : ['sample-guide']).map((slug) =>
   })
 );
 
-const SECTION = 'field-guides-check';
+// A folder of its own, so that removing it can't remove anything else
+const SECTION = `field-guides-check-${Date.now().toString(36)}`;
 const section = path.join(hub, 'content', SECTION);
+fs.mkdirSync(section);
 const faqs = path.join(hub, 'content/gtn-faqs');
 const hadFaqs = fs.existsSync(faqs);
 const problems = [];

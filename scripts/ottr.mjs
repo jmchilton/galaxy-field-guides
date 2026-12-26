@@ -10,18 +10,25 @@ import { inlineFaqs } from '../src/lib/guide-markdown.mjs';
 import { allGuides } from '../src/lib/site-data.ts';
 import { SITE } from '../src/site.config.mjs';
 import { compareContent, missingAround } from './lib/compare-content.mjs';
+import { deliver, refusal } from './lib/output-folder.mjs';
 import { buildChapter, comparison, requiredParts } from './lib/ottr-chapter.mjs';
 
 const TEMPLATE = { repo: 'ottrproject/OTTR_Quarto', commit: '2fcb376175db522f69457d6e8262be038829275a' };
 const quarto = process.env.QUARTO ?? 'quarto';
 
-const [slug, out = `.cache/ottr/${slug}`] = process.argv.slice(2);
+const [slug, wanted] = process.argv.slice(2);
 const guides = allGuides();
 const guide = guides.find((entry) => entry.slug === slug);
 if (!guide) {
   console.error(`Usage: pnpm ottr <slug> [folder]. Guides: ${guides.map((entry) => entry.slug).join(', ')}`);
   process.exit(1);
 }
+const reason = wanted && refusal(wanted);
+if (reason) {
+  console.error(reason);
+  process.exit(1);
+}
+const out = `.cache/ottr/${slug}`;
 const chapter = buildChapter(guide, guides, new Date().toISOString().slice(0, 10));
 if (SITE.urlIsPlaceholder) {
   console.log(
@@ -78,5 +85,6 @@ for (const file of guide.depends.files) {
 }
 for (const problem of problems) console.log(`ERROR ${problem}`);
 console.log(problems.length ? `${problems.length} problem(s)` : 'ok: the chapter has everything docs/OTTR.md lists');
-console.log(`Chapter: ${out}/${slug}.qmd. Rendered: ${book}/docs/${slug}.html`);
+if (wanted && !problems.length) deliver(out, wanted);
+console.log(`Chapter: ${wanted && !problems.length ? wanted : out}/${slug}.qmd. Rendered: ${book}/docs/${slug}.html`);
 process.exitCode = problems.length ? 1 : 0;

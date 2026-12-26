@@ -3,11 +3,11 @@
 [OTTR](https://www.ottrproject.org/) publishes courses as Quarto books. We convert guides to chapters that work in its [Quarto template](https://github.com/ottrproject/OTTR_Quarto). The guide here stays the only source: change it and convert again, and never edit a converted copy.
 
 ```sh
-pnpm ottr workbook-import            # writes .cache/ottr/workbook-import/
-pnpm ottr workbook-import ../course  # writes to another folder, which is emptied first
+pnpm ottr workbook-import                         # writes .cache/ottr/workbook-import/
+pnpm ottr workbook-import ../workbook-chapter     # also copies the checked chapter to a new folder
 ```
 
-The folder holds `<slug>.qmd` and `resources/`. Copy both into an OTTR course and add the chapter to `_quarto.yml`:
+The command never writes into a folder with other people's files in it, so don't name your course. The folder holds `<slug>.qmd` and `resources/`. Copy both into an OTTR course and add the chapter to `_quarto.yml`:
 
 ```yaml
 book:
