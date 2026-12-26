@@ -26,11 +26,14 @@ export const SHOW_DRAFTS = process.env.SHOW_DRAFTS
   ? process.env.SHOW_DRAFTS === '1'
   : process.env.NODE_ENV === 'development';
 
-/** A new issue with the guide, step and version filled in. */
+/** A new issue with the guide and step filled in. Without a site address yet, it links to the guide's source. */
 export function reportUrl(slug, step) {
   const title = step ? `${slug}: step ${step.slice(1)} didn't work` : `${slug}: `;
+  const guide = SITE.urlIsPlaceholder
+    ? `${SITE.repository}/blob/main/content/guides/${slug}/index.md`
+    : `${SITE.url}/guides/${slug}/`;
   const body = [
-    `Guide: ${SITE.url}/guides/${slug}/${step ? `#${step}` : ''}`,
+    `Guide: ${guide}${step ? `#${step}` : ''}`,
     'Galaxy server: ',
     '',
     step ? 'What happened instead:' : 'What should change:',
