@@ -30,8 +30,11 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />
+    )}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -44,7 +47,12 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
     <script is:inline>
       // Before the first paint, so a dark page never flashes white
       (() => {
-        const saved = localStorage.getItem('theme');
+        let saved;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {
+          // Storage is blocked: follow the system setting
+        }
         const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.classList.toggle('dark', dark);
       })();
@@ -118,8 +126,8 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
       show();
       button.addEventListener('click', () => {
         const dark = root.classList.toggle('dark');
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
         show();
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
       });
     </script>
   </body>

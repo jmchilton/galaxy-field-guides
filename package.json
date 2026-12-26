@@ -16,8 +16,14 @@
     "steps": "node scripts/steps.mjs",
     "deps:hash": "node scripts/deps-hash.mjs",
     "sync:gtn": "node scripts/sync-gtn.mjs",
+    "faqs": "node scripts/faqs.mjs",
     "vendored": "node scripts/vendored.mjs",
-    "format": "prettier --write 'src/**/*.{mjs,ts,vue,astro,css}' 'schemas/*.mjs' 'scripts/**/*.mjs' 'tests/**/*.{mjs,ts}' '*.mjs'",
+    "check:site": "node scripts/check-site.mjs",
+    "check:online": "node scripts/check-online.mjs",
+    "test": "node scripts/test.mjs",
+    "test:unit": "vitest run",
+    "test:site": "playwright test",
+    "format": "prettier --write --log-level=warn .",
     "typecheck": "astro check"
   },
   "dependencies": {
@@ -57,6 +63,7 @@
     "fast-xml-parser": "^5.12.2",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "rehype-parse": "^9.0.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

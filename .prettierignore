@@ -1,2 +1,17 @@
 src/markdown/rehype-scrollable-tables.mjs
 src/styles/hub-roles.css
+*.md
+*.yml
+*.yaml
+pnpm-lock.yaml
+data
+content
+runs
+evals
+replays
+planning
+dist
+.astro
+.cache
+scripts/galaxy
+tests/fixtures

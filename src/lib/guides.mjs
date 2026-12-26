@@ -86,7 +86,8 @@ function loadMarkdown(schema, file, report) {
   }
   try {
     const source = fs.readFileSync(file, 'utf8');
-    const { data, content } = matter(source);
+    // The default parser turns the impossible date 2026-13-01 into 2027-01-01
+    const { data, content } = matter(source, { engines: { yaml: parseYaml } });
     const parsed = check(schema, data, file, report);
     // Lines counted from the start of the file, so messages match an editor
     const offset = source.slice(0, source.length - content.length).split('\n').length - 1;

@@ -174,18 +174,6 @@
   text-decoration-thickness: 2px;
 }
 
-.prose .fg-faq {
-  margin: 1.25rem 0;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--gx-line-strong);
-  border-radius: var(--radius-md);
-}
-
-.prose .fg-faq__credit {
-  color: var(--gx-fg-meta);
-  font-size: var(--gx-text-meta);
-}
-
 /* Pictures ---------------------------------------------------------------- */
 .prose .fg-figure {
   margin: 1rem 0;

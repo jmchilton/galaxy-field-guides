@@ -76,15 +76,7 @@ function renderFigure(paragraph, dir) {
 function renderFaq(name, faqDir) {
   const file = path.join(faqDir, `${path.basename(name)}.md`);
   if (!fs.existsSync(file)) throw new Error(`There is no FAQ ${name}`);
-  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
-  return [
-    html(`<details class="fg-faq"><summary>${escapeHtml(data.title)}</summary>`),
-    ...parseMarkdown(content).children,
-    html(
-      `<p class="fg-faq__credit">From the <a href="${escapeHtml(data.source)}">Galaxy Training Network</a>, ` +
-        `by ${escapeHtml(data.authors.join(', '))}. ${escapeHtml(data.license)}.</p></details>`
-    ),
-  ];
+  return parseMarkdown(matter(fs.readFileSync(file, 'utf8')).content).children;
 }
 
 /**

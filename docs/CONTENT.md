@@ -95,7 +95,7 @@ Boxes can go inside a step (indented) or between steps and paragraphs.
 <slot name="/gtn-faqs/histories_create_new" />
 ```
 
-Put it on a line of its own. This is galaxy-hub's own way to include a snippet. The file must exist in `content/gtn-faqs/`; see [`GTN_FAQS.md`](GTN_FAQS.md) for adding one. The text is shown word for word with its authors, license and source link. The step must still make sense without it, because GitHub shows nothing there.
+Put it on a line of its own. This is galaxy-hub's own way to include a snippet. The file must exist in `content/gtn-faqs/`; see [`GTN_FAQS.md`](GTN_FAQS.md) for adding one. The text comes with its title, authors, license and source link. We link to FAQs unless a reader needs one in the middle of a step. The step must still make sense without it, because GitHub shows nothing there.
 
 ## Sections every guide needs
 

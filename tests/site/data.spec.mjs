@@ -1,0 +1,66 @@
+/** What other sites and agents read: feeds, the catalog, JSON-LD, Markdown, records and redirects. */
+import { expect, test } from '@playwright/test';
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
+
+test.skip(Boolean(process.env.SITE_DIR), 'needs the sample guide');
+const read = async (request, address) => {
+  const response = await request.get(address);
+  expect(response.status(), address).toBe(200);
+  return response.text();
+};
+const parser = new XMLParser({ ignoreAttributes: false, isArray: (name) => ['item', 'entry'].includes(name) });
+
+test('feeds are well formed, agree with each other and leave drafts out', async ({ request }) => {
+  for (const folder of ['', 'new/', 'topics/galaxy-interface/', 'tags/tables/']) {
+    const [atom, rss, json] = await Promise.all(
+      ['atom', 'rss', 'json'].map((format) => read(request, `/${folder}feed.${format}`))
+    );
+    expect(XMLValidator.validate(atom)).toBe(true);
+    expect(XMLValidator.validate(rss)).toBe(true);
+    const titles = ['Sample guide: sort a table of fruit'];
+    expect(parser.parse(atom).feed.entry.map((entry) => entry.title)).toEqual(titles);
+    expect(parser.parse(rss).rss.channel.item.map((item) => item.title)).toEqual(titles);
+    const feed = JSON.parse(json);
+    expect(feed.version).toBe('https://jsonfeed.org/version/1.1');
+    expect(feed.feed_url).toMatch(/\/feed\.json$/);
+    expect(feed.items.map((item) => item.title)).toEqual(titles);
+  }
+  // A minor or first version is not an update
+  expect(JSON.parse(await read(request, '/updates/feed.json')).items).toEqual([]);
+});
+
+test('the page describes itself as Bioschemas TrainingMaterial', async ({ page }) => {
+  await page.goto('/guides/sample-guide/');
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+  // Minimum and recommended properties of the TrainingMaterial 1.0 profile that apply here
+  const wanted = ['description', 'keywords', 'name', 'url', 'license', 'identifier', 'abstract', 'about', 'audience'];
+  wanted.push('author', 'competencyRequired', 'educationalLevel', 'inLanguage', 'learningResourceType', 'mentions');
+  wanted.push('teaches', 'timeRequired', 'dateModified', 'datePublished', 'version', 'creativeWorkStatus');
+  for (const property of wanted) expect(data, property).toHaveProperty(property);
+  expect(data['@type']).toBe('LearningResource');
+  expect(data['http://purl.org/dc/terms/conformsTo']['@id']).toBe(
+    'https://bioschemas.org/profiles/TrainingMaterial/1.0-RELEASE'
+  );
+  expect(data.author[0].name).toBe('Fixture Person');
+  expect(JSON.stringify(data)).not.toContain('example-model');
+});
+
+test('the catalog, llms.txt and records list published guides only', async ({ request }) => {
+  const catalog = JSON.parse(await read(request, '/catalog.json'));
+  expect(catalog.guides.map((guide) => guide.slug)).toEqual(['sample-guide']);
+  expect(await read(request, '/llms.txt')).not.toContain('draft-guide');
+  const record = JSON.parse(await read(request, '/guides/sample-guide/record.json'));
+  expect(record.steps).toHaveLength(4);
+});
+
+test('the Markdown version is the source with FAQs filled in', async ({ request }) => {
+  const text = await read(request, '/guides/sample-guide/index.md');
+  expect(text).toContain('title: "Sample guide: sort a table of fruit"');
+  expect(text).toContain('by Fixture Person');
+  expect(text).not.toContain('<slot');
+});
+
+test('old addresses lead to the guide', async ({ page }) => {
+  await page.goto('/guides/fruit/');
+  await page.waitForURL('**/guides/sample-guide/');
+});

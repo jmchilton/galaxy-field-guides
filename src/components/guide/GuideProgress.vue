@@ -61,7 +61,7 @@ onUnmounted(() => document.removeEventListener('change', onChange));
     <p class="progress__actions">
       <a v-if="next" :href="`#${next}`">{{ done.length ? 'Next' : 'Start' }}: step {{ next.slice(1) }}</a>
       <span v-else>All done</span>
-      <button v-if="done.length" type="button" @click="clear">Clear ticks</button>
+      <button v-if="done.length" type="button" @click="clear">Clear<span class="sr-only"> all ticks</span></button>
     </p>
   </section>
 </template>
@@ -118,7 +118,7 @@ onUnmounted(() => document.removeEventListener('change', onChange));
 
   .progress__bar {
     flex: 1;
-    min-width: 2rem;
+    min-width: 1rem;
   }
 
   .progress__count {
@@ -137,8 +137,8 @@ onUnmounted(() => document.removeEventListener('change', onChange));
 }
 
 @media (max-width: 30rem) {
-  .progress button {
-    display: none;
+  .progress {
+    column-gap: 0.625rem;
   }
 }
 </style>

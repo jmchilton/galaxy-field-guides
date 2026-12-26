@@ -26,6 +26,7 @@ export function guideJsonLd(guide: Guide) {
       '@type': 'CreativeWork',
     },
     '@id': url,
+    identifier: url,
     url,
     name: data.title,
     description: data.tease,
@@ -43,14 +44,13 @@ export function guideJsonLd(guide: Guide) {
     about: data.edam_ontology.map((id) => ({
       '@type': 'DefinedTerm',
       '@id': `http://edamontology.org/${id}`,
+      inDefinedTermSet: 'http://edamontology.org',
       termCode: id,
       url: `https://edamontology.org/${id}`,
     })),
-    competencyRequired: relatedLinks(data.requirements, allGuides()).map(({ title, href }) => ({
-      '@type': 'CreativeWork',
-      name: title,
-      ...(href && { url: absolute(href) }),
-    })),
+    competencyRequired: relatedLinks(data.requirements, allGuides()).map(({ title, href }) =>
+      href ? absolute(href) : title
+    ),
     mentions: depends.tools.map((tool) => ({
       '@type': 'SoftwareApplication',
       name: tool.name,
