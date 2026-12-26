@@ -189,3 +189,13 @@ Counting parts missed 12 kinds of change, such as two swapped pictures. Now the 
 ## The browser tests have their own small server
 
 `astro preview` allows one server for each checkout. The tests failed while a literal reader used it, so `tests/serve.mjs` serves the test site. Builds use `--force`, because Astro keeps rendered Markdown and doesn't notice a change to one of our plugins.
+
+## The workbook guide imports once
+
+The first version imported three libraries with Galaxy's own workbook, then all seven with the lab sheet: 15 steps in the same wizard. The small import tested another file with other headers, so it didn't show that the big one would work. Now readers rename the lab's headers, upload a colleague's sheet with a mistake to find, and import once. That is 20 steps, not 26. Galaxy's workbook is still under "Use your own data", as the place to look up headers.
+
+**What would change it:** beginners who fail at renaming headers but could fill in Galaxy's workbook.
+
+## Readers find the odd library themselves
+
+Captions, alt text and expected results before the question describe what is visible and don't name the library. Readers also look at the five normal libraries first, because "looks odd" means nothing without them.

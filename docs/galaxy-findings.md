@@ -50,6 +50,20 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `workbook-import` tells readers to trust the history, not the message, and how to import again.
 
+## 5. The choices in the import wizard can't be made with a keyboard
+
+**Steps:** Open **More** > **Rule-based Data Import** and press Tab until the focus leaves the page. The same goes for the later pages of the wizard.
+
+**Expected:** The focus reaches **Datasets** and **Collections**, a screen reader says which one is chosen, and Enter or Space chooses.
+
+**Seen:** Tab goes to the arrow link beside the title, the numbered steps and **Next**, and skips the choices. They are cards with a click handler and no `tabindex` or `role`. Only the border color shows which one is chosen. The same is true of **External Workbook** and the other sources, and of the collection types for Galaxy's own workbook. The source is in `CreatingWhat.vue`, `SourceFromWorkbook.vue` and `WhichWorkbookCollectionType.vue` under `client/src/components/Collections/wizard/`.
+
+**Works with a keyboard:** the numbered steps, **Next**, **Back**, **Import**, **Download workbook.** and **Drop completed workbook here or click to upload.** The arrow link takes the focus, but Enter does nothing because of finding 1.
+
+**How we know:** the accessibility review pressed Tab through the first page on our server. The rest is from reading the source, and we haven't tried it yet.
+
+**Effect on guides:** `workbook-import` says before section 2's steps that two choices need a mouse or a touch screen.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
