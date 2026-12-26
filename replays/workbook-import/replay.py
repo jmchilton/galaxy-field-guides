@@ -38,7 +38,7 @@ FILES = REPO / "content/guides" / SLUG / "files"
 STAGES = ["grouped", "quality"]  # the replay leaves out the final task
 BREAKS = {
     "blank-row": "an empty row after the fifth library",
-    "swapped-reads": "forward and reverse links of B-VC swapped",
+    "swapped-reads": "forward and reverse links of B-VC swapped, which step 2.6 has to catch",
     "bad-link": "a link to a file that doesn't exist",
     "no-flatten": "FastQC on the nested collection",
 }
@@ -86,6 +86,20 @@ class Guide(Replay):
                 break
             self.page.wait_for_timeout(500)
         assert found == expected_rows, f"the table has {found} rows, and the page says {expected_rows}"
+
+    def check_directions(self):
+        """Scroll the table to its last column, and compare the end of each link with the indicator."""
+        self.table_rows().first.hover()
+        self.page.mouse.wheel(3000, 0)
+        self.center.get_by_text("Paired Indicator").first.wait_for()
+        self.page.wait_for_timeout(500)
+        self.page.mouse.move(1, 1)  # so that no row is highlighted in the picture
+        rows = self.center.locator("[role=row]").filter(has=self.page.locator("[role=gridcell]", has_text="https://")).all()
+        assert len(rows) == 14, f"compared {len(rows)} rows, not 14"
+        for row in rows:
+            cells = [text.strip() for text in row.locator("[role=gridcell]").all_text_contents()]
+            link = next(text for text in cells if text.startswith("https://"))
+            assert link.endswith(f"_{cells[-1]}.fastq.gz"), f"{link.rsplit('/', 1)[1]} has the paired indicator {cells[-1]}"
 
     def rules_table(self):
         return self.center.locator(".rule-builder-body, .rule-collection-builder, .flex-column-container").first
@@ -159,12 +173,12 @@ class Guide(Replay):
             if self.broken == "swapped-reads":
                 sheet["C2"].value, sheet["D2"].value = sheet["D2"].value, sheet["C2"].value
             if self.broken == "bad-link":
-                sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036147_9")
+                sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036174_1")
             copy = self.work / "phage_all.xlsx"
             book.save(copy)
             first = copy
             if self.recovery:
-                sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036147_9")
+                sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036174_1")
                 first = self.work / "phage_all_bad_link.xlsx"
                 book.save(first)
             if not self.broken:
@@ -194,6 +208,7 @@ class Guide(Replay):
             self.upload(first, 14, self.center.get_by_text("Drop completed workbook here or click to upload."))
             for rule in ("List Identifier(s)", "as URL", "as Type", "as Paired-end Indicator"):
                 self.center.get_by_text(rule).first.wait_for()
+            self.check_directions()
             # Only the rules and the table, and nothing below the last row, so that the text stays readable
             table, last = self.rules_table().bounding_box(), self.table_rows().last.bounding_box()
             top = self.center.get_by_text(re.compile(r"^\s*Rules\s*$")).locator("visible=true").first.bounding_box()["y"] - 16
@@ -373,7 +388,8 @@ def main():
         results = found.results
     if args.record:
         folder = REPO / "runs" / SLUG / args.record
-        write_run(folder, SLUG, facts, commit, results, guide, failure, graded_with=[x for stage in STAGES for x in ("--stage", stage)], state=state if results else None)
+        write_run(folder, SLUG, facts, commit, results, guide, failure, graded_with=[x for stage in STAGES for x in ("--stage", stage)], state=state if results else None,
+                  leaves_out=["It didn't do the final task."])
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
         if results:

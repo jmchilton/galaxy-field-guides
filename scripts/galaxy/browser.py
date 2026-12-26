@@ -211,10 +211,11 @@ def tools_used(state):
     return [dict(zip(("id", "version"), tool.rsplit("/", 1))) for tool in found]
 
 
-def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=(), state=None):
+def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=(), state=None, leaves_out=()):
     """Write run.yml for a replay. `facts` comes from server.py status.
     graded_with: the arguments that `pnpm grade` needs to repeat these checks on the saved state.
-    state: that state. The tool versions in the record are the ones its jobs used, not the ones the guide asks for."""
+    state: that state. The tool versions in the record are the ones its jobs used, not the ones the guide asks for.
+    leaves_out: sentences for the summary on what this replay never does, besides the steps it did another way."""
     if folder.exists():
         raise SystemExit(f"error: {folder} exists. Give a new run a new number")
     folder.mkdir(parents=True)
@@ -227,7 +228,7 @@ def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, gr
         "galaxy": {"version": facts["version"], "commit": facts["commit"], "server": "local", **({"patches": facts["patches"]} if facts.get("patches") else {})},
         "account": "fresh", "agent": None, "access": ["guide-files", "browser", "galaxy-api"],
         "result": "pass" if passed else "fail",
-        "summary": failure.splitlines()[0] if failure else f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.",
+        "summary": failure.splitlines()[0] if failure else " ".join([f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.", *(f"In {item['step']} it {item['why']}." for item in replay.off_route), *leaves_out]),
         "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
         **({"graded_with": list(graded_with)} if checks and graded_with else {}),
         "departures": [],
