@@ -33,6 +33,7 @@ fs.mkdirSync(section);
 const faqs = path.join(hub, 'content/gtn-faqs');
 const hadFaqs = fs.existsSync(faqs);
 const problems = [];
+const needed = new Set(); // For a real move. These don't fail the check, because only the hub can solve them
 try {
   for (const guide of guides) {
     for (const variant of ['md', 'mdx']) {
@@ -72,8 +73,21 @@ try {
       }
       problems.push(...found.map((problem) => `${name}: ${problem}`));
       const lost = guide.depends.files.filter((file) => !fs.existsSync(path.join(dist, name, file.path)));
-      if (lost.length)
-        console.log(`KNOWN GAP ${name}: the hub doesn't copy ${lost.length} download(s). See docs/HUB.md`);
+      if (lost.length) needed.add(`copy ${lost.map((file) => file.path).join(', ')} beside the page`);
+      const { data } = guide;
+      const facts = {
+        questions: data.questions[0],
+        objectives: data.objectives[0],
+        'key points': data.key_points[0],
+        'the minimum Galaxy version': `Galaxy ${guide.depends.galaxy.minimum}`,
+        servers: guide.depends.servers[0]?.url,
+        license: data.license,
+        'the draft notice': data.draft ? 'This is a draft' : null,
+        'who checked it': 'by an agent',
+      };
+      const words = html.replace(/<[^>]*>/g, '');
+      const hidden = Object.keys(facts).filter((what) => facts[what] && !words.includes(facts[what]));
+      if (hidden.length) needed.add(`show ${hidden.join(', ')}`);
     }
   }
 } finally {
@@ -81,5 +95,9 @@ try {
   if (!hadFaqs) fs.rmSync(faqs, { recursive: true, force: true });
 }
 for (const problem of problems) console.log(`ERROR ${problem}`);
-console.log(problems.length ? `${problems.length} problem(s)` : 'ok: the hub renders everything else in the guide');
+console.log(problems.length ? `${problems.length} problem(s)` : "ok: the hub renders the guide's text without a loss");
+if (needed.size) {
+  console.log('This is not a finished move. The hub would still have to (docs/HUB.md):');
+  for (const task of needed) console.log(`- ${task}`);
+}
 process.exitCode = problems.length ? 1 : 0;

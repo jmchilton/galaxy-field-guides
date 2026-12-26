@@ -78,7 +78,9 @@ function read(root, { boxes = {}, skip = () => false, href = (url) => url, marke
   let rows = 0;
 
   const addText = (text, where, marks) => {
-    for (const part of plain(text).split(/(\s+)/)) {
+    // Nothing may change in code: `--x` and `-x` are two options
+    const isCode = marks.has('code') || where.includes(PLACES.pre);
+    for (const part of (isCode ? text : plain(text)).split(/(\s+)/)) {
       if (!part) continue;
       if (/^\s/.test(part)) {
         word = null;
@@ -154,7 +156,12 @@ function read(root, { boxes = {}, skip = () => false, href = (url) => url, marke
   return found;
 }
 
-const sameName = (wanted, copy) => copy.startsWith(wanted.replace(/\.\w+$/, ''));
+/** The same name, or the one Astro gives a resized picture: chart.png becomes chart.Dk3_x9aB_Z1abc.webp. */
+function sameName(wanted, copy) {
+  const { name } = path.parse(wanted);
+  return copy === wanted || (copy.startsWith(`${name}.`) && /^[\w-]{8}(_\w+)?\.\w+$/.test(copy.slice(name.length + 1)));
+}
+
 const quote = (words) => `"${words.map((word) => word.text).join(' ')}"`;
 const parse = (html) => unified().use(rehypeParse, { fragment: true }).parse(html);
 

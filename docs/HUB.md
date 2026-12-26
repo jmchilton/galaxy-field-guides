@@ -19,7 +19,9 @@ scripts/clone-hub.sh ../galaxy-hub
 
 CI does this for the sample guide and every real guide, on every change and once a week.
 
-Last run: 26 December 2026, hub commit `9c7e9fd`, sample guide, no losses apart from the gap below.
+Last run: 26 December 2026, hub commit `9c7e9fd`, sample guide, no losses in the text.
+
+A passing check means that the text is whole, not that the guide can move today. Below its result, it lists what the hub would still have to do, such as copying downloads and showing the objectives.
 
 ## What a move needs
 
