@@ -1,6 +1,4 @@
-import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import matter from 'gray-matter';
 import { compareContent } from '../../scripts/lib/compare-content.mjs';
 import { bodyToQuarto } from '../../scripts/lib/to-quarto.mjs';
 

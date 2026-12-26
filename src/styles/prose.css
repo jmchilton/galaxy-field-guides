@@ -94,6 +94,15 @@
   border: 1px solid var(--gx-line);
 }
 
+/* The typography plugin overrides the alignment set in Markdown */
+.prose :is(th, td)[align='right'] {
+  text-align: right;
+}
+
+.prose :is(th, td)[align='center'] {
+  text-align: center;
+}
+
 .prose th {
   background: var(--gx-brand);
   color: var(--gx-on-brand);
