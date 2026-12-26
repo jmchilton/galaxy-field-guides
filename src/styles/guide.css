@@ -198,8 +198,9 @@
 }
 
 .fg-figure img {
-  max-height: 34rem;
-  width: auto;
+  /* With the width and height in the HTML, this keeps the space free until the picture has loaded */
+  max-width: 100%;
+  height: auto;
   border: 1px solid var(--gx-line-strong);
 }
 

@@ -65,6 +65,7 @@
   .fg-step,
   .fg-box,
   .fg-figure,
+  .panel li,
   tr {
     break-inside: avoid;
   }
@@ -75,6 +76,7 @@
   }
 
   .fg-figure img {
+    width: auto;
     max-height: 4in;
   }
 

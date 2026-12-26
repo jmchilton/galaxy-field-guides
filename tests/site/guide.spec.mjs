@@ -33,6 +33,14 @@ test('ticks are kept on the device and can be cleared', async ({ page }) => {
   await expect(tick(page, 's1.1')).not.toBeChecked();
 });
 
+test('the page keeps space for pictures, so nothing moves while they load', async ({ page }) => {
+  // Never answered. A picture that failed would show its alt text, which has a height of its own
+  await page.route(/_astro\/.*\.(webp|png|svg)$/, () => {});
+  await page.goto(GUIDE, { waitUntil: 'domcontentloaded' });
+  const picture = await page.locator('.fg-figure img').boundingBox();
+  expect(picture.height).toBeGreaterThan(100);
+});
+
 test('the page works with the keyboard alone', async ({ page }) => {
   await page.goto(GUIDE);
   await expect(page.getByRole('progressbar')).toBeVisible();
