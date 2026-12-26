@@ -2,6 +2,35 @@
 
 > Reviewer: gpt-6.3-astra in Codex CLI 0.180.0, high effort, 2026-12-26, on commit cf80e08. It had the page, its pictures, the records and the evidence, and could read GitHub and the web. Its shell could not start.
 
+## What we did
+
+We checked each finding against Galaxy's code, the saved states or the raw reads. All 15 were right about the page. Codex's replacement texts would have made the page longer, so we wrote shorter ones and cut something for each addition. The page has 4,385 words, five fewer than before.
+
+| Finding | Now |
+|---|---|
+| 1 Values aren't reads | The page gives shares of the curve: about 11%, under 1% and nearly 2%. The tip says that the column Count holds no numbers of reads. We also counted the reads of the forward file of 6-LMG ourselves. At these three points the shares differ by 0.2 at most (11.4 and 11.5% at 46, 1.9 and 1.7% at 63), so the page still says that the line shows "roughly what share of the reads" |
+| 2 Recovery from 404 | Compare the link with the one in the lab sheet and correct it. If both are the same, the file is gone. For 504, wait. The page no longer says that 504 proves the sheet right |
+| 3 GC content of reads | Single reads vary, and averages should be close. One small genome "usually" makes one hump, and a second hump is a reason to look closer |
+| 4 Swapped links | Step 2.6 compares the end of each link with the indicator, and has a new picture of both columns. The replay does the same. `--break swapped-reads` now stops at step 2.6. Before, it went through to the end |
+| 5 Reverse reads | Said for 7-LMG only, with "seem to", and only for judging an average on this page |
+| 6, 15 Ratio | Shorter. It keeps the shares, the effect of genome length, about 13 to 87, and that the record doesn't say how it measured. The origin of the reference genome is gone, and one sentence says why the match with CKB-S1 is useful |
+| 7 "Matched only" | "Hold DNA found only in CKB-S2 among the three". The rule of 25 bases is in `provenance.yml` |
+| 8 Own pairs | Check both names of each pair in the preview. A list of pairs goes on at step 3.1, a plain list at step 3.2 |
+| 9 Headers | Begins or ends with a known word. We tried both in Galaxy, and also a known word in the middle, which it ignores. The second sheet is for "more, such as tags and checksums", not the full list |
+| 10 Tail of B-VC | Cut from the page. `provenance.yml` now gives the mean quality of 17 for all 206 reads |
+| 11 Final task | It names the collection `Libraries by site`, and the answer lists the libraries |
+| 12 Links and private data | The Galaxy server must reach the link too, and private data need a check first |
+| 13 Times and server | Step 2.7 says once that the times are from our own server. The top of the page already shows what was tested, made from the records. **Open:** a run on usegalaxy.org needs an account there |
+| 14 Replay's summary | The script writes what a replay did another way or left out. **Open:** a literal run of this version. The times in the exploratory run keep the step numbers of their day, because the page doesn't show them |
+
+Looking for the same kinds of mistake, we found three more:
+
+- **An empty header hides every column to its right.** Galaxy stops there without a message. We tried it: with an empty fourth header, the 14 rows became 7. The page now warns about it.
+- **A second recovery could repeat its cause.** For a red FastQC item, the page said to run it again at once, although the usual cause is a busy server. It now says to wait first.
+- **The new check in our replay checked nothing at first.** It passed a sheet with swapped links, because it had found no rows to compare. The deliberate mistake showed it. The replay now fails unless it compares 14 rows.
+
+Two of the mistakes that Codex found are now in `evals/workbook-import/faults.yml`, to test other reviewers with.
+
 # Independent review — `workbook-import`
 
 **Verdict: revise before release.** The main finding about 6-LMG is supported. The most serious error is in the explanation of the GC graph. I also found two ways readers could repeat a failed import or obtain incorrectly paired data.

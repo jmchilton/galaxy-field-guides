@@ -1,0 +1,129 @@
+id: 2026-12-26-replay-12
+guide: workbook-import
+kind: replay
+date: '2026-12-26'
+page_commit: 6e9cb815dbd7
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65
+  server: local
+account: fresh
+agent: null
+access:
+  - guide-files
+  - browser
+  - galaxy-api
+result: pass
+summary: Repeated 20 steps and passed 28 checks of Galaxy's state. In s2.1 it renames the headers with a script, not a spreadsheet program. In s4.4 it doesn't open the archive record, because it is on another site. It didn't do the final task.
+checks:
+  - check: 'all libraries: the collection exists'
+    passed: true
+  - check: 'all libraries: structure'
+    passed: true
+  - check: 'all libraries: groups'
+    passed: true
+  - check: 'all libraries: names'
+    passed: true
+  - check: 'all libraries: every file is in its place'
+    passed: true
+  - check: 'all libraries: files'
+    passed: true
+  - check: 'all libraries: all files are ok'
+    passed: true
+  - check: 'all libraries: datatype'
+    passed: true
+  - check: 'FastQC: Webpage exists'
+    passed: true
+  - check: 'FastQC: Webpage is ok'
+    passed: true
+  - check: 'FastQC: RawData exists'
+    passed: true
+  - check: 'FastQC: RawData is ok'
+    passed: true
+  - check: 'FastQC: names'
+    passed: true
+  - check: 'FastQC: version'
+    passed: true
+  - check: 'FastQC: reads in each file'
+    passed: true
+  - check: 'GC: the RYC files peak at 38 to 41'
+    passed: true
+  - check: 'GC: the 7-LMG files peak at 62 to 67'
+    passed: true
+  - check: 'GC: the 6-LMG files peak at 45 to 48'
+    passed: true
+  - check: 'GC: both 6-LMG files have a second hump'
+    passed: true
+  - check: 'GC: no other file has one'
+    passed: true
+  - check: 'GC: the tails of the RYC files stay below 0.5%'
+    passed: true
+  - check: 'MultiQC: Webpage exists'
+    passed: true
+  - check: 'MultiQC: Webpage is ok'
+    passed: true
+  - check: 'MultiQC: Stats exists'
+    passed: true
+  - check: 'MultiQC: Stats is ok'
+    passed: true
+  - check: 'MultiQC: samples'
+    passed: true
+  - check: 'MultiQC: version'
+    passed: true
+  - check: 'MultiQC: made from the newest FastQC RawData'
+    passed: true
+graded_with:
+  - --stage
+  - grouped
+  - --stage
+  - quality
+departures: []
+tools:
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc
+    version: 0.74+galaxy1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc
+    version: 1.35+galaxy8
+timings:
+  - step: s1.1
+    seconds: 0
+  - step: s1.2
+    seconds: 0
+  - step: s1.3
+    seconds: 0
+  - step: s2.1
+    seconds: 0
+    note: 'Not the reader''s route: renames the headers with a script, not a spreadsheet program'
+  - step: s2.2
+    seconds: 1
+  - step: s2.3
+    seconds: 0
+  - step: s2.4
+    seconds: 0
+  - step: s2.5
+    seconds: 1
+  - step: s2.6
+    seconds: 3
+  - step: s2.7
+    seconds: 44
+  - step: s2.8
+    seconds: 1
+  - step: s3.1
+    seconds: 5
+  - step: s3.2
+    seconds: 93
+  - step: s3.3
+    seconds: 2
+  - step: s3.4
+    seconds: 20
+  - step: s3.5
+    seconds: 4
+  - step: s4.1
+    seconds: 3
+  - step: s4.2
+    seconds: 3
+  - step: s4.3
+    seconds: 3
+  - step: s4.4
+    seconds: 0
+    note: 'Not the reader''s route: doesn''t open the archive record, because it is on another site'
+fingerprint: steps-e9cd9bdac3890aad
