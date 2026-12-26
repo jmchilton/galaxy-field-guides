@@ -84,7 +84,7 @@ Tools from other people live in other repositories. Name those with their commit
 uv run scripts/galaxy/server.py install-tools <slug> --from-github ea60000308 --from-github bgruening/galaxytools@<commit>
 ```
 
-They get the same IDs and the same files as from the Tool Shed. The script finds each folder by its name and its `.shed.yml`, and stops if the owner or the version doesn't match. It can't load a tool whose folder has another name than its Tool Shed repository.
+They get the same IDs and the same files as from the Tool Shed. The script finds each folder by its `.shed.yml`, and stops if the owner or the version doesn't match. The folder's name must be the repository's name or a part of it, such as `heatmap2` for `ggplot2_heatmap2`.
 
 The first job of a tool downloads its Docker image, which can take minutes. Run each tool once before you time anything.
 
@@ -106,5 +106,5 @@ Use it to see which advice in a guide can go once a fix is released. List the br
 - **A dataset stays grey:** three other jobs are running, or Docker is downloading an image. `docker ps` shows which.
 - **An import fails with a 504 error:** Zenodo was slow. Import again.
 - **Galaxy stops answering for a minute or two:** wait. It happened twice on 2026-12-26 (56 and 92 seconds) while other work kept the machine busy, and it went on by itself each time. The cause isn't known. One stall came a minute after another program had written 1.2 GB to the same disk. Look at `uptime` before you time anything or record a run.
-- **Jobs fail or the history stops changing for minutes:** look for `WORKER TIMEOUT` in the newest file in `logs/`. On 2026-12-26 Galaxy's web worker was replaced three times while swap was nearly full. It comes back within a minute. Check `free -m` and `uptime` before a long run: we started replays only with 5 GB available and a load below 22. A run that this stops is a failed run with an environment departure, not a fault of the page.
+- **Jobs fail or the history stops changing for minutes:** look for `WORKER TIMEOUT` in the newest file in `logs/`. It means that Galaxy's web process froze and was replaced, which takes about a minute. It happened four times on 2026-12-26, at 20:28, 20:40, 21:59 and 22:11. The cause isn't known. Each time the machine was moving thousands of memory pages a second to and from disk (`sar -W`). The words "Perhaps out of memory?" in the log are only a guess by the web server: the kernel stopped nothing for lack of memory, and the database went on working. We caught one pause of 3.5 seconds live, and in it one thread of Galaxy was reading 1,146 pages back from disk while the main thread waited. A longer freeze may be the same thing, but we haven't seen one live. Check `free -m` and `uptime` before a long run: ours went through with 5 GB available and a load below 22. A run that this stops is a failed run with a departure of class `environment`.
 - **The disk fills up:** `status` warns below 5 GB. Delete histories you made, not other people's files. Docker images are shared with other projects on this machine.

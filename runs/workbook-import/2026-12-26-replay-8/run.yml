@@ -15,16 +15,16 @@ access:
   - galaxy-api
 result: fail
 summary: >-
-  Stopped at s3.2 because Galaxy stopped answering. The computer was overloaded, with 94% of its swap in use, and
-  Galaxy's web worker was restarted at 21:59. Before that, Zenodo answered 504 in s2.7, and the page's recovery worked.
+  Stopped at s3.2 because Galaxy's web process froze and was replaced at 21:59. Why it froze isn't known. Before that,
+  Zenodo answered 504 in s2.7, and the page's recovery worked.
 checks: []
 departures:
   - step: s3.2
     printed: 'The history has two new items with 14 datasets each'
-    happened: "Galaxy stopped answering while it made the FastQC jobs, and no item appeared within three minutes. Its log says WORKER TIMEOUT at 21:59:27."
+    happened: "Galaxy had accepted the 14 FastQC jobs at 21:55:57 and stopped answering a second later. No item appeared within three minutes. At 21:59:27 its web server found the process frozen (WORKER TIMEOUT) and replaced it."
     class: environment
-    resolved: false
-    resolution: null
+    resolved: true
+    resolution: "Not a fault of the page: the same step passed in replays 10 and 11. The cause of the freeze isn't established. The computer was moving thousands of memory pages a second to and from disk, the kernel stopped nothing for lack of memory, and the database went on working. No long freeze came back in two more runs with less swapping. See docs/GALAXY_SERVER.md."
 tools:
   - id: __FLATTEN__
     version: 1.0.0

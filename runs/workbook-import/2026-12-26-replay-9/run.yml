@@ -16,7 +16,7 @@ access:
 result: fail
 summary: >-
   Stopped at s2.5 because of a mistake in the script. It counted the rows of the table before Galaxy had drawn it on the
-  overloaded computer. The page was right.
+  busy computer. The page was right.
 checks: []
 departures: []
 tools: []

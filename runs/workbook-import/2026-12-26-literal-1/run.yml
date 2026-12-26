@@ -9,7 +9,7 @@ account: fresh
 agent: { model: claude-sonnet-5-6, tool: Claude Code, skill: skills/literal-run }
 access: [ rendered-page, guide-files, browser, guide-links ]
 result: pass-with-departures
-summary: Followed all 26 steps and the final task in about 70 minutes, of which about 22 were an outage of the computer. The final state is right. The coordinator read the reader's commands and found no use of Galaxy's API, source code or other pages. The reader used curl on Galaxy's front page to see whether it was up.
+summary: Followed all 26 steps and the final task in about 70 minutes, of which about 22 were an outage of Galaxy. The final state is right. The coordinator read the reader's commands and found no use of Galaxy's API, source code or other pages. The reader used curl on Galaxy's front page to see whether it was up.
 checks:
   - { check: "first import: the collection exists", passed: true }
   - { check: "first import: structure", passed: true }
@@ -84,7 +84,7 @@ departures:
     resolution: "The recovery is a numbered list with links to the steps"
   - step: s4.2
     printed: "After about two minutes both are green, with 14 datasets each"
-    happened: "The computer ran out of memory, Galaxy stopped for about 10 minutes, and 3 of 14 FastQC jobs failed. Running the tool again worked."
+    happened: "Galaxy's web process froze and was replaced twice, at 20:28 and 20:40, while the computer was swapping heavily. It was away for about 10 minutes, and 3 of 14 FastQC jobs failed. Running the tool again worked."
     class: environment
     resolved: true
     resolution: "Not a fault of the page. Other work on the same computer used the memory"
