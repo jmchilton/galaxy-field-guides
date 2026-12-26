@@ -12,7 +12,7 @@ Steps, boxes and solutions are ordinary lists, quotations and `<details>` with f
 
 ## Statuses are worked out, never typed (goals 14, 25, 32)
 
-`src/lib/status.mjs` reads the run and review records. Publishing needs a named maintainer's approval, a passing literal run with every departure resolved, and a public server with open accounts. Runs on a Galaxy with unreleased fixes never count. A newer failed run cancels an older pass.
+`src/lib/status.mjs` reads the run and review records, and the validator uses the same functions for publishing. The rules are in "What the page says about its status" and "Publishing" in `docs/CONTENT.md`. The entries below from 26 December say why they are as they are.
 
 **Why:** a page can't claim more than its evidence, and an agent can't publish by editing one line.
 
@@ -113,3 +113,57 @@ MultiQC colors all lines by FastQC's grade. The guide has the reader hide the ot
 ## The lab sheet was made for teaching, and says so
 
 Every name, date, place and link in it is from public records, but no lab wrote it. The guide says "imagine", and the file's description says it was made for teaching.
+
+## Evidence is tied to content with a fingerprint (goals 2, 14, 36)
+
+A run covers what a reader does: the steps with their boxes, downloads, data, tool and workflow versions, and the oldest Galaxy version. A review covers the whole page and its records. An approval also covers the people named and the versions. When the content changes, the evidence shows as being about an earlier version and stops counting. `pnpm fingerprint` writes it, and for a run it reads the page at the commit that was followed.
+
+**Why:** before this, an agent could change a step after approval and publish it. A fingerprint works in CI, which has only the newest commit. Two sizes keep a typo in the introduction from costing a literal run.
+
+**Left out of the steps:** screenshots, because they are taken after the run, and text between steps. So anything the reader must do goes in a step. **Left out of the page:** what `pnpm check:online` reports, so that weekly upkeep doesn't cancel an approval.
+
+**What would change it:** too many repeated reviews for small corrections. Then a review could cover parts of a page.
+
+## A corrected page needs a new literal run (goal 32)
+
+A run that found a mistake in the page or in Galaxy doesn't count, even after the correction, because nobody has followed the corrected page. Slips by the agent or its surroundings are allowed if explained.
+
+## The newest evidence wins
+
+This holds for literal runs, replays and reviews, whatever their order in the files. On one day the higher run number is newer, and between two reviews of the same page the worse one counts. Every folder in `runs/<slug>/` must be listed, so a failed run can't be left out.
+
+## Publishing needs approved science and Galaxy reviews (goal 25)
+
+Both must be about the current page. A newest review of any kind that asks for changes stops publication. Teaching and accessibility reviews aren't required, and the page says when they are missing. An exploratory run is required too, because the About page promises one (goal 31).
+
+## Only people maintain, approve or review as experts (goal 2)
+
+An organisation or a grant can't. "Approved" appears only while the approval covers the current version. A pathway needs a maintainer and an approval too, because it also tells readers what to do.
+
+## Release candidates count, development versions don't
+
+A release candidate is shown exactly, such as 26.2.rc1. usegalaxy.org runs one.
+
+**Side effect:** usegalaxy.eu and usegalaxy.org.au reported 26.1.3.dev0 on 26 December 2026, which is the 26.1 release with later fixes. A literal run there wouldn't count. Such a server can still be marked `expected`.
+
+**What would change it:** a wish to publish on evidence from those servers. `isDevelopment` in `src/lib/versions.mjs` would then allow three-part versions such as 26.2.1.dev0 and still refuse 26.3.dev0.
+
+## The site refuses to build around the rules
+
+`astro build` runs the validator first, and stops if a guide or pathway with `draft: false` has an error. `draft` must be written out, because a forgotten line used to mean published.
+
+## AI authorship is stated wherever a guide travels (goal 1)
+
+The citation, the JSON-LD, the catalog and each feed entry say that AI agents wrote it. schema.org allows only people and organisations as authors, so the site is the author, `digitalSourceType` marks the text as made by a model, and maintainers are under `maintainer`. We don't use `accountablePerson`, because it means legally accountable.
+
+## Feed IDs have their own setting
+
+They start with `idAuthority` in `src/site.config.mjs`, a domain the project owns, and use each guide's `guide_id` instead of its address. Nothing can be published while the setting is a placeholder, because changing it later would show every guide to feed readers again.
+
+## An optional extension is a second guide
+
+Sections can't be optional, because progress, literal runs, tools and servers belong to a whole guide.
+
+## Retired guides aren't marked yet (goal 27)
+
+No guide has been published, so none can be retired. `skills/update-guide` says what to do by hand. The first retirement should add a field that shows a notice, leaves the guide out of lists, and sets `creativeWorkStatus` to "Archived".

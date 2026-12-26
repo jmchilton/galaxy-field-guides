@@ -26,7 +26,7 @@ The outline says what should happen. You find out what does. Everything the guid
 
 In `runs/<slug>/<date>-explore-<n>/`:
 
-- `run.yml`, with `kind: exploratory` and `page_commit: null`
+- `run.yml`, with `kind: exploratory` and `page_commit: null`. If you ran a workflow, record its version and invocation under `workflows`
 - `state.json`: the history's datasets, collections, tool versions and settings, read through the API
 - `findings.md`: what differs from the outline, the messages you saw, the timings, ideas for the text
 - small screenshots of anything a writer needs to see. Keep files over 1 MB out of Git and say where they are.

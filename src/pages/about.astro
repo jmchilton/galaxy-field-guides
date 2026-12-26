@@ -29,9 +29,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <li>An agent writes the page.</li>
       <li>
         Another agent, with a new account and only the page to go on, follows every step in a browser. It writes down
-        each place where the page was wrong or unclear. All of these must be fixed.
+        each place where the page was wrong or unclear. We fix the page, and a new agent follows it again, until one
+        finds nothing wrong with it.
       </li>
-      <li>Agents review the science, the Galaxy steps and the teaching.</li>
+      <li>
+        Other agents review the science and the Galaxy steps. Some also review the teaching and the accessibility, and
+        each guide says if nobody did.
+      </li>
       <li>A person reads the guide and the evidence, and approves it or doesn't.</li>
     </ol>
 
@@ -45,15 +49,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         An agent with a new account reached the stated results on that version, using only the page. This shows that the
         instructions work. It doesn't show that people find them easy.
       </dd>
+      <dt>Only an earlier version was followed, replayed or reviewed</dt>
+      <dd>The page has changed since then. We don't count that check, but we show it.</dd>
       <dt>Replayed by a script</dt>
       <dd>A script repeated the steps on that version. This shows that Galaxy still behaves as described.</dd>
       <dt>Checked by an agent</dt>
       <dd>
         An agent reviewed the page. We test reviewers by giving them pages with planted mistakes, and we show how many
-        they caught. If a reviewer hasn't been tested, the page says "read by an agent" instead.
+        they caught. If a reviewer wasn't tested or missed most mistakes, the page says "read by an agent" instead.
       </dd>
       <dt>Checked by an expert</dt>
-      <dd>A named person who knows the field read the cited paper and checked the scientific claims.</dd>
+      <dd>A named person who knows the field read the cited sources and checked the scientific claims.</dd>
+      <dt>Asked for changes</dt>
+      <dd>The newest review found something that must be fixed. A guide isn't published while that is so.</dd>
     </dl>
 
     <h2>What can still go wrong</h2>

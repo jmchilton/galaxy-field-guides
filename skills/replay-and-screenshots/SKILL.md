@@ -25,7 +25,7 @@ A replay repeats a run that already passed. It shows that Galaxy still behaves t
 
 ## Record it
 
-Write `runs/<slug>/<date>-replay-<n>/run.yml` with `kind: replay` and `agent: null`. Break one step on purpose once, to see that the replay notices.
+Write `runs/<slug>/<date>-replay-<n>/run.yml` with `kind: replay`, `agent: null` and the `page_commit`, then run `pnpm fingerprint <slug> --run <run-id>`. Record a replay that failed too. Break one step on purpose once, to see that the replay notices.
 
 ## Done when
 

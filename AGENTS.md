@@ -26,6 +26,7 @@ You need Node (see `engines` in `package.json`) and pnpm. The Galaxy scripts als
 | `pnpm build` | The site, in `dist/`. Drafts are built but not listed |
 | `pnpm new <slug> <topic> [tutorial\|how-to]` | Start a guide |
 | `pnpm steps <slug> --write` | Bring `steps.yml` in line with the page |
+| `pnpm fingerprint <slug>` | Tie a run, review or approval to the version it was about |
 | `pnpm deps:hash <slug>` | Update the checksums of files readers download |
 | `pnpm sync:gtn` | Fetch names and titles for GTN people and tutorials that pages use |
 | `pnpm check:online [slug]` | Compare guides with public servers, upstream bugs and links |
@@ -46,16 +47,16 @@ The outlines are in `planning/guides/<slug>/`. Each step below has a skill in `s
 | 2 | Do the analysis on a real server | `exploratory-run` | `runs/<slug>/…-explore-1/` holds the evidence |
 | 3 | Write the page and its records | `draft-guide` | `pnpm validate <slug>` shows only later gaps |
 | 4 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
-| 5 | A fresh agent follows only the page. Fix it and repeat | `literal-run` | A run passes with no guide departures |
+| 5 | A fresh agent follows only the page. Fix it and repeat | `literal-run` | A run of the current steps passes with no guide or Galaxy departures |
 | 6 | Write the replay and take the screenshots | `replay-and-screenshots` | The replay passes twice, and you looked at every picture |
-| 7 | Four reviews by agents who didn't write it | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | "Must fix" is empty in each |
+| 7 | Four reviews by agents who didn't write it. Finish the page and its pictures first | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | The newest of each approves the page as it is |
 | 8 | Measure how much the reviewers miss | `test-a-reviewer` | `catch_rate` is filled in |
 | 9 | Convert it | `convert-to-ottr` | Nothing was lost |
 | 10 | Hand over to a person | | See below |
 
 Steps 5 and 7 need **new agents** that haven't seen your work. If you can't start one, say so and leave that step open. Don't do it yourself and call it independent.
 
-Steps can turn up reasons to go back. A changed step needs another literal run. `skills/update-guide` has a table of what to repeat.
+Steps can turn up reasons to go back. Runs, reviews and approvals hold a fingerprint of what they were about, and stop counting when it changes. `skills/update-guide` has a table of what to repeat, and `pnpm validate <slug>` tells you.
 
 **Handing over.** Report what was done with the evidence for each step, what `pnpm validate <slug>` still lists, what you couldn't check, and the questions only a person can answer, most useful first.
 
@@ -78,7 +79,8 @@ Steps can turn up reasons to go back. A changed step needs another literal run. 
 
 - The rules for guides live once, in `schemas/guide.mjs`, `src/lib/check-guide.mjs` and `src/markdown/guide-syntax.mjs`. The site, the validator and the converters share them. Skills call commands and don't repeat their logic.
 - Follow galaxy-hub: the same Astro, Tailwind, Vue and Reka UI major versions, its color roles, and content it can read unchanged. A choice that makes moving there harder needs an entry in `docs/DECISIONS.md`.
-- Every new rule needs a test that breaks it on purpose. `tests/unit/validate.test.mjs` has a table to add to.
+- Every new rule needs a test that breaks it on purpose. `tests/unit/validate.test.mjs` has tables to add to. After you change the sample guide, run `node tests/refresh-fixtures.mjs`.
+- To run a command on the test content, set `FIELD_GUIDES_ROOT=tests/fixtures ID_AUTHORITY=fixtures.invalid,2026-01-01`.
 - After a visual change, look at the page yourself on a wide screen, at half width, on a phone, in dark and in print.
 - Addresses in `src/site.config.mjs` are placeholders until the project has a home.
 - When you make a design choice, add a short entry to `docs/DECISIONS.md`: the choice, why, and what would change it.

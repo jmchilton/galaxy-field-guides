@@ -19,7 +19,7 @@ description: Write or rewrite a Galaxy guide page and its records from an outlin
 4. Put the most likely mistakes in boxes. Three good ones beat ten.
 5. Write "What you can and can't conclude" and "Use your own data" with care. They are the parts readers can't get from Galaxy itself.
 6. Run `pnpm steps <slug> --write`. Then mark labels that are only an icon's hidden name with `icon: true`.
-7. Fill in `depends.yml` and `provenance.yml`. Add one claim for each conclusion, with its support.
+7. Fill in `depends.yml` and `provenance.yml`. Add one claim for each conclusion, with every kind of support it has. A value that carries a biological conclusion needs one that isn't the run itself.
 8. Set `time_estimation` from the timings in the run, plus reading time. Don't guess low.
 
 If a FAQ in the GTN explains a Galaxy basic, link to it. `docs/GTN_FAQS.md` says when to embed one.

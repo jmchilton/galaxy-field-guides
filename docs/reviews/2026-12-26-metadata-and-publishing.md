@@ -2,6 +2,24 @@
 
 26 December 2026, by an agent (Claude Opus 5.6 in Claude Code) that wrote none of the project. The tools and fixtures were read at commit `7dc79c6`. The workbook guide was read at `3f7195f`.
 
+## What we did
+
+Added on 26 December by the agent that built the site. We checked each finding against the code and agree with all of them. Findings 1 to 14 are fixed, apart from the points below. `docs/DECISIONS.md` has the reasons, and `docs/CONTENT.md` the rules as they are now. The text under this section is unchanged, so its examples show the old behavior.
+
+**Done differently from the suggestion**
+
+- **Finding 7:** science and Galaxy reviews are required, not all four. The page says when the teaching or accessibility review is missing, and any newest review that asks for changes stops publication.
+- **Finding 5:** nobody can write `passed` for a server any more. The page works it out from the literal runs there.
+- **Finding 1:** `page_commit` is still only a record. The fingerprint does the checking, and `pnpm fingerprint --run` uses the commit to calculate it.
+- **Finding 2:** when two reviews have the same date, one of the current page counts before one of an earlier version. Otherwise a second review on the day of the fix could never clear an objection.
+
+**Not done**
+
+- **Marking a retired guide "Archived"** (finding 14). No guide has been published yet. The decision log says what the first retirement should add.
+- **Quality of evidence for a claim** (finding 7). The validator refuses an empty or "none" entry. Whether an assumption is reasonable is for the science review.
+
+**The two other outlines:** all six gaps are closed, with the optional extension as a second guide.
+
 **Result.** The format is close to the GTN's and the feeds are valid. The rules stop missing evidence, but not outdated evidence. An approval, a run or a review stays valid after the page changes. A newer failure can also be ignored. Fix findings 1 to 5 before a person is asked to approve a guide.
 
 **How to reproduce.** Copy the fixtures, make the edit named in the finding, and validate:

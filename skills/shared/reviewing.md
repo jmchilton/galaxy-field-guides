@@ -38,7 +38,9 @@ Not checked: the full text of the study, because it isn't open.
 
 ## Record it
 
-Add an entry under `reviews` in `content/guides/<slug>/provenance.yml`. The result is `approved` only if "Must fix" is empty. After the fixes, a new review of the changed parts gets a new entry and a new report.
+Add an entry under `reviews` in `content/guides/<slug>/provenance.yml`. The result is `approved` only if "Must fix" is empty. Then run `pnpm fingerprint <slug> --review <kind>`, before anyone edits the page. It ties your review to what you read.
+
+After the fixes, a new review gets a new entry and a new report. Any change to the page, its pictures or its records ends the old review's effect, so make all the fixes first. A second review can be short: read the difference, and say what you didn't read again.
 
 `catch_rate` comes from `skills/test-a-reviewer`. Leave it `null` if you haven't been tested. The page then says "read by an agent", not "checked".
 

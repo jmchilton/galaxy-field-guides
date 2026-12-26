@@ -38,15 +38,15 @@ Agents work around bad instructions without saying so. The reader's job is to re
 
 1. Check Galaxy's state with the guide's own script in `evals/<slug>/`. Don't take the reader's word for the result.
 2. Read the reader's transcript for guesses it didn't report. Add them as departures.
-3. Write `runs/<slug>/<date>-literal-<n>/run.yml` with `kind: literal`. Copy the reader's notes beside it. Remove account names and passwords.
+3. Write `runs/<slug>/<date>-literal-<n>/run.yml` with `kind: literal` and the `page_commit` from step 1 above. Then run `pnpm fingerprint <slug> --run <run-id>`, which records which steps were followed. Copy the reader's notes beside it. Remove account names and passwords.
 4. Class each departure: **guide**, **galaxy**, **agent** or **environment**. When in doubt, choose guide.
-5. Fix the page for each guide departure, then set `resolved: true` with what changed. A Galaxy bug is resolved when the page warns about it before the step, or when a release has the fix.
-6. Add the run to `provenance.yml` and run `pnpm validate <slug>`.
+5. Fix the page for each guide departure, then set `resolved: true` with what changed. A Galaxy bug is resolved when the page warns about it before the step, or when a release has the fix. Explain agent and environment departures too.
+6. Add the run to `provenance.yml`, also if it failed, and run `pnpm validate <slug>`.
 
 The result is `pass` only with no departures, `pass-with-departures` if the final state is right, `fail` if it is wrong, and `blocked` if the reader had to stop.
 
 ## Then
 
-If a fix changed what a reader does, run again with a new reader and a new account. Stop when a run passes with no guide departures.
+If a step changed, or the run had a guide or Galaxy departure, run again with a new reader and a new account. A run that found mistakes in the page never counts, because nobody has followed the corrected page. Stop when a run passes with none.
 
 Test the reader too. Now and then give it a page with a planted mistake (`docs/EVALS.md`). If it doesn't report the mistake, its clean runs mean little.

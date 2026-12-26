@@ -26,7 +26,8 @@ Last run: 26 December 2026, hub commit `9c7e9fd`, sample guide, no losses apart 
 1. **Content.** Copy `content/guides/<slug>/` to a folder under the hub's `content/`. FAQs go to `content/gtn-faqs/`. Without any other change the page is complete and readable, with boxes shown as quotations and steps numbered 1, 2, 3.
 2. **Downloads.** The hub copies pictures, PDFs and videos next to an article but not other files, so links to `files/*.xlsx` break. `copyAssets` in `astro/src/build/preprocess.mjs` needs more file types, and the links need the same rewriting as pictures. Until then, host downloads elsewhere.
 3. **Look.** Copy `src/markdown/guide-syntax.mjs`, `src/markdown/remark-field-guide.mjs` and `src/styles/guide.css`. Add the plugin to `astro/src/build/markdown-config.mjs` and import the stylesheet. We tried this on the same commit: tick boxes, step numbers, boxes and captions look as they do here.
-4. **Page furniture.** The progress bar (`GuideProgress.vue`), "Before you start" and "About this guide" need a guide layout in the hub. We haven't tried that.
+4. **Old addresses.** The hub has no `redirect_from`. Copy those lines to its `content/redirects.yaml`.
+5. **Page furniture.** The progress bar (`GuideProgress.vue`), "Before you start" and "About this guide" need a guide layout in the hub. We haven't tried that.
 
 ## What comes from the hub
 

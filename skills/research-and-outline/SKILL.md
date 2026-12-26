@@ -19,6 +19,7 @@ A guide must be about something a reader can do in Galaxy, with a result a scrip
 
 - Start from a question a scientist would ask, not from a tool.
 - Prefer public data with a license, a stable address and a published study. Small enough to finish: under an hour of computing, under 1 GB of downloads.
+- If the outline has an optional part with its own tools, time or server, plan it as a second guide.
 - Read the study as far as your claims need. Record how far: full, partial, abstract or record.
 - Check sample labels against the archive record. Two sources can disagree.
 - Work out the main results yourself from the data where you can, outside Galaxy. This is the independent check on the Galaxy run later.

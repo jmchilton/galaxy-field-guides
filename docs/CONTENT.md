@@ -43,6 +43,7 @@ A hands-on step is an item in a numbered list that starts with an anchor holding
 - `Code` means "type this" or a file name or value.
 - Indent everything that belongs to the step by three spaces: paragraphs, boxes, images, tables.
 - A step has at most one screenshot. If it needs two, it is probably two steps.
+- Anything the reader must do goes in a step. A run counts for the steps it followed, and text between steps can change without a new run.
 - One action per step where you can. "Click **More**, then **Import**" is fine.
 
 ## Boxes
@@ -122,8 +123,9 @@ Fields come from galaxy-hub (H) and the GTN (G), with the same names and meaning
 |---|---|---|---|
 | `title` | H G | yes | Up to 90 characters |
 | `tease` | H | yes | One or two sentences for cards, feeds and search, 40 to 220 characters |
-| `date` | H | yes | First publication date. For a draft, the day it was started |
-| `draft` | H G | no | `true` until published |
+| `date` | H | yes | Date of the first version. For a draft, the day it was started |
+| `draft` | H G | yes | `true` until published, then `false` |
+| `guide_id` | E | yes | A permanent name, normally the slug. It never changes, even if the guide is renamed, because feed entries are known by it |
 | `guide_type` | E | yes | `tutorial` or `how-to` |
 | `topic` | E | yes | One topic slug from `content/topics.yml`. Reuse GTN topic names |
 | `tags` | H G | yes | One to eight, lowercase with hyphens |
@@ -138,9 +140,9 @@ Fields come from galaxy-hub (H) and the GTN (G), with the same names and meaning
 | `edam_ontology` | G | yes | EDAM topic IDs such as `topic_3168` |
 | `zenodo_link` | G | no | The input data |
 | `answer_histories` | G | no | `label`, `history` (link), `date` |
-| `contributions` | H G | yes | People and organisations by role, using GTN IDs. `{}` while nobody has agreed to be named. Never an agent |
-| `maintainers` | E | yes | GTN IDs of the people who answer for the page. `[]` in a draft; at least one to publish |
-| `version_history` | E | to publish | Newest first: `version`, `date`, `change` (`new`, `major` or `minor`), `summary` |
+| `contributions` | H G | yes | People and organisations by role, using GTN IDs. `{}` while nobody has agreed to be named. Never an agent. `authorship` is for people who wrote a substantial part of the text themselves, `reviewing` for people, `funding` for organisations and grants |
+| `maintainers` | E | yes | GTN IDs of the people who answer for the page. Only people, not organisations. `[]` in a draft; at least one to publish |
+| `version_history` | E | to publish | Newest first: `version`, `date`, `change`, `summary`. The oldest is `new`, the others `major` or `minor` |
 | `redirect_from` | G | no | Old addresses |
 | `license` | G | no | Only if not `CC-BY-4.0` |
 
@@ -208,11 +210,13 @@ galaxy:
 servers:
   - name: usegalaxy.org
     url: https://usegalaxy.org
-    status: expected          # passed, expected, unavailable or unknown
+    status: expected          # expected, unavailable or unknown
     open_accounts: true       # can anyone register?
     galaxy_version: 26.2.rc1
     checked: 2026-12-23
-    note: Has the tools and the version. Nobody has followed the guide there.
+    note: Has the tools and the version.
+    tools:                    # optional: only if this server has another version of a tool
+      - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: 0.73+galaxy0}
 tools:
   - id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc
     name: FastQC
@@ -233,7 +237,12 @@ files:                        # everything in files/
     version: "1"
     owner: Galaxy Field Guides
     sha256: <64 hex digits>
-workflows: []                 # name, url or path, version, owner
+workflows:                    # [] if there are none
+  - name: Check many libraries
+    path: files/check_libraries.ga   # or url, if it isn't kept with the guide
+    test: evals/workbook-import/check_libraries-tests.yml
+    version: "1"
+    owner: Galaxy Field Guides
 upstream:                     # bugs and unmerged changes
   - url: https://github.com/galaxyproject/galaxy/pull/25538
     kind: bug                 # bug or pull_request
@@ -243,12 +252,14 @@ upstream:                     # bugs and unmerged changes
     owner: galaxyproject/galaxy
     checked: 2026-12-26
     affects: [s3.2]           # steps to recheck when this changes
+    fixed_in: "27.0"          # optional: the first release with the fix
     workaround: Count the rows before importing   # or null
 ```
 
-- `servers.status`: **passed** needs a run on that server listed in `provenance.yml`. **expected** means the version and tools match. A server used only for testing (a local one) doesn't go in this list; it is recorded with the run.
+- `servers.status`: **expected** means that the server has the tools and a Galaxy version that is new enough. Nobody writes "passed": the page says "An agent finished this guide here" when the newest literal run on that server passed. A server used only for testing (a local one) doesn't go in this list. It is recorded with the run.
 - `pnpm deps:hash <slug>` fills in `sha256` for `files/`.
-- When an `upstream` entry becomes `released` and still has a `workaround`, validation fails until the advice is removed.
+- A **workflow kept with the guide** goes in `files/`, and also under `files` in this file. Its tools and versions must match `tools`, and it needs a test before the guide is published.
+- **Advice that works around a bug** goes when every reader has the fix. That is when `galaxy.minimum` reaches `fixed_in`, or when `status` is `released` and there is no `fixed_in`. Then validation fails until the advice is removed. A fix merged for a later release only is `merged` with `fixed_in`.
 
 ## `provenance.yml`
 
@@ -274,20 +285,27 @@ existing_material:            # goal 3: what we looked for before writing
 claims:
   - text: Library 6-LMG holds more than one genome
     section: What you can and can't conclude
-    support: source           # output, source or assumption
-    evidence: BioSample SAMD00034152 describes a mix of two phages
-runs: [2026-12-27-explore-1, 2026-12-28-literal-1]
+    support:                  # one or more kinds
+      - kind: output          # a result from a run
+        evidence: FastQC in run 2026-12-27-explore-1 shows a second peak
+      - kind: source          # a document
+        evidence: BioSample SAMD00034152 describes a mix of two phages
+      - kind: independent     # calculated without the run being checked
+        evidence: evals/workbook-import/independent.json
+      # or kind: assumption, with the reason
+runs: [2026-12-27-explore-1, 2026-12-28-literal-1]   # every folder in runs/<slug>/, also failed runs
 reviews:
   - kind: science             # science, galaxy, teaching, accessibility, or expert
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
     date: 2026-12-28
     result: approved          # approved or changes-requested
     report: runs/workbook-import/reviews/2026-12-28-science.md
+    fingerprint: page-0123456789abcdef       # written by pnpm fingerprint
     catch_rate: {planted: 10, caught: 7, false_alarms: 1, evidence: evals/workbook-import/reviewers.md}
-approval: null                # or {by: <maintainer id>, date: 2026-12-30, version: "1.0"}
+approval: null                # or {by: <maintainer id>, date: 2026-12-30, version: "1.0", fingerprint: release-…}
 ```
 
-- `reviewer` is either `{model, tool}` or `{person: <GTN id>}`. An `expert` review must be a person who knows the field and has read the cited paper.
+- `reviewer` is either `{model, tool}` or `{person: <GTN id>}`. An `expert` review must be by a person who knows the field. `sources_read` lists the addresses under `sources` that they read, including the cited paper.
 - `catch_rate` is `null` if the reviewer hasn't been tested on planted mistakes. The page then says so.
 
 ## Run records
@@ -295,11 +313,12 @@ approval: null                # or {by: <maintainer id>, date: 2026-12-30, versi
 Each run has a folder `runs/<slug>/<run-id>/` with a `run.yml`. `provenance.yml` lists the IDs; the details stay with the run.
 
 ```yaml
-id: 2026-12-28-literal-1      # the folder name
+id: 2026-12-28-literal-1      # the folder name: <date>-explore|literal|replay-<number>
 guide: workbook-import
 kind: literal                 # exploratory, literal or replay
 date: 2026-12-28
-page_commit: 1a2b3c4          # the version of the page that was followed; null for exploratory
+page_commit: 1a2b3c4          # the version of the page that was followed. null for exploratory
+fingerprint: steps-0123456789abcdef   # written by pnpm fingerprint. Not for exploratory
 galaxy: {version: 26.2.0, commit: fe84c387a65, server: local}   # or the server's address
 account: fresh                # fresh, existing or admin
 agent: {model: claude-opus-5-6, tool: Claude Code, skill: skills/literal-run}   # null if a script did it
@@ -310,6 +329,8 @@ checks:
   - {check: collection_type is list:paired, passed: true}
 tools:                        # optional: what was installed at the time
   - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: 0.74+galaxy1}
+workflows:                    # optional: a workflow the run used
+  - {name: Check many libraries, version: "1", invocation: 0a1b2c3d4e5f6789}
 timings:                      # optional: supports time_estimation
   - {step: s2.6, seconds: 95, note: download of three libraries}
 departures:
@@ -323,36 +344,74 @@ departures:
 
 - `access` lists everything the run could see: `rendered-page`, `guide-files`, `browser`, `guide-links`, `outline`, `galaxy-source`, `galaxy-api`, `gxui`. A **literal** run may only use the first four and needs a `fresh` account.
 - `galaxy.patches` is an optional list of `{branch, commit}` for unreleased fixes merged into the server. A patched run is useful evidence, but it never counts towards a status or publication, because readers don't have that version.
+- A literal run that passed needs at least one entry in `checks`, from a script that read Galaxy's state.
+- On one day, the run with the higher number is the newer one.
 - The folder can hold any other evidence, such as state as JSON or small screenshots.
 - State checks made afterwards by a separate script go in `checks`. They don't count as access.
 - A replay never counts as a literal run.
 
+## Which version the evidence is about
+
+A run, a review and an approval each hold a **fingerprint** of what they were about. When that content changes, the evidence stays visible as being about an earlier version, and no longer counts.
+
+| Fingerprint | Covers | Used by |
+|---|---|---|
+| `steps-…` | Every step with its boxes, without its screenshot. Files in `files/`. Data, tool and workflow versions. The oldest Galaxy version | Literal runs and replays |
+| `page-…` | The whole page with its pictures and files, `steps.yml`, `depends.yml`, and the sources and claims in `provenance.yml` | Reviews |
+| `release-…` | The same, plus the people named, the version history, `date`, `guide_id` and `redirect_from` | The approval |
+
+So a corrected typo in the introduction needs new reviews and a new approval, but no new run. A changed step needs all three.
+
+Line breaks, Markdown style and YAML comments don't count. Neither does what `pnpm check:online` finds out: a server's status, version and date, and the status of an upstream bug.
+
+```sh
+pnpm fingerprint workbook-import                                 # print all three
+pnpm fingerprint workbook-import --run 2026-12-28-literal-1      # the page at page_commit, into run.yml
+pnpm fingerprint workbook-import --review science                # the page as it is, into the newest science review
+pnpm fingerprint workbook-import --approval                      # after a person has approved this version
+```
+
+The command never replaces a fingerprint. For a new version, add a new run or review.
+
 ## What the page says about its status
 
-Nobody writes a status. The site works it out from these files, so a page can't claim more than its evidence.
+Nobody writes a status. The site works it out from these files, so a page can't claim more than its evidence. The newest evidence always wins, whatever the order in the files.
 
 | The page shows | When |
 |---|---|
 | Draft | `draft: true` |
-| Followed by an agent on Galaxy 26.2 | The latest literal run without patches passed and has no unresolved departures |
-| Replayed by a script on Galaxy 26.3 | A replay run without patches passed |
-| Science checked by an agent; the agent caught 7 of 10 planted mistakes | An approved agent review with a `catch_rate` |
-| Science read by an agent that hasn't been tested on planted mistakes | An approved agent review without one |
-| Checked by an expert | An approved `expert` review by a person |
-| No expert has checked the science | Otherwise |
+| Followed by an agent on Galaxy 26.2.0 | The newest literal run followed the current steps, passed, and has no departures of class `guide` or `galaxy` |
+| Replayed by a script on Galaxy 26.2.0 | The newest replay of the current steps passed |
+| Science checked by an agent that caught 7 of 10 planted mistakes | The newest review approved this page, and the reviewer caught at least half in a test |
+| Science read by an agent | The same, but the reviewer missed more than half or wasn't tested |
+| An agent asked for changes to the science | The newest review did |
+| Only an earlier version was followed, replayed or reviewed | The fingerprint is of other content |
+| Checked by an expert | The newest `expert` review approved this page |
+| X approved this version | The approval is by a maintainer, for the newest version, with the current fingerprint |
+
+Runs count only on a Galaxy that readers can have: without `patches`, at least `galaxy.minimum`, and not a `dev` version. Release candidates count and are shown exactly, such as 26.2.rc1.
 
 ## Publishing
 
-`draft: true` pages build and are marked as drafts, but stay out of the catalog, feeds, sitemap and search engines. To remove it, `pnpm validate` must find:
+`draft: true` pages build and are marked as drafts, but stay out of the catalog, feeds, sitemap and search engines. To write `draft: false`, `pnpm validate` must find:
 
-1. at least one person in `maintainers`, and an `approval` by one of them for the newest version
-2. a literal run that passed, with every departure resolved
-3. no missing screenshots, and every step record matching the page
-4. a server with status `passed` or `expected` that is open to ordinary accounts
-5. an entry in `version_history`
-6. support for every claim.
+1. an `approval` of exactly this version by a person in `maintainers`, not older than the evidence
+2. an exploratory run that passed
+3. a newest literal run that followed the current steps and passed, with no departures of class `guide` or `galaxy`. Those of class `agent` or `environment` need an explanation
+4. approved science and Galaxy reviews of the current page. Teaching and accessibility reviews aren't required, and the page says if they are missing
+5. no newest review of any kind that asks for changes
+6. no missing screenshots, and every step record matching the page
+7. a server open to ordinary accounts where the guide is expected to work or an agent finished it
+8. an entry in `version_history`, support for every claim, and a test for each workflow kept with the guide
+9. a real `idAuthority` in `src/site.config.mjs`, because feed IDs can't change later.
 
-`pnpm validate <slug>` lists what is still missing for a draft without failing.
+`pnpm validate <slug>` lists what is still missing for a draft without failing. The site refuses to build with a published guide that validation refuses.
+
+A **pathway** needs `maintainers`, an `approval` with a fingerprint (`pnpm fingerprint --pathway <slug>`), and guides that exist.
+
+## Optional parts
+
+A guide has no optional sections. If an extension needs its own tools, time or server, make it a second guide and link the two with `requirements` and `follow_up_training`.
 
 ## A complete short example
 
