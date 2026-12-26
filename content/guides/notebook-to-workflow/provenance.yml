@@ -1,12 +1,29 @@
 guide: notebook-to-workflow
 agents:
-  - {role: draft, model: TODO, tool: TODO, skill: skills/draft-guide, skill_version: null, date: 2026-12-26}
+  - {role: exploratory-run, model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run, skill_version: null, date: 2026-12-26}
 sources:
-  - {title: "TODO: the study or documentation the guide relies on", url: https://example.org, version: null, read: record, used_for: TODO}
+  - title: EGF-mediated induction of Mcl-1 at the switch to lactation is essential for alveolar cell survival (Fu et al. 2015)
+    url: https://doi.org/10.1038/ncb3117
+    version: null
+    read: abstract
+    used_for: Where the samples come from
+  - title: Expression values and the luminal table (Zenodo)
+    url: https://zenodo.org/records/2529926
+    version: "2529926"
+    read: record
+    used_for: The two files of the first analysis
+  - title: The basal table (Zenodo)
+    url: https://zenodo.org/records/2491305
+    version: "2491305"
+    read: record
+    used_for: The file of the second run
 existing_material:
-  searched: ["TODO: where you looked, with versions"]
+  searched: [GTN at 862a5e7, galaxyproject.org at 9c7e9fd, docs.galaxyproject.org, help.galaxyproject.org]
   date: 2026-12-26
-  result: "TODO: what exists, and what this guide adds"
+  result: >-
+    Nothing found that teaches Galaxy Notebooks or extracting a workflow from one. The documentation has only the
+    release announcement of 26.1. The GTN has tutorials on extracting from a history, on workflow reports, and one that
+    draws the same luminal heatmap, and we link to them.
 claims:
   - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: [{kind: output, evidence: "TODO: a file of the run, and what it shows"}]}
 runs: [2026-12-26-explore-1]
