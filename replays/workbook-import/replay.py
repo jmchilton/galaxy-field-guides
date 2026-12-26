@@ -35,6 +35,7 @@ from state import Galaxy, history_state  # noqa: E402
 
 SLUG = "workbook-import"
 FILES = REPO / "content/guides" / SLUG / "files"
+STAGES = ["grouped", "quality"]  # the replay leaves out the final task
 BREAKS = {
     "blank-row": "an empty row after the fifth library",
     "swapped-reads": "forward and reverse links of B-VC swapped",
@@ -362,12 +363,12 @@ def main():
                 shutil.copy(picture, REPO / "content/guides" / SLUG / "images")
     if not failure or args.broken:
         state = history_state(Galaxy.from_account(account), checks.HISTORY, checks.CONTENTS)
-        found = checks.run_checks(state, ["grouped", "quality"])
+        found = checks.run_checks(state, STAGES)
         found.report()
         results = found.results
     if args.record:
         folder = REPO / "runs" / SLUG / args.record
-        write_run(folder, SLUG, facts, commit, results, guide, failure)
+        write_run(folder, SLUG, facts, commit, results, guide, failure, graded_with=[x for stage in STAGES for x in ("--stage", stage)])
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
         if results:

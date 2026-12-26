@@ -204,8 +204,9 @@ def committed_page(slug):
     return git("rev-parse", "--short=12", "HEAD")
 
 
-def write_run(folder, slug, facts, commit, checks, replay=None, failure=None):
-    """Write run.yml for a replay. `facts` comes from server.py status."""
+def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=()):
+    """Write run.yml for a replay. `facts` comes from server.py status.
+    graded_with: the arguments that `pnpm grade` needs to repeat these checks on the saved state."""
     if folder.exists():
         raise SystemExit(f"error: {folder} exists. Give a new run a new number")
     folder.mkdir(parents=True)
@@ -221,6 +222,7 @@ def write_run(folder, slug, facts, commit, checks, replay=None, failure=None):
         "result": "pass" if passed else "fail",
         "summary": failure.splitlines()[0] if failure else f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.",
         "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
+        **({"graded_with": list(graded_with)} if checks and graded_with else {}),
         "departures": [],
         "tools": [{"id": t["id"], "version": t["version"]} for t in tools],
         "timings": [{**t, **({"note": notes[t["step"]]} if t["step"] in notes else {})} for t in replay.timings] if replay else [],
