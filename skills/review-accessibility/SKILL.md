@@ -10,10 +10,11 @@ Follow `skills/shared/reviewing.md`. Score A1 to A5 in `skills/shared/rubric.md`
 ## Run the checks
 
 ```sh
-pnpm build && SITE_DIR=dist pnpm test:site   # axe on every page in light, dark, mobile and print
+pnpm build
+GUIDE=<slug> SITE_DIR=dist pnpm test:site accessibility   # axe on this guide in light, dark, mobile and print
 ```
 
-Fix what it finds in the site before you go on. It can't judge meaning, so do the rest by hand, in a browser.
+The test names the page and the four modes it ran in. Copy those lines into your report. It works for drafts, and fails if the page isn't there. Fix what it finds in the site before you go on. It can't judge meaning, so do the rest by hand, in a browser.
 
 ## Check
 
@@ -25,4 +26,4 @@ Fix what it finds in the site before you go on. It can't judge meaning, so do th
 6. **Keyboard.** Tab from top to bottom. Tick a step, open a solution, follow "Next".
 7. **Paper.** Print to PDF. Are the solutions there, and is nothing cut off?
 
-Galaxy's own barriers matter too. Compare the page with the keyboard notes in the exploratory run's `findings.md`, and try the steps yourself on a local server. If a step needs a mouse, the page must say so before the reader starts, and offer another way if there is one.
+Galaxy's own barriers matter too. Compare the page with the keyboard notes in the exploratory run's `findings.md`, and try the steps yourself on the local server, which agents share (`docs/GALAXY_SERVER.md`). If a step needs a mouse, the page must say so before the reader starts, and offer another way if there is one.

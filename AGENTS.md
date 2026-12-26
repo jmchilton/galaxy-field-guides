@@ -51,11 +51,11 @@ The outlines are in `planning/guides/<slug>/`. The folder's name is the guide's 
 | 3 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | yes | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
 | 4 | **Write** the page and its records | `draft-guide` | | `pnpm validate <slug>` shows only later gaps |
 | 5 | Write the replay and take the pictures | `replay-and-screenshots` | yes | The replay passes once, and you looked at every picture |
-| 6 | **Review.** Four reviews by agents who didn't write it | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | only `review-galaxy` | Each review is recorded |
+| 6 | **Review.** Four reviews by agents who didn't write it. Plan the two that need Galaxy one after the other | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | `review-galaxy`, `review-accessibility` | Each review is recorded |
 | 7 | **Revise** once, with all four reviews in front of you | `draft-guide` | to try new steps | Each finding is fixed or answered |
 | 8 | Replay again and retake the pictures | `replay-and-screenshots` | yes | The replay passes twice |
 | 9 | **Literal run.** A fresh agent follows only the page. Fix it and repeat | `literal-run` | yes | A run of the current steps passes with no guide or Galaxy departures |
-| 10 | Review the final page again, briefly | the same four | only `review-galaxy` | The newest of each approves the page as it is |
+| 10 | Review the final page again, briefly | the same four | the same two | The newest of each approves the page as it is |
 | 11 | Measure how much the reviewers miss | `test-a-reviewer` | | `catch_rate` is filled in |
 | 12 | Convert it | `convert-to-ottr` | | `pnpm ottr` reports no difference, and you read the chapter |
 | 13 | Hand over to a person | | | See below |
