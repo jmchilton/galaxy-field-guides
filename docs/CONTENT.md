@@ -291,9 +291,9 @@ claims:
     section: What you can and can't conclude
     support:                  # one or more kinds
       - kind: output          # a result from a run
-        evidence: FastQC in run 2026-12-27-explore-1 shows a second peak
+        evidence: runs/workbook-import/2026-12-27-explore-1/state.json. FastQC shows a second peak
       - kind: source          # a document
-        evidence: BioSample SAMD00034152 describes a mix of two phages
+        evidence: https://www.ncbi.nlm.nih.gov/biosample/SAMD00034152 describes a mix of two phages
       - kind: independent     # calculated without the run being checked
         evidence: evals/workbook-import/independent.json
       # or kind: assumption, with the reason
@@ -303,13 +303,16 @@ reviews:
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
     date: 2026-12-28
     result: approved          # approved or changes-requested
-    report: runs/workbook-import/reviews/2026-12-28-science.md
+    report: runs/workbook-import/reviews/2026-12-28-science-1.md
     fingerprint: page-0123456789abcdef       # written by pnpm fingerprint
+    skill_version: 1a2b3c4d5e6f              # written by pnpm fingerprint: the review skill that was followed
     catch_rate: {planted: 10, caught: 7, false_alarms: 1, evidence: evals/workbook-import/reviewers.md}
 approval: null                # or {by: <maintainer id>, date: 2026-12-30, version: "1.0", fingerprint: release-…}
 ```
 
 - `reviewer` is either `{model, tool}` or `{person: <GTN id>}`. An `expert` review must be by a person who knows the field. `sources_read` lists the addresses under `sources` that they read, including the cited paper.
+- `evidence` of kind `output` names a file of the run. Of kind `source`, it names an address under `sources`, or a file here. No claim can rest on assumptions alone. A draft may still lack these.
+- Each review has its own `report`.
 - `catch_rate` is `null` if the reviewer hasn't been tested on planted mistakes. The page then says so.
 
 ## Run records
@@ -391,8 +394,10 @@ Nobody writes a status. The site works it out from these files, so a page can't 
 | Draft | `draft: true` |
 | Followed by an agent on Galaxy 26.2.0 | The newest literal run followed the current steps, passed, and has no departures of class `guide` or `galaxy` |
 | Replayed by a script on Galaxy 26.2.0 | The newest replay of the current steps passed |
-| Science checked by an agent that caught 7 of 10 planted mistakes | The newest review approved this page, and the reviewer caught at least half in a test |
-| Science read by an agent | The same, but the reviewer missed more than half or wasn't tested |
+| Science read by an agent that caught 7 of 10 planted mistakes | The newest review approved this page, and the reviewer was tested |
+| Science read by an agent | The same, but the reviewer wasn't tested |
+| "Some steps may no longer work" at the top | The newest replay of the current steps failed, and no literal run has passed since. A replay that only our own computer stopped (class `environment`) doesn't count |
+| An agent couldn't finish this guide here, beside a server | The newest literal run of the current steps failed on that server. It then no longer counts as a server for readers |
 | An agent asked for changes to the science | The newest review did |
 | Only an earlier version was followed, replayed or reviewed | The fingerprint is of other content |
 | Checked by an expert | The newest `expert` review approved this page |

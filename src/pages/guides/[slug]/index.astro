@@ -14,6 +14,7 @@ import {
   absolute,
   allGuides,
   draftNotice,
+  replayNotice,
   formatDate,
   formatDuration,
   relatedLinks,
@@ -33,7 +34,7 @@ const { data, depends } = guide;
 const { Content, headings } = await render(entry);
 const topic = topics().find((t) => t.slug === data.topic)!;
 const next = relatedLinks(data.follow_up_training, guides);
-const notice = draftNotice(guide);
+const notices = [draftNotice(guide), replayNotice(guide)].filter((notice) => notice !== null);
 const steps = guide.page.steps.map((step) => step.id);
 const contents = [
   { slug: 'before-you-start', text: 'Before you start' },
@@ -76,9 +77,9 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
       <p class="mt-3 hidden text-meta print:block">{absolute(guide.url)}</p>
     </PageHeader>
 
-    {notice && <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+    {notices.map((notice) => <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
       <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6"><strong>{notice.title}</strong> {notice.text}</p>
-    </div>}
+    </div>)}
 
     <div class="layout mx-auto max-w-6xl px-4 sm:px-6">
       <div class="rail" data-print="hide">

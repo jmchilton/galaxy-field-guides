@@ -245,3 +245,21 @@ The approval's fingerprint includes the newest literal run with its state, and t
 `node scripts/preflight.mjs` names what a machine lacks and where to get it. It doesn't install anything, because uv, Docker and mamba are the machine owner's choice. The server script downloads Galaxy if there is no clone. Tools can come from any GitHub repository, not only tools-iuc.
 
 Every check for a tool now asks Galaxy for the exact version (`?tool_version=`). Before, two of the three got a server's newest version and called the right one missing.
+
+## What a page says when something fails
+
+A literal run that fails on a server shows there, and the server no longer counts as one that readers can use. When the newest replay of the current steps fails, a notice stands at the top of the page until a replay or a literal run passes. A replay that only our own computer stopped gives no notice.
+
+**Open: should Galaxy replays run on a schedule?** Not now. They would need a machine that is always on, with about 8 GB of memory, 20 GB of disk and Docker, a Galaxy set up as in `docs/GALAXY_SERVER.md`, a way to record the result as a commit, and somebody who looks at failures. One replay of the first guide takes about four minutes.
+
+## Reviews show plain counts
+
+A tested reviewer is shown as "caught 7 of 10 planted mistakes". There used to be a line at 50% between "checked" and "read", and no evidence for putting it there. `pnpm fingerprint --review` also records which version of the skill was followed, and two reviews can't share a report.
+
+## Claims point to something that can be opened
+
+Evidence of kind `output` names a file of a run, and of kind `source` an address under `sources`. This can't tell whether the file supports the claim. The science review does that.
+
+## The converters compare code and picture names exactly
+
+Two hyphens in code were equal to one, and `chart-old.png` passed for `chart.png`. The hub check now lists what a real move still needs, apart from its result. More work on the FAQ converter and the feeds waits until a guide needs it.

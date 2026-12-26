@@ -118,7 +118,15 @@ if (values.recalculate) {
         .sort(
           (a, b) => String(b.get('date')).localeCompare(String(a.get('date'))) || (a.has('fingerprint') ? 1 : -1)
         )[0];
-    write(file, (document) => newest(document) ?? fail(`Add the ${values.review} review first`), current().page);
+    // The skill as it is now is the one that was followed, so it belongs to a review that has no fingerprint yet
+    const skill = ['log', '-1', '--format=%h', '--abbrev=12', '--', `skills/review-${values.review}`, 'skills/shared'];
+    const find = (document) => {
+      const review = newest(document) ?? fail(`Add the ${values.review} review first`);
+      const version = execFileSync('git', skill, { encoding: 'utf8' }).trim();
+      if (version && !review.get('fingerprint') && values.review !== 'expert') review.set('skill_version', version);
+      return review;
+    };
+    write(file, find, current().page);
   }
 } else {
   for (const value of Object.values(current())) console.log(value);

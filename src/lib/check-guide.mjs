@@ -319,7 +319,7 @@ function checkRuns(guide, { error }) {
   }
 }
 
-function checkEvidence({ page, provenance }, { error }) {
+function checkEvidence({ slug, page, provenance }, { error, gap }) {
   if (!provenance) return;
   const headings = page.headings.map((heading) => straightQuotes(heading.text));
   for (const claim of provenance.claims) {
@@ -331,6 +331,23 @@ function checkEvidence({ page, provenance }, { error }) {
     }
   }
   const sources = provenance.sources.map((source) => source.url);
+  for (const { text: claim, support } of provenance.claims) {
+    if (support.every(({ kind }) => kind === 'assumption')) gap(`the claim "${claim}" rests on assumptions alone`);
+    for (const { kind, evidence } of support) {
+      const files = evidence.match(/\b(runs|evals|content)\/[\w./-]*\w/g) ?? [];
+      const isReal = files.length > 0 && files.every((file) => fs.existsSync(path.join(ROOT, file)));
+      if (kind === 'output' && !isReal) {
+        gap(`the evidence for "${claim}" has to name a file of the run, such as runs/${slug}/<run>/state.json`);
+      }
+      if (kind === 'source' && !isReal && !sources.some((url) => evidence.includes(url))) {
+        gap(`the evidence for "${claim}" has to name an address under sources, or a file here`);
+      }
+    }
+  }
+  const reports = provenance.reviews.map(({ report }) => report);
+  for (const report of new Set(reports.filter((item, index) => reports.indexOf(item) !== index))) {
+    error('provenance.yml', `two reviews point to ${report}. Give each its own report`);
+  }
   for (const { kind, report, catch_rate: rate, sources_read: read = [] } of provenance.reviews) {
     for (const file of [report, rate?.evidence]) {
       if (file && !fs.existsSync(path.join(ROOT, file))) {

@@ -5,6 +5,7 @@ import {
   citation,
   credit,
   draftNotice,
+  replayNotice,
   formatDate,
   formatDuration,
   guideFiles,
@@ -40,7 +41,7 @@ function facts(guide, guides) {
   const original = absolute(guide.url);
   return {
     original,
-    notice: draftNotice(guide),
+    notices: [draftNotice(guide), replayNotice(guide)].filter(Boolean),
     version: data.version_history[0]?.version,
     needs: [
       { title: `Galaxy ${depends.galaxy.minimum} or later` },
@@ -95,7 +96,7 @@ ${Object.entries(header)
 <style>.${STEPS_CLASS} > ol { list-style: none; }</style>
 \`\`\`
 
-${about.notice ? `::: {.warning}\n**${about.notice.title}** ${about.notice.text}\n:::\n\n` : ''}${escape(data.tease)}
+${about.notices.map(({ title, text }) => `::: {.warning}\n**${title}** ${text}\n:::\n\n`).join('')}${escape(data.tease)}
 
 ${START}
 
@@ -171,9 +172,7 @@ export function requiredParts(guide, guides) {
     }));
   return [
     { what: 'the title', text: data.title },
-    ...(about.notice
-      ? [{ what: 'the draft notice', text: `${about.notice.title} ${about.notice.text}`, box: 'warning' }]
-      : []),
+    ...about.notices.map(({ title, text }) => ({ what: 'a notice', text: `${title} ${text}`, box: 'warning' })),
     { what: 'the summary', text: data.tease },
     ...listed('an objective', data.objectives),
     ...listed('a question', data.questions),

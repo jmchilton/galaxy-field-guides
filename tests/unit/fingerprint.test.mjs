@@ -73,3 +73,12 @@ test('an approval covers the literal run and the needed reviews, and nobody can 
   change('runs/sample-guide/reviews/2026-12-02-science.md', /$/, '\nAdded later.');
   expect(release()).not.toBe(approval.fingerprint);
 });
+
+test('a review records the version of the skill it followed', () => {
+  const file = 'content/guides/sample-guide/provenance.yml';
+  change(file, /( {4}report: \S+science\.md\n) {4}fingerprint: \S+\n/, '$1');
+  fingerprint('--review', 'science');
+  const { reviews } = parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  expect(reviews[0].skill_version).toMatch(/^[0-9a-f]{12}$/);
+  expect(reviews[1].skill_version).toBeUndefined();
+});

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SHOW_DRAFTS, SITE } from '../site.config.mjs';
 import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guides.mjs';
-import { approvedBy, serverStatus, statuses } from './status.mjs';
+import { approvedBy, failedReplay, serverStatus, statuses } from './status.mjs';
 
 /** Validation gives the full list of problems; here the first one stops the build. */
 const stop = (file: string, message: string): never => {
@@ -85,6 +85,7 @@ const formatBytes = (bytes: number) =>
 
 const SERVER = {
   passed: 'An agent finished this guide here',
+  failed: "An agent couldn't finish this guide here",
   expected: 'Should work, not tried yet',
   unavailable: "Doesn't work here",
   unknown: 'Not checked',
@@ -114,6 +115,17 @@ export const draftNotice = (guide: Guide) =>
           : 'Nobody has approved it, and parts may be wrong or missing.',
       }
     : null;
+
+/** Says that Galaxy may have changed since the steps last worked, or null. */
+export function replayNotice(guide: Guide) {
+  const run = failedReplay(guide);
+  return run
+    ? {
+        title: 'Some steps may no longer work.',
+        text: `A script couldn't repeat them on Galaxy ${run.galaxy.version} on ${formatDate(run.date)}.`,
+      }
+    : null;
+}
 
 const LICENSES: Record<string, string> = { 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/' };
 

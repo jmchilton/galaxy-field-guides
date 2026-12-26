@@ -96,7 +96,7 @@ const FAULTS = [
   [
     'a claim with no support',
     `${GUIDE}/provenance.yml`,
-    'evidence: The sorted table',
+    'evidence: The five weights',
     'evidence: none #',
     'say what supports',
   ],
@@ -106,6 +106,13 @@ const FAULTS = [
     'report: runs/sample-guide/reviews/2026-12-02-science.md',
     'report: runs/sample-guide/reviews/none.md',
     "none.md, which doesn't exist",
+  ],
+  [
+    'two reviews with one report',
+    `${GUIDE}/provenance.yml`,
+    'reviews/2026-12-02-galaxy.md',
+    'reviews/2026-12-02-science.md',
+    'Give each its own report',
   ],
   ['a missing draft field', page, 'draft: false\n', '', 'write draft: true, or draft: false'],
 ];
@@ -138,7 +145,9 @@ function addReview(root, review) {
   const file = path.join(root, provenance);
   const record = parse(fs.readFileSync(file, 'utf8'));
   const base = record.reviews.find((r) => r.kind === review.kind) ?? record.reviews[0];
-  record.reviews.push({ ...base, ...review });
+  const report = `runs/sample-guide/reviews/${review.kind}-again.md`;
+  fs.writeFileSync(path.join(root, report), 'Made up for the tests.\n');
+  record.reviews.push({ ...base, report, ...review });
   record.approval.date = '2026-12-20';
   fs.writeFileSync(file, stringify(record));
 }
@@ -208,6 +217,33 @@ const EVIDENCE = [
     'the literal run or a review has',
   ],
   [
+    'a result that names no file of a run',
+    (r) => edit(r, provenance, 'evidence: runs/sample-guide/2026-12-01-explore-1/state.json. The', 'evidence: The'),
+    ['page', 'release'],
+    'has to name a file of the run',
+  ],
+  [
+    'a result in a file that is not there',
+    (r) => edit(r, provenance, '2026-12-01-explore-1/state.json. The', '2026-12-01-explore-9/state.json. The'),
+    ['page', 'release'],
+    'has to name a file of the run',
+  ],
+  [
+    'a source that is not listed',
+    (r) => edit(r, provenance, 'kind: independent', 'kind: source'),
+    ['page', 'release'],
+    'has to name an address under sources',
+  ],
+  [
+    'a claim that rests on assumptions',
+    (r) => {
+      edit(r, provenance, 'kind: independent', 'kind: assumption');
+      edit(r, provenance, 'kind: output', 'kind: assumption');
+    },
+    ['page', 'release'],
+    'rests on assumptions alone',
+  ],
+  [
     'an approval of an older version',
     (r) => edit(r, provenance, 'version: "1.0", fingerprint', 'version: "0.9", fingerprint'),
     allNew,
@@ -226,6 +262,7 @@ const EVIDENCE = [
     (r) => addRun(r, '2026-12-02-literal-2', '2026-12-02-literal-10', { result: 'fail' }),
     [],
     'did not pass',
+    2, // That server no longer counts either
   ],
   [
     'a run nobody listed',
@@ -400,6 +437,7 @@ const EVIDENCE = [
     (r) => fs.rmSync(path.join(r, 'runs/sample-guide/2026-12-01-explore-1/state.json')),
     [],
     'no exploratory run passed',
+    2, // A claim names that file
   ],
 
   // Reviews
@@ -423,7 +461,7 @@ const EVIDENCE = [
   ],
   [
     'a catch rate without evidence',
-    (r) => edit(r, provenance, 'evidence: runs/', 'evidence: evals/'),
+    (r) => edit(r, provenance, 'false_alarms: 1, evidence: runs/', 'false_alarms: 1, evidence: evals/'),
     [],
     "which doesn't exist",
   ],

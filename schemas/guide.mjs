@@ -268,6 +268,8 @@ export const provenanceSchema = z.strictObject({
         result: z.enum(['approved', 'changes-requested']),
         report: z.string().regex(/^runs\/\S+$/, 'reports live under runs/<slug>/'),
         fingerprint: fingerprint('page'),
+        // The commit of the review skill that the agent followed
+        skill_version: commit.optional(),
         sources_read: z.array(httpUrl).optional(),
         catch_rate: z
           .strictObject({

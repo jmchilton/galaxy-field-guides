@@ -185,6 +185,20 @@ describe('the check for lost content', () => {
     expect(check(changed)).toContain(message);
   });
 
+  test('compares code and picture names exactly', () => {
+    const code = (text) => compareContent('Run `tool --x`.', `<p>Run <code>${text}</code>.</p>`);
+    expect(code('tool --x')).toEqual([]);
+    expect(code('tool -x')).toHaveLength(1);
+    expect(compareContent('```\na -- b\n```', '<pre><code>a – b</code></pre>')).toHaveLength(1);
+    const picture = (name) =>
+      compareContent('![A plot](images/chart.png)', `<p><img alt="A plot" src="/x/${name}"></p>`);
+    expect(picture('chart.png')).toEqual([]);
+    expect(picture('chart.Dk3_x9aB_Z1abc.webp')).toEqual([]);
+    for (const other of ['chart-old.png', 'chart.old.png', 'chart2.png']) {
+      expect(picture(other)).toEqual(['the picture chart.png is missing']);
+    }
+  });
+
   test('accepts typographic quotes and dashes, and quotations for boxes unless told otherwise', () => {
     const html = '<blockquote><p><strong>Tip:</strong> It’s “5–6”…</p></blockquote>';
     expect(compareContent('> **Tip:** It\'s "5-6"...', html)).toEqual([]);
@@ -202,7 +216,7 @@ test('the chapter has everything around the text that its check asks for', () =>
       .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/\*\*/g, '');
     for (const part of parts) expect(text, part.what).toContain(part.text);
-    expect(parts.some(({ what }) => what === 'the draft notice')).toBe(guide.data.draft);
+    expect(parts.some(({ what }) => what === 'a notice')).toBe(guide.data.draft);
     expect(chapter.includes('\ndate: ')).toBe(!guide.data.draft);
   }
 });

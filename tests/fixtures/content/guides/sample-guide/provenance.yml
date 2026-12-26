@@ -21,7 +21,7 @@ claims:
     section: What you can and can't conclude
     support:
       - kind: output
-        evidence: The sorted table from s2.2
+        evidence: runs/sample-guide/2026-12-01-explore-1/state.json. The sorted table from s2.2
       - kind: independent
         evidence: The five weights, compared by eye
 runs: [2026-12-01-explore-1, 2026-12-02-literal-1, 2026-12-02-literal-2]
@@ -31,20 +31,20 @@ reviews:
     date: 2026-12-02
     result: approved
     report: runs/sample-guide/reviews/2026-12-02-science.md
-    fingerprint: page-236fe67f2419cb6f
+    fingerprint: page-a1d959251a3c1b50
     catch_rate: {planted: 10, caught: 7, false_alarms: 1, evidence: runs/sample-guide/reviews/2026-12-02-science.md}
   - kind: galaxy
     reviewer: {model: example-model-1, tool: Example Agent}
     date: 2026-12-02
     result: approved
-    report: runs/sample-guide/reviews/2026-12-02-science.md
-    fingerprint: page-236fe67f2419cb6f
+    report: runs/sample-guide/reviews/2026-12-02-galaxy.md
+    fingerprint: page-a1d959251a3c1b50
     catch_rate: null
   - kind: teaching
     reviewer: {model: example-model-1, tool: Example Agent}
     date: 2026-12-02
     result: approved
-    report: runs/sample-guide/reviews/2026-12-02-science.md
-    fingerprint: page-236fe67f2419cb6f
+    report: runs/sample-guide/reviews/2026-12-02-teaching.md
+    fingerprint: page-a1d959251a3c1b50
     catch_rate: null
-approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-0c38f0ff20e898bd}
+approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-294246915d51b933}

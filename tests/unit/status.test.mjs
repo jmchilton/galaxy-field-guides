@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { approvedBy, briefStatuses, literalRun, serverStatus, statuses } from '../../src/lib/status.mjs';
+import { approvedBy, briefStatuses, failedReplay, literalRun, serverStatus, statuses } from '../../src/lib/status.mjs';
 import { atLeast, isBeforeFirstRelease } from '../../src/lib/versions.mjs';
 
 const NOW = { steps: 'steps-now', page: 'page-now', release: 'release-now' };
@@ -69,6 +69,15 @@ describe('runs', () => {
     expect(shown.join()).not.toContain('Replayed by a script');
   });
 
+  test('a failed replay is worth a notice, unless a reader has finished since or our computer stopped it', () => {
+    const failed = replay({ id: '2026-12-20-replay-1', date: '2026-12-20', result: 'fail' });
+    expect(failedReplay(guide([run(), replay(), failed]))).toBe(failed);
+    expect(failedReplay(guide([failed, replay({ id: '2026-12-21-replay-1', date: '2026-12-21' })]))).toBeNull();
+    expect(failedReplay(guide([failed, run({ id: '2026-12-21-literal-1', date: '2026-12-21' })]))).toBeNull();
+    expect(failedReplay(guide([{ ...failed, fingerprint: 'steps-old' }]))).toBeNull();
+    expect(failedReplay(guide([{ ...failed, departures: [{ class: 'environment', resolved: true }] }]))).toBeNull();
+  });
+
   test('a replay is not a literal run', () => {
     const shown = labels([replay()]);
     expect(shown).toContain('No agent has completed this guide from the page alone yet');
@@ -88,6 +97,8 @@ describe('runs', () => {
     const patched = run({ galaxy: { version: '26.2.0', server: URL, patches: [{}] } });
     expect(serverStatus(guide([run()]), server)).toBe('passed');
     expect(serverStatus(guide([run()]), { ...server, status: 'unavailable' })).toBe('unavailable');
+    expect(serverStatus(guide([run({ result: 'fail' })]), server)).toBe('failed');
+    expect(serverStatus(guide([run({ result: 'fail', fingerprint: 'steps-old' })]), server)).toBe('expected');
     for (const other of [
       replay(),
       run({ kind: 'exploratory' }),
@@ -100,10 +111,10 @@ describe('runs', () => {
 });
 
 describe('reviews', () => {
-  test('the words fit how well the reviewer does', () => {
+  test('the page gives the plain counts of a tested reviewer', () => {
     const rate = (caught) => labels([], [review({ catch_rate: { planted: 10, caught } })]);
     expect(labels([], [review()])).toContain('Science read by an agent');
-    expect(rate(7)).toContain('Science checked by an agent that caught 7 of 10 planted mistakes');
+    expect(rate(7)).toContain('Science read by an agent that caught 7 of 10 planted mistakes');
     expect(rate(0)).toContain('Science read by an agent that caught 0 of 10 planted mistakes');
   });
 

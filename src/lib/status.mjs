@@ -42,11 +42,22 @@ export function literalRun(guide, server) {
 }
 
 /**
- * `passed` when an agent finished the current steps there. Otherwise what depends.yml says.
- * @returns {'passed' | 'expected' | 'unavailable' | 'unknown'}
+ * What the newest literal run of the current steps showed there. Otherwise what depends.yml says.
+ * @returns {'passed' | 'failed' | 'expected' | 'unavailable' | 'unknown'}
  */
-export const serverStatus = (guide, server) =>
-  server.status !== 'unavailable' && literalRun(guide, server.url).verdict === 'passed' ? 'passed' : server.status;
+export function serverStatus(guide, server) {
+  const { verdict } = literalRun(guide, server.url);
+  return server.status !== 'unavailable' && ['passed', 'failed'].includes(verdict) ? verdict : server.status;
+}
+
+/** The replay of the current steps that failed after they last worked, or null. A stop by our own computer says nothing. */
+export function failedReplay(guide) {
+  const run = newestRun(guide, 'replay');
+  if (!run || !isCurrent(guide, run) || run.result === 'pass') return null;
+  if (run.departures.length && run.departures.every(({ class: cause }) => cause === 'environment')) return null;
+  const literal = literalRun(guide);
+  return literal.verdict === 'passed' && literal.run.date > run.date ? null : run;
+}
 
 /** On one day, a review of the current page is newer than one of an earlier version. Then the worse result wins. */
 export function newestReview({ provenance, fingerprints }, kind) {
@@ -182,9 +193,7 @@ function reviewStatus(guide, kind) {
     const detail = "This reviewer hasn't been tested on planted mistakes, so we don't know how many it misses.";
     return { level: 'info', label: `${capital(subject)} read by an agent`, detail, date };
   }
-  // A reviewer that misses most mistakes hasn't checked anything
-  const verb = rate.caught * 2 >= rate.planted ? 'checked' : 'read';
-  const label = `${capital(subject)} ${verb} by an agent that caught ${rate.caught} of ${rate.planted} planted mistakes`;
+  const label = `${capital(subject)} read by an agent that caught ${rate.caught} of ${rate.planted} planted mistakes`;
   return { level: 'info', label, date };
 }
 

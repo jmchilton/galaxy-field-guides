@@ -1,11 +1,11 @@
 ---
 name: test-a-reviewer
-description: Measure how many planted mistakes a review skill or literal reader catches in a guide. Use before an agent review counts as "checked", and when a review skill or model changes.
+description: Measure how many planted mistakes a review skill or literal reader catches in a guide. Use to show readers how much an agent review is worth, and when a review skill or model changes.
 ---
 
 # Test a reviewer
 
-A page may say "checked by an agent" only if we know how many mistakes that kind of reviewer misses. You plant mistakes, run the reviewer, and count. `docs/EVALS.md` has the file format and commands.
+A page says how many planted mistakes its reviewer caught, such as 7 of 10. You plant mistakes, run the reviewer, and count. `docs/EVALS.md` has the file format and commands.
 
 ## Plant
 
@@ -28,4 +28,4 @@ A mistake is caught if the report names the right place and the right problem. "
 
 Write `evals/<slug>/reviewers.md`: date, model, skill commit, each mistake with caught or missed, the false alarms, and what the missed ones have in common. Put the totals in `catch_rate` for reviews made with the same model and the same version of the skill.
 
-If a reviewer catches less than half, improve the skill or use another model. After you change a skill because of a mistake, that mistake no longer measures anything. Write new ones.
+If a reviewer misses mistakes that matter, improve the skill or use another model. After you change a skill because of a mistake, that mistake no longer measures anything. Write new ones.
