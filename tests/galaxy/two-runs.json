@@ -1,0 +1,1014 @@
+{
+ "format": 1,
+ "galaxy_version": "26.2.rc1",
+ "histories": [
+  {
+   "id": "133fdb16f37b4135",
+   "name": "First cells",
+   "datasets": [
+    {
+     "id": "dbd253a027f9fb9d",
+     "number": 1,
+     "name": "wt_1",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 5,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "c283a8c1ef89f753",
+     "text": "g1\t5\n"
+    },
+    {
+     "id": "12e5fd8d11b16763",
+     "number": 2,
+     "name": "wt_2",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 5,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "c283a8c1ef89f753",
+     "text": "g1\t6\n"
+    },
+    {
+     "id": "db67c2b84d222b70",
+     "number": 3,
+     "name": "chd1_1",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 6,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "c283a8c1ef89f753"
+    },
+    {
+     "id": "4757feb2d74ed341",
+     "number": 6,
+     "name": "Add column",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 13,
+     "visible": false,
+     "deleted": false,
+     "source": null,
+     "job": "748ed18435a7e2e3"
+    },
+    {
+     "id": "dc0123a45099dc88",
+     "number": 7,
+     "name": "Add column",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 13,
+     "visible": false,
+     "deleted": false,
+     "source": null,
+     "job": "01966b05e01cb188"
+    },
+    {
+     "id": "aa31839935463a9a",
+     "number": 8,
+     "name": "Add column",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 14,
+     "visible": false,
+     "deleted": false,
+     "source": null,
+     "job": "88e4987f02a8cc45"
+    }
+   ],
+   "collections": [
+    {
+     "id": "9ef29f8ebad4df98",
+     "number": 4,
+     "name": "Samples",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "wt_1"
+       ],
+       "dataset": "dbd253a027f9fb9d"
+      },
+      {
+       "path": [
+        "wt_2"
+       ],
+       "dataset": "12e5fd8d11b16763"
+      },
+      {
+       "path": [
+        "chd1_1"
+       ],
+       "dataset": "db67c2b84d222b70"
+      }
+     ],
+     "columns": [
+      {
+       "name": "condition",
+       "description": "",
+       "type": "string",
+       "optional": false,
+       "default_value": "wt",
+       "restrictions": [
+        "wt",
+        "chd1"
+       ]
+      },
+      {
+       "name": "replicate",
+       "description": "",
+       "type": "int",
+       "optional": false,
+       "default_value": 1
+      }
+     ],
+     "rows": {
+      "wt_1": [
+       "wt",
+       1
+      ],
+      "wt_2": [
+       "wt",
+       2
+      ],
+      "chd1_1": [
+       "chd1",
+       1
+      ]
+     }
+    },
+    {
+     "id": "9328fbbe233972f0",
+     "number": 5,
+     "name": "Add column on collection 4",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "wt_1"
+       ],
+       "dataset": "4757feb2d74ed341"
+      },
+      {
+       "path": [
+        "wt_2"
+       ],
+       "dataset": "dc0123a45099dc88"
+      },
+      {
+       "path": [
+        "chd1_1"
+       ],
+       "dataset": "aa31839935463a9a"
+      }
+     ],
+     "columns": [
+      {
+       "name": "condition",
+       "description": "",
+       "type": "string",
+       "optional": false,
+       "default_value": "wt",
+       "restrictions": [
+        "wt",
+        "chd1"
+       ]
+      },
+      {
+       "name": "replicate",
+       "description": "",
+       "type": "int",
+       "optional": false,
+       "default_value": 1
+      }
+     ],
+     "rows": {
+      "wt_1": [
+       "wt",
+       1
+      ],
+      "wt_2": [
+       "wt",
+       2
+      ],
+      "chd1_1": [
+       "chd1",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "6e761d83297e4dbe",
+   "name": "Second cells",
+   "datasets": [
+    {
+     "id": "4c412e876a2e4c85",
+     "number": 1,
+     "name": "wt_1",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 5,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "e8a5f51594ea694a",
+     "text": "g1\t5\n"
+    },
+    {
+     "id": "a108e67e9bc101b0",
+     "number": 2,
+     "name": "wt_2",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 5,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "e8a5f51594ea694a",
+     "text": "g1\t6\n"
+    },
+    {
+     "id": "72c9e19dfbd873b0",
+     "number": 3,
+     "name": "chd1_1",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 6,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "e8a5f51594ea694a"
+    },
+    {
+     "id": "383f6400e9b97fe9",
+     "number": 6,
+     "name": "Add column",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 11,
+     "visible": false,
+     "deleted": false,
+     "source": null,
+     "job": "8654217d9f39e302"
+    },
+    {
+     "id": "d60fb5c8fac705d9",
+     "number": 7,
+     "name": "Add column",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 11,
+     "visible": false,
+     "deleted": false,
+     "source": null,
+     "job": "094a8ed3cb00491f"
+    },
+    {
+     "id": "d78e7a8c54cacd4f",
+     "number": 8,
+     "name": "Add column",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 12,
+     "visible": false,
+     "deleted": false,
+     "source": null,
+     "job": "ece1759bdf243182"
+    }
+   ],
+   "collections": [
+    {
+     "id": "113a856e97369568",
+     "number": 4,
+     "name": "Samples",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "wt_1"
+       ],
+       "dataset": "4c412e876a2e4c85"
+      },
+      {
+       "path": [
+        "wt_2"
+       ],
+       "dataset": "a108e67e9bc101b0"
+      },
+      {
+       "path": [
+        "chd1_1"
+       ],
+       "dataset": "72c9e19dfbd873b0"
+      }
+     ],
+     "columns": [
+      {
+       "name": "condition",
+       "description": "",
+       "type": "string",
+       "optional": false,
+       "default_value": "wt",
+       "restrictions": [
+        "wt",
+        "chd1"
+       ]
+      },
+      {
+       "name": "replicate",
+       "description": "",
+       "type": "int",
+       "optional": false,
+       "default_value": 1
+      }
+     ],
+     "rows": {
+      "wt_1": [
+       "wt",
+       1
+      ],
+      "wt_2": [
+       "wt",
+       2
+      ],
+      "chd1_1": [
+       "chd1",
+       1
+      ]
+     }
+    },
+    {
+     "id": "0d4621c59001e9de",
+     "number": 5,
+     "name": "Add column on collection 4",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "wt_1"
+       ],
+       "dataset": "383f6400e9b97fe9"
+      },
+      {
+       "path": [
+        "wt_2"
+       ],
+       "dataset": "d60fb5c8fac705d9"
+      },
+      {
+       "path": [
+        "chd1_1"
+       ],
+       "dataset": "d78e7a8c54cacd4f"
+      }
+     ],
+     "columns": [
+      {
+       "name": "condition",
+       "description": "",
+       "type": "string",
+       "optional": false,
+       "default_value": "wt",
+       "restrictions": [
+        "wt",
+        "chd1"
+       ]
+      },
+      {
+       "name": "replicate",
+       "description": "",
+       "type": "int",
+       "optional": false,
+       "default_value": 1
+      }
+     ],
+     "rows": {
+      "wt_1": [
+       "wt",
+       1
+      ],
+      "wt_2": [
+       "wt",
+       2
+      ],
+      "chd1_1": [
+       "chd1",
+       1
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "jobs": {
+  "88e4987f02a8cc45": {
+   "tool": "addValue",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "133fdb16f37b4135",
+   "created": "2026-12-26T21:35:59.396686",
+   "parameters": {
+    "exp": "luminal",
+    "iterate": "no"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "db67c2b84d222b70"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "aa31839935463a9a"
+    }
+   },
+   "output_collections": {
+    "out_file1": {
+     "src": "hdca",
+     "id": "9328fbbe233972f0"
+    }
+   }
+  },
+  "01966b05e01cb188": {
+   "tool": "addValue",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "133fdb16f37b4135",
+   "created": "2026-12-26T21:35:59.396683",
+   "parameters": {
+    "exp": "luminal",
+    "iterate": "no"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "12e5fd8d11b16763"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "dc0123a45099dc88"
+    }
+   },
+   "output_collections": {
+    "out_file1": {
+     "src": "hdca",
+     "id": "9328fbbe233972f0"
+    }
+   }
+  },
+  "748ed18435a7e2e3": {
+   "tool": "addValue",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "133fdb16f37b4135",
+   "created": "2026-12-26T21:35:59.396676",
+   "parameters": {
+    "exp": "luminal",
+    "iterate": "no"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "dbd253a027f9fb9d"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "4757feb2d74ed341"
+    }
+   },
+   "output_collections": {
+    "out_file1": {
+     "src": "hdca",
+     "id": "9328fbbe233972f0"
+    }
+   }
+  },
+  "c283a8c1ef89f753": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "133fdb16f37b4135",
+   "created": "2026-12-26T21:33:52.108795",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "dbd253a027f9fb9d"
+    },
+    "output1": {
+     "src": "hda",
+     "id": "12e5fd8d11b16763"
+    },
+    "output2": {
+     "src": "hda",
+     "id": "db67c2b84d222b70"
+    }
+   },
+   "output_collections": {}
+  },
+  "094a8ed3cb00491f": {
+   "tool": "addValue",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "6e761d83297e4dbe",
+   "created": "2026-12-26T21:36:47.088358",
+   "parameters": {
+    "exp": "basal",
+    "iterate": "no"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "a108e67e9bc101b0"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "d60fb5c8fac705d9"
+    }
+   },
+   "output_collections": {
+    "out_file1": {
+     "src": "hdca",
+     "id": "0d4621c59001e9de"
+    }
+   }
+  },
+  "8654217d9f39e302": {
+   "tool": "addValue",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "6e761d83297e4dbe",
+   "created": "2026-12-26T21:36:47.088350",
+   "parameters": {
+    "exp": "basal",
+    "iterate": "no"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "4c412e876a2e4c85"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "383f6400e9b97fe9"
+    }
+   },
+   "output_collections": {
+    "out_file1": {
+     "src": "hdca",
+     "id": "0d4621c59001e9de"
+    }
+   }
+  },
+  "ece1759bdf243182": {
+   "tool": "addValue",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "6e761d83297e4dbe",
+   "created": "2026-12-26T21:36:47.088362",
+   "parameters": {
+    "exp": "basal",
+    "iterate": "no"
+   },
+   "inputs": {
+    "input": {
+     "src": "hda",
+     "id": "72c9e19dfbd873b0"
+    }
+   },
+   "outputs": {
+    "out_file1": {
+     "src": "hda",
+     "id": "d78e7a8c54cacd4f"
+    }
+   },
+   "output_collections": {
+    "out_file1": {
+     "src": "hdca",
+     "id": "0d4621c59001e9de"
+    }
+   }
+  },
+  "e8a5f51594ea694a": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "6e761d83297e4dbe",
+   "created": "2026-12-26T21:36:20.173720",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "4c412e876a2e4c85"
+    },
+    "output1": {
+     "src": "hda",
+     "id": "a108e67e9bc101b0"
+    },
+    "output2": {
+     "src": "hda",
+     "id": "72c9e19dfbd873b0"
+    }
+   },
+   "output_collections": {}
+  }
+ },
+ "invocations": {
+  "17f9c537a614dfe0": {
+   "workflow": "17f9c537a614dfe0",
+   "history": "133fdb16f37b4135",
+   "state": "completed",
+   "created": "2026-12-26T21:35:58.805746",
+   "messages": [],
+   "inputs": [
+    {
+     "label": "Samples",
+     "src": "hdca",
+     "id": "9ef29f8ebad4df98"
+    }
+   ],
+   "parameters": {
+    "Mark": "luminal"
+   },
+   "outputs": {
+    "marked": {
+     "src": "hdca",
+     "id": "9328fbbe233972f0"
+    }
+   },
+   "steps": [
+    {
+     "index": 0,
+     "label": "Samples",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {
+      "output": {
+       "src": "hdca",
+       "id": "9ef29f8ebad4df98"
+      }
+     }
+    },
+    {
+     "index": 1,
+     "label": "Mark",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {}
+    },
+    {
+     "index": 2,
+     "label": "Add the mark",
+     "state": "scheduled",
+     "jobs": [
+      "748ed18435a7e2e3",
+      "01966b05e01cb188",
+      "88e4987f02a8cc45"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hdca",
+       "id": "9328fbbe233972f0"
+      }
+     }
+    }
+   ],
+   "report": {
+    "title": "Mark samples",
+    "markdown": "# Report\n\n```galaxy\nhistory_dataset_collection_display(invocation_id=17f9c537a614dfe0, output=\"marked\")\n```\n\n```galaxy\ninvocation_inputs(invocation_id=17f9c537a614dfe0)\n```\n",
+    "shows": [
+     {
+      "directive": "history_dataset_collection_display",
+      "arguments": {
+       "invocation_id": "17f9c537a614dfe0",
+       "output": "marked"
+      }
+     },
+     {
+      "directive": "invocation_inputs",
+      "arguments": {
+       "invocation_id": "17f9c537a614dfe0"
+      }
+     }
+    ]
+   }
+  },
+  "930c8999d9a18059": {
+   "workflow": "17f9c537a614dfe0",
+   "history": "6e761d83297e4dbe",
+   "state": "completed",
+   "created": "2026-12-26T21:36:45.640327",
+   "messages": [],
+   "inputs": [
+    {
+     "label": "Samples",
+     "src": "hdca",
+     "id": "113a856e97369568"
+    }
+   ],
+   "parameters": {
+    "Mark": "basal"
+   },
+   "outputs": {
+    "marked": {
+     "src": "hdca",
+     "id": "0d4621c59001e9de"
+    }
+   },
+   "steps": [
+    {
+     "index": 0,
+     "label": "Samples",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {
+      "output": {
+       "src": "hdca",
+       "id": "113a856e97369568"
+      }
+     }
+    },
+    {
+     "index": 1,
+     "label": "Mark",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {}
+    },
+    {
+     "index": 2,
+     "label": "Add the mark",
+     "state": "scheduled",
+     "jobs": [
+      "8654217d9f39e302",
+      "094a8ed3cb00491f",
+      "ece1759bdf243182"
+     ],
+     "outputs": {
+      "out_file1": {
+       "src": "hdca",
+       "id": "0d4621c59001e9de"
+      }
+     }
+    }
+   ],
+   "report": {
+    "title": "Mark samples",
+    "markdown": "# Report\n\n```galaxy\nhistory_dataset_collection_display(invocation_id=930c8999d9a18059, output=\"marked\")\n```\n\n```galaxy\ninvocation_inputs(invocation_id=930c8999d9a18059)\n```\n",
+    "shows": [
+     {
+      "directive": "history_dataset_collection_display",
+      "arguments": {
+       "invocation_id": "930c8999d9a18059",
+       "output": "marked"
+      }
+     },
+     {
+      "directive": "invocation_inputs",
+      "arguments": {
+       "invocation_id": "930c8999d9a18059"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "workflows": {
+  "17f9c537a614dfe0": {
+   "name": "Mark samples",
+   "version": 0,
+   "uuid": "a9124adc-c152-42d6-a4c4-202ff4910f17",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_collection_input",
+     "label": "Samples",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "tag": null,
+      "collection_type": "list",
+      "fields": null,
+      "column_definitions": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "parameter_input",
+     "label": "Mark",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "validators": [],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "tool",
+     "label": "Add the mark",
+     "tool": "addValue",
+     "version": "1.0.0",
+     "settings": {
+      "exp": {
+       "__class__": "ConnectedValue"
+      },
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "iterate": "no"
+     },
+     "connections": {
+      "exp": {
+       "id": 1,
+       "output_name": "output"
+      },
+      "input": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "out_file1",
+       "label": "marked"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": "# Report\n\n```galaxy\nhistory_dataset_collection_display(output=\"marked\")\n```\n\n```galaxy\ninvocation_inputs()\n```\n",
+    "shows": [
+     {
+      "directive": "history_dataset_collection_display",
+      "arguments": {
+       "output": "marked"
+      }
+     },
+     {
+      "directive": "invocation_inputs",
+      "arguments": {}
+     }
+    ]
+   }
+  }
+ },
+ "saved_workflows": [
+  {
+   "name": "Mark samples",
+   "version": 0,
+   "uuid": "a9124adc-c152-42d6-a4c4-202ff4910f17",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_collection_input",
+     "label": "Samples",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "tag": null,
+      "collection_type": "list",
+      "fields": null,
+      "column_definitions": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "parameter_input",
+     "label": "Mark",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "validators": [],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "tool",
+     "label": "Add the mark",
+     "tool": "addValue",
+     "version": "1.0.0",
+     "settings": {
+      "exp": {
+       "__class__": "ConnectedValue"
+      },
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "iterate": "no"
+     },
+     "connections": {
+      "exp": {
+       "id": 1,
+       "output_name": "output"
+      },
+      "input": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "out_file1",
+       "label": "marked"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": "# Report\n\n```galaxy\nhistory_dataset_collection_display(output=\"marked\")\n```\n\n```galaxy\ninvocation_inputs()\n```\n",
+    "shows": [
+     {
+      "directive": "history_dataset_collection_display",
+      "arguments": {
+       "output": "marked"
+      }
+     },
+     {
+      "directive": "invocation_inputs",
+      "arguments": {}
+     }
+    ]
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "17f9c537a614dfe0",
+   "title": "Notes",
+   "history": "133fdb16f37b4135",
+   "invocation": null,
+   "revisions": 1,
+   "markdown": "# Notes\n\n```galaxy\nhistory_dataset_as_table(history_dataset_id=dbd253a027f9fb9d, title=\"First (raw)\")\n```\n\nSee ${galaxy history_dataset_name(history_dataset_id=db67c2b84d222b70)}.\n\n```galaxy\nhistory_dataset_collection_display(invocation_id=17f9c537a614dfe0, output=\"marked\")\n```\n",
+   "shows": [
+    {
+     "directive": "history_dataset_as_table",
+     "arguments": {
+      "history_dataset_id": "dbd253a027f9fb9d",
+      "title": "First (raw)"
+     }
+    },
+    {
+     "directive": "history_dataset_collection_display",
+     "arguments": {
+      "invocation_id": "17f9c537a614dfe0",
+      "output": "marked"
+     }
+    },
+    {
+     "directive": "history_dataset_name",
+     "arguments": {
+      "history_dataset_id": "db67c2b84d222b70"
+     }
+    }
+   ]
+  }
+ ]
+}

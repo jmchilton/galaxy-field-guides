@@ -27,8 +27,9 @@ Where things go. Change this file when you move something.
 | `schemas/guide.mjs` | The fields of every content file |
 | `src/lib/`, `src/markdown/` | Loading, checking and rendering guides. Shared by the site, the validator and the converters |
 | `src/pages/`, `src/components/`, `src/layouts/`, `src/styles/` | The Astro site |
-| `scripts/` | The commands in `package.json`. `scripts/galaxy/` runs the local Galaxy server |
+| `scripts/` | The commands in `package.json`. `scripts/galaxy/` runs the local Galaxy server and reads what is in it |
 | `tests/unit/`, `tests/site/` | Tests of the rules and tools, and of the built site in a browser |
+| `tests/galaxy/` | A state captured from a real Galaxy, and tests of the code that reads it |
 | `tests/fixtures/` | A small set of content to test on. `FIELD_GUIDES_ROOT=tests/fixtures ID_AUTHORITY=fixtures.invalid,2026-01-01` points any command at it |
 | `vendored.yml` | Files copied from other projects, each pinned to a commit |
 | `.cache/` | Temporary output. Not in Git, safe to delete |

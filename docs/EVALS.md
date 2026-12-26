@@ -4,13 +4,39 @@
 
 | Question | How | Where |
 |---|---|---|
-| Is Galaxy in the right state after the steps? | A script reads it through the API | `evals/<slug>/checks.py` |
+| Is Galaxy in the right state after the steps? | `scripts/galaxy/capture.py` saves it, and a script checks it | `evals/<slug>/checks.py` |
 | Is the printed page enough? | A fresh agent follows it: `skills/literal-run` | `runs/<slug>/<date>-literal-<n>/` |
 | Does Galaxy still behave the same? | A script repeats the steps: `skills/replay-and-screenshots` | `replays/<slug>/`, `runs/<slug>/<date>-replay-<n>/` |
 | Do reviewers notice mistakes? | Planted mistakes: `skills/test-a-reviewer` | `evals/<slug>/faults.yml`, `reviewers.md` |
 | Can scientists learn from it? | Watch people use it. Nobody has done this yet | |
 
 Nothing in `evals/` is linked from the site, and a literal reader or a reviewer under test must never see it.
+
+## Capture first, then check
+
+Save what the exploratory run left in Galaxy before you write a checker:
+
+```sh
+python3 scripts/galaxy/capture.py --account <account file> --save runs/<slug>/<run>/state.json --text "DESeq2 result*"
+```
+
+It needs no knowledge of the guide. It saves every history in the account, with the links between the parts:
+
+- **histories**: each dataset with its state, type, size and address, also hidden, deleted and failed ones. Each collection with its names, and for a **sample sheet** the columns and the values of each sample.
+- **jobs**: the tool, every setting, which files went in and which came out, and which collection was chosen.
+- **invocations**: the workflow, its inputs and settings, the jobs and outputs of each step, and what the report shows.
+- **workflows**: steps, connections, settings and report template, for each version that ran. **saved_workflows** has those in the account as they are now.
+- **pages**: the text of each notebook, and which datasets and invocations it shows.
+
+`--text` also saves the text of datasets with that name. Pictures aren't saved, only their type and size. Then write `checks.py` so that it reads this file (`--state`). `find`, `shown` and `made_by` in `capture.py` follow the links. `tests/galaxy/test_capture.py` has examples: does the condition of each sample reach the right job, and does the second report show the second run? The workbook guide is older and uses `scripts/galaxy/state.py`, which is enough for a guide with one history and no workflow.
+
+### What makes a checker worth having
+
+- **Find the thing first, then ask whether it worked.** Take the newest job or result of the tool, whatever its state. A checker that looks only among the green ones passes when a newer result failed or when the report is missing. Ours did.
+- **Try the nearest wrong shape.** Test each numeric check on the closest thing that should fail, not on something absurd. Our test for a second peak accepted one broad peak, a shoulder and a long tail, because its valley could come after the peak.
+- **Follow the links.** A right number in the wrong place is wrong. Check that the report was made from the files that the reader made, with the settings from the page, in the right history.
+- **Check everything the page asks for**, also the final task.
+- **Break it on purpose.** Swap two names, turn the comparison round, remove a result, point the report at the older run. Each must fail the check that is about it.
 
 ## Planted mistakes
 

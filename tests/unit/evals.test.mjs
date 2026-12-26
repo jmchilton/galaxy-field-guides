@@ -6,6 +6,10 @@ import { describe, it } from 'vitest';
 const withTests = readdirSync('evals').filter((slug) => existsSync(`evals/${slug}/test_checks.py`));
 
 describe('state checks', () => {
+  it('follow the links in a captured state', () => {
+    execFileSync('python3', ['tests/galaxy/test_capture.py'], { stdio: 'pipe' });
+  });
+
   it.each(withTests)('notice wrong histories: %s', (slug) => {
     execFileSync('python3', [`evals/${slug}/test_checks.py`], { stdio: 'pipe' });
   });
