@@ -38,6 +38,7 @@ FILES = REPO / "content/guides" / SLUG / "files"
 STAGES = ["grouped", "quality"]  # the replay leaves out the final task
 BREAKS = {
     "blank-row": "an empty row after the fifth library",
+    "phage-not-renamed": "the header Phage left as it was, which step 2.6 has to catch",
     "swapped-reads": "forward and reverse links of B-VC swapped, which step 2.6 has to catch",
     "bad-link": "a link to a file that doesn't exist",
     "no-flatten": "FastQC on the nested collection",
@@ -88,15 +89,18 @@ class Guide(Replay):
         assert found == expected_rows, f"the table has {found} rows, and the page says {expected_rows}"
 
     def check_directions(self):
-        """Scroll the table to its last column, and compare the end of each link with the indicator."""
+        """Look for the phage and the library. Then scroll to the last column, and compare the end of each link with the indicator."""
+        rows = self.center.locator("[role=row]").filter(has=self.page.locator("[role=gridcell]", has_text="https://"))
+        names = [tuple(text.strip() for text in row.locator("[role=gridcell]").all_text_contents()[:2]) for row in rows.all()]
+        wanted = [(info[0], name) for name, info in checks.LIBRARIES.items() for _ in range(2)]
+        assert sorted(names) == sorted(wanted), f"columns A and B hold {names}"
         self.table_rows().first.hover()
         self.page.mouse.wheel(3000, 0)
         self.center.get_by_text("Paired Indicator").first.wait_for()
         self.page.wait_for_timeout(500)
         self.page.mouse.move(1, 1)  # so that no row is highlighted in the picture
-        rows = self.center.locator("[role=row]").filter(has=self.page.locator("[role=gridcell]", has_text="https://")).all()
-        assert len(rows) == 14, f"compared {len(rows)} rows, not 14"
-        for row in rows:
+        assert rows.count() == 14, f"compared {rows.count()} rows, not 14"
+        for row in rows.all():
             cells = [text.strip() for text in row.locator("[role=gridcell]").all_text_contents()]
             link = next(text for text in cells if text.startswith("https://"))
             assert link.endswith(f"_{cells[-1]}.fastq.gz"), f"{link.rsplit('/', 1)[1]} has the paired indicator {cells[-1]}"
@@ -168,6 +172,8 @@ class Guide(Replay):
             sheet, new = book.active, {"Phage": "Outer List Identifier", "Library": "Inner List Identifier", "Forward reads": "URI 1", "Reverse reads": "URI 2"}
             for cell in sheet[1]:
                 cell.value = new.get(cell.value, cell.value)
+            if self.broken == "phage-not-renamed":
+                sheet["A1"].value = "Phage"
             if self.broken == "blank-row":
                 sheet.insert_rows(7)
             if self.broken == "swapped-reads":
