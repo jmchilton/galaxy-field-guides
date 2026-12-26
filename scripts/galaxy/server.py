@@ -356,16 +356,23 @@ def github_checkout(source):
     return checkout
 
 
-def find_repository(checkouts, owner, name):
-    """The checkout and folder of a Tool Shed repository. Its .shed.yml says what it is called there."""
+def find_repository(checkouts, owner, name, tool_name):
+    """The checkout and folder of a Tool Shed repository. Its .shed.yml says what it is called there.
+
+    The folder can have a shorter name: heatmap2 for ggplot2_heatmap2, or datamash for datamash_ops, which is one of
+    several repositories made from one folder.
+    """
     for checkout in checkouts:
-        for file in output("git", "ls-tree", "-r", "--name-only", "HEAD", cwd=checkout).splitlines():
-            folder, _, last = file.rpartition("/")
-            if last == ".shed.yml" and folder.rpartition("/")[2] == name:
-                shed = yaml.safe_load(output("git", "show", f"HEAD:{file}", cwd=checkout))
-                if (shed.get("owner"), shed.get("name")) == (owner, name):
-                    return checkout, folder
-    die(f"no folder {name} of {owner} in {', '.join(c.name for c in checkouts)}: add --from-github owner/repository@commit")
+        folders = [file.rpartition("/")[0] for file in output("git", "ls-tree", "-r", "--name-only", "HEAD", cwd=checkout).splitlines()
+                   if file.rpartition("/")[2] == ".shed.yml"]
+        last = lambda folder: folder.rpartition("/")[2]  # noqa: E731
+        for folder in sorted((f for f in folders if last(f) and last(f) in name), key=lambda f: -len(last(f))):
+            shed = yaml.safe_load(output("git", "show", f"HEAD:{folder}/.shed.yml", cwd=checkout))
+            template = (shed.get("auto_tool_repositories") or {}).get("name_template", "")
+            names = {shed.get("name"), re.sub(r"{{ *tool_id *}}", tool_name, template)}
+            if shed.get("owner") == owner and name in names:
+                return checkout, folder
+    die(f"no folder for {name} of {owner} in {', '.join(c.name for c in checkouts)}: add --from-github owner/repository@commit")
 
 
 def install_from_github(shed_tools, sources, key):
@@ -380,7 +387,7 @@ def install_from_github(shed_tools, sources, key):
         section = ElementTree.SubElement(toolbox, "section", id="field_guides", name=PANEL_SECTION)
     toolbox.set("tool_path", str(RUNTIME / "github-tools"))
     for tool, shed, owner, name, tool_name in shed_tools:
-        checkout, folder = find_repository(checkouts, owner, name)
+        checkout, folder = find_repository(checkouts, owner, name, tool_name)
         run("git", "sparse-checkout", "add", f"/{folder}/", cwd=checkout)
         # Galaxy finds the repository from this path, so copy the Tool Shed's layout.
         target = RUNTIME / "github-tools" / shed / "repos" / owner / name / tool["revision"] / name

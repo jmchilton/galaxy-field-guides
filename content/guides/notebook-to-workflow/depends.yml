@@ -1,0 +1,45 @@
+guide: notebook-to-workflow
+galaxy:
+  minimum: "26.2"
+  features: ["Galaxy Notebooks with Extract Workflow"]
+servers: []
+tools:
+  - id: Filter1
+    name: Filter
+    version: "1.1.1"
+    owner: Galaxy
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1
+    name: Compute
+    version: "2.1+galaxy0"
+    revision: "b6236eb1a50b"
+    owner: IUC
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops
+    name: Datamash
+    version: "1.9+galaxy1"
+    revision: "01f9258ef238"
+    owner: IUC
+  - id: sort1
+    name: Sort
+    version: "1.2.0"
+    owner: Galaxy
+  - id: Show beginning1
+    name: Select first
+    version: "1.0.2"
+    owner: Galaxy
+  - id: join1
+    name: Join two Datasets
+    version: "2.1.3"
+    owner: Galaxy
+  - id: Cut1
+    name: Cut
+    version: "1.0.2"
+    owner: Galaxy
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2
+    name: heatmap2
+    version: "3.3.0+galaxy0"
+    revision: "94f3fd9ade04"
+    owner: IUC
+datasets: []
+files: []
+workflows: []
+upstream: []

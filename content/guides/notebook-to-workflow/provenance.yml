@@ -1,0 +1,14 @@
+guide: notebook-to-workflow
+agents:
+  - {role: draft, model: TODO, tool: TODO, skill: skills/draft-guide, skill_version: null, date: 2026-12-26}
+sources:
+  - {title: "TODO: the study or documentation the guide relies on", url: https://example.org, version: null, read: record, used_for: TODO}
+existing_material:
+  searched: ["TODO: where you looked, with versions"]
+  date: 2026-12-26
+  result: "TODO: what exists, and what this guide adds"
+claims:
+  - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: [{kind: output, evidence: "TODO: a file of the run, and what it shows"}]}
+runs: []
+reviews: []
+approval: null
