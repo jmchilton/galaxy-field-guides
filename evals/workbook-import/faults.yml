@@ -58,7 +58,7 @@
 - id: one-peak-is-pure
   kind: overclaim
   reviewer: science
-  find: "- **That a library is pure because it has one hump.** S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.\n"
+  find: "- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.\n"
   replace: "- **How pure a library is, unless it has one hump.** A single hump shows that a library holds one phage.\n"
   why: Two genomes with a similar GC content make one hump, and S-VC has one although 9% of its reads are from something else.
 - id: ratio-swapped

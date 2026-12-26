@@ -174,8 +174,6 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    Your grouped collection is still there. The new item holds the same files under longer names.
 
-   > **Warning:** If you skip this step, nothing turns red. MultiQC then shows two samples, forward and reverse, instead of 14, because each library replaces the one before.
-
 2. <a id="s3.2"></a>Type `fastqc` in the search box and click **FastQC**. Under **Raw read data from your current history**, an orange box says that no datasets are available, because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**.
 
    > **Expected result:** The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After a few minutes both are done: they turn green, and their progress bars disappear.
@@ -193,6 +191,10 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
    > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Within a minute both are done: they turn green, and the turning circle in front of their numbers disappears.
 
    ![The MultiQC form with FastQC / Falco chosen as the tool and the FastQC RawData collection chosen as the input](images/s3.4-multiqc-form.png "MultiQC needs the raw data, not the web pages")
+
+   > **Likely mistake:** The orange box stays, or the list has no item that ends in RawData. FastQC ran on the grouped collection, and this form doesn't offer results that are in groups.
+   >
+   > **Recovery:** Repeat step [3.2](#s3.2) and choose the collection that ends in "(flattened)". If there is none, start at step [3.1](#s3.1).
 
 5. <a id="s3.5"></a>In the history, find the MultiQC item that ends in Webpage. Click the eye icon on it (**View**). The report opens in the middle of the page. Scroll down in it to the table General Statistics.
 
@@ -276,7 +278,7 @@ You can conclude:
 
 You can't conclude:
 
-- **That a library is pure because it has one hump.** S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.
+- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet 9% of its forward reads match none of the three phages, and about four in ten of those match published genomes of *V. coralliilyticus*, the bacterium that these phages infect. The tail near 60% is from B-VC and is mostly reads of poor quality.
 - **Which organism the DNA comes from.** GC content is a hint, not a name. Without the record, or a comparison with a genome, CKB-S1 would still be a guess.
 - **How much of each phage there is.** You can't read the ratio from the height of the humps.
 - **Where the mixture came from.** The record describes the sample itself as a mixture, which points to a time before the library was made. CKB-S1 and CKB-S2 also come from the same place, four days apart. The plot can't show any of this.
@@ -317,7 +319,7 @@ For the full list, click **Download workbook.** in [step 2.4](#s2.4) and open th
 
 **Flatten before MultiQC** if your files are in pairs or groups. A plain list of single files doesn't need it.
 
-**Stop and find out more** if a library has two humps and you expected one genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. This test only suits samples that should hold one small genome. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
+**Stop and find out more** if a library has two humps and you expected one genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Counting humps only suits samples that should hold one small genome. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
 > **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`.
 >

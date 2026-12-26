@@ -9,6 +9,7 @@
     uv run replays/workbook-import/replay.py --screenshots    # also replace the guide's screenshots
     uv run replays/workbook-import/replay.py --record 2026-12-28-replay-1   # also write runs/workbook-import/<id>/
     uv run replays/workbook-import/replay.py --window 1280x800    # does it work on a small laptop?
+    uv run replays/workbook-import/replay.py --recovery           # fail the first import, then follow the page's recovery
     uv run replays/workbook-import/replay.py --break blank-row              # must fail: tests the replay itself
 
 Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account. Takes about four minutes.
@@ -57,9 +58,9 @@ def rows(path):
 class Guide(Replay):
     """The steps of the guide. Each method is one section."""
 
-    def __init__(self, galaxy, work, broken=None, images=None, every_step=False):
+    def __init__(self, galaxy, work, broken=None, images=None, every_step=False, recovery=False):
         super().__init__(SLUG, galaxy, images, every_step)
-        self.work, self.broken, self.center = work, broken, galaxy.center
+        self.work, self.broken, self.recovery, self.center = work, broken, recovery, galaxy.center
 
     # Actions that several steps share
 
@@ -95,11 +96,11 @@ class Guide(Replay):
         item.get_by_text(description).wait_for()
         return item
 
-    def recover(self, name, sheet):
-        """What the page says to do in step 2.7 when the archive was too slow. The labels are in its box, not in steps.yml."""
-        self.note("The archive was too slow (504). Followed the page's recovery.")
+    def recover(self, name, sheet, number):
+        """What the page says to do in step 2.7 when a download failed. The labels are in its box, not in steps.yml."""
+        self.note(f"A download failed ({number}). Followed the page's recovery.")
         self.galaxy.item(name).get_by_text(name).first.click()
-        self.history.get_by_text(re.compile("504")).first.wait_for()
+        self.history.get_by_text(re.compile(number)).first.wait_for()
         self.page.get_by_text("History: Phage libraries", exact=True).first.click()
         self.galaxy.item(name).get_by_role("button", name="Delete").first.click()
         self.page.get_by_text("Collection and elements", exact=True).locator("visible=true").first.click()
@@ -155,6 +156,11 @@ class Guide(Replay):
                 sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036147_9")
             copy = self.work / "phage_all.xlsx"
             book.save(copy)
+            first = copy
+            if self.recovery:
+                sheet["C2"].value = sheet["C2"].value.replace("DRX036147_1", "DRX036147_9")
+                first = self.work / "phage_all_bad_link.xlsx"
+                book.save(first)
             if not self.broken:
                 assert rows(copy) == rows(FILES / "phage_all_libraries.xlsx"), "differs from the finished copy"
         with self.step("s2.2"):
@@ -179,7 +185,7 @@ class Guide(Replay):
             self.upload(FILES / "phage_sheet_with_a_mistake.xlsx", 7)
         with self.step("s2.6"):
             self.center.get_by_role("button", name=self.label("Back"), exact=True).click()
-            self.upload(copy, 14, self.center.get_by_text("Drop completed workbook here or click to upload."))
+            self.upload(first, 14, self.center.get_by_text("Drop completed workbook here or click to upload."))
             for rule in ("List Identifier(s)", "as URL", "as Type", "as Paired-end Indicator"):
                 self.center.get_by_text(rule).first.wait_for()
             # Only the rules and the table, and nothing below the last row, so that the text stays readable
@@ -192,9 +198,10 @@ class Guide(Replay):
                     self.import_as("Libraries by phage", "a nested list with 3 fastqsanger.gz dataset collections")
                     break
                 except AssertionError as problem:
-                    if "504" not in str(problem) or attempt == 2:
+                    number = "404" if self.recovery and attempt == 0 else "504"
+                    if number not in str(problem) or attempt == 2:
                         raise
-                    self.recover("Libraries by phage", copy)
+                    self.recover("Libraries by phage", copy, number)
         with self.step("s2.8"):
             self.look_inside("Libraries by phage", "CKB-S1", "CKB-S2", "RYC")
             self.screenshot(box={"x": self.page.viewport_size["width"] - 295, "y": 40, "width": 295, "height": 420})
@@ -220,6 +227,7 @@ class Guide(Replay):
         with self.step("s3.2"):
             self.galaxy.open_tool("fastqc", re.compile(rf"^\s*{self.label('FastQC')}\b"))
             self.sees("Raw read data from your current history", self.center)
+            self.center.get_by_text(re.compile(r"No datasets with .* available")).first.wait_for()
             self.center.get_by_role("button", name=self.label("Dataset collection")).first.click()
             self.center.get_by_text(re.compile(r"\d+: .*\(flattened\)")).first.wait_for()
             if self.broken == "no-flatten":
@@ -239,6 +247,7 @@ class Guide(Replay):
             self.center.get_by_role("button", name=self.label("Insert FastQC or Falco output")).click()
             self.center.get_by_text(re.compile(r"1:\s*FastQC or Falco output")).wait_for()
         with self.step("s3.4"):
+            self.center.get_by_text("No datasets with txt elements available").wait_for()
             self.center.get_by_role("button", name=self.label("Dataset collection")).first.click()
             chooser = self.center.locator(".multiselect:visible").nth(2)
             chooser.click()
@@ -322,6 +331,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--record", metavar="RUN_ID")
+    parser.add_argument("--recovery", action="store_true", help="fail the first import with a bad link, then follow the page's recovery")
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
     parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
@@ -342,7 +352,7 @@ def main():
         images.mkdir(exist_ok=True)
         try:
             with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
-                guide = Guide(galaxy, Path(work), args.broken, images, every_step=bool(args.keep))
+                guide = Guide(galaxy, Path(work), args.broken, images, every_step=bool(args.keep), recovery=args.recovery)
                 guide.follow()
         except AssertionError as problem:
             failure = str(problem)
