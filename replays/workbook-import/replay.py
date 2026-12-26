@@ -227,7 +227,7 @@ class Guide(Replay):
         with self.step("s3.2"):
             self.galaxy.open_tool("fastqc", re.compile(rf"^\s*{self.label('FastQC')}\b"))
             self.sees("Raw read data from your current history", self.center)
-            self.center.get_by_text(re.compile(r"No datasets with .* available")).first.wait_for()
+            self.center.get_by_text("No compatible datasets available").wait_for()
             self.center.get_by_role("button", name=self.label("Dataset collection")).first.click()
             self.center.get_by_text(re.compile(r"\d+: .*\(flattened\)")).first.wait_for()
             if self.broken == "no-flatten":

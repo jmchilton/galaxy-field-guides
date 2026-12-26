@@ -1,0 +1,55 @@
+id: 2026-12-26-replay-7
+guide: workbook-import
+kind: replay
+date: '2026-12-26'
+page_commit: 90a11bd228f3
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65
+  server: local
+account: fresh
+agent: null
+access:
+  - guide-files
+  - browser
+  - galaxy-api
+result: fail
+summary: >-
+  Stopped at s3.2 because of a mistake in the script. It waited for other words than Galaxy's orange box shows
+  ("No compatible datasets available"). The page was right.
+checks: []
+departures: []
+tools:
+  - id: __FLATTEN__
+    version: 1.0.0
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc
+    version: 0.74+galaxy1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc
+    version: 1.35+galaxy8
+timings:
+  - step: s1.1
+    seconds: 0
+  - step: s1.2
+    seconds: 0
+  - step: s1.3
+    seconds: 1
+  - step: s2.1
+    seconds: 0
+    note: 'Not the reader''s route: renames the headers with a script, not a spreadsheet program'
+  - step: s2.2
+    seconds: 1
+  - step: s2.3
+    seconds: 0
+  - step: s2.4
+    seconds: 0
+  - step: s2.5
+    seconds: 1
+  - step: s2.6
+    seconds: 3
+  - step: s2.7
+    seconds: 75
+  - step: s2.8
+    seconds: 2
+  - step: s3.1
+    seconds: 4
+fingerprint: steps-695ee70c1f556e96
