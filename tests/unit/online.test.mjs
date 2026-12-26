@@ -11,7 +11,7 @@ describe('servers', () => {
   test('nothing to say when all is well', async () => {
     const get = answers({
       'https://example.org/api/version': VERSION,
-      'https://example.org/api/tools/sort1': { version: '1.2.0' },
+      'https://example.org/api/tools/sort1?tool_version=1.2.0': { version: '1.2.0' },
     });
     expect(await checkServer(server, depends, get)).toEqual({ problems: [], news: [] });
   });
@@ -19,7 +19,7 @@ describe('servers', () => {
   test('another tool version is a problem, because Galaxy swaps versions without saying so', async () => {
     const get = answers({
       'https://example.org/api/version': VERSION,
-      'https://example.org/api/tools/sort1': { version: '1.3.0' },
+      'https://example.org/api/tools/sort1?tool_version=1.2.0': { version: '1.3.0' },
     });
     expect((await checkServer(server, depends, get)).problems).toEqual(['example: Sort is 1.3.0, not 1.2.0']);
   });
@@ -27,7 +27,7 @@ describe('servers', () => {
   test('a server may have its own version of a tool', async () => {
     const get = answers({
       'https://example.org/api/version': VERSION,
-      'https://example.org/api/tools/sort1': { version: '1.1.0' },
+      'https://example.org/api/tools/sort1?tool_version=1.1.0': { version: '1.1.0' },
     });
     const own = { ...server, tools: [{ id: 'sort1', version: '1.1.0' }] };
     expect((await checkServer(own, depends, get)).problems).toEqual([]);
@@ -42,7 +42,7 @@ describe('servers', () => {
   test('a minimum can be a point release', async () => {
     const get = answers({
       'https://example.org/api/version': VERSION,
-      'https://example.org/api/tools/sort1': { version: '1.2.0' },
+      'https://example.org/api/tools/sort1?tool_version=1.2.0': { version: '1.2.0' },
     });
     const needs = (minimum) => checkServer(server, { ...depends, galaxy: { minimum } }, get);
     expect((await needs('26.2.1')).problems).toEqual([]);
@@ -52,7 +52,7 @@ describe('servers', () => {
   test('says when an unavailable server catches up', async () => {
     const get = answers({
       'https://example.org/api/version': VERSION,
-      'https://example.org/api/tools/sort1': { version: '1.2.0' },
+      'https://example.org/api/tools/sort1?tool_version=1.2.0': { version: '1.2.0' },
     });
     expect((await checkServer({ ...server, status: 'unavailable' }, depends, get)).news.join()).toContain(
       'Try it there'

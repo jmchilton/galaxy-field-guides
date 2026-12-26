@@ -10,6 +10,10 @@ describe('state checks', () => {
     execFileSync('python3', ['tests/galaxy/test_capture.py'], { stdio: 'pipe' });
   });
 
+  it('find a tool version the same way on every Galaxy', () => {
+    execFileSync('python3', ['tests/galaxy/test_tool_versions.py'], { stdio: 'pipe' });
+  });
+
   it.each(withTests)('notice wrong histories: %s', (slug) => {
     execFileSync('python3', [`evals/${slug}/test_checks.py`], { stdio: 'pipe' });
   });

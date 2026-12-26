@@ -1,6 +1,21 @@
 /** Compares what a guide depends on with what is out there now. `get(url)` returns `{ ok, status, json }`. */
 import { atLeast } from '../../src/lib/versions.mjs';
 
+/**
+ * The tools that a Galaxy doesn't have in exactly the version given. The question names the version, because a server
+ * can have several and then answers with the newest. Without that version Galaxy answers with a near one.
+ */
+export async function missingTools(base, tools, get) {
+  const answers = await Promise.all(
+    tools.map(async ({ id, name, version }) => {
+      const found = await get(`${base}/api/tools/${id}?${new URLSearchParams({ tool_version: version })}`);
+      if (!found.ok) return `${name} ${version} isn't installed`;
+      return found.json.version === String(version) ? null : `${name} is ${found.json.version}, not ${version}`;
+    })
+  );
+  return answers.filter(Boolean);
+}
+
 /** Problems break the guide for a reader. News needs an edit to depends.yml. */
 export async function checkServer(server, { galaxy, tools }, get) {
   const problems = [];
@@ -18,17 +33,7 @@ export async function checkServer(server, { galaxy, tools }, get) {
     if (claimed) problems.push(`${server.name} runs ${version}, but the guide needs ${galaxy.minimum}`);
     return { problems, news };
   }
-  const missing = [];
-  await Promise.all(
-    wanted.map(async (tool) => {
-      const found = await get(`${base}/api/tools/${tool.id}`);
-      // Galaxy answers with another version when the one asked for isn't installed
-      if (!found.ok) missing.push(`${tool.name} ${tool.version} isn't installed`);
-      else if (found.json.version !== tool.version) {
-        missing.push(`${tool.name} is ${found.json.version}, not ${tool.version}`);
-      }
-    })
-  );
+  const missing = await missingTools(base, wanted, get);
   if (claimed) problems.push(...missing.map((message) => `${server.name}: ${message}`));
   else if (!missing.length) news.push(`${server.name} now has the version and tools the guide needs. Try it there`);
   return { problems, news };

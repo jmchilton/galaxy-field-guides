@@ -15,7 +15,7 @@ Read this page first. It is enough to find everything else.
 
 ## Commands
 
-You need Node (see `engines` in `package.json`) and pnpm. The Galaxy scripts also need [uv](https://docs.astral.sh/uv/) and Docker.
+On a new machine, run `node scripts/preflight.mjs` first. It names what is missing for the site and for Galaxy, and where to get it.
 
 | Command | What it does |
 |---|---|

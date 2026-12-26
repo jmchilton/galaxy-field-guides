@@ -8,7 +8,7 @@ The [Galaxy Training Network](https://training.galaxyproject.org/) has hundreds 
 
 ## Run it
 
-You need Node 24 or later and pnpm.
+`node scripts/preflight.mjs` says what your machine lacks.
 
 ```sh
 pnpm install && pnpm setup:browser

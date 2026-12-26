@@ -19,6 +19,7 @@ import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
+import { missingTools } from './lib/online.mjs';
 import { browserConfig, browserScript, instructions, readTranscript, suspicious } from './lib/reader.mjs';
 
 const RUNTIME = process.env.GFG_RUNTIME ?? path.join(os.homedir(), 'projects/galaxy-field-guides-runtime');
@@ -80,14 +81,12 @@ async function galaxyFacts(slug, content) {
   }
   if (facts.patches) fail('Galaxy runs with unreleased fixes. Stop it and start it without --fixes');
   const depends = parseYaml(fs.readFileSync(path.join(content, 'content/guides', slug, 'depends.yml'), 'utf8'));
-  const missing = [];
-  for (const { id, name, version } of depends.tools) {
-    const answer = await fetch(`${facts.url}/api/tools/${id}`).catch(() => null);
-    // Galaxy answers with another version when the one asked for isn't installed
-    if (!answer?.ok || (await answer.json()).version !== version) missing.push(`${name} ${version}`);
-  }
+  const missing = await missingTools(facts.url, depends.tools, async (url) => {
+    const answer = await fetch(url).catch(() => null);
+    return { ok: answer?.ok, json: answer?.ok ? await answer.json() : null };
+  });
   if (missing.length) {
-    fail(`Galaxy lacks ${missing.join(', ')}. Run: uv run scripts/galaxy/server.py install-tools ${slug}`);
+    fail(`Galaxy lacks tools: ${missing.join(', ')}. Run: uv run scripts/galaxy/server.py install-tools ${slug}`);
   }
   return facts;
 }

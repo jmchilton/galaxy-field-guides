@@ -10,6 +10,8 @@ uv run scripts/galaxy/server.py new-account literal            # a fresh account
 uv run scripts/galaxy/server.py stop
 ```
 
+On a new machine, run `node scripts/preflight.mjs` first. It names what is missing, such as Docker or mamba. The first `start` downloads Galaxy itself if there is no clone.
+
 The server answers at `http://127.0.0.1:8262` and only on this machine. Starting takes about half a minute. The first setup takes about five minutes, most of it for building the web client.
 
 ## What runs
@@ -22,7 +24,7 @@ Everything Galaxy writes is outside this repository, in `~/projects/galaxy-field
 
 | Path | What it holds |
 |---|---|
-| `galaxy/`, `galaxy-fixes/` | Git worktrees of the Galaxy clone in `~/projects/repositories/galaxy` |
+| `galaxy/`, `galaxy-fixes/` | Git worktrees of the Galaxy clone in `~/projects/repositories/galaxy`, or of `galaxy-clone/` here if there is none |
 | `data/` | Datasets and job files |
 | `pgdata/`, `postgres/` | The database and its program |
 | `config/`, `secrets.json` | Configuration and the admin key. Never copy these into Git |
@@ -76,7 +78,13 @@ curl -s "https://usegalaxy.eu/api/tools/toolshed.g2.bx.psu.edu/repos/iuc/multiqc
 uv run scripts/galaxy/server.py install-tools workbook-import --from-github ea60000308
 ```
 
-They get the same IDs and the same files as from the Tool Shed. The script stops if the version doesn't match. It works for tools that live in `tools/<repository name>/` in tools-iuc.
+Tools from other people live in other repositories. Name those with their commit. The option can be repeated:
+
+```sh
+uv run scripts/galaxy/server.py install-tools <slug> --from-github ea60000308 --from-github bgruening/galaxytools@<commit>
+```
+
+They get the same IDs and the same files as from the Tool Shed. The script finds each folder by its name and its `.shed.yml`, and stops if the owner or the version doesn't match. It can't load a tool whose folder has another name than its Tool Shed repository.
 
 The first job of a tool downloads its Docker image, which can take minutes. Run each tool once before you time anything.
 
@@ -87,7 +95,7 @@ uv run scripts/galaxy/server.py stop
 uv run scripts/galaxy/server.py start --fixes
 ```
 
-This runs the same release with the branches `workbook_blank_rows_26_2`, `workbook_wide_sheets_26_2` and `workbook_numeric_cells_26_2` merged. They change only the backend, so both servers share one client, one database and the same accounts. Only one runs at a time.
+This runs the same release with the branches `workbook_blank_rows_26_2`, `workbook_wide_sheets_26_2` and `workbook_numeric_cells_26_2` merged. The branches have to be in your Galaxy clone. They change only the backend, so both servers share one client, one database and the same accounts. Only one runs at a time.
 
 Use it to see which advice in a guide can go once a fix is released. List the branches under `galaxy.patches` in `run.yml`. Such a run never counts towards a guide's status.
 

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "setup:browser": "playwright install --only-shell chromium",
+    "preflight": "node scripts/preflight.mjs",
     "dev": "astro dev",
     "build": "astro build --force",
     "preview": "astro preview",

@@ -30,8 +30,9 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 RUNTIME = Path(os.environ.get("GFG_RUNTIME", Path.home() / "projects/galaxy-field-guides-runtime"))
-GALAXY_CLONE = Path(os.environ.get("GFG_GALAXY_CLONE", Path.home() / "projects/repositories/galaxy"))
-MAMBA = os.environ.get("GFG_MAMBA", str(Path.home() / "miniforge3/bin/mamba"))
+OUR_CLONE = Path.home() / "projects/repositories/galaxy"
+GALAXY_CLONE = Path(os.environ.get("GFG_GALAXY_CLONE", OUR_CLONE if OUR_CLONE.exists() else RUNTIME / "galaxy-clone"))
+MAMBA = os.environ.get("GFG_MAMBA") or next(filter(None, map(shutil.which, ["mamba", "micromamba", "conda"])), str(Path.home() / "miniforge3/bin/mamba"))
 PORT = int(os.environ.get("GFG_PORT", "8262"))
 URL = f"http://127.0.0.1:{PORT}"
 
@@ -121,6 +122,11 @@ def worktree(variant):
     root = ROOTS[variant]
     if root.exists():
         return
+    if not GALAXY_CLONE.exists():
+        run("git", "init", "--quiet", GALAXY_CLONE)
+    if run("git", "cat-file", "-e", RELEASE, cwd=GALAXY_CLONE, check=False, stderr=subprocess.DEVNULL).returncode:
+        print("Downloading Galaxy")
+        run("git", "fetch", "--quiet", "--depth=1", "https://github.com/galaxyproject/galaxy", RELEASE, cwd=GALAXY_CLONE)
     run("git", "worktree", "add", "--detach", root, RELEASE, cwd=GALAXY_CLONE, stdout=subprocess.DEVNULL)
     if variant == "fixes":
         # A detached merge: it creates no branch in the clone and pushes nothing.
@@ -339,23 +345,42 @@ def cmd_install_tools(args):
     print(f"All {len(wanted)} tools in {path} are available ({len(missing)} newly installed)")
 
 
-def install_from_github(shed_tools, commit, key):
-    """Load tools from a tools-iuc checkout under their Tool Shed IDs, for when the Tool Shed can't be reached.
-
-    The files are the ones the Tool Shed was given, as long as `commit` is the one that released the version.
-    """
-    checkout = RUNTIME / f"tools-iuc-{commit[:11]}"
+def github_checkout(source):
+    """An empty checkout of `owner/repository@commit`. A commit alone means tools-iuc."""
+    repository, commit = source.split("@") if "@" in source else ("galaxyproject/tools-iuc", source)
+    checkout = RUNTIME / f"{repository.split('/')[-1]}-{commit[:11]}"
     if not checkout.exists():
-        run("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", "https://github.com/galaxyproject/tools-iuc", checkout)
+        run("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", f"https://github.com/{repository}", checkout)
         run("git", "sparse-checkout", "set", "--no-cone", "!/*", cwd=checkout)
         run("git", "checkout", "--quiet", commit, cwd=checkout)
+    return checkout
+
+
+def find_repository(checkouts, owner, name):
+    """The checkout and folder of a Tool Shed repository. Its .shed.yml says what it is called there."""
+    for checkout in checkouts:
+        for file in output("git", "ls-tree", "-r", "--name-only", "HEAD", cwd=checkout).splitlines():
+            folder, _, last = file.rpartition("/")
+            if last == ".shed.yml" and folder.rpartition("/")[2] == name:
+                shed = yaml.safe_load(output("git", "show", f"HEAD:{file}", cwd=checkout))
+                if (shed.get("owner"), shed.get("name")) == (owner, name):
+                    return checkout, folder
+    die(f"no folder {name} of {owner} in {', '.join(c.name for c in checkouts)}: add --from-github owner/repository@commit")
+
+
+def install_from_github(shed_tools, sources, key):
+    """Load tools from GitHub under their Tool Shed IDs, for when the Tool Shed can't be reached.
+
+    The files are the ones the Tool Shed was given, as long as the commit is the one that released the version.
+    """
+    checkouts = [github_checkout(source) for source in sources]
     toolbox = ElementTree.parse(GITHUB_TOOLS).getroot()
     section = toolbox.find("section")
     if section is None:
         section = ElementTree.SubElement(toolbox, "section", id="field_guides", name=PANEL_SECTION)
     toolbox.set("tool_path", str(RUNTIME / "github-tools"))
     for tool, shed, owner, name, tool_name in shed_tools:
-        folder = f"tools/{name}"
+        checkout, folder = find_repository(checkouts, owner, name)
         run("git", "sparse-checkout", "add", f"/{folder}/", cwd=checkout)
         # Galaxy finds the repository from this path, so copy the Tool Shed's layout.
         target = RUNTIME / "github-tools" / shed / "repos" / owner / name / tool["revision"] / name
@@ -373,19 +398,22 @@ def install_from_github(shed_tools, commit, key):
                        "import sys; from galaxy.tool_util.parser import get_tool_source as g; print(g(sys.argv[1]).parse_version())",
                        files[0], env={**os.environ, "PYTHONPATH": str(ROOTS["release"] / "lib")})
         if found != str(tool["version"]):
-            die(f"{files[0]} is version {found}, not {tool['version']}: use the tools-iuc commit that released it")
-        print(f"Loading {owner}/{name} {found} from tools-iuc at {commit[:11]}")
+            die(f"{files[0]} is version {found}, not {tool['version']}: use the commit that released it")
+        print(f"Loading {owner}/{name} {found} from {checkout.name}")
     ElementTree.indent(toolbox)
     ElementTree.ElementTree(toolbox).write(GITHUB_TOOLS)
     api("configuration/toolbox", "PUT", key=key)
 
 
 def tool_present(tool, key, wait=0):
-    """The tool answers with exactly the pinned version. Galaxy may otherwise return a near one."""
+    """The tool answers with exactly the pinned version. Galaxy may otherwise return a near one.
+
+    scripts/lib/online.mjs asks other servers the same way, and tests/galaxy/test_tool_versions.py compares the two.
+    """
     end = time.time() + wait
     while True:
-        tool_id = tool["id"] if "/repos/" not in tool["id"] else f"{tool['id']}/{tool['version']}"
-        url = f"{URL}/api/tools/{urllib.parse.quote(tool_id, safe='/+')}"
+        version = urllib.parse.urlencode({"tool_version": tool["version"]})
+        url = f"{URL}/api/tools/{urllib.parse.quote(tool['id'], safe='/+')}?{version}"
         request = urllib.request.Request(url, headers={"x-api-key": key})
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -430,7 +458,8 @@ def main():
     commands.add_parser("status", help="check health; exits 1 if something is wrong").set_defaults(func=cmd_status)
     tools = commands.add_parser("install-tools", help="install the pinned tools a guide needs")
     tools.add_argument("guide", help="guide slug, or the path of a depends.yml")
-    tools.add_argument("--from-github", metavar="COMMIT", help="load them from this tools-iuc commit instead of the Tool Shed")
+    tools.add_argument("--from-github", metavar="[OWNER/REPOSITORY@]COMMIT", action="append",
+                       help="load them from this commit instead of the Tool Shed, by default of tools-iuc. Can be repeated")
     tools.set_defaults(func=cmd_install_tools)
     account = commands.add_parser("new-account", help="create a fresh account; prints the file with its password and API key")
     account.add_argument("label", help="short name for the run")
