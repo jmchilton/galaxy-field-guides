@@ -49,6 +49,7 @@ A literal reader gets the username and the password, never the file or the API k
 
 ```sh
 uv run replays/workbook-import/replay.py                       # repeat a guide in a browser, then check the result
+uv run replays/workbook-import/replay.py --recovery            # the same, but the first import fails and needs the page's recovery
 python3 evals/workbook-import/checks.py --account <file>       # check a history that somebody made
 ```
 
@@ -97,4 +98,5 @@ Use it to see which advice in a guide can go once a fix is released. List the br
 - **A dataset stays grey:** three other jobs are running, or Docker is downloading an image. `docker ps` shows which.
 - **An import fails with a 504 error:** Zenodo was slow. Import again.
 - **Galaxy stops answering for a minute or two:** wait. It happened twice on 2026-12-26 (56 and 92 seconds) while other work kept the machine busy, and it went on by itself each time. The cause isn't known. One stall came a minute after another program had written 1.2 GB to the same disk. Look at `uptime` before you time anything or record a run.
+- **Jobs fail or the history stops changing for minutes:** look for `WORKER TIMEOUT` in the newest file in `logs/`. On 2026-12-26 Galaxy's web worker was replaced three times while swap was nearly full. It comes back within a minute. Check `free -m` and `uptime` before a long run: we started replays only with 5 GB available and a load below 22. A run that this stops is a failed run with an environment departure, not a fault of the page.
 - **The disk fills up:** `status` warns below 5 GB. Delete histories you made, not other people's files. Docker images are shared with other projects on this machine.
