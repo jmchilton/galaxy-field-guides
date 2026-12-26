@@ -83,7 +83,7 @@ Start small. If something is wrong with the spreadsheet, you find out after thre
 
 1. <a id="s2.1"></a>Look at the bar on the left edge of Galaxy. At the bottom, click the three dots labeled **More**, then click **Rule-based Data Import**. Click **More** again to close the panel, so that the page has more room.
 
-   > **Expected result:** The page has the title Rule Based Data Import and shows five numbered steps along the top.
+   > **Expected result:** The page has the title Rule Based Data Import. Along the top are numbered steps, and the first one is "What is being created?"
 
    ![The panel that opens from More, at the bottom left, with Rule-based Data Import in the list](images/s2.1-more-panel.png "The import page is under More")
 
@@ -119,7 +119,7 @@ Start small. If something is wrong with the spreadsheet, you find out after thre
    >
    > **Recovery:** Click the first sheet, save the file and upload it again. The red message stays until you close it, even after an upload that works.
 
-8. <a id="s2.8"></a>An orange message asks you to name the collection. Below the table, type `RYC first three` in **Name**. Then click **Import**.
+8. <a id="s2.8"></a>An orange message asks you to name the collection. Scroll down to below the table and type `RYC first three` in **Name**. Then click **Import**.
 
    > **Expected result:** After about half a minute, Galaxy says "Data imported and should be available in your history." The history has one green item, RYC first three, described as "a list with 3 fastqsanger.gz pairs".
 
@@ -232,7 +232,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
 5. <a id="s4.5"></a>In the history, find the MultiQC item that ends in Webpage. Click the eye icon on it (**View**).
 
-   > **Expected result:** The report opens with a table, General Statistics, that has 14 rows. The column with the GC content shows 39% or 40% for every RYC file, 61% and 65% for 7-LMG, and 48% and 50% for 6-LMG.
+   > **Expected result:** The report opens in the middle of the page. Scroll down to the table General Statistics, which has 14 rows. The column GC shows 39% or 40% for every RYC file, 61% and 65% for 7-LMG, and 48% and 50% for 6-LMG.
 
    ![The table of 14 files with their GC content. The ten RYC files have 39 or 40 percent, the two 7-LMG files 61 and 65, and the two 6-LMG files 48 and 50](images/s4.5-general-statistics.png "Average GC content of each file")
 
@@ -257,7 +257,7 @@ The five RYC libraries look alike, as their label says. That answers the first q
 
    The colors show how FastQC graded each file. They don't show which library is which. Ignore them here, because FastQC grades the odd library and some of the others the same way.
 
-2. <a id="s5.2"></a>Now hide the other libraries. On the right edge of the report, click the icon of a crossed-out eye. Choose **Show only matching samples**. Type `6-LMG` in the box, click the plus sign beside it, and click **Apply**. Close the panel with the cross at its top.
+2. <a id="s5.2"></a>Now hide the other libraries. Beside the plot, on the right edge of the report, is a column of icons. Click the crossed-out eye. Choose **Show only matching samples**. Type `6-LMG` in the box, click the plus sign beside it, and click **Apply**. Close the panel with the cross at its top.
 
    > **Expected result:** Two lines are left, the forward and the reverse reads of 6-LMG. Each has a tall peak between 45% and 49% and a second, low bump between 60% and 68%.
 
@@ -327,7 +327,7 @@ The second sheet of the workbook you downloaded in [step 2.5](#s2.5) has the ful
 
 **Check your headers before the import:**
 
-- Galaxy also recognizes headers that only contain a word it knows. It takes a column called Sample type for the file format and Genome size for the reference genome. Rename such columns, for example to Material.
+- Galaxy also recognizes headers that only contain a word it knows. It takes a column called Sample type or Cell type for the file format, and Genome size for the reference genome. Rename such columns, for example to Material or Cells.
 - Sample names that are only numbers, such as 1 or 204, stop the upload in Galaxy 26.2 with "An internal server error occurred". Put a letter in front, as in S1.
 
 **Check these things yourself, because Galaxy won't notice:**

@@ -10,6 +10,7 @@ screenshots and writes the run record.
 import contextlib
 import json
 import re
+import subprocess
 import time
 from datetime import date
 from pathlib import Path
@@ -188,20 +189,34 @@ class Replay:
         assert not missed, f"the replay left out {missed}"
 
 
-def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, tools=()):
+def committed_page(slug):
+    """The commit that holds the page being replayed. A run record has to name one."""
+    git = lambda *args: subprocess.run(["git", *args], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    changed = git("status", "--porcelain", *(f"content/guides/{slug}/{name}" for name in ("index.md", "steps.yml", "depends.yml", "files")))
+    if changed:
+        raise SystemExit(f"error: commit the guide before recording a run of it:\n{changed}")
+    return git("rev-parse", "--short=12", "HEAD")
+
+
+def write_run(folder, slug, facts, commit, checks, replay=None, failure=None):
     """Write run.yml for a replay. `facts` comes from server.py status."""
-    folder.mkdir(parents=True, exist_ok=True)
+    if folder.exists():
+        raise SystemExit(f"error: {folder} exists. Give a new run a new number")
+    folder.mkdir(parents=True)
+    notes = {item["step"]: f"Not the reader's route: {item['why']}" for item in replay.off_route} if replay else {}
+    tools = yaml.safe_load((REPO / f"content/guides/{slug}/depends.yml").read_text())["tools"]
     passed = not failure and checks and all(c["passed"] for c in checks)
     record = {
         "id": folder.name, "guide": slug, "kind": "replay", "date": date.today().isoformat(), "page_commit": commit,
         "galaxy": {"version": facts["version"], "commit": facts["commit"], "server": "local", **({"patches": facts["patches"]} if facts.get("patches") else {})},
         "account": "fresh", "agent": None, "access": ["guide-files", "browser", "galaxy-api"],
         "result": "pass" if passed else "fail",
-        "summary": failure or f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.",
+        "summary": failure.splitlines()[0] if failure else f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.",
         "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
         "departures": [],
-        "tools": list(tools),
-        "timings": replay.timings if replay else [],
+        "tools": [{"id": t["id"], "version": t["version"]} for t in tools],
+        "timings": [{**t, **({"note": notes[t["step"]]} if t["step"] in notes else {})} for t in replay.timings] if replay else [],
     }
     (folder / "run.yml").write_text(yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=110))
-    return record
+    subprocess.run(["pnpm", "-s", "fingerprint", slug, "--run", folder.name], cwd=REPO, check=True)
+    print(f"Recorded in {folder}. Add {folder.name} to runs in provenance.yml")

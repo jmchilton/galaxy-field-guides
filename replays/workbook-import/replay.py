@@ -28,7 +28,7 @@ from openpyxl import load_workbook
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/workbook-import")]
 import checks  # noqa: E402
-from browser import Replay, signed_in, write_run  # noqa: E402
+from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
 from state import Galaxy, history_state  # noqa: E402
 
 SLUG = "workbook-import"
@@ -320,11 +320,13 @@ def main():
     width, height = map(int, args.window.split("x"))
     if args.screenshots and args.window != parser.get_default("window"):
         parser.error("the guide's screenshots are always taken at the default size")
+    if args.record and (REPO / "runs" / SLUG / args.record).exists():
+        parser.error(f"there is already a run {args.record}")
     if args.broken and (args.record or args.screenshots):
         parser.error("--break is a test of the replay, so it can't be recorded")
+    commit = committed_page(SLUG) if args.record else None
     facts = json.loads(server("status"))
     account = server("new-account", "replay").strip().splitlines()[-1]
-    commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()
     images = REPO / "content/guides" / SLUG / "images"
     results, failure, guide = [], None, None
     with tempfile.TemporaryDirectory() as work:
@@ -348,7 +350,6 @@ def main():
         write_run(folder, SLUG, facts, commit, results, guide, failure)
         if results:
             (folder / "state.json").write_text(json.dumps(state, indent=1) + "\n")
-        print(f"Recorded in {folder}")
     for item in guide.off_route if guide else []:
         print(f"Not the reader's route in {item['step']}: {item['why']}")
     sys.exit(1 if failure or not results or not all(r["passed"] for r in results) else 0)

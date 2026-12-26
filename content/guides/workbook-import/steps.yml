@@ -19,7 +19,7 @@ steps:
     labels:
       - More
       - Rule-based Data Import
-    expected: The page has the title Rule Based Data Import and shows five numbered steps along the top.
+    expected: The page has the title Rule Based Data Import. Along the top are numbered steps, and the first one is "What is being created?"
     screenshot: s2.1-more-panel.png
   - id: s2.2
     labels:
@@ -130,7 +130,7 @@ steps:
   - id: s4.5
     labels:
       - View
-    expected: The report opens with a table, General Statistics, that has 14 rows. The column with the GC content shows 39% or 40% for every RYC file, 61% and 65% for 7-LMG, and 48% and 50% for 6-LMG.
+    expected: The report opens in the middle of the page. Scroll down to the table General Statistics, which has 14 rows. The column GC shows 39% or 40% for every RYC file, 61% and 65% for 7-LMG, and 48% and 50% for 6-LMG.
     screenshot: s4.5-general-statistics.png
   - id: s5.1
     labels:
