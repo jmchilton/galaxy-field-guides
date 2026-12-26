@@ -368,7 +368,7 @@ def main():
         results = found.results
     if args.record:
         folder = REPO / "runs" / SLUG / args.record
-        write_run(folder, SLUG, facts, commit, results, guide, failure, graded_with=[x for stage in STAGES for x in ("--stage", stage)])
+        write_run(folder, SLUG, facts, commit, results, guide, failure, graded_with=[x for stage in STAGES for x in ("--stage", stage)], state=state if results else None)
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
         if results:

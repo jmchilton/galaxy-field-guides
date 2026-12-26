@@ -204,16 +204,23 @@ def committed_page(slug):
     return git("rev-parse", "--short=12", "HEAD")
 
 
-def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=()):
+def tools_used(state):
+    """Tool Shed tools and their versions, from the jobs that made the files in a saved state."""
+    files = [*state.get("datasets", []), *(e for c in state.get("collections", []) for e in c["elements"])]
+    found = sorted({f["tool"] for f in files if "/repos/" in (f["tool"] or "")})
+    return [dict(zip(("id", "version"), tool.rsplit("/", 1))) for tool in found]
+
+
+def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=(), state=None):
     """Write run.yml for a replay. `facts` comes from server.py status.
-    graded_with: the arguments that `pnpm grade` needs to repeat these checks on the saved state."""
+    graded_with: the arguments that `pnpm grade` needs to repeat these checks on the saved state.
+    state: that state. The tool versions in the record are the ones its jobs used, not the ones the guide asks for."""
     if folder.exists():
         raise SystemExit(f"error: {folder} exists. Give a new run a new number")
     folder.mkdir(parents=True)
     notes = {item["step"]: f"Not the reader's route: {item['why']}" for item in replay.off_route} if replay else {}
     for step, what in (replay.notes if replay else {}).items():
         notes[step] = f"{notes[step]}. {what}" if step in notes else what
-    tools = yaml.safe_load((REPO / f"content/guides/{slug}/depends.yml").read_text())["tools"]
     passed = not failure and checks and all(c["passed"] for c in checks)
     record = {
         "id": folder.name, "guide": slug, "kind": "replay", "date": date.today().isoformat(), "page_commit": commit,
@@ -224,7 +231,7 @@ def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, gr
         "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
         **({"graded_with": list(graded_with)} if checks and graded_with else {}),
         "departures": [],
-        "tools": [{"id": t["id"], "version": t["version"]} for t in tools],
+        "tools": tools_used(state or {}),
         "timings": [{**t, **({"note": notes[t["step"]]} if t["step"] in notes else {})} for t in replay.timings] if replay else [],
     }
     (folder / "run.yml").write_text(yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=110))
