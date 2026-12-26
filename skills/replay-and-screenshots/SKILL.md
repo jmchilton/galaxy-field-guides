@@ -1,11 +1,11 @@
 ---
 name: replay-and-screenshots
-description: Write or run the script that repeats a guide's steps in Galaxy and takes its screenshots. Use after a literal run has passed, when a new Galaxy version comes out, or when screenshots are out of date.
+description: Write or run the script that repeats a guide's steps in Galaxy and takes its screenshots. Use after the first draft, after a revision, when a new Galaxy version comes out, or when screenshots are out of date.
 ---
 
 # Replay and screenshots
 
-A replay repeats a run that already passed. It shows that Galaxy still behaves the same, and makes the screenshots. It can't show that the text is clear, so it never replaces a literal run.
+A replay repeats the steps you worked out in the exploratory run. It shows that Galaxy still behaves the same, and makes the screenshots. It can't show that the text is clear, so it never replaces a literal run.
 
 ## Write it
 
@@ -35,4 +35,4 @@ Commit the page, then run the replay with `--record <date>-replay-<n>`. It write
 
 ## Done when
 
-The replay passes twice in a row from a fresh account, and `pnpm validate <slug>` reports no missing pictures.
+The replay passes twice in a row from a fresh account, and `pnpm validate <slug>` reports no missing pictures. For a first draft one pass is enough. Next: the four reviews, or `skills/literal-run` if the page was already revised.

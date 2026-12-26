@@ -59,4 +59,4 @@ Leave `draft: true`. Leave `maintainers` and `contributions` empty until the peo
 
 ## Done when
 
-`pnpm validate <slug>` shows no errors or warnings, no TODO is left, and the only gaps are screenshots, runs, reviews and approval. Next: `skills/literal-run`.
+`pnpm validate <slug>` shows no errors or warnings, no TODO is left, and the only gaps are screenshots, runs, reviews and approval. Next: `skills/replay-and-screenshots`, because the reviewers need the pictures.

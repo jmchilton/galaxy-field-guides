@@ -30,6 +30,7 @@ You need Node (see `engines` in `package.json`) and pnpm. The Galaxy scripts als
 | `pnpm deps:hash <slug>` | Update the checksums of files readers download |
 | `pnpm sync:gtn` | Fetch names and titles for GTN people and tutorials that pages use |
 | `pnpm check:online [slug]` | Compare guides with public servers, upstream bugs and links |
+| `pnpm reader <slug>` | Set up a literal run: page, account, browser, instructions. Then `pnpm reader audit` and `pnpm reader stop` |
 | `pnpm plant <slug>` | Make a copy with known mistakes, to test a reviewer |
 | `pnpm ottr <slug>` | Convert to a chapter for an OTTR course and check it |
 | `pnpm check:hub <checkout>` | Build a guide inside galaxy-hub and check it |
@@ -39,24 +40,49 @@ If Astro starts in the background because it sees an agent, set `ASTRO_DEV_BACKG
 
 ## Making a guide from an outline
 
-The outlines are in `planning/guides/<slug>/`. Each step below has a skill in `skills/`. Read the skill before you do the step, and commit after each one.
+The outlines are in `planning/guides/<slug>/`. The folder's name is the guide's slug. Each step below has a skill in `skills/`. Read the skill before you do the step, and commit after each one.
 
-| | Step | Skill | You are done when |
-|---|---|---|---|
-| 1 | Check that the guide is needed, and complete the outline | `research-and-outline` | Another agent could run it |
-| 2 | Do the analysis on a real server | `exploratory-run` | `runs/<slug>/…-explore-1/` holds the evidence |
-| 3 | Write the page and its records | `draft-guide` | `pnpm validate <slug>` shows only later gaps |
-| 4 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
-| 5 | A fresh agent follows only the page. Fix it and repeat | `literal-run` | A run of the current steps passes with no guide or Galaxy departures |
-| 6 | Write the replay and take the screenshots | `replay-and-screenshots` | The replay passes twice, and you looked at every picture |
-| 7 | Four reviews by agents who didn't write it. Finish the page and its pictures first | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | The newest of each approves the page as it is |
-| 8 | Measure how much the reviewers miss | `test-a-reviewer` | `catch_rate` is filled in |
-| 9 | Convert it | `convert-to-ottr` | `pnpm ottr` reports no difference, and you read the chapter |
-| 10 | Hand over to a person | | See below |
+| | Step | Skill | Galaxy? | You are done when |
+|---|---|---|---|---|
+| 1 | Check that the guide is needed, and complete the outline | `research-and-outline` | | Another agent could run it |
+| 2 | **Explore.** Do the analysis on a real server | `exploratory-run` | yes | `runs/<slug>/…-explore-1/` holds the evidence |
+| 3 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | yes | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
+| 4 | **Write** the page and its records | `draft-guide` | | `pnpm validate <slug>` shows only later gaps |
+| 5 | Write the replay and take the pictures | `replay-and-screenshots` | yes | The replay passes once, and you looked at every picture |
+| 6 | **Review.** Four reviews by agents who didn't write it | `review-science`, `review-galaxy`, `review-teaching`, `review-accessibility` | only `review-galaxy` | Each review is recorded |
+| 7 | **Revise** once, with all four reviews in front of you | `draft-guide` | to try new steps | Each finding is fixed or answered |
+| 8 | Replay again and retake the pictures | `replay-and-screenshots` | yes | The replay passes twice |
+| 9 | **Literal run.** A fresh agent follows only the page. Fix it and repeat | `literal-run` | yes | A run of the current steps passes with no guide or Galaxy departures |
+| 10 | Review the final page again, briefly | the same four | only `review-galaxy` | The newest of each approves the page as it is |
+| 11 | Measure how much the reviewers miss | `test-a-reviewer` | | `catch_rate` is filled in |
+| 12 | Convert it | `convert-to-ottr` | | `pnpm ottr` reports no difference, and you read the chapter |
+| 13 | Hand over to a person | | | See below |
 
-Steps 5 and 7 need **new agents** that haven't seen your work. If you can't start one, say so and leave that step open. Don't do it yourself and call it independent.
+Steps 6, 9 and 10 need **new agents** that haven't seen your work. If you can't start one, say so and leave that step open. Don't do it yourself and call it independent.
 
-Steps can turn up reasons to go back. Runs, reviews and approvals hold a fingerprint of what they were about, and stop counting when it changes. `skills/update-guide` has a table of what to repeat, and `pnpm validate <slug>` tells you.
+Runs, reviews and approvals hold a fingerprint of what they were about, and stop counting when it changes. `skills/update-guide` has a table of what to repeat, and `pnpm validate <slug>` tells you.
+
+**What the first guide taught us**
+
+- Keep the literal run for last. Ours took 70 minutes, and the revision then cut the page from 26 steps to 20, so it has to be done again.
+- Expect the outline to be wrong in places. Its results are unverified until step 2, and what you see in Galaxy wins. Where the outline and `docs/` disagree about the format, `docs/` wins.
+- An outline may end with questions for a person. Take its recommendation, go on, and repeat the question when you hand over. Its paths that start with `vault/` aren't in this repository, and you don't need them.
+- Look for the shorter way before you write. After the reviews we cut a second import that taught nothing new.
+- Put the likely mistake on the page before the step where it happens. A failed import still said that all was well.
+- Plan for a keyboard. Some of Galaxy's controls need a mouse, and you only learn that by trying in step 2.
+
+**What is slow**
+
+| | Time on our machine |
+|---|---|
+| Set up Galaxy, once | 5 minutes. Later starts take half a minute |
+| First job of each tool | Minutes, while Docker downloads its image. Run each tool once before you time anything |
+| One replay of the first guide | About 4 minutes, and longer on a busy machine |
+| One literal run | About an hour |
+| `pnpm test` | One or two minutes |
+| `pnpm check:hub` | Many minutes and the most memory. Leave it to CI unless you changed the site or a converter |
+
+Do **one heavy thing at a time**: a build, a browser test, a replay or a literal run. Two at once used up 14 GB of memory and stopped Galaxy in the middle of a run. Agents share one Galaxy server, so read `docs/GALAXY_SERVER.md` before you start or stop it. Writing, reviewing text and `pnpm validate` can go on beside anything. Stop only processes that you started, by their ID.
 
 **Handing over.** Report what was done with the evidence for each step, what `pnpm validate <slug>` still lists, what you couldn't check, and the questions only a person can answer, most useful first.
 
