@@ -11,6 +11,7 @@ Exits 1 if a check fails. Stages: grouped (section 2), quality (3 and 4), task (
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -89,30 +90,74 @@ def smooth(counts):
     return [100 * sum(counts[max(0, i - 2):i + 3]) / 5 / total for i in range(len(counts))]
 
 
-def second_peak(counts):
-    """(highest value from 58 to 68, how many times higher than the lowest value from 50 to 60)"""
+def second_hump(counts, start, end):
+    """The clearest hump from `start` to `end` that is apart from the main one, as {at, percent, rise, fall}.
+
+    rise: how many times higher it is than the lowest point between it and the main hump.
+    fall: how many times higher it is than the lowest of the next 15 points on its far side.
+    On one hump, a shoulder or a long tail, the lowest point in between is the point itself, so the rise is 1.
+    """
     curve = smooth(counts)
-    high, low = max(curve[58:69]), min(curve[50:61])
-    return round(high, 2), round(high / low, 2) if low else 0
+    main = max(range(len(curve)), key=curve.__getitem__)
+
+    def look(i):
+        between = curve[main:i + 1] if i > main else curve[i:main + 1]
+        beyond = curve[i:i + 16] if i > main else curve[max(0, i - 15):i + 1]
+        return {"at": i, "percent": round(curve[i], 2), "rise": round(curve[i] / max(min(between), 0.001), 2),
+                "fall": round(curve[i] / max(min(beyond), 0.001), 2)}
+
+    # The highest one that stands apart. If none does, the highest point
+    return max(map(look, range(start, end + 1)), key=lambda hump: (stands_apart(hump), hump["percent"]))
+
+
+def stands_apart(hump):
+    return hump["rise"] > 1.4 and hump["fall"] > 1.4
+
+
+def is_clear(hump):
+    """The limits sit between 6-LMG (at least 1.4%, rise 1.6) and the bumps in the tails of the RYC files, which are all below 0.5%."""
+    return hump["percent"] > 1 and stands_apart(hump)
+
+
+def newest_output(items, tool, ext, name):
+    """The newest output of this tool, finished or not, so that a newer result that failed isn't passed over.
+    An item with no files in it has no tool, so its name has to do."""
+    def fits(item):
+        files = item.get("elements", [item])
+        return any(f"/{tool}/" in (f["tool"] or "") and f["ext"] == ext for f in files) or not files and re.fullmatch(name, item["name"])
+    return max(filter(fits, items), key=lambda item: item["number"], default=None)
+
+
+def finished(c, label, item, size=1):
+    """Does it exist, and did every job behind it end well?"""
+    c.true(f"{label} exists", item, "no such item in the history")
+    states = Counter(f["state"] for f in item.get("elements", [item])) if item else {}
+    c.equal(f"{label} is ok", dict(states), {"ok": size})
+    return bool(item) and dict(states) == {"ok": size}
 
 
 def check_quality(c, state):
     names = {f"{info[0]}_{name}_{read}": info for name, info in LIBRARIES.items() for read in ("forward", "reverse")}
-    raw = newest(state, test=lambda x: x["elements"] and all("reads" in (e.get("content") or {}) for e in x["elements"]))
-    c.true("FastQC: raw data exists", raw, "no finished FastQC RawData collection")
-    if raw:
+    raw = newest_output(state["collections"], "fastqc", "txt", "FastQC on .*: RawData")
+    pages = newest_output(state["collections"], "fastqc", "html", "FastQC on .*: Webpage")
+    finished(c, "FastQC: Webpage", pages, len(names))
+    if finished(c, "FastQC: RawData", raw, len(names)):
         found = {"/".join(e["path"]): e["content"] for e in raw["elements"]}
         c.equal("FastQC: names", sorted(found), sorted(names))
         c.true("FastQC: version", all("/fastqc/0.74+galaxy1" in e["tool"] for e in raw["elements"]), raw["elements"][0]["tool"])
         if sorted(found) == sorted(names):
             c.equal("FastQC: reads in each file", {n: v["reads"] for n, v in found.items()}, {n: i[3] for n, i in names.items()})
             check_curves(c, {n: v["gc_counts"] for n, v in found.items()})
-    reports = [d for d in state["datasets"] if "samples" in (d.get("content") or {})]
-    c.true("MultiQC: report exists", reports, "no finished MultiQC statistics")
-    if reports:
-        report = max(reports, key=lambda d: d["number"])
-        c.equal("MultiQC: samples", report["content"]["samples"], sorted(names))
-        c.true("MultiQC: version", "/multiqc/1.35+galaxy8" in report["tool"], report["tool"])
+    report = newest_output(state["datasets"], "multiqc", "html", "MultiQC on .*: Webpage")
+    stats = newest_output(state["datasets"], "multiqc", "tabular", "MultiQC on .*: Stats")
+    finished(c, "MultiQC: Webpage", report)
+    if finished(c, "MultiQC: Stats", stats):
+        c.equal("MultiQC: samples", stats["content"]["samples"], sorted(names))
+        c.true("MultiQC: version", "/multiqc/1.35+galaxy8" in stats["tool"], stats["tool"])
+    if raw and report and stats:
+        # Galaxy names each result after the number of its input
+        wanted = f"MultiQC on collection {raw['number']}: "
+        c.equal("MultiQC: made from the newest FastQC RawData", [report["name"], stats["name"]], [wanted + "Webpage", wanted + "Stats"])
 
 
 def check_curves(c, counts):
@@ -121,9 +166,12 @@ def check_curves(c, counts):
     c.true("GC: the RYC files peak at 38 to 41", all(38 <= p <= 41 for n, p in peak.items() if n.startswith("RYC")), str(peak))
     c.true("GC: the 7-LMG files peak at 62 to 67", all(62 <= p <= 67 for n, p in peak.items() if "7-LMG" in n), str(peak))
     c.true("GC: the 6-LMG files peak at 45 to 48", all(45 <= p <= 48 for n, p in peak.items() if "6-LMG" in n), str(peak))
-    bumps = {name: second_peak(v) for name, v in counts.items()}
-    c.true("GC: both 6-LMG files have a second peak", all(h > 1 and r > 1.4 for n, (h, r) in bumps.items() if "6-LMG" in n), str(bumps))
-    c.true("GC: no RYC file has one", all(h < 0.5 for n, (h, _) in bumps.items() if n.startswith("RYC")), str(bumps))
+    # Look for a second hump where the other phage has its main one
+    humps = {name: second_hump(v, 40, 52) if "7-LMG" in name else second_hump(v, 58, 68) for name, v in counts.items()}
+    c.true("GC: both 6-LMG files have a second hump", all(is_clear(h) for n, h in humps.items() if "6-LMG" in n), str(humps))
+    c.true("GC: no other file has one", not any(is_clear(h) for n, h in humps.items() if "6-LMG" not in n), str(humps))
+    tails = {name: round(max(smooth(v)[56:]), 2) for name, v in counts.items() if name.startswith("RYC")}
+    c.true("GC: the tails of the RYC files stay below 0.5%", max(tails.values()) < 0.5, str(tails))
 
 
 def check_task(c, state):

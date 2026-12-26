@@ -1,3 +1,4 @@
+# The checks of FastQC and MultiQC were run again on the saved state on 2026-12-26, after the checker was corrected. All passed before and after.
 id: 2026-12-26-replay-4
 guide: workbook-import
 kind: replay
@@ -14,7 +15,7 @@ access:
   - browser
   - galaxy-api
 result: pass
-summary: Repeated 26 steps and passed 27 checks of Galaxy's state.
+summary: Repeated 26 steps and passed 35 checks of Galaxy's state.
 checks:
   - check: 'first import: the collection exists'
     passed: true
@@ -46,30 +47,26 @@ checks:
     passed: true
   - check: 'all libraries: datatype'
     passed: true
-  - check: 'FastQC: raw data exists'
-    passed: true
-  - check: 'FastQC: names'
-    passed: true
-  - check: 'FastQC: version'
-    passed: true
-  - check: 'FastQC: reads in each file'
-    passed: true
-  - check: 'GC: the RYC files peak at 38 to 41'
-    passed: true
-  - check: 'GC: the 7-LMG files peak at 62 to 67'
-    passed: true
-  - check: 'GC: the 6-LMG files peak at 45 to 48'
-    passed: true
-  - check: 'GC: both 6-LMG files have a second peak'
-    passed: true
-  - check: 'GC: no RYC file has one'
-    passed: true
-  - check: 'MultiQC: report exists'
-    passed: true
-  - check: 'MultiQC: samples'
-    passed: true
-  - check: 'MultiQC: version'
-    passed: true
+  - { check: "FastQC: Webpage exists", passed: true }
+  - { check: "FastQC: Webpage is ok", passed: true }
+  - { check: "FastQC: RawData exists", passed: true }
+  - { check: "FastQC: RawData is ok", passed: true }
+  - { check: "FastQC: names", passed: true }
+  - { check: "FastQC: version", passed: true }
+  - { check: "FastQC: reads in each file", passed: true }
+  - { check: "GC: the RYC files peak at 38 to 41", passed: true }
+  - { check: "GC: the 7-LMG files peak at 62 to 67", passed: true }
+  - { check: "GC: the 6-LMG files peak at 45 to 48", passed: true }
+  - { check: "GC: both 6-LMG files have a second hump", passed: true }
+  - { check: "GC: no other file has one", passed: true }
+  - { check: "GC: the tails of the RYC files stay below 0.5%", passed: true }
+  - { check: "MultiQC: Webpage exists", passed: true }
+  - { check: "MultiQC: Webpage is ok", passed: true }
+  - { check: "MultiQC: Stats exists", passed: true }
+  - { check: "MultiQC: Stats is ok", passed: true }
+  - { check: "MultiQC: samples", passed: true }
+  - { check: "MultiQC: version", passed: true }
+  - { check: "MultiQC: made from the newest FastQC RawData", passed: true }
 departures: []
 tools:
   - id: __FLATTEN__
