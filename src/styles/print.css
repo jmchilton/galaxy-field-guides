@@ -62,7 +62,7 @@
     display: none;
   }
 
-  /* A step can be longer than a page, so only its parts stay whole */
+  .fg-step,
   .fg-box,
   .fg-figure,
   tr {

@@ -66,7 +66,7 @@ ${list(data.key_points)}
 
 This is a converted copy of [${data.title}](${absolute(guide.url)})${version ? `, version ${version}` : ''}, from ${SITE.name}. ${
   people.length ? `By ${people.join(', ')}. ` : ''
-}AI agents wrote it, and [the original page](${absolute(guide.url)}#about) says how it was checked. Change the original, not this copy. License: ${data.license}.
+}AI agents wrote it, and [the original page](${absolute(guide.url)}#about-this-guide) says how it was checked. Change the original, not this copy. License: ${data.license}.
 `;
 
 fs.rmSync(out, { recursive: true, force: true });

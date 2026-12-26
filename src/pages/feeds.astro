@@ -1,7 +1,8 @@
 ---
 import PageHeader from '../components/PageHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { feeds, formats } from '../lib/feeds';
+import { feeds } from '../lib/feeds';
+import { SITE } from '../site.config.mjs';
 ---
 
 <BaseLayout title="Feeds and data" description="Follow new guides, or read them with a program.">
@@ -10,13 +11,17 @@ import { feeds, formats } from '../lib/feeds';
     <section>
       <h2 class="mb-3 text-h2 font-bold text-fg-strong">Feeds</h2>
       <p class="mb-4">Small corrections don't appear in feeds. New guides and major updates do.</p>
-      <ul class="space-y-2">
+      <ul class="space-y-2 [&>li]:first-letter:uppercase">
         {feeds().map(({ path, title }) => <li>
-          {title}:{' '}
-          {Object.keys(formats).map((format) => <a class="link mr-3" href={`${path ? `/${path}` : ''}/feed.${format}`}>
-            {{ atom: 'Atom', rss: 'RSS', json: 'JSON' }[format]}
-            <span class="sr-only"> feed for {title}</span>
-          </a>)}
+          {title.replace(`${SITE.name}: `, '')}:{' '}
+          {Object.entries({ atom: 'Atom', rss: 'RSS', json: 'JSON' }).map(([format, name]) => (
+            <a
+              class="link mr-3"
+              href={`${path ? `/${path}` : ''}/feed.${format}`}
+              aria-label={`${name} feed for ${title}`}
+              set:text={name}
+            />
+          ))}
         </li>)}
       </ul>
     </section>

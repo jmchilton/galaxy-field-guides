@@ -24,7 +24,7 @@ const roleNames = {
   convert: 'Conversion',
 };
 const people = Object.entries(data.contributions).flatMap(([role, ids]) =>
-  ids!.map((id) => `${personName(id)} (${role})`)
+  ids?.length ? [`${role[0].toUpperCase()}${role.slice(1)}: ${ids.map(personName).join(', ')}.`] : []
 );
 const describeRun = (run: (typeof runs)[number]) =>
   `${formatDate(run.date)}, ${run.kind} run on Galaxy ${run.galaxy.version}` +
@@ -45,7 +45,7 @@ const readNames = { full: 'read in full', partial: 'read in part', abstract: 'ab
         {data.maintainers.length
           ? `Maintained by ${data.maintainers.map(personName).join(', ')}, who approved it and answers for it.`
           : 'Nobody has agreed to maintain this guide yet, so it stays a draft.'}
-        {people.length > 0 && ` With ${people.join(', ')}.`}
+        {people.length > 0 && ` ${people.join(' ')}`}
       </p>
       <p class="mt-2">Agents did this work:</p>
       <ul class="mt-1 text-meta">
