@@ -32,6 +32,6 @@ Where things go. Change this file when you move something.
 | `tests/galaxy/` | A state captured from a real Galaxy, and tests of the code that reads it |
 | `tests/fixtures/` | A small set of content to test on. `FIELD_GUIDES_ROOT=tests/fixtures ID_AUTHORITY=fixtures.invalid,2026-01-01` points any command at it |
 | `vendored.yml` | Files copied from other projects, each pinned to a commit |
-| `.cache/` | Temporary output. Not in Git, safe to delete |
+| `.cache/` | Temporary output. Not in Git, safe to delete. Keep your own scratch files in `.cache/<guide>/`, not in a folder that other agents may share |
 
 Step IDs look like `s2.1` (section 2, step 1) and never change meaning once published.

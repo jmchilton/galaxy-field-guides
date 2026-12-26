@@ -64,6 +64,57 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `workbook-import` says before section 2's steps that two choices need a mouse or a touch screen.
 
+## 6. The run form fills several workflow inputs with the same dataset, and marks them as good
+
+**Steps:** Make a workflow with two required tabular inputs. In a history with several tabular datasets, click **Run workflow**.
+
+**Expected:** An input without an obvious match stays empty, or the form points out that two inputs hold the same dataset.
+
+**Seen:** Both inputs start on the newest dataset, each with a green tick. The run finishes, 8 of 8 jobs. In our case the heatmap then shows statistics in place of expression values.
+
+**Effect on guides:** `notebook-to-workflow` tells readers to choose both inputs, and what a wrong heatmap looks like.
+
+## 7. The History Graph is empty for tools run by hand on servers without the newer job submission
+
+**Steps:** On a server with `enable_celery_tasks: false` or `enable_tool_requests: false`, run some tools from their forms. Open **History Options** > **Show History Graph**.
+
+**Expected:** The graph, or a message that this server doesn't record what it needs.
+
+**Seen:** "No History Graph available. Please ensure that the History contains tool executions, and note that Galaxy started capturing the required tool execution data with release 26.1." The history had eight tool runs, all made on 26.2. The history of a workflow run does have a graph.
+
+**Why:** the graph reads the `tool_request` of each job. The tool form only makes one through `POST /api/jobs`, and `client/src/components/Tool/submit/index.ts` falls back to `/api/tools` when either setting is off.
+
+**Also on:** on 2026-12-26 usegalaxy.org, usegalaxy.eu and usegalaxy.org.au reported `enable_tool_requests: false`. We ran no tools there, so an empty graph there is an inference.
+
+**Effect on guides:** `notebook-to-workflow` shows the chain of steps in the extraction form instead.
+
+## 8. The focus can't leave a cell in the notebook editor with a keyboard
+
+**Steps:** Open a Galaxy Notebook, choose **Editor**, insert a **Heading 1** cell and press Tab until the focus is in its text. Press Tab, Shift+Tab and Escape.
+
+**Expected:** One of these keys leaves the cell, and the page says which.
+
+**Seen:** Tab types spaces. Shift+Tab and Escape do nothing. The cells use the Ace editor. The code of a Galaxy cell, such as an image, traps the focus too.
+
+**Also seen:** the list of cells stays open after inserting one with Enter, so Tab goes on through the list until Escape is pressed.
+
+**Effect on guides:** `notebook-to-workflow` has to offer **Text** view, where Tab moves on.
+
+## 9. Two files from one upload request block the extraction, with a message about labels
+
+**Steps:** Send two files in one request to `POST /api/tools/fetch`, use both in an analysis, and click **Extract Workflow**.
+
+**Expected:** Two input cards.
+
+**Seen:** One input card that holds both files. **Create Workflow** is disabled, with "Step labels must be unique and distinct from input names".
+
+**Effect on guides:** None for readers. Links pasted in the upload panel are sent one request each. A script that prepares a history has to do the same.
+
+## 10. Small ones in notebooks
+
+- A table cell numbers its columns from 0. Tool forms count the same columns from 1.
+- A notebook's page has two elements with `id="center"`, from `Analysis.vue` and `MarkdownEditor.vue`.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

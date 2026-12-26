@@ -18,6 +18,7 @@ The server answers at `http://127.0.0.1:8262` and only on this machine. Starting
 
 - Galaxy `release_26.2` at `fe84c387a65`, which calls itself 26.2.rc1. It is unmodified, because that is what readers get.
 - Tools run in Docker, in the same BioContainers images the public servers use. Up to three jobs run at once, with 4 GB of memory each.
+- No Celery. Tool forms then use the older way to submit jobs, and the History Graph stays empty for tools run by hand. The public servers we looked at also use the older way (`enable_tool_requests` is false in `/api/configuration`).
 - Its own PostgreSQL, reached through a socket in a private folder. It opens no port.
 
 Everything Galaxy writes is outside this repository, in `~/projects/galaxy-field-guides-runtime/`:
