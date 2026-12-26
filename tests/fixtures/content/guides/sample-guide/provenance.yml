@@ -1,0 +1,38 @@
+guide: sample-guide
+agents:
+  - role: draft
+    model: example-model-1
+    tool: Example Agent
+    skill: skills/draft-guide
+    skill_version: "0000000"
+    date: 2026-12-01
+sources:
+  - title: Made up for the tests
+    url: https://example.org/fruit
+    version: null
+    read: full
+    used_for: Everything
+existing_material:
+  searched: [nothing, this is a test fixture]
+  date: 2026-12-01
+  result: Not applicable.
+claims:
+  - text: Mango is the heaviest fruit in this table
+    section: What you can and can't conclude
+    support: output
+    evidence: The sorted table from s2.2
+runs: [2026-12-02-literal-1]
+reviews:
+  - kind: science
+    reviewer: {model: example-model-1, tool: Example Agent}
+    date: 2026-12-02
+    result: approved
+    report: runs/sample-guide/reviews/2026-12-02-science.md
+    catch_rate: {planted: 10, caught: 7, false_alarms: 1, evidence: runs/sample-guide/reviews/2026-12-02-science.md}
+  - kind: teaching
+    reviewer: {model: example-model-1, tool: Example Agent}
+    date: 2026-12-02
+    result: approved
+    report: runs/sample-guide/reviews/2026-12-02-science.md
+    catch_rate: null
+approval: {by: fixture-person, date: 2026-12-03, version: "1.0"}

@@ -1,0 +1,18 @@
+guide: sample-guide
+steps:
+  - id: s1.1
+    labels: ["Upload"]
+    expected: null
+    screenshot: null
+  - id: s1.2
+    labels: ["Start"]
+    expected: One green dataset called fruit.tsv with 5 lines.
+    screenshot: s1.2-history.png
+  - id: s2.1
+    labels: ["Sort", "on column"]
+    expected: null
+    screenshot: null
+  - id: s2.2
+    labels: ["Run Tool"]
+    expected: Mango is on the first line, with 200 grams.
+    screenshot: null

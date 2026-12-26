@@ -1,0 +1,26 @@
+guide: sample-guide
+galaxy:
+  minimum: "26.2"
+  features: [Upload panel]
+servers:
+  - name: galaxy.example.org
+    url: https://galaxy.example.org
+    status: passed
+    open_accounts: true
+    galaxy_version: 26.2.0
+    checked: 2026-12-02
+    note: Made up for the tests.
+tools:
+  - id: sort1
+    name: Sort
+    version: 1.2.0
+    owner: Galaxy
+datasets: []
+files:
+  - path: files/fruit.tsv
+    description: Five made-up fruit weights
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: b1484dc2f2e0a4cc66df072cabf55b2697e7eb395e9a565b3bb67856b9675709
+workflows: []
+upstream: []
