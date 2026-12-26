@@ -1,0 +1,106 @@
+/* Paper: no navigation, no backgrounds to rely on, solutions open, and links spelled out. */
+@media print {
+  @page {
+    margin: 0.6in 0.55in;
+  }
+
+  [data-print='hide'],
+  .fg-report,
+  .heading-anchor {
+    display: none !important;
+  }
+
+  /* Paper is white, whatever theme is on screen */
+  :root,
+  .dark {
+    color-scheme: light;
+    --gx-fg: #000;
+    --gx-fg-strong: #000;
+    --gx-fg-2: #222;
+    --gx-fg-meta: #444;
+    --gx-fg-brand: #000;
+    --gx-link: #000;
+    --gx-page: #fff;
+    --gx-surface-2: #fff;
+    --gx-surface-raised: #fff;
+    --gx-surface-tint: #fff;
+    --gx-surface-sunken: #fff;
+    --gx-line: #999;
+    --gx-line-brand: #999;
+    --gx-line-strong: #999;
+    --gx-ok-fg: #000;
+    --gx-ok-bg: #fff;
+    --gx-info-fg: #000;
+    --gx-info-bg: #fff;
+    --gx-warn-fg: #000;
+    --gx-warn-bg: #fff;
+    --gx-danger-fg: #000;
+    --gx-danger-bg: #fff;
+    --gx-past-fg: #000;
+    --gx-past-bg: #fff;
+    --gx-brand: #fff;
+    --gx-on-brand: #000;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .page-header {
+    padding: 0 0 0.6rem !important;
+    background: none !important;
+    border-bottom: 2px solid #000 !important;
+    color: #000 !important;
+  }
+
+  .page-header * {
+    color: #000 !important;
+  }
+
+  .page-header::before {
+    display: none;
+  }
+
+  /* A step can be longer than a page, so only its parts stay whole */
+  .fg-box,
+  .fg-figure,
+  tr {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .fg-figure img {
+    max-height: 4in;
+  }
+
+  .fg-box {
+    border: 1px solid #999;
+    border-left: 4px solid #444;
+  }
+
+  /* Solutions print open */
+  details::details-content {
+    content-visibility: visible !important;
+    block-size: auto !important;
+  }
+
+  .table-wrapper {
+    overflow: visible !important;
+  }
+
+  .prose a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    color: #444;
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+
+  .prose .fg-figure a::after {
+    content: none;
+  }
+}

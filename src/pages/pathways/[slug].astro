@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allGuides, formatDuration, gtnTutorial } from '../../lib/site-data';
+
+export async function getStaticPaths() {
+  return (await getCollection('pathways')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { data } = Astro.props.entry;
+const { Content } = await render(Astro.props.entry);
+const guides = allGuides();
+
+type Stop = (typeof data.pathway)[number]['tutorials'][number];
+function describe(stop: Stop) {
+  if ('guide' in stop) {
+    const guide = guides.find((g) => g.slug === stop.guide);
+    if (!guide) return { title: stop.guide, note: 'Not written yet' };
+    const { title, time_estimation, draft } = guide.data;
+    return {
+      title,
+      href: guide.url,
+      note: `${formatDuration(time_estimation)}, on this site${draft ? ', draft' : ''}`,
+    };
+  }
+  if ('topic' in stop) return { ...gtnTutorial(stop.topic, stop.name), note: 'Galaxy Training Network' };
+  return { title: stop.title, href: stop.link, note: 'Another site' };
+}
+---
+
+<BaseLayout title={data.title} description={data.description} noindex={data.draft}>
+  <PageHeader title={data.title} description={data.description} eyebrow={data.draft ? 'Pathway · Draft' : 'Pathway'} />
+  <div class="mx-auto mt-8 max-w-3xl px-4 sm:px-6">
+    <div class="prose"><Content /></div>
+    {data.pathway.map(({ section, description, tutorials }) => <section class="mt-8">
+      <h2 class="text-h2 font-bold text-fg-strong">{section}</h2>
+      <p class="mb-3">{description}</p>
+      <ol class="panel divide-y divide-line">
+        {tutorials.map(describe).map(({ title, href, note }) => <li class="px-5 py-3">
+          {href ? <a class="link font-bold" href={href} set:text={title} /> : <strong>{title}</strong>}
+          <span class="block text-meta text-fg-meta">{note}</span>
+        </li>)}
+      </ol>
+    </section>)}
+  </div>
+</BaseLayout>

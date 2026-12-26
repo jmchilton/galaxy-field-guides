@@ -2,7 +2,7 @@
 /** pnpm validate [slug...]: checks guides against docs/CONTENT.md. Exits 1 if there are errors. */
 import path from 'node:path';
 import { checkGuide } from '../src/lib/check-guide.mjs';
-import { listGuides, loadGuide, loadPathways, loadPeople, loadTopics } from '../src/lib/guides.mjs';
+import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from '../src/lib/guides.mjs';
 
 const counts = { error: 0, warning: 0, gap: 0 };
 const gaps = new Map();
@@ -19,7 +19,7 @@ const all = listGuides();
 for (const slug of wanted.filter((slug) => !all.includes(slug))) error(`content/guides/${slug}`, 'no such guide');
 const slugs = wanted.length ? all.filter((slug) => wanted.includes(slug)) : all;
 
-const context = { topics: loadTopics(error), people: loadPeople() };
+const context = { topics: loadTopics(error), gtn: loadGtn() };
 const addresses = new Map();
 for (const slug of slugs) {
   const guide = loadGuide(slug, error);

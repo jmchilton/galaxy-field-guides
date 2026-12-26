@@ -1,0 +1,202 @@
+---
+import { getCollection, render } from 'astro:content';
+import PageHeader from '../../../components/PageHeader.astro';
+import AboutGuide from '../../../components/guide/AboutGuide.astro';
+import BeforeYouStart from '../../../components/guide/BeforeYouStart.astro';
+import GuideProgress from '../../../components/guide/GuideProgress.vue';
+import LinkList from '../../../components/guide/LinkList.astro';
+import StatusList from '../../../components/guide/StatusList.astro';
+import TableOfContents from '../../../components/guide/TableOfContents.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { guideJsonLd } from '../../../lib/json-ld';
+import { allGuides, formatDate, formatDuration, relatedLinks, topics, updated } from '../../../lib/site-data';
+import { statuses } from '../../../lib/status.mjs';
+
+export async function getStaticPaths() {
+  return (await getCollection('guides')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const guides = allGuides();
+const guide = guides.find((g) => g.slug === entry.id)!;
+const { data, depends } = guide;
+const { Content, headings } = await render(entry);
+const topic = topics().find((t) => t.slug === data.topic)!;
+const next = relatedLinks(data.follow_up_training, guides);
+const steps = guide.page.steps.map((step) => step.id);
+const contents = [
+  { slug: 'before-you-start', text: 'Before you start' },
+  ...headings.filter((heading) => heading.depth === 2),
+  { slug: 'what-to-remember', text: 'What to remember' },
+  { slug: 'about-this-guide', text: 'About this guide' },
+];
+const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
+---
+
+<BaseLayout title={data.title} description={data.tease} noindex={data.draft}>
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd} />
+  <article>
+    <PageHeader
+      title={data.title}
+      description={data.tease}
+      eyebrow={`${data.guide_type === 'tutorial' ? 'Tutorial' : 'How-to'} · ${data.level}`}
+    >
+      <nav slot="above" aria-label="Breadcrumb" class="mb-4 text-meta text-white/80" data-print="hide">
+        <ol class="flex flex-wrap gap-2">
+          <li><a class="underline hover:text-accent-gold" href="/guides/">Guides</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a class="underline hover:text-accent-gold" href={`/topics/${topic.slug}/`}>{topic.title}</a></li>
+        </ol>
+      </nav>
+      <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-meta">
+        <div>
+          <dt>Time</dt>
+          <dd>{formatDuration(data.time_estimation)}</dd>
+        </div>
+        <div>
+          <dt>Galaxy version</dt>
+          <dd>{depends.galaxy.minimum} or later</dd>
+        </div>
+        <div>
+          <dt>{data.draft ? 'Draft started' : 'Updated'}</dt>
+          <dd>{formatDate(updated(guide))}</dd>
+        </div>
+      </dl>
+    </PageHeader>
+
+    {data.draft && <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+      <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+        <strong>This is a draft.</strong> Nobody has approved it, and parts may be wrong or missing.
+      </p>
+    </div>}
+
+    <div class="layout mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="rail" data-print="hide">
+        <div class="rail__progress">
+          <GuideProgress client:idle slug={guide.slug} steps={steps} />
+        </div>
+        <nav aria-label="On this page" class="rail__contents">
+          <h2 class="mb-2 text-micro font-bold uppercase tracking-wider text-fg-meta">On this page</h2>
+          <TableOfContents headings={contents} />
+        </nav>
+      </div>
+
+      <div class="min-w-0">
+        <div class="mb-6">
+          <StatusList items={statuses(guide)} brief />
+          <p class="mt-2 text-meta" data-print="hide">
+            <a class="link" href="#about-this-guide">How this guide was made and checked</a>
+          </p>
+        </div>
+        <BeforeYouStart guide={guide} />
+        <details class="contents-fold panel mt-6 px-5 py-3" data-print="hide">
+          <summary class="cursor-pointer font-bold text-link">On this page</summary>
+          <nav aria-label="On this page" class="mt-3 pb-2"><TableOfContents headings={contents} /></nav>
+        </details>
+
+        <div class="prose mt-8">
+          <Content />
+        </div>
+
+        <section aria-labelledby="what-to-remember" class="mt-10">
+          <h2 id="what-to-remember" class="text-h2 font-bold text-fg-strong">What to remember</h2>
+          <ul class="mt-3 list-disc space-y-1 pl-5">
+            {data.key_points.map((point) => <li>{point}</li>)}
+          </ul>
+          {next.length > 0 && <Fragment>
+            <h3 class="mb-2 mt-6 text-h3 font-bold text-fg-strong">Where to go next</h3>
+            <LinkList items={next} />
+          </Fragment>}
+          <p class="mt-6 flex flex-wrap gap-2" data-print="hide">
+            {data.tags.map((tag) => <a
+              href={`/tags/${tag}/`}
+              class="rounded-md bg-surface-tint px-2.5 py-1 text-meta text-fg-brand hover:underline"
+            >
+              {tag}
+            </a>)}
+          </p>
+        </section>
+        <AboutGuide guide={guide} />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  dt {
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  dd {
+    font-weight: 700;
+  }
+
+  .layout {
+    padding-top: 1.5rem;
+  }
+
+  .rail__progress {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  /* Narrow, for example beside a Galaxy window: progress is a bar that stays at the top */
+  @media (max-width: 79.99rem) {
+    .layout,
+    .rail {
+      display: contents;
+    }
+
+    .rail__contents {
+      display: none;
+    }
+
+    .rail__progress {
+      padding: 0.5rem 1rem;
+      background: var(--gx-surface-raised);
+      border-bottom: 1px solid var(--gx-line-strong);
+    }
+
+    .rail + div {
+      max-width: 52rem;
+      margin-inline: auto;
+      padding: 1.5rem 1rem 0;
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 79.99rem) {
+    .rail__progress,
+    .rail + div {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 80ch) 15rem;
+      justify-content: space-between;
+      gap: 3rem;
+    }
+
+    .rail {
+      position: sticky;
+      top: 1.5rem;
+      order: 2;
+      align-self: start;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      padding: 0.25rem;
+    }
+
+    .rail__progress {
+      position: static;
+      margin-bottom: 1.5rem;
+    }
+
+    .contents-fold {
+      display: none;
+    }
+  }
+</style>

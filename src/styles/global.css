@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@galaxyproject/brand-tokens/theme.css';
+@import './hub-roles.css';
+@import './prose.css';
+@import './guide.css';
+@import './print.css';
+@plugin '@tailwindcss/typography';
+
+@source not "../../planning";
+@source not "../../docs";
+
+@custom-variant dark (&:is(.dark *));
+
+html {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background: var(--gx-surface-2);
+    color: var(--gx-fg);
+    font-size: var(--gx-text-body);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  /* The hub's one focus look: a dark outline with a light ring in the gap, swapped on dark surfaces */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-focus-inner);
+  }
+}
+
+@utility focus-scope-dark {
+  --color-focus: var(--color-white);
+  --color-focus-inner: var(--gx-chrome);
+}
+
+@utility link {
+  color: var(--gx-link);
+  text-decoration: underline;
+  text-decoration-color: var(--gx-link-line);
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--gx-link-hover);
+    text-decoration-color: var(--gx-link-hover-line);
+    text-decoration-thickness: 2px;
+  }
+}
+
+@utility panel {
+  background: var(--gx-surface-raised);
+  border: 1px solid var(--gx-line-brand);
+  border-radius: var(--radius-lg);
+}

@@ -1,0 +1,22 @@
+---
+import type { Guide } from '../lib/site-data';
+import GuideCard from './GuideCard.astro';
+
+interface Props {
+  guides: Guide[];
+}
+const { guides } = Astro.props;
+---
+
+{guides.length ? (
+  <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    {guides.map((guide) => <li class="grid">
+      <GuideCard guide={guide} />
+    </li>)}
+  </ul>
+) : (
+  <p class="panel p-5">
+    No guide is published here yet. A guide is published after an agent has followed it on a real Galaxy server and a
+    person has approved it.
+  </p>
+)}

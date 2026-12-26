@@ -1,0 +1,35 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { feeds, formats } from '../lib/feeds';
+---
+
+<BaseLayout title="Feeds and data" description="Follow new guides, or read them with a program.">
+  <PageHeader title="Feeds and data" description="Follow new guides, or read them with a program." />
+  <div class="mx-auto mt-8 max-w-3xl space-y-8 px-4 sm:px-6">
+    <section>
+      <h2 class="mb-3 text-h2 font-bold text-fg-strong">Feeds</h2>
+      <p class="mb-4">Small corrections don't appear in feeds. New guides and major updates do.</p>
+      <ul class="space-y-2">
+        {feeds().map(({ path, title }) => <li>
+          {title}:{' '}
+          {Object.keys(formats).map((format) => <a class="link mr-3" href={`${path ? `/${path}` : ''}/feed.${format}`}>
+            {{ atom: 'Atom', rss: 'RSS', json: 'JSON' }[format]}
+            <span class="sr-only"> feed for {title}</span>
+          </a>)}
+        </li>)}
+      </ul>
+    </section>
+    <section>
+      <h2 class="mb-3 text-h2 font-bold text-fg-strong">Data</h2>
+      <ul class="list-disc space-y-2 pl-5">
+        <li><a class="link" href="/catalog.json">catalog.json</a>: every published guide with its metadata</li>
+        <li><a class="link" href="/llms.txt">llms.txt</a>: a short map of the site for language models</li>
+        <li>
+          Add <code>index.md</code> to a guide's address for its text as Markdown, or <code>record.json</code> for its
+          steps, dependencies, runs and reviews
+        </li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

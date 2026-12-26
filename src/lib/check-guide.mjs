@@ -44,7 +44,8 @@ function checkSteps(guide, error) {
   if (!sameList(recordIds, ids)) {
     const missing = ids.filter((id) => !recordIds.includes(id));
     const extra = recordIds.filter((id) => !ids.includes(id));
-    const what = missing.length || extra.length ? `missing ${show(missing)}, extra ${show(extra)}` : 'the order differs';
+    const what =
+      missing.length || extra.length ? `missing ${show(missing)}, extra ${show(extra)}` : 'the order differs';
     error('steps.yml', `the steps don't match the page: ${what}. ${fix}`);
   }
   for (const step of guide.page.steps) {
@@ -52,7 +53,10 @@ function checkSteps(guide, error) {
     if (!record) continue;
     const labels = record.labels.map(labelName);
     if (!sameList(labels, step.labels)) {
-      error('steps.yml', `${step.id}: labels are ${show(labels)} but the page has ${show(step.labels)} in bold. ${fix}`);
+      error(
+        'steps.yml',
+        `${step.id}: labels are ${show(labels)} but the page has ${show(step.labels)} in bold. ${fix}`
+      );
     }
     const expected = record.expected?.replace(/\s+/g, ' ').trim() ?? null;
     if (expected !== step.expected) {
@@ -79,14 +83,23 @@ function checkImages(guide, { error, gap, warn }) {
     if (!fs.existsSync(path.join(guide.dir, image.url))) gap(`the image ${image.url} is missing`);
     const alt = image.alt.trim();
     if (alt.length < 15) {
-      error('index.md', `image ${image.url}: write alt text that says what the picture shows that matters here`, image.line);
+      error(
+        'index.md',
+        `image ${image.url}: write alt text that says what the picture shows that matters here`,
+        image.line
+      );
     } else if (/^(screenshot|image|picture) of\b/i.test(alt)) {
-      warn('index.md', `image ${image.url}: start the alt text with what it shows, not "${alt.split(' ')[0]} of"`, image.line);
+      warn(
+        'index.md',
+        `image ${image.url}: start the alt text with what it shows, not "${alt.split(' ')[0]} of"`,
+        image.line
+      );
     }
   }
   const dir = path.join(guide.dir, 'images');
   if (!fs.existsSync(dir)) return;
-  for (const name of fs.readdirSync(dir)) if (!used.has(name)) warn(`images/${name}`, "the page doesn't use this image");
+  for (const name of fs.readdirSync(dir))
+    if (!used.has(name)) warn(`images/${name}`, "the page doesn't use this image");
 }
 
 function checkLinks(guide, { error, warn, gap }) {
@@ -134,16 +147,23 @@ function checkLinks(guide, { error, warn, gap }) {
   }
 }
 
-function checkMetadata(guide, { error, gap }, { topics, people }) {
+function checkMetadata(guide, { error, gap }, { topics, gtn }) {
   const { data } = guide;
   if (!topics.some((topic) => topic.slug === data.topic)) {
     error('index.md', `topic "${data.topic}" isn't in content/topics.yml (${topics.map((t) => t.slug).join(', ')})`);
   }
   for (const id of new Set([...data.maintainers, ...Object.values(data.contributions).flat()])) {
-    if (!people[id]) error('index.md', `"${id}" isn't in data/contributors.json. Run: pnpm sync:contributors`);
+    if (!gtn.people[id]) error('index.md', `"${id}" isn't in data/gtn.json. Run: pnpm sync:gtn`);
   }
   const existing = listGuides();
   for (const item of [...data.requirements, ...data.follow_up_training]) {
+    if (item.type === 'internal') {
+      for (const name of item.tutorials ?? []) {
+        const key = `${item.topic_name}/${name}`;
+        if (!gtn.tutorials[key])
+          error('index.md', `the GTN tutorial ${key} isn't in data/gtn.json. Run: pnpm sync:gtn`);
+      }
+    }
     if (item.type !== 'field_guide') continue;
     for (const slug of item.guides) {
       if (!existing.includes(slug)) gap(`the metadata points to the guide ${slug}, which doesn't exist`);
@@ -190,7 +210,10 @@ function checkEvidence(guide, { error }) {
   }
   for (const claim of provenance?.claims ?? []) {
     if (!headings.includes(straightQuotes(claim.section))) {
-      error('provenance.yml', `the claim "${claim.text}" names the section "${claim.section}", which isn't on the page`);
+      error(
+        'provenance.yml',
+        `the claim "${claim.text}" names the section "${claim.section}", which isn't on the page`
+      );
     }
   }
   for (const review of provenance?.reviews ?? []) {
@@ -200,7 +223,8 @@ function checkEvidence(guide, { error }) {
   }
   for (const id of provenance?.runs ?? []) {
     const run = runs.find((r) => r.id === id);
-    if (!run) error('provenance.yml', `run ${id}: runs/${guide.slug}/${id}/run.yml is missing, invalid, or has another id`);
+    if (!run)
+      error('provenance.yml', `run ${id}: runs/${guide.slug}/${id}/run.yml is missing, invalid, or has another id`);
     else if (run.guide !== guide.slug) error('provenance.yml', `run ${id} is for the guide ${run.guide}`);
   }
 }
@@ -233,7 +257,8 @@ export function checkGuide(guide, context, report) {
   const to = {
     error: (file, message, n) => report('error', at(file), message, line(n)),
     warn: (file, message, n) => report('warning', at(file), message, line(n)),
-    gap: (message) => report(draft ? 'gap' : 'error', at('index.md'), draft ? message : `can't be published: ${message}`),
+    gap: (message) =>
+      report(draft ? 'gap' : 'error', at('index.md'), draft ? message : `can't be published: ${message}`),
   };
   const records = { 'steps.yml': guide.steps, 'depends.yml': guide.depends, 'provenance.yml': guide.provenance };
   for (const [file, record] of Object.entries(records)) {

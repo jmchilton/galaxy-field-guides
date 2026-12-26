@@ -1,0 +1,119 @@
+---
+/** How the page was checked and made, how to cite it, and its history. */
+import { statuses } from '../../lib/status.mjs';
+import { type Guide, citation, formatDate, personName } from '../../lib/site-data';
+import { reportUrl } from '../../site.config.mjs';
+import StatusList from './StatusList.astro';
+
+interface Props {
+  guide: Guide;
+}
+const { guide } = Astro.props;
+const { data, provenance, slug, runs } = guide;
+const cite = citation(guide);
+
+const roleNames = {
+  research: 'Research',
+  'exploratory-run': 'First run in Galaxy',
+  draft: 'Writing',
+  screenshots: 'Screenshots',
+  replay: 'Replay script',
+  'literal-reader': 'Following the page as a reader',
+  review: 'Review',
+  update: 'Update',
+  convert: 'Conversion',
+};
+const people = Object.entries(data.contributions).flatMap(([role, ids]) =>
+  ids!.map((id) => `${personName(id)} (${role})`)
+);
+const describeRun = (run: (typeof runs)[number]) =>
+  `${formatDate(run.date)}, ${run.kind} run on Galaxy ${run.galaxy.version}` +
+  `${run.galaxy.patches.length ? ' with unreleased fixes' : ''}: ${run.result.replaceAll('-', ' ')}`;
+const readNames = { full: 'read in full', partial: 'read in part', abstract: 'abstract only', record: 'record only' };
+---
+
+<section aria-labelledby="about-this-guide" class="mt-12 border-t border-line-strong pt-8">
+  <h2 id="about-this-guide" class="text-h2 font-bold text-fg-strong">About this guide</h2>
+  <div class="mt-5 grid gap-8 md:grid-cols-2">
+    <div>
+      <h3>How it was checked</h3>
+      <StatusList items={statuses(guide)} />
+    </div>
+    <div>
+      <h3>Who made it</h3>
+      <p>
+        {data.maintainers.length
+          ? `Maintained by ${data.maintainers.map(personName).join(', ')}, who approved it and answers for it.`
+          : 'Nobody has agreed to maintain this guide yet, so it stays a draft.'}
+        {people.length > 0 && ` With ${people.join(', ')}.`}
+      </p>
+      <p class="mt-2">Agents did this work:</p>
+      <ul class="mt-1 text-meta">
+        {provenance.agents.map((agent) => <li>
+          {roleNames[agent.role]}: {agent.model} in {agent.tool}, {formatDate(agent.date)}
+        </li>)}
+      </ul>
+    </div>
+    {runs.length > 0 && <div>
+      <h3>Runs in Galaxy</h3>
+      <ul class="space-y-2 text-meta">
+        {runs.map((run) => <li>
+          <strong set:text={describeRun(run)} />
+          <span class="block">{run.summary}</span>
+        </li>)}
+      </ul>
+    </div>}
+    <div>
+      <h3>Sources</h3>
+      <ul class="space-y-1 text-meta">
+        {provenance.sources.map((source) => <li>
+          <a class="link" href={source.url} set:text={source.title} />
+          ({readNames[source.read]})
+        </li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Cite this guide</h3>
+      {data.draft ? (
+        <p>Please don't cite a draft. It can still change completely.</p>
+      ) : (
+        <Fragment>
+          <p>{cite.text}</p>
+          <details class="mt-2" data-print="hide">
+            <summary class="link w-fit cursor-pointer">BibTeX</summary>
+            <pre
+              class="mt-2 overflow-x-auto rounded-md bg-surface-sunken p-3 text-meta"
+              tabindex="0"
+            >{cite.bibtex}</pre>
+          </details>
+        </Fragment>
+      )}
+      <p class="mt-2 text-meta">License: {data.license}</p>
+    </div>
+    <div>
+      <h3>Versions</h3>
+      {data.version_history.length ? (
+        <ol class="space-y-1 text-meta">
+          {data.version_history.map((entry) => <li>
+            <strong>{entry.version}</strong>, {formatDate(entry.date)}: {entry.summary}
+          </li>)}
+        </ol>
+      ) : (
+        <p>No version has been published.</p>
+      )}
+    </div>
+  </div>
+  <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-meta" data-print="hide">
+    <li><a class="link" href={reportUrl(slug)}>Report a problem or suggest a change</a></li>
+    <li><a class="link" href="index.md">This page as Markdown</a></li>
+    <li><a class="link" href="record.json">The full record (JSON)</a></li>
+  </ul>
+</section>
+
+<style>
+  h3 {
+    margin-bottom: 0.5rem;
+    color: var(--gx-fg-strong);
+    font-weight: 700;
+  }
+</style>

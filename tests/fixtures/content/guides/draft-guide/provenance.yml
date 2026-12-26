@@ -1,0 +1,11 @@
+guide: draft-guide
+agents:
+  - { role: draft, model: example-model-1, tool: Example Agent, skill: null, skill_version: null, date: 2026-12-05 }
+sources:
+  - { title: Made up for the tests, url: https://example.org/draft, version: null, read: full, used_for: Everything }
+existing_material: { searched: [nothing], date: 2026-12-05, result: Not applicable. }
+claims:
+  - { text: Nothing, section: What you can and can't conclude, support: assumption, evidence: Made up }
+runs: []
+reviews: []
+approval: null

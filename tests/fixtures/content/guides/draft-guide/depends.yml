@@ -1,0 +1,8 @@
+guide: draft-guide
+galaxy: { minimum: "26.2", features: [Pages] }
+servers: []
+tools: []
+datasets: []
+files: []
+workflows: []
+upstream: []

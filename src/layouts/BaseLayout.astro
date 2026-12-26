@@ -1,0 +1,126 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config.mjs';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Keep drafts out of search engines. */
+  noindex?: boolean;
+  /** Feeds for this page, besides the site's own. */
+  feed?: { title: string; path: string };
+}
+
+const { title, description = SITE.description, noindex = false, feed } = Astro.props;
+const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
+const nav = [
+  { href: '/guides/', label: 'Guides' },
+  { href: '/pathways/', label: 'Pathways' },
+  { href: '/about/', label: 'About' },
+];
+const current = (href: string) => (Astro.url.pathname.startsWith(href) ? 'page' : undefined);
+const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {feeds.map(({ title, path }) => <Fragment>
+      <link rel="alternate" type="application/atom+xml" title={title} href={`${path}feed.atom`} />
+      <link rel="alternate" type="application/rss+xml" title={title} href={`${path}feed.rss`} />
+      <link rel="alternate" type="application/feed+json" title={title} href={`${path}feed.json`} />
+    </Fragment>)}
+    <slot name="head" />
+    <script is:inline>
+      // Before the first paint, so a dark page never flashes white
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#main-content"
+      data-print="hide"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent-gold focus:px-4 focus:py-2 focus:font-bold focus:text-on-accent-gold"
+    >
+      Skip to content
+    </a>
+    <header class="focus-scope-dark bg-chrome text-chrome-fg" data-print="hide">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
+        <a href="/" class="mr-auto flex items-center gap-2 text-lg font-bold text-white hover:text-accent-gold">
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          {SITE.name}
+        </a>
+        <nav aria-label="Main" class="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+          {nav.map(({ href, label }) => <a
+            href={href}
+            aria-current={current(href)}
+            class="rounded-md px-3 py-1.5 text-meta font-bold text-chrome-fg first:-ml-3 hover:text-accent-gold aria-[current]:text-accent-gold sm:first:ml-0"
+          >
+            {label}
+          </a>)}
+        </nav>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="cursor-pointer rounded-md p-2 text-chrome-fg hover:text-accent-gold"
+          aria-pressed="false"
+          aria-label="Dark theme"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="flex-1 focus:shadow-none focus:outline-none">
+      <slot />
+    </main>
+
+    <footer class="focus-scope-dark mt-12 bg-chrome text-meta text-chrome-meta" data-print="hide">
+      <div class="mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-3 px-4 py-6 sm:px-6">
+        <p class="mr-auto max-w-md">
+          Written by agents, approved by people. Text is
+          <a class="underline hover:text-accent-gold" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
+          code is MIT.
+        </p>
+        <ul class="flex flex-wrap gap-x-5 gap-y-2">
+          <li><a class="underline hover:text-accent-gold" href="/feeds/">Feeds and data</a></li>
+          <li><a class="underline hover:text-accent-gold" href="https://galaxyproject.org/">Galaxy Project</a></li>
+          <li>
+            <a class="underline hover:text-accent-gold" href="https://training.galaxyproject.org/"
+              >Galaxy Training Network</a
+            >
+          </li>
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('#theme-toggle')!;
+      const root = document.documentElement;
+      const show = () => button.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+      show();
+      button.addEventListener('click', () => {
+        const dark = root.classList.toggle('dark');
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        show();
+      });
+    </script>
+  </body>
+</html>

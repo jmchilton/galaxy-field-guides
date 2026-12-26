@@ -1,0 +1,78 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="How we make guides"
+  description="Agents write these guides. People approve them and answer for them."
+>
+  <PageHeader
+    title="How we make guides"
+    description="Agents write these guides. People approve them and answer for them."
+  />
+  <div class="prose mx-auto mt-8 max-w-3xl! px-4 sm:px-6">
+    <h2>Who writes them</h2>
+    <p>
+      AI agents do the research, run the analysis in Galaxy, write the text, take the screenshots and review the result.
+      Each guide lists the models and tools that worked on it. Agents are never listed as authors.
+    </p>
+    <p>
+      People decide. Every published guide names at least one person who approved it and answers for it. An agent can
+      recommend a guide for publication but can't publish it.
+    </p>
+
+    <h2>What happens before publication</h2>
+    <ol>
+      <li>An agent checks whether good material already exists. If it does, we link to it.</li>
+      <li>An agent does the analysis on a real Galaxy server, and saves the results the guide will promise.</li>
+      <li>An agent writes the page.</li>
+      <li>
+        Another agent, with a new account and only the page to go on, follows every step in a browser. It writes down
+        each place where the page was wrong or unclear. All of these must be fixed.
+      </li>
+      <li>Agents review the science, the Galaxy steps and the teaching.</li>
+      <li>A person reads the guide and the evidence, and approves it or doesn't.</li>
+    </ol>
+
+    <h2>What the statuses mean</h2>
+    <p>The site works these out from saved evidence. Nobody types them in.</p>
+    <dl>
+      <dt>Draft</dt>
+      <dd>Nobody has approved the page. Parts may be wrong or missing.</dd>
+      <dt>Followed by an agent on Galaxy 26.2</dt>
+      <dd>
+        An agent with a new account reached the stated results on that version, using only the page. This shows that the
+        instructions work. It doesn't show that people find them easy.
+      </dd>
+      <dt>Replayed by a script</dt>
+      <dd>A script repeated the steps on that version. This shows that Galaxy still behaves as described.</dd>
+      <dt>Checked by an agent</dt>
+      <dd>
+        An agent reviewed the page. We test reviewers by giving them pages with planted mistakes, and we show how many
+        they caught. If a reviewer hasn't been tested, the page says "read by an agent" instead.
+      </dd>
+      <dt>Checked by an expert</dt>
+      <dd>A named person who knows the field read the cited paper and checked the scientific claims.</dd>
+    </dl>
+
+    <h2>What can still go wrong</h2>
+    <p>
+      Agents make mistakes, and agents that check other agents miss some of them. Galaxy changes, and tools differ
+      between servers. If your result doesn't match the page, trust your doubt. Use the "Didn't work?" link next to the
+      step, or ask on the <a href="https://help.galaxyproject.org/">Galaxy Help forum</a>.
+    </p>
+
+    <h2>How this fits with other Galaxy material</h2>
+    <p>
+      The <a href="https://training.galaxyproject.org/">Galaxy Training Network</a> has hundreds of tutorials written by
+      people. Start there for most topics. These guides cover gaps and link back to it.
+    </p>
+
+    <h2>Using this material</h2>
+    <p>
+      The text and pictures are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless a guide says
+      otherwise. The site's code is MIT.
+    </p>
+  </div>
+</BaseLayout>

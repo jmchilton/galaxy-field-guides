@@ -312,7 +312,7 @@ export const pathwaySchema = z.strictObject({
           .array(
             z.union([
               z.strictObject({ guide: slug }),
-              z.strictObject({ topic: text, name: text, title: text }),
+              z.strictObject({ topic: text, name: text }),
               z.strictObject({ title: text, link: httpUrl }),
             ])
           )

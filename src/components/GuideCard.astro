@@ -1,0 +1,42 @@
+---
+import { type Guide, formatDuration } from '../lib/site-data';
+
+interface Props {
+  guide: Guide;
+}
+const { data, url, depends } = Astro.props.guide;
+---
+
+<article class="card panel relative flex flex-col gap-2 p-5 shadow-sm">
+  {data.draft && <p class="w-fit rounded-md bg-warn-bg px-2 py-0.5 text-meta font-bold text-warn-fg">Draft</p>}
+  <h3 class="text-h3 font-bold text-fg-strong">
+    <a href={url} class="after:absolute after:inset-0">{data.title}</a>
+  </h3>
+  <p>{data.tease}</p>
+  <p class="mt-auto pt-2 text-meta text-fg-meta">
+    {data.guide_type === 'tutorial' ? 'Tutorial' : 'How-to'} · {data.level} · {formatDuration(data.time_estimation)} ·
+    Galaxy {depends.galaxy.minimum} or later
+  </p>
+</article>
+
+<style>
+  /* The hub's gold bar on hover */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    background: var(--gx-accent-gold);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .card:is(:hover, :focus-within)::before {
+    opacity: 1;
+  }
+
+  .card a:hover {
+    color: var(--gx-link-hover);
+  }
+</style>

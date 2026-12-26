@@ -1,0 +1,27 @@
+# Files copied from other repositories. Don't edit the copies.
+# pnpm vendored            checks that each copy matches its pinned commit, and says what changed upstream since
+# pnpm vendored --update   moves every pin to the newest commit and copies the files again
+#
+# from and until copy only part of a file: from the line that starts with one, up to the line that starts with the other.
+
+- to: src/markdown/rehype-scrollable-tables.mjs
+  repo: galaxyproject/galaxy-hub
+  commit: 9c7e9fd66c01adcb4c80db8eeaea56b659e9c0d4
+  path: astro/src/build/rehype-scrollable-tables.mjs
+  license: MIT
+
+- to: src/styles/hub-roles.css
+  repo: galaxyproject/galaxy-hub
+  commit: 9c7e9fd66c01adcb4c80db8eeaea56b659e9c0d4
+  path: astro/src/styles/global.css
+  from: "/* ==="
+  until: "@layer base {"
+  license: MIT
+
+- to: skills/shared/prose-rules.md
+  repo: galaxyproject/foundry
+  commit: 161947ef7cd5c61b647aa3f49397ae2c04183009
+  path: .agents/skills/foundry-documentation/SKILL.md
+  from: "## Prose rules"
+  until: "## Documentation contracts"
+  license: MIT

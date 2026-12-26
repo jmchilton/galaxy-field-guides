@@ -84,7 +84,10 @@ function checkBox(quote, inStep, problem) {
   }
   if (box.kind === 'mistake') {
     const recovery = quote.children.some(
-      (child) => child.type === 'paragraph' && child.children[0]?.type === 'strong' && plainText(child.children[0]) === 'Recovery:'
+      (child) =>
+        child.type === 'paragraph' &&
+        child.children[0]?.type === 'strong' &&
+        plainText(child.children[0]) === 'Recovery:'
     );
     if (!recovery) problem(quote, 'a "Likely mistake" box needs a paragraph that starts with **Recovery:**');
   }
@@ -106,14 +109,32 @@ function checkHtml(node, problem) {
     problem(node, 'write an embedded FAQ as <slot name="/gtn-faqs/<name>" /> on a line of its own');
   }
   if (/<details>/.test(node.value) && /<\/details>/.test(node.value)) {
-    problem(node, 'leave a blank line after </summary> and before </details>, or the text inside is not read as Markdown');
+    problem(
+      node,
+      'leave a blank line after </summary> and before </details>, or the text inside is not read as Markdown'
+    );
   }
   if (/<a (?!id="s\d+\.\d+">)/.test(node.value)) problem(node, 'use <a> only for step IDs: <a id="s2.1"></a>');
 }
 
-/** Everything the validator and converters need to know about a page, plus the syntax problems found. */
+/**
+ * @typedef {{ id: string, section: string | null, line: number, labels: string[], expected: string | null,
+ *   images: { url: string, line: number }[] }} Step
+ * @typedef {{ tree: import('mdast').Root, steps: Step[],
+ *   headings: { depth: number, text: string, line: number }[],
+ *   boxes: { kind: string, label: string, line: number, text: string, inStep: boolean }[],
+ *   images: { url: string, alt: string, title?: string | null, line: number }[],
+ *   links: { url: string, text: string, line: number }[],
+ *   slots: { name: string, line: number }[], problems: { line: number, message: string }[] }} Page
+ */
+
+/**
+ * Everything the validator and converters need to know about a page, plus the syntax problems found.
+ * @param {string} markdown
+ */
 export function readGuide(markdown) {
   const tree = parseMarkdown(markdown);
+  /** @type {Page} */
   const page = { tree, headings: [], steps: [], boxes: [], images: [], links: [], slots: [], problems: [] };
   const problem = (node, message) => page.problems.push({ line: line(node), message });
   let section = null;
@@ -140,7 +161,10 @@ export function readGuide(markdown) {
             const { step, expectedBoxes } = readStep(item, id, section?.text ?? null);
             page.steps.push(step);
             if (!section?.number || !id.startsWith(`s${section.number}.`)) {
-              problem(item, `step ${id} is under "${section?.text ?? 'no heading'}". That heading must start with "${id.slice(1).split('.')[0]}. "`);
+              problem(
+                item,
+                `step ${id} is under "${section?.text ?? 'no heading'}". That heading must start with "${id.slice(1).split('.')[0]}. "`
+              );
             }
             if (expectedBoxes > 1) problem(item, `step ${id} has more than one "Expected result" box`);
             if (step.images.length > 1) problem(item, `step ${id} has more than one screenshot. Split the step`);
@@ -157,7 +181,8 @@ export function readGuide(markdown) {
         page.images.push({ url: node.url, alt: node.alt ?? '', title: node.title, line: line(node) });
         break;
       case 'link':
-        if (markdown[node.position.start.offset] === '<') problem(node, 'write links as [text](https://...), not <https://...>');
+        if (markdown[node.position.start.offset] === '<')
+          problem(node, 'write links as [text](https://...), not <https://...>');
         page.links.push({ url: node.url, text: plainText(node), line: line(node) });
         break;
       case 'html': {
@@ -167,7 +192,8 @@ export function readGuide(markdown) {
         break;
       }
       case 'text':
-        if (/[{}<]/.test(node.value)) problem(node, "{, } and < aren't allowed outside code, because MDX reads them as code");
+        if (/[{}<]/.test(node.value))
+          problem(node, "{, } and < aren't allowed outside code, because MDX reads them as code");
         break;
     }
     const childInStep = inStep || (node.type === 'listItem' && stepId(node) !== null);
@@ -176,4 +202,3 @@ export function readGuide(markdown) {
   walk(tree, false);
   return page;
 }
-

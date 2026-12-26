@@ -1,0 +1,40 @@
+---
+/** The hub's page header: dark gradient, grid texture and gold rule (astro/DESIGN.md §4). */
+interface Props {
+  title: string;
+  description?: string;
+  eyebrow?: string;
+}
+const { title, description, eyebrow } = Astro.props;
+---
+
+<header class="page-header focus-scope-dark">
+  <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+    <slot name="above" />
+    {eyebrow && <p class="mb-2 text-meta font-bold text-accent-gold">{eyebrow}</p>}
+    <h1 class="max-w-4xl text-h1 font-bold tracking-tight">{title}</h1>
+    {description && <p class="mt-3 max-w-3xl text-lead text-white/85">{description}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, var(--color-galaxy-dark) 0%, var(--color-galaxy-primary) 100%);
+    border-bottom: 4px solid var(--gx-accent-gold);
+    color: white;
+  }
+
+  .page-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+</style>

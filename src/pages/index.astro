@@ -1,0 +1,42 @@
+---
+import GuideList from '../components/GuideList.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { listedGuides, listedPathways } from '../lib/site-data';
+import { SITE } from '../site.config.mjs';
+
+const guides = listedGuides().slice(0, 6);
+const pathways = listedPathways();
+---
+
+<BaseLayout title={SITE.name}>
+  <PageHeader
+    title="Learn Galaxy by doing one real analysis at a time"
+    description="Each guide starts from real data and a question, and takes you to an answer you can check. Keep it open next to Galaxy and tick off the steps."
+  />
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <section aria-labelledby="guides" class="mt-10">
+      <h2 id="guides" class="mb-4 text-h2 font-bold text-fg-strong">Guides</h2>
+      <GuideList guides={guides} />
+      {guides.length > 0 && <p class="mt-4"><a class="link" href="/guides/">All guides, by topic</a></p>}
+    </section>
+    {pathways.length > 0 && <section aria-labelledby="pathways" class="mt-10">
+      <h2 id="pathways" class="mb-3 text-h2 font-bold text-fg-strong">Pathways</h2>
+      <ul class="space-y-2">
+        {pathways.map(({ url, data }) => <li>
+          <a class="link font-bold" href={url} set:text={data.title} />
+          <span class="block">{data.description}</span>
+        </li>)}
+      </ul>
+    </section>}
+    <section aria-labelledby="how" class="mt-10 max-w-3xl">
+      <h2 id="how" class="mb-3 text-h2 font-bold text-fg-strong">Written by agents, approved by people</h2>
+      <p>
+        AI agents research, write and test these guides. Before one is published, an agent with a new account follows
+        the page on a real Galaxy server, and a named person approves it. Each guide says what has been checked and what
+        hasn't.
+        <a class="link" href="/about/">How we make guides</a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>

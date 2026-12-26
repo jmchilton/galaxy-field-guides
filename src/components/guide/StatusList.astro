@@ -1,0 +1,55 @@
+---
+/** What has been checked, and what hasn't. The words come from src/lib/status.mjs. */
+import { formatDate, personName } from '../../lib/site-data';
+import type { Status } from '../../lib/status.mjs';
+
+interface Props {
+  items: Status[];
+  /** Leave out the explanations. */
+  brief?: boolean;
+}
+const { items, brief = false } = Astro.props;
+const mark = { ok: '✓', info: 'i', missing: '–' };
+---
+
+<ul class:list={brief ? 'flex flex-wrap gap-x-6 gap-y-1.5 text-meta' : 'space-y-3'}>
+  {items.map(({ level, label, detail, date, person }) => <li class="flex gap-2.5">
+    <span class:list={['mark', `mark--${level}`]} aria-hidden="true">
+      {mark[level]}
+    </span>
+    <span>
+      <span class:list={[!brief && 'font-bold']}>
+        {label}
+        {person && `, ${personName(person)}`}
+      </span>
+      {!brief && detail && <span class="block text-meta">{detail}</span>}
+      {!brief && date && <span class="block text-meta text-fg-meta">{formatDate(date)}</span>}
+    </span>
+  </li>)}
+</ul>
+
+<style>
+  .mark {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    background: var(--gx-past-bg);
+    color: var(--gx-past-fg);
+    box-shadow: inset 0 0 0 1px var(--gx-line-strong);
+  }
+
+  .mark--ok {
+    background: var(--gx-ok-bg);
+    color: var(--gx-ok-fg);
+  }
+
+  .mark--info {
+    background: var(--gx-info-bg);
+    color: var(--gx-info-fg);
+  }
+</style>

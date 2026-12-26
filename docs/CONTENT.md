@@ -162,7 +162,7 @@ requirements:
     guides: [sample-sheet-rnaseq]
 ```
 
-`contributions` roles are the GTN's: `authorship`, `editing`, `testing`, `ux`, `infrastructure`, `reviewing`, `funding`, `translation`, `data`. IDs must be in the GTN files; run `pnpm sync:contributors` after adding one.
+`contributions` roles are the GTN's: `authorship`, `editing`, `testing`, `ux`, `infrastructure`, `reviewing`, `funding`, `translation`, `data`. IDs must be in the GTN files; run `pnpm sync:gtn` after adding one.
 
 ## `steps.yml`
 

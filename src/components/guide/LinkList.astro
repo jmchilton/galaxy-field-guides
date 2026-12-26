@@ -1,0 +1,12 @@
+---
+interface Props {
+  items: { title: string; href?: string; from?: string }[];
+}
+---
+
+<ul class="list-disc pl-[1.125rem]">
+  {Astro.props.items.map(({ title, href, from }) => <li>
+    {href ? <a class="link" href={href} set:text={title} /> : title}
+    {from && <span class="text-meta text-fg-meta">({from})</span>}
+  </li>)}
+</ul>

@@ -19,8 +19,13 @@ const REVIEW_SUBJECT = {
   accessibility: 'Accessibility',
 };
 
+/**
+ * @typedef {{ level: 'ok' | 'info' | 'missing', label: string, detail?: string, person?: string, date?: string }} Status
+ */
+
 /** Statuses in the order shown. `level`: ok, info (true, with a limit) or missing. */
 export function statuses({ runs, provenance }) {
+  /** @type {Status[]} */
   const result = [];
   const literal = passingLiteralRun(runs);
   result.push(
@@ -48,7 +53,12 @@ export function statuses({ runs, provenance }) {
     const review = latest(provenance.reviews.filter((r) => r.kind === kind));
     if (review?.result !== 'approved') continue;
     if ('person' in review.reviewer) {
-      result.push({ level: 'ok', label: `${subject} checked by a person`, person: review.reviewer.person, date: review.date });
+      result.push({
+        level: 'ok',
+        label: `${subject} checked by a person`,
+        person: review.reviewer.person,
+        date: review.date,
+      });
     } else if (review.catch_rate) {
       const { caught, planted } = review.catch_rate;
       result.push({

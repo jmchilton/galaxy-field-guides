@@ -1,0 +1,5 @@
+{
+  "people": { "fixture-person": { "name": "Fixture Person", "kind": "person" } },
+  "topics": { "introduction": "Introduction to Galaxy Analyses" },
+  "tutorials": { "introduction/galaxy-intro-short": "A short introduction to Galaxy" }
+}

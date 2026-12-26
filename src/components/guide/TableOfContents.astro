@@ -1,0 +1,16 @@
+---
+interface Props {
+  headings: { slug: string; text: string }[];
+}
+---
+
+<ul class="border-l border-line text-meta leading-5">
+  {Astro.props.headings.map(({ slug, text }) => <li>
+    <a
+      href={`#${slug}`}
+      class="-ml-px block border-l-2 border-transparent py-1.5 pl-3 text-fg-meta hover:border-line-strong hover:text-link-hover hover:underline"
+    >
+      {text}
+    </a>
+  </li>)}
+</ul>

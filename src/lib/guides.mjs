@@ -27,7 +27,24 @@ const folders = (dir) =>
 
 export const listGuides = () => folders(GUIDES_DIR);
 
-/** Checks `data` and returns the parsed value, or null after reporting each problem. */
+/**
+ * Receives each problem found.
+ * @callback Report
+ * @param {string} file
+ * @param {string} message
+ * @param {number} [line]
+ * @returns {void}
+ */
+
+/**
+ * Checks `data` and returns the parsed value, or null after reporting each problem.
+ * @template {import('astro/zod').ZodType} S
+ * @param {S} schema
+ * @param {unknown} data
+ * @param {string} file
+ * @param {Report} report
+ * @returns {import('astro/zod').infer<S> | null}
+ */
 function check(schema, data, file, report) {
   const result = schema.safeParse(data);
   if (result.success) return result.data;
@@ -35,6 +52,13 @@ function check(schema, data, file, report) {
   return null;
 }
 
+/**
+ * @template {import('astro/zod').ZodType} S
+ * @param {S} schema
+ * @param {string} file
+ * @param {Report} report
+ * @returns {import('astro/zod').infer<S> | null}
+ */
 function loadYaml(schema, file, report) {
   if (!fs.existsSync(file)) {
     report(file, 'missing file. See docs/CONTENT.md for its fields');
@@ -48,6 +72,13 @@ function loadYaml(schema, file, report) {
   }
 }
 
+/**
+ * @template {import('astro/zod').ZodType} S
+ * @param {S} schema
+ * @param {string} file
+ * @param {Report} report
+ * @returns {{ data: import('astro/zod').infer<S>, body: string, offset: number } | null}
+ */
 function loadMarkdown(schema, file, report) {
   if (!fs.existsSync(file)) {
     report(file, 'missing file');
@@ -66,11 +97,16 @@ function loadMarkdown(schema, file, report) {
   }
 }
 
+/** @param {string} slug @param {string} id @param {Report} report */
 export function loadRun(slug, id, report) {
   return loadYaml(runSchema, path.join(ROOT, 'runs', slug, id, 'run.yml'), report);
 }
 
-/** `report(file, message, line?)` receives problems. Parts that can't be read are null. */
+/**
+ * Parts that can't be read are null.
+ * @param {string} slug
+ * @param {Report} report
+ */
 export function loadGuide(slug, report) {
   const dir = path.join(GUIDES_DIR, slug);
   const index = loadMarkdown(frontmatterSchema, path.join(dir, 'index.md'), report);
@@ -86,14 +122,16 @@ export function loadGuide(slug, report) {
     steps: loadYaml(stepsSchema, path.join(dir, 'steps.yml'), report),
     depends: loadYaml(dependsSchema, path.join(dir, 'depends.yml'), report),
     provenance,
-    runs: (provenance?.runs ?? []).map((id) => loadRun(slug, id, report)).filter(Boolean),
+    runs: (provenance?.runs ?? []).map((id) => loadRun(slug, id, report)).filter((run) => run !== null),
   };
 }
 
+/** @param {Report} report */
 export function loadTopics(report) {
   return loadYaml(topicsSchema, path.join(ROOT, 'content/topics.yml'), report) ?? [];
 }
 
+/** @param {Report} report */
 export function loadPathways(report) {
   return folders(PATHWAYS_DIR).flatMap((slug) => {
     const loaded = loadMarkdown(pathwaySchema, path.join(PATHWAYS_DIR, slug, 'index.md'), report);
@@ -101,7 +139,12 @@ export function loadPathways(report) {
   });
 }
 
-export function loadPeople() {
-  const file = path.join(ROOT, 'data/contributors.json');
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).people : {};
+/**
+ * Names and titles copied from the GTN by `pnpm sync:gtn`.
+ * @returns {{ people: Record<string, { name: string, kind: string, orcid?: string }>,
+ *   topics: Record<string, string>, tutorials: Record<string, string> }}
+ */
+export function loadGtn() {
+  const file = path.join(ROOT, 'data/gtn.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { people: {}, topics: {}, tutorials: {} };
 }
