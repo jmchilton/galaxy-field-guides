@@ -111,11 +111,13 @@ claims:
     support:
       - kind: independent
         evidence: runs/workbook-import/reviews/2026-12-26-science-2.md. The reviewer rebuilt the weighting and got all 101 values of all 14 files
-  - text: Paired links without a list identifier, more than two list identifiers, or a name that is only a number or a date can end in "An internal server error occurred"
+  - text: Paired links without a list identifier, more than two list identifiers, or a number or a date as a name, a group, a header or a value that Galaxy reads can end in "An internal server error occurred"
     section: Use your own data
     support:
       - kind: output
         evidence: runs/workbook-import/2026-12-27-explore-3/findings.md. Each sheet was uploaded in the browser on 26.2.rc1
+      - kind: output
+        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-4.md. Groups that are years, and numbers in more columns, tried in Galaxy's code. A date as a header was tried in the same way for this page
   - text: Apart from two choices in steps 2.3 and 2.4, nothing on the page needs a mouse
     section: 2. Import the spreadsheet
     support:

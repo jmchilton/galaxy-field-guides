@@ -131,7 +131,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
 
    ![The right side of the table, with 14 rows. The links end in _1.fastq.gz and _2.fastq.gz by turns, and the last column, Paired Indicator, has 1 and 2 beside them](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
 
-   Forward is 1 and reverse is 2. If the number in a link and the indicator beside it differ, two links are swapped. If the phage, the library or the indicator is missing, a header is wrong. Galaxy warns about neither. Correct your copy and repeat this step. A red message, such as "Failed to find any URI", means that new headers are missing, and it stays even after a good upload.
+   Forward is 1 and reverse is 2. If the number in a link and the indicator beside it differ, two links are swapped. If the phage, the library or the indicator is missing, a header is wrong. Galaxy warns about neither. Correct your copy and repeat this step. A red message, such as "Failed to find any URI", usually means that new headers are missing, and it stays even after a good upload.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
@@ -300,7 +300,7 @@ This gives you a list without groups, and it works with a keyboard alone.
 
 | Your column holds | Header | Notes |
 |---|---|---|
-| Links to single files | `URI` | One link for each sample |
+| Links to single files | `URI` | One link for each sample. Without a `List Identifier` column, Galaxy makes no collection |
 | Links to paired files | `URI 1` and `URI 2` | Both links in one row, forward first |
 | Sample names | `List Identifier` | No two may be the same |
 | Groups and names | `Outer List Identifier` and `Inner List Identifier` | Put the group column first |
@@ -311,13 +311,13 @@ This gives you a list without groups, and it works with a keyboard alone.
 - Galaxy reads only the sheet that was in front when the file was saved.
 - Don't leave a header empty. Galaxy ignores all columns to the right of it.
 - Galaxy goes by how a header begins or ends. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
-- In Galaxy 26.2, "An internal server error occurred" can mean three things: paired links have no list identifier, there are more than two list identifiers, or a name is only a number or a date. Put a letter in front of such a name, as in S1.
+- In Galaxy 26.2, "An internal server error occurred" usually means one of three things: paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date. Put a letter in front of it, as in S1. Numbers in other columns that Galaxy reads, such as Genome size, do the same. Rename those columns.
 
 **Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). If there are too many rows to count, check that your last sample is at the end of the table.
 
 **Flatten before FastQC** if your files are in pairs or groups.
 
-**Stop and find out more** if you expected one genome and a library has two humps, or one hump far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
+**Stop and find out more** if you expected one genome and a library has two humps, or, in the forward reads, one hump far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
 > **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`.
 >

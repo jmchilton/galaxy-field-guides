@@ -103,10 +103,10 @@ upstream:
     workaround: Count two table rows for each library before importing. When a release has the fix, remove the warning in s2.6. The mistake in s2.5 is another one and stays.
   - url: https://github.com/galaxyproject/galaxy/pull/25540
     kind: bug
-    title: Sample names that are only numbers stop the upload of an Excel workbook
+    title: Names, headers and other cells that are only numbers or dates stop the upload of an Excel workbook
     status: open
     version: 26.2.rc1
     owner: galaxyproject/galaxy
-    checked: 2026-12-26
+    checked: 2026-12-27
     affects: []
-    workaround: Put a letter in front of the number. The advice is under "Use your own data", together with other causes of the same message, which this fix doesn't cover.
+    workaround: Put a letter in front, or rename the column. The advice is under "Use your own data", together with two other causes of the same message, which this fix doesn't cover. Those are paired links without a list identifier, and more than two list identifiers. When a release has the fix, remove only the words about numbers and dates.

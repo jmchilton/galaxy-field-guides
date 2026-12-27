@@ -231,10 +231,10 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 | `URI 1` and `URI 2` without a list identifier, with or without other columns such as `Phage` and `Library` | The message |
 | Three list identifiers with paired links, the third one first or last | The message |
 | Three list identifiers with single links (`URI`) | The message |
-| Names that are only numbers. One is enough | The message. #25540 fixes this one |
-| Names that are dates in Excel | The message |
-| `Genome size` with numbers | The message |
-| A header that is a number, such as 2014 | The message |
+| Names that are only numbers. One is enough | The message. #25540 fixes it |
+| Names that are dates in Excel | The message. #25540 fixes it |
+| `Genome size` with numbers | The message. #25540 fixes it |
+| A header that is a number, such as 2014 | The message. #25540 fixes it |
 | `URI` without a list identifier | No message. Galaxy makes seven single datasets, although the reader chose **Collections** |
 
 **Expected:** A message that says what is wrong with the sheet, as for a sheet without links.
@@ -242,6 +242,8 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 **Seen:** "There was an error processing the file. An internal server error occurred (500)", and nothing about the sheet.
 
 **Why:** from the source, for the first three. `parse` in `lib/galaxy/tools/fetch/workbooks.py` works out a collection type from the headers, such as `:paired` or `list:list:list:paired`. An `assert` then refuses the ones it doesn't know, which the server reports as its own error. The others put a number or a date where the code expects text. We didn't read the server's log.
+
+**What has a fix:** #25540 covers every cause with a number or a date, in any column that Galaxy reads. The Galaxy review of 2026-12-27 ran its code on such sheets. (A date as a header also fails in the code of 26.2. We didn't try that one in the browser.) It is open. The causes with list identifiers have no fix that we know of, and the check is the same in 26.1, 26.2 and `dev`.
 
 **How we know:** each sheet was uploaded in the browser. See `runs/workbook-import/2026-12-27-explore-3/findings.md`.
 
@@ -251,6 +253,6 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
 - Memory use grows with the width of the sheet: [#25539](https://github.com/galaxyproject/galaxy/pull/25539)
-- Sample names that are only numbers fail in Excel workbooks: [#25540](https://github.com/galaxyproject/galaxy/pull/25540)
+- Names, headers and other cells that are only numbers or dates fail in Excel workbooks: [#25540](https://github.com/galaxyproject/galaxy/pull/25540)
 
 We ran the guide's broken sheets with all three merged, and they did what they say. See `runs/workbook-import/2026-12-26-explore-2/findings.md`.
