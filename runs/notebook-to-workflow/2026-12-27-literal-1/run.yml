@@ -1,0 +1,119 @@
+id: 2026-12-27-literal-1
+guide: notebook-to-workflow
+kind: literal
+date: 2026-12-27
+page_commit: 6c8d58039f72
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-sonnet-5-6, tool: Claude Code, skill: skills/literal-run}
+access: [rendered-page, guide-files, browser, guide-links]
+result: pass-with-departures
+summary: >-
+  Followed all 29 steps, the questions and the final task in about 37 minutes, and nothing stopped it. The final state is right. It found the old sentences in 5.5 by itself. In three places the page left it guessing or in doubt, so the run doesn't count. The coordinator checked the reader's commands: it used only the page, its links and the browser. It printed each section whole, so it had seen step 6.4 before it answered the question above it.
+checks:
+  - {check: "analysis: the history exists", passed: true}
+  - {check: "analysis: Differential expression table is the right file", passed: true}
+  - {check: "analysis: Normalised counts is the right file", passed: true}
+  - {check: "analysis: Genes by direction is ok", passed: true}
+  - {check: "analysis: Top 20 genes is ok", passed: true}
+  - {check: "analysis: Heatmap of top genes is ok", passed: true}
+  - {check: "analysis: genes in each direction", passed: true}
+  - {check: "analysis: the 20 genes, in order", passed: true}
+  - {check: "analysis: the heatmap was made from Top 20 genes", passed: true}
+  - {check: "analysis: the heatmap was made from the expression values", passed: true}
+  - {check: "analysis: Genes by direction and Top 20 genes share one filtered table", passed: true}
+  - {check: "analysis: the results start from the luminal table", passed: true}
+  - {check: "analysis: columns of the heatmap", passed: true}
+  - {check: "analysis: values of the heatmap", passed: true}
+  - {check: "analysis: scaled within each gene", passed: true}
+  - {check: "analysis: samples stay in the order of the file", passed: true}
+  - {check: "analysis: the heatmap is a PNG", passed: true}
+  - {check: "analysis: the heatmap isn't empty", passed: true}
+  - {check: "notebook: it exists", passed: true}
+  - {check: "notebook: shows two tables and the heatmap", passed: true}
+  - {check: "notebook: each is the newest result of that name", passed: true}
+  - {check: "notebook: holds the reader's own finding", passed: true}
+  - {check: "workflow: it exists", passed: true}
+  - {check: "workflow: inputs", passed: true}
+  - {check: "workflow: tools", passed: true}
+  - {check: "workflow: every step is connected", passed: true}
+  - {check: "workflow: labelled outputs", passed: true}
+  - {check: "report template: shows the three results by name", passed: true}
+  - {check: "report template: has no fixed dataset", passed: true}
+  - {check: "report template: has no luminal finding", passed: true}
+  - {check: "run: the workflow was run", passed: true}
+  - {check: "run: its results are in a history of their own", passed: true}
+  - {check: "run: jobs", passed: true}
+  - {check: "run: input Differential expression table", passed: true}
+  - {check: "run: input Normalised counts", passed: true}
+  - {check: "run: Genes by direction is ok", passed: true}
+  - {check: "run: Top 20 genes is ok", passed: true}
+  - {check: "run: Heatmap of top genes is ok", passed: true}
+  - {check: "run: genes in each direction", passed: true}
+  - {check: "run: the 20 genes, in order", passed: true}
+  - {check: "run: the heatmap was made from Top 20 genes", passed: true}
+  - {check: "run: the heatmap was made from the expression values", passed: true}
+  - {check: "run: Genes by direction and Top 20 genes share one filtered table", passed: true}
+  - {check: "run: the results start from the basal table", passed: true}
+  - {check: "run: columns of the heatmap", passed: true}
+  - {check: "run: values of the heatmap", passed: true}
+  - {check: "run: scaled within each gene", passed: true}
+  - {check: "run: samples stay in the order of the file", passed: true}
+  - {check: "run: the heatmap is a PNG", passed: true}
+  - {check: "run: the heatmap isn't empty", passed: true}
+  - {check: "run: the report shows the three results of this run", passed: true}
+  - {check: "write-up: doesn't say that basal cells change less", passed: true}
+  - {check: "write-up: the run has an edited report", passed: true}
+  - {check: "write-up: it shows the three results of this run", passed: true}
+  - {check: "write-up: gives a basal number", passed: true}
+  - {check: "write-up: the old sentences are gone", passed: true}
+  - {check: "write-up: luminal numbers are called luminal", passed: true}
+  - {check: "final: a workflow that sorts by the change was run", passed: true}
+  - {check: "final: Genes by direction is ok", passed: true}
+  - {check: "final: Top 20 genes is ok", passed: true}
+  - {check: "final: Heatmap of top genes is ok", passed: true}
+  - {check: "final: genes in each direction", passed: true}
+  - {check: "final: the 20 genes, in order", passed: true}
+  - {check: "final: the heatmap was made from Top 20 genes", passed: true}
+  - {check: "final: the heatmap was made from the expression values", passed: true}
+  - {check: "final: Genes by direction and Top 20 genes share one filtered table", passed: true}
+  - {check: "final: the results start from the basal table", passed: true}
+  - {check: "final: columns of the heatmap", passed: true}
+  - {check: "final: values of the heatmap", passed: true}
+  - {check: "final: scaled within each gene", passed: true}
+  - {check: "final: samples stay in the order of the file", passed: true}
+  - {check: "final: the heatmap is a PNG", passed: true}
+  - {check: "final: the heatmap isn't empty", passed: true}
+  - {check: "final report: the run has an edited report", passed: true}
+  - {check: "final report: it shows the three results of this run", passed: true}
+  - {check: "final report: gives a basal number", passed: true}
+  - {check: "final report: the old sentences are gone", passed: true}
+  - {check: "final report: luminal numbers are called luminal", passed: true}
+  - {check: "final report: doesn't say that the genes have the smallest P values", passed: true}
+tools:
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1
+    version: 2.1+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops
+    version: 1.9+galaxy1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2
+    version: 3.3.0+galaxy0
+departures:
+  - step: s3.3
+    printed: "click the plus sign (**Insert Cell Below**) beside the last cell and choose the kind"
+    happened: "The list showed only kinds of text. The two kinds that the step asks for are further down, and no scrollbar shows that. The reader guessed that the list scrolls."
+    class: guide
+    resolved: true
+    resolution: "The reader scrolled the list and found both kinds"
+  - step: s5.2
+    printed: "click the triangle (**Run workflow**)"
+    happened: "The card has two triangles, a small one beside the star and the blue button. The reader wasn't sure which one was meant."
+    class: guide
+    resolved: true
+    resolution: "The reader took the blue button, which is right"
+  - step: s6.4
+    printed: "The **Report** page of this run still shows the old sentences"
+    happened: "The page on the screen showed the new sentences, because the reader was still looking at the copy. The sentence seemed to contradict the screen."
+    class: guide
+    resolved: true
+    resolution: "The reader went on to **This Invocation's Reports** and **View**, and saw the copy"
+fingerprint: steps-467b9c916bbdad75
