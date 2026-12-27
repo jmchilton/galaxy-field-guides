@@ -482,6 +482,46 @@ A second question is what one checksum column should mean beside two links. Gala
 
 **Effect on guides:** `workbook-import` tells readers to rename such columns, so they don't meet this.
 
+## 33. Cut leaves out lines that begin with #, without a message
+
+**Steps:** Run **Cut** (`Cut1`, 1.0.2) with `c1,c3` on this table, separated by tabs:
+
+```text
+#KEY	a	b
+G1	1	2
+G2	3	4
+```
+
+**Expected:** Three lines, or a sentence in the help that such lines are left out.
+
+**Seen:** Two lines, `G1 2` and `G2 4`. The job is green and has no message. The help doesn't mention it.
+
+**Why:** `tools/filters/cutWrapper.pl` skips each line that begins with `#`, as a comment. But other tools write column names in this way. **Column join** of tools-iuc begins its first line with `#KEY` unless the user gives a number of header lines. The next tool may then take the first line of data for the names.
+
+**Suggested action:** say so in the help, and write the number of skipped lines to the output of the job. Perhaps add a setting that keeps them.
+
+**How we know:** one job on 26.2.rc1 (`runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md`). What **Column join** writes is from its source.
+
+**Effect on guides:** `sample-sheet-rnaseq` says what to do after **Cut** if the first name begins with `#`.
+
+## 34. Auto Build List makes a pair of culture_1 and culture_2
+
+**Steps:** Put four files called culture_1, culture_2, culture_3 and culture_4 into a history. Click **Select Items**, tick all four, and choose **Auto Build List** in the menu.
+
+**Expected:** A list of four files, or a question whether these are pairs. The numbers count samples here.
+
+**Seen:** The builder for a list of pairs. culture_1 and culture_2 are one pair called culture, and culture_3 and culture_4 are marked as unpaired. After a name and **Build**, the list holds one pair and leaves out the other two files. In a workflow that takes a sample sheet, **An Existing Collection** doesn't offer this list and doesn't say why.
+
+**Why:** `_1` and `_2` are the names for the two files of paired reads. `ListWizard.vue` chooses the builder for pairs if more than a fifth of all files have a partner. It doesn't look at the type of the files, which was tabular here.
+
+**Another way that works:** **Advanced Build List**, and the card **Flat List**. The card for pairs is already chosen there.
+
+**Suggested action:** look for pairs only among files of reads, or only if nearly all files have a partner. The page could also link to the flat list.
+
+**How we know:** tried in the browser on 26.2.rc1 (`runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md`). The reason is from the source.
+
+**Effect on guides:** `sample-sheet-rnaseq` names **Advanced Build List** and warns of the other.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

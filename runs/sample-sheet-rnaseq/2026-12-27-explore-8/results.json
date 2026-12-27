@@ -227,6 +227,22 @@
    0.0
   ]
  },
+ "null_shallow_counts": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 0,
+  "higher": 0,
+  "first": []
+ },
+ "null_shallow_rounded_cpm": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 1,
+  "higher": 1,
+  "first": [
+   "g2003"
+  ]
+ },
  "order_all_sorted": {
   "stopped": false,
   "genes": 7127,
@@ -467,6 +483,88 @@
   "CHD1": [
    15.9,
    28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "rounded_cpm": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 99,
+  "higher": 28,
+  "first": [
+   "YML123C",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YOR375C",
+   "YLR249W",
+   "YBR093C",
+   "YGL009C",
+   "YBL098W",
+   "YJR009C",
+   "YER164W",
+   "YKL081W",
+   "YGR155W",
+   "YNL134C"
+  ],
+  "CHD1": [
+   120.3,
+   212.0,
+   0.0,
+   0.0
+  ]
+ },
+ "rounded_estimates": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 12,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "YLR249W",
+   "snR54",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YJR009C",
+   "YGL009C",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W"
+  ],
+  "CHD1": [
+   15.8,
+   27.9,
+   0.0,
+   0.0
+  ]
+ },
+ "rounded_tpm": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 137,
+  "higher": 71,
+  "first": [
+   "YML123C",
+   "YMR251W-A",
+   "YDL229W",
+   "YOR375C",
+   "YHR136C",
+   "YBR093C",
+   "YJR009C",
+   "snR54",
+   "YER072W",
+   "YPL019C",
+   "YJL012C",
+   "tE(UUC)M",
+   "tP(UGG)N1",
+   "YLR249W"
+  ],
+  "CHD1": [
+   22.8,
+   40.1,
    0.0,
    0.0
   ]

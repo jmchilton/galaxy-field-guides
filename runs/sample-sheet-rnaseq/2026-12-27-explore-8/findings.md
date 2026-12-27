@@ -50,6 +50,16 @@ The GTN tutorial ref-based does the same with **Remove beginning** (`4`) and **C
 - `write.table` of R gives the column of genes no name, so the first line has one name fewer. Two columns with such a line, with and without quotation marks, and the setting on: right. The result and the normalized counts are the same files as at first, so the sample check is right too.
 - Numbers with decimals, as Salmon and RSEM give them: stops with "some values in assay are not integers", with the setting on and off.
 
+What happens to a reader who rounds such numbers, with our own four tables and no message in any run:
+
+| Tables | Result |
+|---|---|
+| Estimated counts: ours with up to 0.9 of a read more or less, rounded | 12 genes, all but two of the 14 |
+| TPM, with the lengths of the exons from our annotation, rounded | 137 genes, 71 of them higher |
+| Millionths of all reads of the sample, rounded | 99 genes, 28 of them higher |
+
+**Why:** DESeq2 takes the numbers for reads. Our samples have far fewer than a million, so a million makes the counts look more exact than they are. In made-up data without any change, three samples in each group and 170,000 to 180,000 reads, the millionths gave 1 false gene and the counts none. So the harm isn't always as large.
+
 ## Names
 
 - `01` to `04`: stops with "Sample sheet does not match the input collection", because R reads them as numbers.

@@ -48,6 +48,16 @@ sources:
     version: null
     read: partial
     used_for: How to change tables of STAR, how to find out the kind of a library, and counts from several runs of one sample
+  - title: "Salmon: output file formats"
+    url: https://salmon.readthedocs.io/en/latest/file_formats.html
+    version: null
+    read: partial
+    used_for: What NumReads is
+  - title: Source code of RSEM, rsem-calculate-expression
+    url: https://raw.githubusercontent.com/deweylab/RSEM/master/rsem-calculate-expression
+    version: null
+    read: partial
+    used_for: What expected_count is
   - title: deg_annotate wrapper of tools-iuc
     url: https://toolshed.g2.bx.psu.edu/view/iuc/deg_annotate/e81fbbea6e8f
     version: 1.1.0+galaxy1
@@ -181,6 +191,21 @@ claims:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, Whole runs. The same in Galaxy with Remove beginning and Cut on a collection"}
       - {kind: source, evidence: "https://github.com/thelovelab/DESeq2/blob/devel/R/AllClasses.R, DESeqDataSetFromHTSeqCount: 'select last column'"}
       - {kind: independent, evidence: "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html, Reformatting STAR output, uses Remove beginning with 4 and Cut with c1,c2, and shows how to estimate the strandness"}
+  - text: "A new form has Count tables have header on again, and then the second run can't show that genes differ"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md, The setting in a new form"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-7.md, must 1. With one gene renamed, the script of DESeq2 gave 40 genes instead of 14 and no message"}
+  - text: "Cut leaves out a first line that begins with #, without a message"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md, Cut and a first line that begins with #"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-7.md, must 2"}
+  - text: "Advanced Build List with Flat List makes a collection for the sheet, and Auto Build List makes pairs of names such as wt_1 and wt_2, which the sheet doesn't offer"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md, The list builder. Seen with culture_1 to culture_4"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-7.md, must 3, with wt_1 and wt_2 in the code that looks for pairs"}
   - text: "With Count tables have header on and no column names, the first gene is lost without a message"
     section: Use your own data
     support:
@@ -217,6 +242,17 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, One table with all samples, from R"}
+  - text: "Numbers with decimals stop the run. Rounded estimated counts are fine, and rounded TPM give a wrong result without a message"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Files from R, and decimals. Our tables as rounded TPM gave 137 genes instead of 14, and with up to 0.9 of a read more or less 12"}
+      - {kind: source, evidence: "https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html, Why un-normalized counts. Estimated counts are fine as input, and values scaled by library size aren't"}
+      - {kind: source, evidence: "https://salmon.readthedocs.io/en/latest/file_formats.html, NumReads. It is an estimate of the number of reads"}
+      - {kind: source, evidence: "https://raw.githubusercontent.com/deweylab/RSEM/master/rsem-calculate-expression, expected_count. It is a sum of probabilities, so it can have decimals"}
+  - text: "A difference that both samples of a pair share, such as the day, is taken care of by the pairs"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. In the made-up data of the pairs, the two samples of a pair share a difference of their own"}
   - text: "NA under Chromosome in every row means that the annotation has other names for the genes. The changes and P values aren't touched"
     section: Use your own data
     support:
@@ -232,7 +268,7 @@ claims:
     support:
       - {kind: source, evidence: "https://rest.ensembl.org/lookup/id/ENSG00000229807, and the step Compare samples with their conditions in the workflow file"}
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md. CHD1 in place of YER164W gave 'gene not found'"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-explore-10, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}

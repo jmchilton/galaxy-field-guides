@@ -104,3 +104,24 @@ case('r_short_header',[[[t[0][1]]]+t[1:] for t in T])
 case('r_short_header_quotes',[[['"'+t[0][1]+'"']]+[['"'+g+'"',x] for g,x in t[1:]] for t in T])
 dec=lambda t:[t[0]]+[[g,str(round(int(x)*1.03,2))] for g,x in t[1:]]
 case('decimals',[dec(t) for t in T]); case('decimals_nohdr',[dec(t)[1:] for t in T],header=False)
+# corrected numbers that were rounded: TPM of the four samples (exon lengths from the annotation), and counts in millionths of the sample
+import re
+span={}
+for l in open(Z+'Saccharomyces_cerevisiae.R64-1-1.113.gtf'):
+    f=l.split('\t')
+    if len(f)>8 and f[2]=='exon': span.setdefault(re.search('gene_id "([^"]+)"',f[8])[1],set()).update(range(int(f[3]),int(f[4])+1))
+def share(t,by):
+    v=[int(x)/(len(span[g]) if by=='tpm' else 1) for g,x in t[1:]]; k=1e6/sum(v)
+    return [t[0]]+[[g,str(round(x*k))] for (g,_),x in zip(t[1:],v)]
+for by in ('tpm','cpm'): case('rounded_'+by,[share(t,by) for t in T])
+# estimated counts that were rounded: ours with up to 0.9 of a read more or less, which is more than rounding does
+random.seed(5)
+near=lambda t:[t[0]]+[[g,str(max(0,round(int(x)+random.uniform(-.9,.9))) if int(x) else 0)] for g,x in t[1:]]
+case('rounded_estimates',[near(t) for t in T])
+# made-up data without any change and with few reads, three samples in each group, as counts and as rounded millionths
+def deep(k): return [['Geneid','x']]+[[f'g{g}',str(pois(random.gammavariate(20,mu[g]*k/200)))] for g in range(G)]
+N0=[deep(k) for k in (1,1,1,1,1,1)]; six3=dict(names=n[:6],conds=['wt']*3+['mut']*3)
+case('null_shallow_counts',N0,**six3)
+def mill(t):
+    k=1e6/sum(int(x) for _,x in t[1:]); return [t[0]]+[[g,str(round(int(x)*k))] for g,x in t[1:]]
+case('null_shallow_rounded_cpm',[mill(t) for t in N0],**six3)
