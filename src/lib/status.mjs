@@ -15,10 +15,10 @@ export const isEligible = ({ depends }, { galaxy: { version, patches } }) =>
 export const isExplored = (guide) =>
   guide.runs.some((run) => run.kind === 'exploratory' && passed(run) && run.saved_state && isEligible(guide, run));
 
+const byNewestRun = (a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a);
+
 function newestRun(guide, kind) {
-  return guide.runs
-    .filter((run) => run.kind === kind && isEligible(guide, run))
-    .sort((a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a))[0];
+  return guide.runs.filter((run) => run.kind === kind && isEligible(guide, run)).sort(byNewestRun)[0];
 }
 
 /** Whether a run was about the steps as they are now. */
@@ -59,6 +59,38 @@ export function failedReplay(guide) {
   return literal.verdict === 'passed' && literal.run.date > run.date ? null : run;
 }
 
+/**
+ * Splits the runs for the page. `now` says something about the current steps: the newest run of each kind, and every
+ * run that failed or had departures. `others` is the rest, worst result first, so failures aren't lost in a long list.
+ */
+export function runsForPage(guide) {
+  const seen = new Set();
+  const now = [];
+  const others = [];
+  const kinds = ['literal', 'replay', 'exploratory'];
+  for (const run of [...guide.runs].sort(
+    (a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || byNewestRun(a, b)
+  )) {
+    // A run on a Galaxy that readers can't have doesn't replace one that they can
+    const kind = `${run.kind} ${isEligible(guide, run)}`;
+    if (isCurrent(guide, run) && (run.result !== 'pass' || !seen.has(kind))) now.push(run);
+    else others.push(run);
+    if (isCurrent(guide, run)) seen.add(kind);
+  }
+  const results = ['fail', 'blocked', 'pass-with-departures', 'pass'];
+  others.sort((a, b) => results.indexOf(a.result) - results.indexOf(b.result) || b.date.localeCompare(a.date));
+  return { now, others };
+}
+
+/** "20 other runs: 7 failed, 13 passed", so a closed list says what is in it. */
+export function tally(name, items, wordOf) {
+  const counts = new Map();
+  for (const item of items) counts.set(wordOf(item), (counts.get(wordOf(item)) ?? 0) + 1);
+  const total = `${items.length} ${name}${items.length === 1 ? '' : 's'}`;
+  if (counts.size === 1) return `${total}, ${items.length > 1 ? 'all ' : ''}${[...counts.keys()][0]}`;
+  return `${total}: ${[...counts].map(([word, count]) => `${count} ${word}`).join(', ')}`;
+}
+
 /** What the name of a report says: <date>-<kind>-<number>.md. The first of a day may leave out the number. */
 export function reportName(report) {
   const [, date, kind, number = 1] = /\/(\d{4}-\d\d-\d\d)-([a-z]+)(?:-(\d+))?\.md$/.exec(report) ?? [];
@@ -72,6 +104,14 @@ export const byNewestReview = (a, b) =>
 export function newestReview({ provenance, fingerprints }, kind) {
   const [review] = (provenance?.reviews ?? []).filter((r) => r.kind === kind).sort(byNewestReview);
   return review ? { review, current: review.fingerprint === fingerprints?.page } : null;
+}
+
+/** Reviews that a later one of the same kind replaced, those that asked for changes first. */
+export function earlierReviews(guide) {
+  const reviews = guide.provenance.reviews;
+  return reviews
+    .filter((review) => newestReview(guide, review.kind).review !== review)
+    .sort((a, b) => b.result.localeCompare(a.result) || byNewestReview(a, b));
 }
 
 /** Reviews without which a guide can't be published. */

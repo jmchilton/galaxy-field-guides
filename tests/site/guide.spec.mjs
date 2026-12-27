@@ -10,7 +10,7 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   await page.goto(GUIDE);
   const about = page.getByRole('region', { name: 'About this guide' });
   await expect(about).toContainText('Fixture Person approved this version and is responsible for it.');
-  await expect(about).toContainText('pass with departures. The steps have changed since');
+  await expect(about).toContainText('literal run on Galaxy 26.2.0: passed');
   await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
   await expect(page.getByRole('region', { name: 'Before you start' })).toContainText(
     'An agent finished this guide here'
@@ -19,6 +19,24 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   await page.goto('/guides/draft-guide/');
   await expect(page.getByRole('region', { name: 'About this guide' })).not.toContainText('approved by');
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`earlier runs are folded away with a count${javaScriptEnabled ? '' : ', also without JavaScript'}`, async ({
+    browser,
+  }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled })).newPage();
+    await page.goto(GUIDE);
+    const about = page.getByRole('region', { name: 'About this guide' });
+    const earlier = about.getByText('passed with departures. The steps have changed since');
+    await expect(earlier).toBeHidden();
+    await about.getByText('2 other runs: 1 passed with departures, 1 passed').click();
+    await expect(earlier).toBeVisible();
+    // Paper can't be opened
+    await page.reload();
+    await page.emulateMedia({ media: 'print' });
+    await expect(earlier).toBeVisible();
+  });
+}
 
 test('ticks are kept on the device and can be cleared', async ({ page }) => {
   await page.goto(GUIDE);

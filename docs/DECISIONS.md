@@ -275,3 +275,7 @@ A script in `GuideText.astro` adds it, so a page without JavaScript or without a
 ## In the hub, records go to astro/src/data
 
 The hub keeps every YAML file in `content/` under its bare name, so the records of two guides overwrite each other. Longer names here would hide this and change every guide. `docs/HUB.md` has the details.
+
+## Runs that say nothing about the current steps are folded away
+
+"About this guide" shows the newest run of each kind on the current steps, and every run on them that failed or had departures. The rest is in one closed list whose label counts the results, failures first. Reviews work the same way: the newest of each kind is shown, the earlier ones are counted, listed and linked. Paper shows the lists open.

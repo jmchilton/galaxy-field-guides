@@ -2,11 +2,14 @@ import { describe, expect, test } from 'vitest';
 import {
   approvedBy,
   briefStatuses,
+  earlierReviews,
   failedReplay,
   literalRun,
   newestReview,
+  runsForPage,
   serverStatus,
   statuses,
+  tally,
 } from '../../src/lib/status.mjs';
 import { atLeast, isBeforeFirstRelease } from '../../src/lib/versions.mjs';
 
@@ -41,6 +44,52 @@ const guide = (runs = [], reviews = []) => ({
 });
 const labels = (runs, reviews) => statuses(guide(runs, reviews)).map((status) => status.label);
 const replay = (overrides) => run({ id: '2026-12-02-replay-1', kind: 'replay', ...overrides });
+
+describe('the lists on the page', () => {
+  const old = { fingerprint: 'steps-old' };
+  const [literal, replayed] = ['literal', 'replay'].map(
+    (kind) => (number, overrides) => run({ id: `2026-12-02-${kind}-${number}`, kind, ...overrides })
+  );
+  const ids = (runs) => runs.map(({ id }) => id.slice(11));
+
+  test('show what says something about the current steps, and keep the rest, failures first', () => {
+    const runs = [
+      run({ id: '2026-12-02-explore-1', kind: 'exploratory', fingerprint: null }),
+      replayed(1, old),
+      replayed(2, { ...old, result: 'fail' }),
+      replayed(3, { result: 'fail' }),
+      replayed(9),
+      replayed(10),
+      literal(1, { ...old, result: 'pass-with-departures' }),
+      literal(2, { result: 'pass-with-departures' }),
+      literal(3),
+    ];
+    const { now, others } = runsForPage(guide(runs));
+    expect(ids(now)).toEqual(['literal-3', 'literal-2', 'replay-10', 'replay-3']);
+    expect(ids(others)).toEqual(['replay-2', 'literal-1', 'replay-9', 'replay-1', 'explore-1']);
+    expect(now.length + others.length).toBe(runs.length);
+  });
+
+  test("a run with unreleased fixes doesn't push out one that readers can repeat", () => {
+    const patched = replayed(2, { galaxy: { version: '26.2.0', server: URL, patches: ['x'] } });
+    expect(ids(runsForPage(guide([replayed(1), patched])).now)).toEqual(['replay-2', 'replay-1']);
+  });
+
+  test('count what is folded away', () => {
+    const word = (item) => item;
+    expect(tally('other run', ['failed', 'passed', 'passed'], word)).toBe('3 other runs: 1 failed, 2 passed');
+    expect(tally('other run', ['passed', 'passed'], word)).toBe('2 other runs, all passed');
+    expect(tally('other run', ['failed'], word)).toBe('1 other run, failed');
+  });
+
+  test('keep each review that a later one replaced', () => {
+    const first = review({ number: 1 });
+    const refused = review({ number: 2, result: 'changes-requested' });
+    const newest = review({ number: 3 });
+    const teaching = review({ kind: 'teaching', result: 'changes-requested' });
+    expect(earlierReviews(guide([], [first, refused, newest, teaching]))).toEqual([refused, first]);
+  });
+});
 
 describe('runs', () => {
   test('a clean literal run counts, and a release candidate is named exactly', () => {
