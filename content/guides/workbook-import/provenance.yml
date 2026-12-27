@@ -117,7 +117,7 @@ claims:
       - kind: output
         evidence: runs/workbook-import/2026-12-27-explore-3/findings.md. Each sheet was uploaded in the browser on 26.2.rc1
       - kind: output
-        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-4.md. Groups that are years, and numbers in more columns, tried in Galaxy's code. A date as a header was tried in the same way for this page
+        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-4.md. Groups that are years, and numbers in more columns, tried in Galaxy's code. A date as a header was tried in the same way for this page, see finding 19 in docs/galaxy-findings.md
   - text: Apart from two choices in steps 2.3 and 2.4, nothing on the page needs a mouse
     section: 2. Import the spreadsheet
     support:

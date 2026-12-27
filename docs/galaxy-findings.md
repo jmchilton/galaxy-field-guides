@@ -243,7 +243,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Why:** from the source, for the first three. `parse` in `lib/galaxy/tools/fetch/workbooks.py` works out a collection type from the headers, such as `:paired` or `list:list:list:paired`. An `assert` then refuses the ones it doesn't know, which the server reports as its own error. The others put a number or a date where the code expects text. We didn't read the server's log.
 
-**What has a fix:** #25540 covers every cause with a number or a date, in any column that Galaxy reads. The Galaxy review of 2026-12-27 ran its code on such sheets. (A date as a header also fails in the code of 26.2. We didn't try that one in the browser.) It is open. The causes with list identifiers have no fix that we know of, and the check is the same in 26.1, 26.2 and `dev`.
+**What has a fix:** #25540 covers every cause with a number or a date, in any column that Galaxy reads. The Galaxy review of 2026-12-27 ran its code on such sheets. (We didn't try a date as a header in the browser. On 2026-12-27 we gave such a sheet to `parse` in the code of 26.2.rc1, at `fe84c387a65`. It stopped with "'datetime.datetime' object has no attribute 'lower'". The header 2014 stopped it in the same way, and the header Notes didn't.) It is open. The causes with list identifiers have no fix that we know of, and the check is the same in 26.1, 26.2 and `dev`.
 
 **How we know:** each sheet was uploaded in the browser. See `runs/workbook-import/2026-12-27-explore-3/findings.md`.
 

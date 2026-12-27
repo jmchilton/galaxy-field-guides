@@ -302,7 +302,7 @@ class Guide(Replay):
             self.sees("Input Collection", self.center)
             self.center.get_by_text(re.compile(r"\d+: Libraries by phage")).first.wait_for()
             run()
-            finished(r".*\(flattened\)", 14)
+            finished(r"collection \d+ \(flattened\)", 14)
         with self.step("s3.2"):
             self.search_box_holds("flatten")
             self.galaxy.open_tool("fastqc", re.compile(rf"^\s*{self.label('FastQC')}\b"))

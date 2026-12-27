@@ -33,6 +33,25 @@ Scripts did this in the account of `2026-12-27-replay-3`, on the page of f2fcba7
 - The page first said to zoom out. The sixth accessibility review found that this doesn't help readers who need a large zoom, so it now says to close the history.
 - Replay-3 passed anyway, because it read the text of the table and not what was on the screen. From replay-4 on, the replay checks that both are visible.
 
+## Waiting, seen in other runs
+
+- Until the files of an import are there, its item says "a nested list with 0 dataset collections". It is gray, with a clock and an orange bar. The pictures of the third and fourth literal runs show this.
+- After **Run Tool** in step 3.2, the page of the run comes first and the two FastQC items come later. The reader of the third literal run didn't have them after about 40 seconds and saw them at about two minutes. On an idle server they came within a few seconds.
+
+## Out of sight after the click
+
+From the pictures of the third and fourth literal runs (1400x1000) and of replays 6 (1280x800) and 7 (1400x1000), taken after each click:
+
+| Step | Out of sight | Window |
+|---|---|---|
+| 2.2 | **Rule-based Data Import** in the panel that opens from **More** | 1280x800 |
+| 2.4 | **Next**, below the five cards | 1280x800 |
+| 2.6 | **Back**, below the table | 1280x800 |
+| 2.7 | **Name** and **Import**, below the table | 1280x800 |
+| 3.3 | **FastQC / Falco** in the open list, which ends at "fastp" | 1400x1000 |
+
+The page now says where to scroll in these five steps.
+
 ## Other things at 1280x800
 
 - MultiQC's menu and its column of icons show when the tool panel is closed.
