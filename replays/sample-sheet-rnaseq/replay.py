@@ -13,7 +13,7 @@
     uv run replays/sample-sheet-rnaseq/replay.py --stop-before s4.3   # the first half, without running the workflow
     uv run replays/sample-sheet-rnaseq/replay.py --break tab-on       # must fail: tests the replay itself
 
-Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account, and runs the workflow four times.
+Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account, and runs the workflow three times.
 Every label in a step comes from steps.yml, so a step fails if the page names something the screen doesn't show.
 """
 
@@ -39,7 +39,8 @@ GUIDE = REPO / "content/guides" / SLUG
 PAGE = (GUIDE / "index.md").read_text()
 INPUTS = ["Sample sheet of count tables", "Gene annotation", "DESeq2 design formula", "Reference level", "Gene to check the samples with",
           "Adjusted p-value threshold", "log2 fold change threshold", "Count tables have header"]  # fmt: skip
-ROWS = [("wt", "1"), ("wt", "2"), ("mut", "1"), ("mut", "2")]
+SECTION_1 = re.findall(r"^\| (SRR\d+) \| (.+?) \| `(\w+)` \| (\d) \|$", PAGE, re.M)  # the table that the reader copies from
+ROWS = [(condition, replicate) for *_, condition, replicate in SECTION_1]
 RESULTS = "Significantly differentially expressed genes"
 BREAKS = {
     "tab-on": "the table filled in with Tab from cell to cell, which step 3.4 has to catch",
@@ -208,14 +209,15 @@ class Guide(Replay):
         with self.step("s2.1"):
             self.icon("Create new history").first.click()
             self.page.wait_for_timeout(1500)
+        with self.step("s2.2"):
             self.label("Edit"), self.label("Save")
             self.galaxy.name_history("CHD1 RNA-seq")
-        with self.step("s2.2"):
+        with self.step("s2.3"):
             self.activity("Upload")
             self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first.click()
-            self.page.get_by_label("Paste URLs").fill(block('id="s2.2"'))
+            self.page.get_by_label("Paste URLs").fill(block('id="s2.3"'))
             self.page.get_by_role("button", name=self.label("Add URLs"), exact=True).click()
-        with self.step("s2.3"):
+        with self.step("s2.4"):
             row = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']").first
             row.wait_for()
             self.sees("Name")
@@ -227,9 +229,10 @@ class Guide(Replay):
             item.locator(".content-title").click()
             item.get_by_text(re.compile(r"41,879 lines")).first.wait_for()
             item.locator(".content-title").click()
-        with self.step("s2.4"):
+        with self.step("s2.5"):
             self.activity("Workflows")
             self.button("Import").first.click()
+        with self.step("s2.6"):
             self.center.get_by_text(self.label("Upload file"), exact=True).first.click()
             self.galaxy.upload_through(self.center.locator(".workflow-import-file .custom-file-label").first, GUIDE / "files/rnaseq_sample_sheet.ga")
             self.page.wait_for_timeout(800)
@@ -281,12 +284,16 @@ class Guide(Replay):
             head.scroll_into_view_if_needed()
             self.screenshot(head, last, pad=8)
         with self.step("s3.5"):
+            if self.broken != "swapped-labels":
+                wanted = [(file, condition, replicate) for file, _, condition, replicate in SECTION_1]
+                assert self.sheet() == wanted, f"the table differs from section 1: {self.sheet()}"
+        with self.step("s3.6"):
             name = self.builder.get_by_label(self.label("Collection Name")).or_(self.builder.locator("input.collection-name, input[placeholder*='name' i]")).last
             name.fill(checks.SHEET)
             self.import_sheet(checks.SHEET, "wt, mut")
 
     def describe_by_keyboard(self):
-        """The paragraph "With a keyboard only". The mouse isn't used."""
+        """The fold-out "With a keyboard only" in step 3.1. The mouse isn't used."""
         press = self.page.keyboard.press
 
         def tab_to(text):
@@ -313,7 +320,7 @@ class Guide(Replay):
             tab_to("Import")
             press("Enter")
             self.sheet_is_chosen("Sample Sheet for Workflow Input", "wt, mut")
-        self.done += ["s3.2", "s3.3", "s3.4", "s3.5"]
+        self.done += ["s3.2", "s3.3", "s3.4", "s3.5", "s3.6"]
 
     def run_it(self):
         with self.step("s4.1"):
@@ -338,6 +345,7 @@ class Guide(Replay):
             assert len(genes) == 14 and next(iter(genes)) == checks.PHO84 and round(genes[checks.PHO84], 2) == -1.95, f"the list is {genes}"
             assert list(genes)[-1] == "YKL081W", f"the last gene is {list(genes)[-1]}, and the page says TEF4"
             assert round(genes[checks.CHD1], 2) == -7.18, f"CHD1 has {genes[checks.CHD1]}"
+            assert {gene for gene, change in genes.items() if change > 0} == checks.HIGHER, f"the page says that only BNA4 and BAT2 are higher: {genes}"
         with self.step("s6.2"):
             with self.page.expect_popup() as opened:
                 self.center.get_by_text(self.label("Results for all genes")).first.click()
@@ -350,23 +358,6 @@ class Guide(Replay):
             assert (round(float(twelfth[2]), 2), round(float(twelfth[6]), 2)) == (-0.26, 0.02), f"ENO2 has {twelfth}"
             opened.value.close()
 
-    def turn_round(self):
-        with self.step("s7.1"):
-            first = self.page.url
-            self.button("Rerun").first.click()
-            self.shows("Condition: wt, mut")
-            for name, text in (("Reference level", "mut"), ("Gene to check the samples with", checks.PHO84)):
-                self.fill(name, text)
-            self.button("Rerun Workflow").first.click()
-            self.wait_for_run()
-            assert self.page.url != first, "this is still the first run"
-        with self.step("s7.2"):
-            self.open_report()
-            self.check_samples([["SRR5085167", "wt", "210.5", "no other sample"], ["SRR5085168", "wt", "180.4", "no other sample"],
-                                ["SRR5085169", "mut", "48.6", "no other sample"], ["SRR5085170", "mut", "52.4", "no other sample"]], checks.PHO84)  # fmt: skip
-            genes = self.genes()
-            assert sorted(genes) == sorted(checks.GENES) and round(genes[checks.PHO84], 2) == 1.95, f"the list is {genes}"
-
     def final_task(self):
         """The colleague's sheet: run it as it is, then with the missing file."""
         table = block("**Your turn:**")
@@ -374,14 +365,16 @@ class Guide(Replay):
             shown = self.colleague(table)
             twins = {row[0]: row[3] for row in shown}
             assert (twins["culture_2"], twins["culture_4"]) == ("culture_4", "culture_2"), f"the first table shows {shown}"
-            higher = {gene for gene, change in self.genes().items() if change > 0}
-            assert higher == {"YBL098W"}, f"the page says that only BNA4 is higher before the correction, and it is {higher}"
+            assert [row[2] for row in shown] == ["0", "15.1", "0", "15.1"], f"the page gives other reads of CHD1 before the correction: {shown}"
+            genes = self.genes()
+            higher = {gene for gene, change in genes.items() if change > 0}
+            assert len(genes) == 13 and higher == {"YBL098W"}, f"the page says that the colleague got 13 genes, only BNA4 higher: {genes}"
             if self.broken == "colleague-believed":
                 return
             head, last = table.rstrip().rsplit("\n", 1)
             assert "SRR5085167" in last, f"the last row is {last}"
             shown = self.colleague(f"{head}\n{last.replace('SRR5085167', 'SRR5085168')}")
-            assert [row[3] for row in shown] == ["no other sample"] * 4, f"the first table shows {shown}"
+            assert [row[2:] for row in shown] == [[reads, "no other sample"] for reads in ("0", "15.9", "0", "28.0")], f"the first table shows {shown}"
             higher = {gene for gene, change in self.genes().items() if change > 0}
             assert higher == checks.HIGHER, f"higher are {higher}"
 
@@ -403,7 +396,6 @@ class Guide(Replay):
         self.describe_samples()
         self.run_it()
         self.read_it()
-        self.turn_round()
         self.finish()
         self.final_task()
 

@@ -30,6 +30,10 @@ def with_conditions(rows, conditions):
     return [(name, file, condition, r) for (name, file, _, r), condition in zip(rows, conditions)]
 
 
+# The files behind the names in the runs whose names and files differ
+RUNS_FILES = {name: RIGHT for name in SEEN} | {"one file twice": with_files(RIGHT, [NAMES[0], NAMES[0], *NAMES[2:]]), "two files swapped": with_files(RIGHT, [NAMES[i] for i in (0, 2, 1, 3)])}
+
+
 class State:
     """An account in which every run of the workflow finished."""
 
@@ -47,7 +51,7 @@ class State:
         items.append({"id": f"d{len(items)}", "number": len(items) + 1, "state": "ok", "ext": "tabular", "deleted": False, "source": None, **more})
         return {"src": "hda", "id": items[-1]["id"]}
 
-    def run(self, rows, seen, reference="wt", gene=checks.CHD1, skipped=0):
+    def run(self, rows, seen, reference="wt", skipped=0):
         """One run: a sheet, and the results that `seen` had."""
         number = len(self.data["histories"][0]["collections"])
         key = f"i{number}"
@@ -56,12 +60,13 @@ class State:
                  "elements": [{"path": [name], "dataset": self.dataset(name=name, source=self.link(f"{file}.tabular"))["id"]} for name, file, *_ in rows]}  # fmt: skip
         self.data["histories"][0]["collections"].append(sheet)
         columns = SEEN[seen]["normalized_columns"][1:]
-        reads = dict(zip(columns, map(float, next(row for row in SEEN[seen]["normalized"] if row[0] == gene)[1:]))) if gene != "none" else {}
-        table = [["sample", "Condition", f"normalized reads of {gene}", "same numbers as"]]
-        for position, (name, file, condition, _) in enumerate(rows):
-            value = reads.get(name, reads.get(NAMES[position]))
+        reads = dict(zip(columns, map(float, next(row for row in SEEN[seen]["normalized"] if row[0] == checks.CHD1)[1:])))
+        by_file = {file: reads[name] for name, file, *_ in RUNS_FILES[seen]}
+        table = [["sample", "Condition", f"normalized reads of {checks.CHD1}", "same numbers as"]]
+        for name, file, condition, _ in rows:
+            value = by_file[file]
             twins = [other for other, same, *_ in rows if same == file and other != name]
-            table.append([name, condition, "no gene chosen" if value is None else f"{value:.1f}" if value else "0", ", ".join(twins) or "no other sample"])
+            table.append([name, condition, f"{value:.1f}" if value else "0", ", ".join(twins) or "no other sample"])
         genes = [["GeneID", "Base mean", "log2(FC)"], *([row[0], "", row[2]] for row in SEEN[seen]["significant"])]
         text = lambda lines: "\n".join("\t".join(line) for line in lines) + "\n"  # noqa: E731
         jobs = [self.job("ok")], [self.job("ok"), *(self.job("skipped") for _ in range(skipped))]
@@ -69,7 +74,7 @@ class State:
         self.data["invocations"][key] = run = {
             "workflow": "w", "created": key,
             "inputs": [{"label": "Sample sheet of count tables", "src": "hdca", "id": sheet["id"]}, {"label": "Gene annotation", "src": "hda", "id": "gtf"}],
-            "parameters": {"DESeq2 design formula": "~ Condition", "Reference level": reference, "Gene to check the samples with": gene,
+            "parameters": {"DESeq2 design formula": "~ Condition", "Reference level": reference, "Gene to check the samples with": checks.CHD1,
                            "Adjusted p-value threshold": 0.1, "log2 fold change threshold": 0.5, "Count tables have header": True},
             "outputs": {checks.CHECK: self.dataset(name=checks.CHECK, text=text(table)), checks.LIST: self.dataset(name=checks.LIST, text=text(genes))},
             "steps": [{"jobs": jobs[0]}, {"jobs": [], "invocation": f"{key}-inner"}],
@@ -89,8 +94,7 @@ class State:
 def finished():
     state = State()
     state.run(RIGHT, "Trial run1")
-    state.run(RIGHT, "reference is the mutant", "mut", checks.PHO84)
-    state.run(COLLEAGUE, "Trial run1", "control", "none")
+    state.run(COLLEAGUE, "Trial run1", "control")
     return state
 
 
@@ -142,9 +146,18 @@ class ChangedStates(unittest.TestCase):
         for stage in checks.STAGES:
             self.assertTrue(empty.failures(stage), stage)
 
-    def test_no_second_run(self):
+    def test_task_not_done(self):
         del self.state.data["invocations"]["i1"]
-        self.assertIn("swap: the workflow was run", self.state.failures("swap"))
+        self.assertIn("final: the workflow was run", self.state.failures("final"))
+
+    def test_wrong_reference(self):
+        state = State()
+        state.run(RIGHT, "reference is the mutant", "mut")
+        self.assertEqual(state.failures("run"), {"run: reference", "run: fold changes"})
+
+    def test_no_gene_for_the_check(self):
+        self.first["parameters"]["Gene to check the samples with"] = "none"
+        self.assertEqual(self.state.failures("run"), {"run: gene to check the samples with"})
 
     def test_other_thresholds(self):
         self.first["parameters"]["Adjusted p-value threshold"] = 0.05
@@ -169,7 +182,7 @@ class ChangedStates(unittest.TestCase):
 class FinalTask(unittest.TestCase):
     def colleague(self, rows, seen, reference="control"):
         state = State()
-        state.run(rows, seen, reference, "none")
+        state.run(rows, seen, reference)
         return state.failures("final")
 
     def test_sheet_left_as_it_was(self):
@@ -182,7 +195,7 @@ class FinalTask(unittest.TestCase):
 
     def test_compared_the_other_way_round(self):
         self.assertEqual(self.colleague(COLLEAGUE, "reference is the mutant", "no_chd1"),
-                         {"final: fold changes", "final: compared with the control", "final: genes that are higher without CHD1"})
+                         {"final: fold changes", "final: reference", "final: genes that are higher without CHD1"})
 
     def test_steps_of_the_guide_repeated(self):
         # Doing section 3 again with the archive's names isn't the task

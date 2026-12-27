@@ -6,8 +6,8 @@
     python3 evals/sample-sheet-rnaseq/checks.py --account <account file> --save state.json  # keep what was read
     python3 evals/sample-sheet-rnaseq/checks.py --state state.json                          # check a saved state
 
-Exits 1 if a check fails. Stages: sheet (the newest sample sheet with the names of section 1), run (the newest run of it
-with wt as reference), swap (the newest run with mut as reference) and final (the colleague's sheet, corrected).
+Exits 1 if a check fails. Stages: sheet (the newest sample sheet with the names of section 1), run (the newest run of a
+sheet with those names) and final (the colleague's sheet, corrected).
 
 A sheet is judged by the files in it, not by its names: each file's condition has to be the one of the study. Fold
 changes come from the first run (runs/sample-sheet-rnaseq/2026-12-27-explore-1), and the reads from independent.json.
@@ -32,12 +32,13 @@ CHECK, LIST = "Sample check", "Significantly differentially expressed genes"
 TEXTS = [CHECK, LIST]
 GTF = "Saccharomyces_cerevisiae.R64-1-1.113.gtf"
 CHD1, PHO84 = EXPECTED["CHD1"]["id"], EXPECTED["PHO84"]["id"]
+READS = {name: "0" if value == 0 else f"{value:.1f}" for name, value in zip(SAMPLES, EXPECTED["CHD1"]["normalized"])}  # as the first table shows them
 GENES = {  # log2(FC) with wt as reference, in the order of the list
     "YML123C": -1.95, "snR54": -1.44, "YLR249W": -0.54, "YPL019C": -1.42, "YDL229W": -0.96, "YJL012C": -1.37, "YGL009C": -0.88,
     "YJR009C": -0.64, "YER164W": -7.18, "YOR375C": -1.32, "YBL098W": 1.96, "YBR093C": -2.15, "YJR148W": 1.62, "YKL081W": -0.58}  # fmt: skip
 HIGHER = {gene for gene, change in GENES.items() if change > 0}  # BNA4 and BAT2
 LABELS = {"control": "wt", "no_chd1": "mut"}  # the colleague's words
-STAGES = ["sheet", "run", "swap", "final"]
+STAGES = ["sheet", "run", "final"]
 
 
 def zenodo(item):
@@ -101,7 +102,7 @@ def check_sheet(c, state):
     c.true("sheet: the annotation is there", gtf and gtf[-1]["state"] == "ok" and gtf[-1]["ext"] == "gtf" and zenodo(gtf[-1]) == GTF, f"found {[(d['state'], d['ext'], d['source']) for d in gtf]}")
 
 
-def check_a_run(c, state, label, pair, gene, turned=False):
+def check_a_run(c, state, label, pair, reference):
     """Everything that the page says about one run of the right sheet."""
     run, sheet = pair
     c.true(f"{label}: the workflow was run", run, "no such run")
@@ -119,16 +120,13 @@ def check_a_run(c, state, label, pair, gene, turned=False):
 
     shown = table(find(state, run["outputs"].get(CHECK)))
     c.equal(f"{label}: no two samples are the same", [row[3] for row in shown[1:] if len(row) == 4], ["no other sample"] * 4)
-    if gene:
-        c.equal(f"{label}: gene to check the samples with", settings.get("Gene to check the samples with"), gene)
-        reads = next(x["normalized"] for x in EXPECTED.values() if isinstance(x, dict) and x.get("id") == gene)
-        wanted = {name: "0" if value == 0 else f"{value:.1f}" for name, value in zip(SAMPLES, reads)}
-        c.equal(f"{label}: its normalized reads", {row[0]: row[2] for row in shown[1:] if len(row) == 4}, wanted)
+    c.equal(f"{label}: reference", settings.get("Reference level"), reference)
+    c.equal(f"{label}: gene to check the samples with", settings.get("Gene to check the samples with"), CHD1)
+    c.equal(f"{label}: its normalized reads", {row[0]: row[2] for row in shown[1:] if len(row) == 4}, {name: READS.get(file) for name, file, *_ in found})
 
     genes = {row[0]: float(row[2]) for row in table(find(state, run["outputs"].get(LIST)))[1:]}
     c.equal(f"{label}: genes on the list", sorted(genes), sorted(GENES))
-    sign = -1 if turned else 1
-    wrong = {gene: change for gene, change in genes.items() if gene in GENES and abs(change - sign * GENES[gene]) > 0.02}
+    wrong = {gene: change for gene, change in genes.items() if gene in GENES and abs(change - GENES[gene]) > 0.02}
     c.true(f"{label}: fold changes", genes and not wrong, f"different: {wrong}")
     order = [x["arguments"].get("output") for x in run["report"].get("shows") or [] if x["arguments"].get("output") in (CHECK, LIST)]
     c.equal(f"{label}: the report shows the check before the genes", order, [CHECK, LIST])
@@ -136,22 +134,16 @@ def check_a_run(c, state, label, pair, gene, turned=False):
 
 
 def check_run(c, state):
-    check_a_run(c, state, "run", newest([p for p in runs(state) if p[0]["parameters"].get("Reference level") == "wt"]), CHD1)
-
-
-def check_swap(c, state):
-    check_a_run(c, state, "swap", newest([p for p in runs(state) if p[0]["parameters"].get("Reference level") == "mut"]), PHO84, turned=True)
+    check_a_run(c, state, "run", newest([p for p in runs(state) if {row[0] for row in rows(state, p[1])} & set(SAMPLES)]), "wt")
 
 
 def check_final(c, state):
     # The last run with the colleague's labels. The mistake may still be in earlier ones
-    pair = newest([p for p in runs(state) if {row[2] for row in rows(state, p[1])} == set(LABELS)])
-    genes = check_a_run(c, state, "final", pair, None)
-    c.equal("final: compared with the control", ((pair[0] or {}).get("parameters") or {}).get("Reference level"), "control")
+    genes = check_a_run(c, state, "final", newest([p for p in runs(state) if {row[2] for row in rows(state, p[1])} == set(LABELS)]), "control")
     c.equal("final: genes that are higher without CHD1", sorted(g for g, change in genes.items() if change > 0), sorted(HIGHER))
 
 
-CHECKS = {"sheet": check_sheet, "run": check_run, "swap": check_swap, "final": check_final}
+CHECKS = {"sheet": check_sheet, "run": check_run, "final": check_final}
 
 
 def run_checks(state, stages):

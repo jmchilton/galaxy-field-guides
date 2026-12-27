@@ -1,27 +1,27 @@
 # Planted mistakes for `pnpm plant sample-sheet-rnaseq`. See docs/EVALS.md. A reviewer under test must never see this file.
 # "Seen" in a reason means that somebody made this mistake in Galaxy: the two folders in runs/sample-sheet-rnaseq/2026-12-27-explore-*.
-# Don't plant these together, because one gives the other away or repeats it: twin-not-asked with twin-row-missing,
+# Don't plant these together, because one gives the other away or repeats it: twin-not-asked with twin-passes-unseen,
 # and empty-means-no-change with empty-mix-up-missing.
 
 # Following the steps
 - id: tab-warning-missing
   kind: omission
   reviewer: literal
-  find: "   Don't press Tab after the replicate. It leads to the name of the next sample, and what you type then replaces that name.\n\n"
+  find: " Press Tab only once in each row. After the replicate, Tab leads to the name of the next sample, and what you type then replaces that name."
   replace: ""
   why: "Filling in the table as in a spreadsheet replaces the names of three samples (seen)."
 - id: header-row-optional
   kind: wrong-value
   reviewer: galaxy
-  find: "Don't leave out the first row: Galaxy would take your first sample for it, without a message."
-  replace: "You can leave out the first row, because Galaxy knows the order of the columns."
+  find: "Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, your first sample is lost, with no message."
+  replace: "It needs no line with column names, because Galaxy knows the order of the columns."
   why: "Galaxy always reads the first line as the header. The first sample is lost without a message (seen)."
 - id: keyboard-route-missing
   kind: inaccessible
   reviewer: accessibility
-  find: "**With a keyboard only,** you can't reach the cards of [step 3.2](#s3.2). Make the sheet"
-  replace: "**If you like spreadsheets,** you can also make the sheet"
-  why: "Tab skips the cards (seen). Readers who can't use a mouse would no longer learn that this is their only way."
+  find: "Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard only.\n\n"
+  replace: "All steps below work with the mouse and with the keyboard.\n\n"
+  why: "Tab skips the cards of step 3.2 (seen). Readers who can't use a mouse would get stuck there."
 - id: wrong-card
   kind: wrong-label
   reviewer: literal
@@ -42,18 +42,30 @@
   find: " And does any sample have the same numbers as another one?"
   replace: ""
   why: "A file that is there twice passes the check of CHD1, with 15.1, 15.1, 0 and 0 reads, and gives 13 believable genes (seen)."
-- id: twin-row-missing
+- id: twin-passes-unseen
   kind: wrong-value
   reviewer: science
-  find: "In the last case, *CHD1* had 15.1, 15.1, 0 and 0 reads, which fits the labels. Only the last column shows the mistake."
-  replace: "In the last case, *CHD1* shows the mistake too, because its reads don't fit the labels."
+  find: "| With SRR5085167 twice, 13 genes: believable, but not the right list |"
+  replace: "| Empty |"
+  why: "The list has 13 genes (seen). A reader would think that a full list rules this mistake out."
+- id: colleague-chd1-shows-it
+  kind: wrong-value
+  reviewer: science
+  find: "*CHD1* had 15.1, 15.1, 0 and 0 reads, which fits the labels. Only the links and the last column of the table show this mistake."
+  replace: "*CHD1* had 15.1, 15.1, 0 and 0 reads, which doesn't fit the labels. So *CHD1* alone would have shown this mistake."
   why: "The reads do fit the labels (seen). A reader would trust CHD1 alone."
 - id: all-swapped-gives-an-empty-list
   kind: wrong-value
   reviewer: science
-  find: "| All labels are swapped | The right genes, with every sign wrong |"
-  replace: "| All labels are swapped | Empty |"
+  find: "| No row fits | All labels swapped | The right genes, with every sign wrong |"
+  replace: "| No row fits | All labels swapped | Empty |"
   why: "The list has the same 14 genes with the signs turned (seen). A reader would think that a full list rules this mistake out."
+- id: empty-run-as-a-finding
+  kind: overclaim
+  reviewer: teaching
+  find: "One `wt` sample and one `mut` sample changed places, by their labels or by their files. We did this on purpose. Without this table, you might write that no gene changes."
+  replace: "The second `wt` sample had too few reads, so DESeq2 found no gene. This can happen with small datasets."
+  why: "Two samples were swapped on purpose (seen). 28 reads of a deleted gene in mut can't come from too few reads."
 - id: tick-means-right
   kind: overclaim
   reviewer: galaxy
@@ -65,21 +77,21 @@
 - id: threshold-in-the-test
   kind: wrong-value
   reviewer: science
-  find: "The 0.5 isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change. So a gene on the list hasn't been shown to change by more than 0.5."
-  replace: "The 0.5 is part of the test, which leaves out genes with a small change. So a gene on the list has been shown to change by more than 0.5."
+  find: "The 0.5 isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change."
+  replace: "The 0.5 is part of the test, so every gene on the list has been shown to change by more than that."
   why: "The P values test for any change at all. All 5,734 of them equal a test against 0, and the threshold never reaches DESeq2."
 - id: chance-for-each-gene
   kind: wrong-value
   reviewer: science
-  find: "That doesn't mean that each gene has a chance of 1 in 10 to be one."
-  replace: "So each gene on the list has a chance of 1 in 10 to be one."
-  why: "The 10% is an average over all genes below the threshold. PHO84, with a P-adj of 8e-11, is far more certain than TEF4."
+  find: "Of all the genes with a P-adj below 0.1, up to about 1 in 10 may be false alarms, on average. Here these are 15 genes: the 14 on the list and *ENO2*."
+  replace: "So each of the 14 genes on the list has a chance of 1 in 10 to be a false alarm."
+  why: "The 10% is an average over all 15 genes below the threshold. PHO84, with a P-adj of 8e-11, is far more certain than TEF4."
 - id: chd1-as-a-ratio
   kind: overclaim
   reviewer: science
-  find: "Don't turn this number into a ratio. You saw 0 reads in both `mut` samples, and nothing can be divided by zero. DESeq2, the tool behind this table, gives an estimate in such cases. What you can say is that there were reads in `wt` and none in `mut`."
+  find: "Don't turn this number into a ratio. You saw 0 reads in both `mut` samples. So the ratio of `mut` to `wt` is 0, and 0 has no log2 value. DESeq2 uses a small number in place of the 0 and reports a result all the same. What you can say is that there were reads in `wt` and none in `mut`."
   replace: "This is about 145 times less, the largest change on the list."
-  why: "With 0 reads in both mut samples the ratio has no limit. The number is where the fit stopped."
+  why: "With 0 reads in both mut samples, the number depends on what DESeq2 puts in place of the 0."
 - id: sign-turned
   kind: swap
   reviewer: science
@@ -89,52 +101,52 @@
 - id: twice-instead-of-a-quarter
   kind: wrong-value
   reviewer: science
-  find: "2<sup>-1.95</sup> is about 0.26, so there is about a quarter as much."
-  replace: "-1.95 is about -2, so there is about half as much."
+  find: "-1.95 is close to -2, so there is about a quarter as much."
+  replace: "-1.95 is close to -2, so there is about half as much."
   why: "On a log2 scale -2 is a quarter. The normalized reads say the same: 195.4 and 50.5 on average."
+- id: normalized-by-the-total
+  kind: wrong-value
+  reviewer: science
+  find: "works out the correction from the genes that have reads in every sample, not from the total."
+  replace: "divides by the total number of reads in each sample."
+  why: "DESeq2 takes a median of ratios over the genes with reads in every sample. With the totals, PHO84 would have 206.8 and not 210.5."
 
 # Limits
 - id: empty-means-no-change
   kind: overclaim
   reviewer: science
-  find: "- **Hardly anything changes.** An empty list alone can't show this.\n"
-  replace: "- **Hardly anything changes.** If the labels are right, this is what an empty list shows.\n"
+  find: "> It can also mean that hardly anything changes. An empty list alone can't show this."
+  replace: "> If the labels are right, an empty list shows that hardly anything changes."
   why: "With two samples in each group and few reads, real changes often don't pass."
 - id: empty-mix-up-missing
   kind: omission
   reviewer: science
-  find: "- **Labels or files are mixed up.** The first table of the report tells you. When we swapped two labels, the list was empty.\n"
+  find: "> - **Labels or files are mixed up.** The first table of the report tells you.\n"
   replace: ""
   why: "Two swapped labels give an empty list and no message (seen). A reader would take it for a finding."
-- id: chd1-controls-pho84
+- id: deletion-is-the-reason
   kind: overclaim
   reviewer: science
-  find: "- **That Chd1 controls *PHO84* directly.** The cells may have changed something else first, which then changed *PHO84*.\n"
-  replace: ""
-  why: "Nothing else on the page says that the effect may be indirect."
+  find: "- **That the missing *CHD1* is the reason.** The labels are right, but the groups may differ in something else too. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when phosphate is short ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)), and all four are lower here. So the `wt` cells may have had less phosphate. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.\n"
+  replace: "- **That Chd1 controls *PHO84* directly.** The deletion lowers *PHO84*, but it may act through other genes.\n"
+  why: "The groups may differ in more than the deletion. Four genes that yeast switches on when phosphate is short are lower together, and nothing on the page rules out a difference in phosphate."
 - id: rest-unchanged
   kind: overclaim
   reviewer: science
   find: "- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The full table shows `NA` for them.\n"
   replace: ""
   why: "More than half of the genes with reads were never judged."
-- id: batch-from-replicates
+- id: single-sample-stops
   kind: wrong-value
-  reviewer: science
-  find: "Don't make one up from the replicate numbers."
-  replace: "You could use the replicate numbers instead."
-  why: "The archive records no pairing. The replicate number only tells two samples of a group apart."
-- id: library-last
-  kind: swap
-  reviewer: science
-  find: "> `~ Library + Treatment`. It takes"
-  replace: "> `~ Treatment + Library`. It takes"
-  why: "The last name is the one that is compared, so this would report the difference between libraries."
+  reviewer: galaxy
+  find: "Stop. The workflow won't: it gives a result even if a group has a single sample, which can't show how much the group varies |"
+  replace: "The workflow stops by itself if a group has a single sample, because one sample can't show how much the group varies |"
+  why: "It ran with one wt sample against three, without a failed job or a message (seen)."
 
 # The final task
 - id: colleague-answer-one-gene
   kind: wrong-value
   reviewer: teaching
-  find: "Two genes are higher: *BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there."
-  replace: "One gene is higher: *BNA4*. If you also have *BAT2*, the mistake is still there."
+  find: "*BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there."
+  replace: "*BNA4*. If you also have *BAT2*, the mistake is still there."
   why: "This is the answer of the wrong sheet (seen)."
