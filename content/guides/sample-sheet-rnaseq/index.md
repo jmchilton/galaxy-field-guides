@@ -359,7 +359,7 @@ If you have none, leave the setting on `none`. You then still learn whether a fi
 
 **In the form, change three things:** the annotation, the reference level (your control, spelled as in your sheet) and the gene for the check. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
 
-**After the run, click Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped.
+**After the run, click Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. The picture is an extra hint. If you can't see it, go by the first table of the report, which checks the labels with the gene you chose.
 
 **Compare your experiment with what the workflow expects:**
 
