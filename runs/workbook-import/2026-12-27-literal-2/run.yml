@@ -1,0 +1,78 @@
+id: 2026-12-27-literal-2
+guide: workbook-import
+kind: literal
+date: 2026-12-27
+page_commit: 6be0e5f26f5c
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-sonnet-5-6, tool: Claude Code, skill: skills/literal-run}
+access: [rendered-page, guide-files, browser, guide-links]
+result: pass-with-departures
+summary: >-
+  Followed all 20 steps, the questions and the final task in about 24 minutes, without a recovery. The final state is right. The coordinator read the reader's commands. The files it read outside its folder were saved copies of its own view of the page. It wrote each answer before it opened the solution. It wrote down its departures at the end, not when they happened.
+checks:
+  - {check: "all libraries: the collection exists", passed: true}
+  - {check: "all libraries: structure", passed: true}
+  - {check: "all libraries: groups", passed: true}
+  - {check: "all libraries: names", passed: true}
+  - {check: "all libraries: every file is in its place", passed: true}
+  - {check: "all libraries: files", passed: true}
+  - {check: "all libraries: all files are ok", passed: true}
+  - {check: "all libraries: datatype", passed: true}
+  - {check: "FastQC: Webpage exists", passed: true}
+  - {check: "FastQC: Webpage is ok", passed: true}
+  - {check: "FastQC: RawData exists", passed: true}
+  - {check: "FastQC: RawData is ok", passed: true}
+  - {check: "FastQC: names", passed: true}
+  - {check: "FastQC: version", passed: true}
+  - {check: "FastQC: reads in each file", passed: true}
+  - {check: "GC: the RYC files peak at 38 to 41", passed: true}
+  - {check: "GC: the 7-LMG files peak at 62 to 67", passed: true}
+  - {check: "GC: the 6-LMG files peak at 45 to 48", passed: true}
+  - {check: "GC: both 6-LMG files have a second hump", passed: true}
+  - {check: "GC: no other file has one", passed: true}
+  - {check: "GC: the tails of the RYC files stay below 0.5%", passed: true}
+  - {check: "MultiQC: Webpage exists", passed: true}
+  - {check: "MultiQC: Webpage is ok", passed: true}
+  - {check: "MultiQC: Stats exists", passed: true}
+  - {check: "MultiQC: Stats is ok", passed: true}
+  - {check: "MultiQC: samples", passed: true}
+  - {check: "MultiQC: version", passed: true}
+  - {check: "MultiQC: made from the newest FastQC RawData", passed: true}
+  - {check: "final task: a second grouped collection exists", passed: true}
+  - {check: "final task: groups", passed: true}
+  - {check: "final task: names", passed: true}
+  - {check: "final task: every file is in its place", passed: true}
+  - {check: "final task: files", passed: true}
+  - {check: "final task: all files are ok", passed: true}
+  - {check: "final task: datatype", passed: true}
+tools:
+  - {id: __FLATTEN__, version: '1.0.0'}
+  - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: '0.74+galaxy1'}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc, version: '1.35+galaxy8'}
+departures:
+  - step: null
+    printed: "Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`"
+    happened: "In the final task, the page doesn't say what to do with the Phage header. The reader left it alone, and the result was right."
+    class: guide
+    resolved: false
+    resolution: null
+  - step: s2.4
+    printed: "You have your own, so click **Next** without changing anything"
+    happened: "The page in Galaxy asks for a type of collection and has Flat List selected. That felt wrong to a reader who wants pairs in groups. The result was right."
+    class: guide
+    resolved: false
+    resolution: null
+  - step: s3.5
+    printed: "39.0% in the table can mean anything up to 39.9%"
+    happened: "Two reverse files of RYC show 40%, so they seemed not to fit. The solution accepts them and doesn't mention the rounding."
+    class: guide
+    resolved: false
+    resolution: null
+  - step: s2.5
+    printed: "It gives no warning about the mistake"
+    happened: "An orange box asks for a name. The page explains that box only in step 2.7."
+    class: guide
+    resolved: false
+    resolution: null
+fingerprint: steps-1943838fda3f84fd
