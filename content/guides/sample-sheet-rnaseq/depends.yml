@@ -59,7 +59,7 @@ files:
     description: The workflow that this guide runs
     version: "4"
     owner: Galaxy Field Guides
-    sha256: 6eb5388b3a5e925d753d7bed0cbb518485e81bab2f9169404cd29ece1ac0737e
+    sha256: 10aedabfc05e7f8a312f5d5a9484c826c469fa53e162081c59e25a06bfad1c98
 workflows:
   - name: RNA-seq differential expression from a sample sheet of count tables
     path: files/rnaseq_sample_sheet.ga

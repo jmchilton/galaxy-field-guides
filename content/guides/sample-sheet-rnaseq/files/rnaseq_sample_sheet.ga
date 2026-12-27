@@ -56,7 +56,7 @@
             "when": null,
             "workflow_outputs": [],
             "name": "Input dataset collection",
-            "tool_state": "{\"optional\": false, \"format\": [\"tabular\"], \"tag\": null, \"collection_type\": \"sample_sheet\", \"fields\": null, \"column_definitions\": [{\"name\": \"Condition\", \"type\": \"string\", \"optional\": false, \"validators\": [{\"type\": \"regex\", \"negate\": false, \"expression\": \"^\\\\S(.*\\\\S)?$\", \"message\": \"Type a condition, without a space before or after it\"}], \"description\": \"The group that the sample belongs to, such as control or treated. Spell each group the same way in every row\"}, {\"name\": \"Replicate\", \"type\": \"int\", \"optional\": true, \"default_value\": null, \"description\": \"The number of the replicate. A label for you, which the analysis uses only if the design formula names it\"}]}"
+            "tool_state": "{\"optional\": false, \"format\": [\"tabular\"], \"tag\": null, \"collection_type\": \"sample_sheet\", \"fields\": null, \"column_definitions\": [{\"name\": \"Condition\", \"type\": \"string\", \"optional\": false, \"description\": \"The group that the sample belongs to, such as control or treated. Spell each group the same way in every row\"}, {\"name\": \"Replicate\", \"type\": \"int\", \"optional\": true, \"default_value\": null, \"description\": \"The number of the replicate. A label for you, which the analysis uses only if the design formula names it\"}]}"
         },
         "1": {
             "id": 1,
@@ -329,7 +329,7 @@
             "id": 10,
             "type": "tool",
             "label": "Check conditions and add column names",
-            "annotation": "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy refuses both in a new sample sheet, but a sheet made for another workflow may have them.",
+            "annotation": "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy accepts both in a sample sheet.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
             "errors": null,
             "input_connections": {

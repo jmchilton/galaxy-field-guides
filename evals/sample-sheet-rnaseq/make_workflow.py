@@ -218,7 +218,6 @@ def build(iwc, note):
     formula = json.loads(by_label["DESeq2 design formula"]["tool_state"])
     columns = [
         {"name": "Condition", "type": "string", "optional": False,
-         "validators": [{"type": "regex", "negate": False, "expression": r"^\S(.*\S)?$", "message": "Type a condition, without a space before or after it"}],
          "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row"},
         {"name": "Replicate", "type": "int", "optional": True, "default_value": None,
          "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it"},
@@ -276,7 +275,7 @@ def build(iwc, note):
         ),
         tool(
             10, AWK, "9.12+galaxy0", "Text reformatting", "Check conditions and add column names",
-            "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy refuses both in a new sample sheet, but a sheet made for another workflow may have them.",
+            "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy accepts both in a sample sheet.",
             600, 160, {"code": CHECK, "variables": []}, {"infile": (9, "output")}, "outfile", "input",
             tool_shed_repository=TEXT_PROCESSING,
             post_job_actions={"RenameDatasetActionoutfile": {"action_type": "RenameDatasetAction", "output_name": "outfile", "action_arguments": {"newname": "Sample sheet table"}}},
