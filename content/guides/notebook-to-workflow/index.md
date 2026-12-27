@@ -69,7 +69,7 @@ The comparison of pregnant with lactating mice is already done, once for each ki
 
    > **Likely mistake:** An item is red, because its download failed. Click its name to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
    >
-   > **Recovery:** Deleting the red item isn't enough here, because it would still change a name in your workflow later. Click the pencil icon beside the name of this history, call it `Failed download` and click **Save**. Wait a few minutes. Then start again at [step 1.1](#s1.1), with a new history and both files. If a download fails again, wait longer.
+   > **Recovery:** Deleting the red item isn't enough here, because it would still change a name in your workflow later. Click the pencil icon beside the name of this history, call it `Failed download` and click **Save**. Wait a few minutes. Then start again at [step 1.1](#s1.1), with a new history and both files. In [step 1.2](#s1.2), if you still see **Paste Links/URLs**, start there, because clicking **Upload** would close this panel. If a download fails again, wait longer.
 
    Leave "luminal" out of the names, because the workflow will show them for basal cells too.
 
@@ -302,7 +302,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
    > **Likely mistake:** The item is red, because its download failed.
    >
-   > **Recovery:** Click the trash can (**Delete**) on the red item, wait a few minutes and repeat this step.
+   > **Recovery:** Click the trash can (**Delete**) on the red item, wait a few minutes and repeat this step. If you still see **Paste Links/URLs**, start there, because clicking **Upload** would close this panel.
 
 2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the blue button with the triangle, at the bottom right (**Run workflow**).
 

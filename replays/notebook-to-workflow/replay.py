@@ -157,22 +157,15 @@ class Guide(Replay):
         self.button("Save").first.click()
         self.galaxy.item(new).wait_for()
 
-    def upload(self, names, urls):
-        """Paste the links and look at the table of files."""
-        self.activity("Upload")
+    def upload(self, names, urls, again=False):
+        """Paste the links and look at the table of files. A click on Upload closes the panel if it is open."""
         card = self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first
-        if not card.count():  # the panel was open, and the click closed it
+        is_open = card.count()
+        assert again or not is_open, "the panel is open already, so the click on Upload closes it, and the page doesn't say so"
+        if not is_open:  # after a failed download, the page says to look first
             self.activity("Upload")
         card.click()
-        box = self.page.get_by_label("Paste URLs")
-        more = self.page.get_by_role("button", name="Add More URLs")
-        box.or_(more).first.wait_for()
-        if "Add More URLs" in self.labels(self._now):
-            self.label("Add More URLs")
-        if not box.count():
-            self.note("The upload page still showed the last upload.")
-            more.click()
-        box.fill("\n".join(urls))
+        self.page.get_by_label("Paste URLs").fill("\n".join(urls))
         self.page.get_by_role("button", name=self.label("Add URLs"), exact=True).click()
         rows = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']")
         rows.first.wait_for()
@@ -229,7 +222,7 @@ class Guide(Replay):
             self.page.wait_for_timeout(wait * 1000)
             if self._now == "s1.3":
                 self.new_history()
-            self.upload(names, urls)
+            self.upload(names, urls, again=True)
             self.name_files(names, urls, again=True)
 
     # Tool forms
