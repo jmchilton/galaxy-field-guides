@@ -131,7 +131,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
    https://zenodo.org/records/14056162/files/SRR5085170.tabular
    ```
 
-   > **Expected result:** A table with four rows. If you don't see the headers, scroll up. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
+   > **Expected result:** A table with four rows. If you don't see the headers, scroll up. If the table disappears, start again at [step 3.1](#s3.1). The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
 
    > **Likely mistake:** A name is longer than the others and goes on with `.tabular_2`. Then the same link is there twice.
    >
@@ -149,13 +149,13 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 6. <a id="s3.6"></a>Scroll down to the box **Collection Name** below the table. It holds a name already. Replace it with `CHD1 samples` and click **Import**.
 
-   > **Expected result:** After about a minute, or sooner, the first input at the top of the form holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.
+   > **Expected result:** The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.
 
    > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or no conditions at all. A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
    >
    > **Recovery:** Make the sheet again from [step 3.1](#s3.1). The newest sheet is then chosen in the form.
 
-   > **Likely mistake:** The line is missing, and the new sheet is red in the history, because a download failed. The form holds it all the same and says "Sample sheet collection successfully created!". Click the name of the red item to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
+   > **Likely mistake:** The line is missing, and the new sheet is red in the history, because a download failed. The form holds it all the same and says "Sample sheet collection successfully created!". Click the name of the red item to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow. Click **History: CHD1 RNA-seq** to go back.
    >
    > **Recovery:** Wait a few minutes. Then make the sheet again from [step 3.1](#s3.1). The new form leaves out the red sheet. If it fails again, wait longer.
 
@@ -382,7 +382,9 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. Until the import is done, the first input holds your old sheet. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2". With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, bring it in as step 3.1 says, and wait for the same line.
+> Copy all five lines at the end of this task and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. The first input soon holds the new sheet, but its files are still on their way. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2".
+>
+> With a keyboard only, correct the lines in a text editor and save them as a `.tsv` file. Bring it in as [step 3.1](#s3.1) says, and wait for the same line.
 >
 > Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague:
 >

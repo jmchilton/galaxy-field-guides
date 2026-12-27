@@ -56,7 +56,7 @@ steps:
     labels:
       - Next
       - Import
-    expected: A table with four rows. If you don't see the headers, scroll up. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
+    expected: A table with four rows. If you don't see the headers, scroll up. If the table disappears, start again at step 3.1. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
     screenshot: null
   - id: s3.4
     labels: []
@@ -70,7 +70,7 @@ steps:
     labels:
       - Collection Name
       - Import
-    expected: 'After about a minute, or sooner, the first input at the top of the form holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.'
+    expected: 'The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.'
     screenshot: null
   - id: s4.1
     labels:
