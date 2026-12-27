@@ -154,12 +154,22 @@ class Guide(Replay):
         self.page.keyboard.press(then)
         self.page.wait_for_timeout(200)
 
+    def newest(self):
+        """The number of the newest item in the history."""
+        return int(re.match(r"\s*(\d+):", self.page.locator("#current-history-panel .content-item, .history-index .content-item").first.inner_text())[1])
+
     def import_sheet(self, name, conditions):
         """Click Import and wait for the sheet to be chosen in the form."""
+        newest = self.newest()
         self.button("Import", self.builder).first.click()
-        self.sheet_is_chosen(name, conditions)
+        self.sheet_is_chosen(name, conditions, newest)
 
-    def sheet_is_chosen(self, name, conditions):
+    def sheet_is_chosen(self, name, conditions, newest):
+        # An older sheet can have the same name and the same conditions, and a new form holds it already
+        shown, end = self.input(INPUTS[0]).locator(".multiselect__single"), time.time() + 120
+        while not (number := re.search(r"(\d+): ", " ".join(shown.all_inner_texts()))) or int(number[1]) <= newest:
+            assert time.time() < end, "the first input doesn't hold the new sheet"
+            self.page.wait_for_timeout(200)
         self.shows(f"Columns: Condition: {conditions} · Replicate: 1, 2")
         assert self.chosen(INPUTS[0]) == name, f"the first input holds {self.chosen(INPUTS[0])}"
 
@@ -309,13 +319,24 @@ class Guide(Replay):
         press("Enter")
         self.page.wait_for_timeout(800)
         tab_to("Already have a completed workbook? Upload it here.")
-        with self.page.expect_file_chooser(timeout=15_000) as chooser:
-            press("Enter")
-        chooser.value.set_files(file)
+        # Playwright sometimes misses that the file dialog opened, so listen to the browser itself
+        browser, opened = self.page.context.new_cdp_session(self.page), []
+        browser.on("Page.fileChooserOpened", lambda event: opened.append(event))
+        browser.send("Page.enable")
+        browser.send("Page.setInterceptFileChooserDialog", {"enabled": True})
+        press("Enter")
+        for _ in range(50):
+            self.page.wait_for_timeout(200)
+            if opened:
+                break
+        assert opened, "Enter on the link doesn't open the file dialog"
+        browser.send("DOM.setFileInputFiles", {"files": [str(file)], "backendNodeId": opened[0]["backendNodeId"]})
+        browser.detach()
         found = self.sheet()
         tab_to("Import")
+        newest = self.newest()
         press("Enter")
-        self.sheet_is_chosen("Sample Sheet for Workflow Input", conditions)
+        self.sheet_is_chosen("Sample Sheet for Workflow Input", conditions, newest)
         return found
 
     def describe_by_keyboard(self):
