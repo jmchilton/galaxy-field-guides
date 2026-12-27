@@ -265,7 +265,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 >
 > Yes. The record of 6-LMG says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it. The record of 7-LMG says nothing about a mixture, which doesn't rule one out.
 >
-> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the three, only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%. The record's ratio is a little different, perhaps because each copy of the longer CKB-S1 genome gives more reads. The record doesn't say how it was measured.
+> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. In 82% of the reads we found DNA that, of the three, only CKB-S2 has. Another 17% hold DNA that only CKB-S1 has. The record's ratio is a little different, perhaps because each copy of the longer CKB-S1 genome gives more reads. The record doesn't say how it was measured.
 >
 > </details>
 
@@ -287,7 +287,7 @@ The archive links all five RYC libraries to one sample and doesn't explain how t
 
 ## Use your own data
 
-The 14 files of this guide are small, 38 MB in all. Yours may be much larger, so the import and FastQC take longer. Check first that your account has enough space.
+The 14 files of this guide have only 38 MB in all. Larger ones take longer. Check first that your account has enough space.
 
 **If you aren't sure that your links are open,** paste one into a private browser window. The download should start without a password. The Galaxy server has to reach it too, so a link that works only inside your institute fails.
 
@@ -295,7 +295,7 @@ The 14 files of this guide are small, 38 MB in all. Yours may be much larger, so
 
 1. Click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
 2. Switch on **Create a collection from these files** and type a name for the collection.
-3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy takes the files two by two, in the order of the list. Check in **Pairing Preview:** that both names in each pair are from one sample, with the forward file first. If a pair is wrong, add any missing files and click **Name** above the list to sort it. Do this before **Start**, because the finished collection doesn't show the file names.
+3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy takes the files two by two, in the order of the list. Check in **Pairing Preview:** that both names in each pair are from one sample, with the forward file (R1 or 1) first. If a pair is wrong, add any missing files and click **Name** above the list to sort it. Do this before **Start**, because the finished collection doesn't show the file names.
 4. Click **Start**. With a list of pairs, go on at [step 3.1](#s3.1). With a plain list, open the tool panel with **Tools** in the bar on the left and go on at [step 3.2](#s3.2).
 
 This gives you a list without groups, and it works with a keyboard alone.
@@ -305,24 +305,25 @@ This gives you a list without groups, and it works with a keyboard alone.
 | Your column holds | Header | Notes |
 |---|---|---|
 | Links to single files | `URI` | One link for each sample. Without a `List Identifier` column, Galaxy makes no collection |
-| Links to paired files | `URI 1` and `URI 2` | Both links in one row, forward first. Galaxy goes by the order of the columns, not by the numbers |
-| Sample names | `List Identifier` | No two may be the same |
+| Links to paired files | `URI 1` and `URI 2` | Both links in one row, forward (R1 or 1) first. Galaxy goes by the order of the columns, not by the numbers. Put samples with only one file in a sheet of their own |
+| Sample names | `List Identifier` | No two may be the same. If a sample has several pairs, such as one from each lane, call them S1_L1 and S1_L2. They stay separate samples |
 | Groups and names | `Outer List Identifier` and `Inner List Identifier` | Put the group column first |
 | File format | `File type` | Galaxy's own name for the format: `fastqsanger.gz` for most files that end in `.fastq.gz`, and `fastqsanger` if they aren't compressed. Without this column, Galaxy works it out |
 
-**Check your sheet before the upload.** Galaxy often gives no message about these three mistakes:
+**Check your sheet before the upload.** Galaxy often gives no message about these four mistakes:
 
 | In your sheet | What Galaxy does | What to do |
 |---|---|---|
 | A group is in a merged cell, or only in the first row of its samples | It puts the other samples of all groups together in one group called None | Write the group in every row |
 | A group has two spellings, such as treated and Treated, or a space at the end | It makes two groups | Use one spelling |
 | A header is empty | It ignores all columns to the right of it | Write a header |
+| One MD5 column stands beside paired links | It compares both files with the same MD5. One file ends up empty, but the collection turns green | Call the column Checksum |
 
-Your other columns can stay, because Galaxy ignores headers that it doesn't know. But rename any that begin or end with name, info, tag, type, extension, genome, build, url or uri, such as Strain name, Genotype, Genome size and even Urine. Do the same with MD5, SHA1 and SHA256. Sequencing centers often add such columns, and Checksum is a safe name for them. Galaxy takes all of these for its own.
+Your other columns can stay. Galaxy ignores them, unless a header begins or ends with a word that it knows: name, info, tag, type, extension, genome, build, url, uri, MD5, SHA1, SHA256 or SHA512. So rename headers such as Strain name, Genotype, Genome size and even Urine. Checksum is a safe name for the checksums that sequencing centers often add, but Checksum (MD5) isn't.
 
-**Check the table after the upload.** Repeat the checks of [step 2.6](#s2.6), because Galaxy won't notice swapped links, a name beside the wrong link or a wrong file type. No cell should be empty. Samples with only one file need a sheet of their own. The words in brackets above the columns say what Galaxy made of your headers. With single links, expect one row for each sample and no Paired Indicator. In a long table, check that your last sample is at the end.
+**Check the table after the upload.** Repeat the checks of [step 2.6](#s2.6), because Galaxy won't notice swapped links, a name beside the wrong link or a wrong file type. In names such as `S1_R1_001.fastq.gz`, go by R1 (forward) or R2 (reverse), not by the 001. No cell should be empty. The words in brackets above the columns say what Galaxy made of your headers. If one stands above a column that you didn't mean for Galaxy, such as Hash (MD5), rename that column and upload again. With single links, expect one row for each sample and no Paired Indicator. In a long table, check that your last sample is at the end.
 
-**Check the groups after the import,** as in [step 2.8](#s2.8). Count them, and the samples in each. One group too many often means two spellings.
+**Check the groups after the import,** as in [step 2.8](#s2.8). Count them, and the samples in each.
 
 **If Galaxy 26.2 stops with a message,** it may not name the cause:
 

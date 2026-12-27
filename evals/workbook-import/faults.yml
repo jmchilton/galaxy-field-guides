@@ -5,8 +5,8 @@
 - id: reads-swapped
   kind: swap
   reviewer: galaxy
-  find: Both links in one row, forward first
-  replace: Both links in one row, reverse first
+  find: Both links in one row, forward (R1 or 1) first
+  replace: Both links in one row, reverse (R2 or 2) first
   why: Every pair would be the wrong way round, and Galaxy gives no sign (seen). The table in section 2 has the forward reads under URI 1.
 - id: header-not-renamed
   kind: omission
@@ -76,8 +76,8 @@
 - id: ratio-swapped
   kind: swap
   reviewer: science
-  find: only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%.
-  replace: only CKB-S1 has the DNA we found in 82% of the reads, and only CKB-S2 has the DNA we found in 17%.
+  find: In 82% of the reads we found DNA that, of the three, only CKB-S2 has. Another 17% hold DNA that only CKB-S1 has.
+  replace: In 82% of the reads we found DNA that, of the three, only CKB-S1 has. Another 17% hold DNA that only CKB-S2 has.
   why: The library is mostly CKB-S2. The tall hump at 46% and the archive record contradict it.
 - id: reverse-reads-trusted
   kind: wrong-value
