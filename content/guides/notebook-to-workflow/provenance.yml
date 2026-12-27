@@ -230,4 +230,12 @@ reviews:
     catch_rate: null
     skill_version: fc7b5971df45
     fingerprint: page-753d9febd95d0e56
+  - kind: science
+    reviewer: {model: claude-opus-5-6, tool: Claude Code}
+    date: 2026-12-27
+    result: approved
+    report: runs/notebook-to-workflow/reviews/2026-12-27-science-5.md
+    catch_rate: null
+    skill_version: fc7b5971df45
+    fingerprint: page-753d9febd95d0e56
 approval: null
