@@ -238,4 +238,12 @@ reviews:
     catch_rate: null
     skill_version: fc7b5971df45
     fingerprint: page-a307f1f63cfc03ec
+  - kind: teaching
+    reviewer: {model: claude-opus-5-6, tool: Claude Code}
+    date: 2026-12-27
+    result: approved
+    report: runs/workbook-import/reviews/2026-12-27-teaching-6.md
+    catch_rate: null
+    skill_version: fc7b5971df45
+    fingerprint: page-a307f1f63cfc03ec
 approval: null
