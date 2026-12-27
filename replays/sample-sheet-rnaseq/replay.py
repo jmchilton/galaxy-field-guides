@@ -1,0 +1,478 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["playwright==1.63.0", "pyyaml>=6"]
+# ///
+"""Repeat the RNA-seq guide in a browser, final task included, take its screenshot and check the result.
+
+    uv run replays/sample-sheet-rnaseq/replay.py                  # a check only
+    uv run replays/sample-sheet-rnaseq/replay.py --screenshots    # also replace the guide's screenshot
+    uv run replays/sample-sheet-rnaseq/replay.py --record 2026-12-28-replay-1   # also write runs/sample-sheet-rnaseq/<id>/
+    uv run replays/sample-sheet-rnaseq/replay.py --window 1280x800    # does it work on a small laptop?
+    uv run replays/sample-sheet-rnaseq/replay.py --keyboard           # make the sheet with the keyboard only, as section 3 says
+    uv run replays/sample-sheet-rnaseq/replay.py --stop-before s4.3   # the first half, without running the workflow
+    uv run replays/sample-sheet-rnaseq/replay.py --break tab-on       # must fail: tests the replay itself
+
+Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account, and runs the workflow four times.
+Every label in a step comes from steps.yml, so a step fails if the page names something the screen doesn't show.
+"""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/sample-sheet-rnaseq")]
+import checks  # noqa: E402
+from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
+from capture import Capture  # noqa: E402
+from state import Galaxy  # noqa: E402
+
+SLUG = "sample-sheet-rnaseq"
+GUIDE = REPO / "content/guides" / SLUG
+PAGE = (GUIDE / "index.md").read_text()
+INPUTS = ["Sample sheet of count tables", "Gene annotation", "DESeq2 design formula", "Reference level", "Gene to check the samples with",
+          "Adjusted p-value threshold", "log2 fold change threshold", "Count tables have header"]  # fmt: skip
+ROWS = [("wt", "1"), ("wt", "2"), ("mut", "1"), ("mut", "2")]
+RESULTS = "Significantly differentially expressed genes"
+BREAKS = {
+    "tab-on": "the table filled in with Tab from cell to cell, which step 3.4 has to catch",
+    "file-twice": "the first link pasted twice, which step 3.3 has to catch",
+    "swapped-labels": "the labels of the two middle samples swapped, which step 5.1 has to catch",
+    "renamed-twin": "the first link pasted twice and its name corrected by hand, which step 5.1 has to catch",
+    "colleague-believed": "the colleague's sheet left as it is, which the checks have to catch",
+}
+
+
+class Stop(Exception):
+    """The replay has come to the step it was told to stop before."""
+
+
+def block(after, number=0):
+    """A block of text to paste, from the page."""
+    text = PAGE.split(after)[1].split("```text\n")[number + 1].split("```")[0]
+    return "\n".join(re.sub(r"^(> ?|   )", "", line) for line in text.rstrip("> \n").splitlines())
+
+
+def server(*args):
+    done = subprocess.run(["uv", "run", str(REPO / "scripts/galaxy/server.py"), *args], capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"error: the server isn't ready, so nothing was replayed:\n{done.stdout}{done.stderr}")
+    return done.stdout
+
+
+class Guide(Replay):
+    """The steps of the guide. Each method is one section."""
+
+    def __init__(self, galaxy, work, broken=None, images=None, every_step=False, keyboard=False, stop=None):
+        super().__init__(SLUG, galaxy, images, every_step)
+        self.work, self.broken, self.keyboard, self.stop, self.center = Path(work), broken, keyboard, stop, galaxy.center
+        self.page.set_default_timeout(120_000)  # Galaxy sometimes answers nothing for a minute: see docs/GALAXY_SERVER.md
+
+    def step(self, step_id):
+        if step_id == self.stop:
+            raise Stop
+        return super().step(step_id)
+
+    # Finding things
+
+    @staticmethod
+    def only(name):
+        return re.compile(rf"^\s*{re.escape(name)}\s*$")
+
+    def icon(self, name, within=None):
+        """A button that shows its name only when the pointer is on it. Galaxy keeps the name in one of several places."""
+        name, within = self.label(name), within or self.page
+        return within.get_by_role("button", name=name, exact=True).or_(within.locator(f'[title="{name}"], [data-title="{name}"], [aria-label="{name}"]')).locator("visible=true")
+
+    def activity(self, name):
+        """The bar on the left."""
+        self.page.locator(".activity-item").filter(has_text=self.only(self.label(name))).locator("visible=true").first.click()
+        self.page.wait_for_timeout(1000)
+
+    def button(self, name, within=None):
+        # Galaxy puts the text for the pointer inside the button too, such as "Rerun Rerun Workflow with same inputs"
+        name, within = re.compile(rf"^\s*{re.escape(self.label(name))}(\s+[A-Z].*)?\s*$", re.S), within or self.center
+        return within.get_by_role("button", name=name).or_(within.get_by_role("link", name=name)).locator("visible=true")
+
+    # The run form
+
+    def input(self, name):
+        found = self.center.locator(f'.ui-form-element, .ui-form-field, [data-label="{name}"]').filter(
+            has=self.page.locator(".ui-form-title-text, .ui-form-title, label, .form-element-header").filter(has_text=re.compile(rf"^\s*{re.escape(name)}\b")))
+        return self.center.locator(f'[data-label="{name}"]').or_(found).first
+
+    def chosen(self, name):
+        """The item that this input holds, without its number."""
+        shown = " ".join(self.input(name).locator(".multiselect__single").locator("visible=true").first.inner_text().split())
+        return re.sub(r"^(Selected: )?\d+: |^Selected: ", "", shown)
+
+    def fill(self, name, text):
+        self.input(self.label(name)).locator("input:not([type=checkbox]):not([type=range]), textarea").first.fill(text)
+        self.page.wait_for_timeout(300)
+
+    def open_run_form(self):
+        self.activity("Workflows")
+        card = self.center.locator(".g-card").filter(has_text=checks.WORKFLOW).first
+        card.wait_for()
+        self.icon("Run workflow", card).first.click()
+        for name in INPUTS:
+            self.center.get_by_text(name, exact=False).first.wait_for()
+
+    @property
+    def builder(self):
+        return self.page.locator(".wizard-container.card")
+
+    def cell(self, row, column):
+        return self.builder.locator(f'.ag-center-cols-container [row-index="{row}"] [col-id="{column}"]').first
+
+    def names(self):
+        return [self.cell(row, "list_identifiers").inner_text().strip() for row in range(self.builder.locator(".ag-center-cols-container [role=row]").count())]
+
+    def sheet(self):
+        """What the table in the form shows, without the links."""
+        self.cell(0, "list_identifiers").wait_for()
+        return [(name, *(self.cell(row, column).inner_text().strip() for column in ("Condition", "Replicate"))) for row, name in enumerate(self.names())]
+
+    def paste_into_builder(self, text):
+        self.builder.locator("textarea").fill(text)
+        self.page.wait_for_timeout(500)
+        self.button("Next", self.builder).first.click()
+        self.cell(0, "list_identifiers").wait_for()
+        self.page.wait_for_timeout(800)
+
+    def write(self, row, column, text, then):
+        self.cell(row, column).click()
+        self.page.keyboard.type(text)
+        self.page.keyboard.press(then)
+        self.page.wait_for_timeout(200)
+
+    def import_sheet(self, name, conditions):
+        """Click Import and wait for the sheet to be chosen in the form."""
+        self.button("Import", self.builder).first.click()
+        self.sheet_is_chosen(name, conditions)
+
+    def sheet_is_chosen(self, name, conditions):
+        self.shows(f"Columns: Condition: {conditions} · Replicate: 1, 2")
+        assert self.chosen(INPUTS[0]) == name, f"the first input holds {self.chosen(INPUTS[0])}"
+
+    def shows(self, line):
+        """Wait for a line whose words are in several elements."""
+        self.page.wait_for_function("line => document.querySelector('#center').innerText.replace(/\\s+/g, ' ').includes(line)", arg=line)
+
+    # Runs and reports
+
+    def wait_for_run(self):
+        """Wait for the last job. Steps are scheduled one after another, so look at both counts."""
+        self.page.wait_for_url(re.compile(r"/invocations/"))
+        end = time.time() + 1200
+        while True:
+            text = self.center.inner_text()
+            assert not re.search(r"scheduling failed|jobs? (failed|errored)", text), f"the run failed: {' '.join(text.split())[:600]}"
+            steps, jobs = re.search(r"(\d+) of (\d+) steps successfully scheduled", text), re.search(r"(\d+) of (\d+) jobs complete", text)
+            if steps and jobs and steps[1] == steps[2] and jobs[1] == jobs[2]:
+                break
+            assert time.time() < end, f"the run didn't finish in 20 minutes: {steps and steps[0]}, {jobs and jobs[0]}"
+            self.page.wait_for_timeout(1500)
+        self.note(f"The page said {jobs[0]!r}.")
+
+    def open_report(self):
+        self.center.locator("a.nav-link:not(.disabled)").filter(has_text=self.only(self.label("Report"))).first.click()
+        self.center.get_by_role("heading", name="Check the samples first").first.wait_for()
+        self.center.get_by_text("Loading Dataset").first.wait_for(state="detached")
+
+    def table_below(self, heading):
+        """The rows of the first table below a heading of the report."""
+        table = self.center.get_by_role("heading", name=heading, exact=True).last.locator("xpath=following::table[1]")
+        table.locator("tr").nth(1).wait_for(state="attached")
+        return [[" ".join(cell.split()) for cell in row.locator("td, th").all_inner_texts()] for row in table.locator("tr").all()]
+
+    def genes(self):
+        """{ID: log2(FC)} from the list in the report."""
+        return {row[0]: float(row[2]) for row in self.table_below(RESULTS)[1:]}
+
+    def check_samples(self, wanted, gene):
+        found = self.table_below("Check the samples first")
+        assert found[0] == ["sample", "Condition", f"normalized reads of {gene}", "same numbers as"], f"its columns are {found[0]}"
+        assert found[1:] == wanted, f"the first table shows {found[1:]}"
+
+    # The guide
+
+    def get_ready(self):
+        with self.step("s2.1"):
+            self.icon("Create new history").first.click()
+            self.page.wait_for_timeout(1500)
+            self.label("Edit"), self.label("Save")
+            self.galaxy.name_history("CHD1 RNA-seq")
+        with self.step("s2.2"):
+            self.activity("Upload")
+            self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first.click()
+            self.page.get_by_label("Paste URLs").fill(block('id="s2.2"'))
+            self.page.get_by_role("button", name=self.label("Add URLs"), exact=True).click()
+        with self.step("s2.3"):
+            row = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']").first
+            row.wait_for()
+            self.sees("Name")
+            box = row if row.evaluate("e => e.tagName") == "INPUT" else row.locator("input").first
+            box.fill(checks.ANNOTATION)
+            box.press("Tab")
+            self.page.get_by_role("button", name=self.label("Start"), exact=True).click()
+            item = self.galaxy.wait_until_done(checks.ANNOTATION)
+            item.locator(".content-title").click()
+            item.get_by_text(re.compile(r"41,879 lines")).first.wait_for()
+            item.locator(".content-title").click()
+        with self.step("s2.4"):
+            self.activity("Workflows")
+            self.button("Import").first.click()
+            self.center.get_by_text(self.label("Upload file"), exact=True).first.click()
+            self.galaxy.upload_through(self.center.locator(".workflow-import-file .custom-file-label").first, GUIDE / "files/rnaseq_sample_sheet.ga")
+            self.page.wait_for_timeout(800)
+            self.button("Import").last.click()
+            self.center.locator(".g-card").filter(has_text=checks.WORKFLOW).first.wait_for()
+
+    def describe_samples(self):
+        with self.step("s3.1"):
+            with self.aside():
+                self.activity("Workflows")
+            card = self.center.locator(".g-card").filter(has_text=checks.WORKFLOW).first
+            self.icon("Run workflow", card).first.click()
+            for name in INPUTS:
+                self.center.get_by_text(name).first.wait_for()
+        if self.keyboard:
+            return self.describe_by_keyboard()
+        links = block('id="s3.3"').split()
+        if self.broken in ("file-twice", "renamed-twin"):
+            links[1] = links[0]
+        with self.step("s3.2"):
+            self.button("Create", self.input(INPUTS[0])).first.click()
+            self.builder.get_by_text(self.label("Pasted Table"), exact=True).click()
+            self.button("Next", self.builder).first.click()
+        with self.step("s3.3"):
+            self.paste_into_builder("\n".join(links))
+            if self.broken == "renamed-twin":
+                self.write(1, "list_identifiers", "SRR5085168", "Enter")
+            found = self.names()
+            assert found == list(checks.SAMPLES), f"the names are {found}"
+        with self.step("s3.4"):
+            rows = [("wt", "1"), ("mut", "2"), ("wt", "1"), ("mut", "2")] if self.broken == "swapped-labels" else ROWS
+            if self.broken == "tab-on":
+                self.cell(0, "Condition").click()
+                for text in (x for row in rows for x in row):
+                    self.page.keyboard.type(text)
+                    self.page.keyboard.press("Tab")
+                    self.page.wait_for_timeout(200)
+            else:
+                for number, (condition, replicate) in enumerate(rows):
+                    self.cell(number, "Condition").click()
+                    self.page.keyboard.type(condition)
+                    self.page.keyboard.press("Tab")
+                    self.page.keyboard.type(replicate)
+                    self.page.keyboard.press("Enter")
+                    self.page.wait_for_timeout(200)
+            found = self.sheet()
+            assert found == [(name, *row) for name, row in zip(checks.SAMPLES, rows)], f"the table holds {found}"
+            head, last = self.builder.locator(".ag-header").first, self.builder.locator('.ag-center-cols-container [row-index="3"]').first
+            head.scroll_into_view_if_needed()
+            self.screenshot(head, last, pad=8)
+        with self.step("s3.5"):
+            name = self.builder.get_by_label(self.label("Collection Name")).or_(self.builder.locator("input.collection-name, input[placeholder*='name' i]")).last
+            name.fill(checks.SHEET)
+            self.import_sheet(checks.SHEET, "wt, mut")
+
+    def describe_by_keyboard(self):
+        """The paragraph "With a keyboard only". The mouse isn't used."""
+        press = self.page.keyboard.press
+
+        def tab_to(text):
+            for _ in range(40):
+                press("Tab")
+                if text in self.page.evaluate("() => (document.activeElement.innerText || '').trim()"):
+                    return
+            raise AssertionError(f"Tab doesn't lead to {text!r}")
+
+        file = self.work / "my_samples.tsv"
+        links = dict(zip(checks.SAMPLES, block('id="s3.3"').split()))
+        lines = [("URI", "Element identifier", "Condition", "Replicate"), *((links[name], name, *row) for name, row in zip(checks.SAMPLES, ROWS))]
+        file.write_text("\n".join("\t".join(line) for line in lines) + "\n")
+        with self.task("With a keyboard only"):
+            self.button("Create", self.input(INPUTS[0])).first.focus()
+            press("Enter")
+            self.page.wait_for_timeout(800)
+            tab_to("Already have a completed workbook? Upload it here.")
+            with self.page.expect_file_chooser(timeout=15_000) as chooser:
+                press("Enter")
+            chooser.value.set_files(file)
+            found = self.sheet()
+            assert found == [(name, *row) for name, row in zip(checks.SAMPLES, ROWS)], f"the table holds {found}"
+            tab_to("Import")
+            press("Enter")
+            self.sheet_is_chosen("Sample Sheet for Workflow Input", "wt, mut")
+        self.done += ["s3.2", "s3.3", "s3.4", "s3.5"]
+
+    def run_it(self):
+        with self.step("s4.1"):
+            assert self.chosen(self.label("Gene annotation")) == checks.ANNOTATION, f"it holds {self.chosen('Gene annotation')}"
+        with self.step("s4.2"):
+            self.settings("wt", checks.CHD1)
+        with self.step("s4.3"):
+            self.button("Run Workflow").first.click()
+            self.wait_for_run()
+
+    def settings(self, reference, gene):
+        for name, text in (("Reference level", reference), ("Gene to check the samples with", gene), ("Adjusted p-value threshold", "0.1"), ("log2 fold change threshold", "0.5")):
+            self.fill(name, text)
+
+    def read_it(self):
+        with self.step("s5.1"):
+            self.open_report()
+            self.check_samples([["SRR5085167", "wt", "15.9", "no other sample"], ["SRR5085168", "wt", "28.0", "no other sample"],
+                                ["SRR5085169", "mut", "0", "no other sample"], ["SRR5085170", "mut", "0", "no other sample"]], checks.CHD1)  # fmt: skip
+        with self.step("s6.1"):
+            genes = self.genes()
+            assert len(genes) == 14 and next(iter(genes)) == checks.PHO84 and round(genes[checks.PHO84], 2) == -1.95, f"the list is {genes}"
+            assert list(genes)[-1] == "YKL081W", f"the last gene is {list(genes)[-1]}, and the page says TEF4"
+            assert round(genes[checks.CHD1], 2) == -7.18, f"CHD1 has {genes[checks.CHD1]}"
+        with self.step("s6.2"):
+            with self.page.expect_popup() as opened:
+                self.center.get_by_text(self.label("Results for all genes")).first.click()
+            table = opened.value.locator("#center table, table").first
+            table.locator("tr").nth(13).wait_for()
+            rows = [row.locator("td, th").all_inner_texts() for row in table.locator("tr").all()[:20]]
+            genes = [row for row in rows if row and re.fullmatch(r"Y[A-P][LR]\d{3}[WC](-[A-Z])?|snR\d+", row[0].strip())]
+            twelfth = [x.strip() for x in genes[11]]
+            assert twelfth[0] == "YHR174W" and twelfth[-1] == "ENO2", f"the twelfth gene is {twelfth}"
+            assert (round(float(twelfth[2]), 2), round(float(twelfth[6]), 2)) == (-0.26, 0.02), f"ENO2 has {twelfth}"
+            opened.value.close()
+
+    def turn_round(self):
+        with self.step("s7.1"):
+            first = self.page.url
+            self.button("Rerun").first.click()
+            self.shows("Condition: wt, mut")
+            for name, text in (("Reference level", "mut"), ("Gene to check the samples with", checks.PHO84)):
+                self.fill(name, text)
+            self.button("Rerun Workflow").first.click()
+            self.wait_for_run()
+            assert self.page.url != first, "this is still the first run"
+        with self.step("s7.2"):
+            self.open_report()
+            self.check_samples([["SRR5085167", "wt", "210.5", "no other sample"], ["SRR5085168", "wt", "180.4", "no other sample"],
+                                ["SRR5085169", "mut", "48.6", "no other sample"], ["SRR5085170", "mut", "52.4", "no other sample"]], checks.PHO84)  # fmt: skip
+            genes = self.genes()
+            assert sorted(genes) == sorted(checks.GENES) and round(genes[checks.PHO84], 2) == 1.95, f"the list is {genes}"
+
+    def final_task(self):
+        """The colleague's sheet: run it as it is, then with the missing file."""
+        table = block("**Your turn:**")
+        with self.task("Your turn"):
+            shown = self.colleague(table)
+            twins = {row[0]: row[3] for row in shown}
+            assert (twins["culture_2"], twins["culture_4"]) == ("culture_4", "culture_2"), f"the first table shows {shown}"
+            higher = {gene for gene, change in self.genes().items() if change > 0}
+            assert higher == {"YBL098W"}, f"the page says that only BNA4 is higher before the correction, and it is {higher}"
+            if self.broken == "colleague-believed":
+                return
+            head, last = table.rstrip().rsplit("\n", 1)
+            assert "SRR5085167" in last, f"the last row is {last}"
+            shown = self.colleague(f"{head}\n{last.replace('SRR5085167', 'SRR5085168')}")
+            assert [row[3] for row in shown] == ["no other sample"] * 4, f"the first table shows {shown}"
+            higher = {gene for gene, change in self.genes().items() if change > 0}
+            assert higher == checks.HIGHER, f"higher are {higher}"
+
+    def colleague(self, table):
+        self.open_run_form()
+        self.button("Create", self.input(INPUTS[0])).first.click()
+        self.builder.get_by_text("Pasted Table", exact=True).click()
+        self.button("Next", self.builder).first.click()
+        self.paste_into_builder(table)
+        self.import_sheet("Sample Sheet for Workflow Input", "no_chd1, control")
+        self.settings("control", checks.CHD1)
+        self.button("Run Workflow").first.click()
+        self.wait_for_run()
+        self.open_report()
+        return self.table_below("Check the samples first")[1:]
+
+    def follow(self):
+        self.get_ready()
+        self.describe_samples()
+        self.run_it()
+        self.read_it()
+        self.turn_round()
+        self.finish()
+        self.final_task()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--screenshots", action="store_true")
+    parser.add_argument("--record", metavar="RUN_ID")
+    parser.add_argument("--keyboard", action="store_true", help="make the sheet with the keyboard only")
+    parser.add_argument("--stop-before", metavar="STEP", help="stop there, without checking Galaxy's state")
+    parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
+    parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
+    parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
+    args = parser.parse_args()
+    width, height = map(int, args.window.split("x"))
+    if args.screenshots and (args.keyboard or args.window != parser.get_default("window")):
+        parser.error("the guide's screenshot is taken at the default size and with the mouse")
+    if args.record and (REPO / "runs" / SLUG / args.record).exists():
+        parser.error(f"there is already a run {args.record}")
+    if args.record and (args.broken or args.stop_before) or args.screenshots and args.broken:
+        parser.error("--break and --stop-before are for testing the replay, so they aren't recorded")
+    commit = committed_page(SLUG) if args.record else None
+    facts = json.loads(server("status"))
+    account = server("new-account", "replay").strip().splitlines()[-1]
+    results, failure, guide, state, stopped = [], None, None, None, False
+    with tempfile.TemporaryDirectory(dir=REPO / ".cache") as work:
+        images = args.keep or Path(work)
+        images.mkdir(parents=True, exist_ok=True)
+        try:
+            with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
+                guide = Guide(galaxy, work, args.broken, images, bool(args.keep), args.keyboard, args.stop_before)
+                guide.follow()
+        except Stop:
+            stopped = True
+            print(f"Stopped before {args.stop_before}, as asked")
+        except AssertionError as problem:
+            failure = str(problem)
+            print(f"\nFAIL {failure}")
+        if args.screenshots and not failure:
+            folder = GUIDE / "images"
+            folder.mkdir(exist_ok=True)
+            for step in guide.steps.values():
+                if step.get("screenshot"):
+                    shutil.copy(images / step["screenshot"], folder)
+    if not failure and not stopped:
+        state = Capture(Galaxy.from_account(account), checks.TEXTS).everything()
+        found = checks.run_checks(state, checks.STAGES)
+        found.report()
+        results = found.results
+    if args.record:
+        folder = REPO / "runs" / SLUG / args.record
+        write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
+                  leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
+                              *(["It made the first sheet with the keyboard only."] if args.keyboard else [])],
+                  graded_with=[x for stage in checks.STAGES for x in ("--stage", stage)])  # fmt: skip
+        if failure and guide.failure_picture:
+            (folder / "failure.png").write_bytes(guide.failure_picture)
+        if state:
+            (folder / "state.json").write_text(json.dumps(state, indent=1, ensure_ascii=False).replace(str(Path.home()), "~") + "\n")
+    elif failure and guide and guide.failure_picture:
+        picture = REPO / ".cache" / f"{SLUG}-replay-failure.png"
+        picture.write_bytes(guide.failure_picture)
+        print(f"The screen at that moment: {picture}")
+    for item in guide.off_route if guide else []:
+        print(f"Not the reader's route in {item['step']}: {item['why']}")
+    if stopped:
+        sys.exit(0)
+    sys.exit(1 if failure or not results or not all(r["passed"] for r in results) else 0)
+
+
+if __name__ == "__main__":
+    main()

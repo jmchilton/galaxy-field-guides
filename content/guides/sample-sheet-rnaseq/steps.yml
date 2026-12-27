@@ -1,7 +1,104 @@
 guide: sample-sheet-rnaseq
 steps:
-  - id: s1.1
+  - id: s2.1
     labels:
-      - TODO label
-    expected: "TODO: what the reader now sees, with a number or name they can compare."
+      - name: Create new history
+        icon: true
+      - name: Edit
+        icon: true
+      - Save
+    expected: null
+    screenshot: null
+  - id: s2.2
+    labels:
+      - Upload
+      - Paste Links/URLs
+      - Add URLs
+    expected: null
+    screenshot: null
+  - id: s2.3
+    labels:
+      - Name
+      - Start
+    expected: "The history has a green item with this name. Click the name to see its size: 41,879 lines."
+    screenshot: null
+  - id: s2.4
+    labels:
+      - Workflows
+      - Import
+      - Upload file
+    expected: The list has a workflow called "RNA-seq differential expression from a sample sheet of count tables". Galaxy adds "(imported from uploaded file)" to the name.
+    screenshot: null
+  - id: s3.1
+    labels:
+      - name: Run workflow
+        icon: true
+    expected: A form with eight inputs. The first is called Sample sheet of count tables.
+    screenshot: null
+  - id: s3.2
+    labels:
+      - Create
+      - Pasted Table
+      - Next
+    expected: null
+    screenshot: null
+  - id: s3.3
+    labels:
+      - Next
+    expected: A table with four rows. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. If the names are cut off, pull the line at the right of the column's header.
+    screenshot: null
+  - id: s3.4
+    labels: []
+    expected: All four rows have a condition and a replicate, and the names are still the four SRR names.
+    screenshot: s3.4-sheet.png
+  - id: s3.5
+    labels:
+      - Collection Name
+      - Import
+    expected: 'After less than a minute, the first input holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2".'
+    screenshot: null
+  - id: s4.1
+    labels:
+      - Gene annotation
+    expected: It holds Yeast gene annotation.
+    screenshot: null
+  - id: s4.2
+    labels:
+      - Reference level
+      - Gene to check the samples with
+      - Adjusted p-value threshold
+      - log2 fold change threshold
+    expected: null
+    screenshot: null
+  - id: s4.3
+    labels:
+      - Run Workflow
+    expected: A page that counts the jobs. After a few minutes it says that all jobs are complete, and none has failed. A job is one run of a tool.
+    screenshot: null
+  - id: s5.1
+    labels:
+      - Report
+    expected: A table with four rows. Its columns are sample, Condition, "normalized reads of YER164W" and "same numbers as".
+    screenshot: null
+  - id: s6.1
+    labels: []
+    expected: 14 genes. The first is YML123C, with a log2(FC) of about -1.95.
+    screenshot: null
+  - id: s6.2
+    labels:
+      - Results for all genes
+    expected: The log2(FC) is about -0.26 and P-adj about 0.02.
+    screenshot: null
+  - id: s7.1
+    labels:
+      - Rerun
+      - Reference level
+      - Gene to check the samples with
+      - Rerun Workflow
+    expected: A new page that counts the jobs, until all are complete.
+    screenshot: null
+  - id: s7.2
+    labels:
+      - Report
+    expected: The list has the same 14 genes.
     screenshot: null

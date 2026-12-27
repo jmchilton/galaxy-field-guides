@@ -1,14 +1,87 @@
 guide: sample-sheet-rnaseq
 agents:
-  - {role: draft, model: TODO, tool: TODO, skill: skills/draft-guide, skill_version: null, date: 2026-12-27}
+  - {role: exploratory-run, model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run, skill_version: null, date: 2026-12-27}
+  - {role: draft, model: claude-opus-5-6, tool: Claude Code, skill: skills/draft-guide, skill_version: null, date: 2026-12-27}
 sources:
-  - {title: "TODO: the study or documentation the guide relies on", url: https://example.org, version: null, read: record, used_for: TODO}
+  - title: The ATP-dependent chromatin remodeler Chd1 is recruited by transcription elongation factors and maintains H3K4me3/H3K36me3 domains at actively transcribed and spliced genes (Lee et al. 2017)
+    url: https://doi.org/10.1093/nar/gkx321
+    version: null
+    read: partial
+    used_for: The question, what Chd1 does, and that the authors used other methods
+  - title: Samples of the study (GEO)
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE90997
+    version: GSE90997
+    read: record
+    used_for: Which sample has the deletion, and that no batch or pairing is recorded
+  - title: Count tables from 5% of the reads, and the gene annotation (Zenodo)
+    url: https://zenodo.org/records/14056162
+    version: "14056162"
+    read: record
+    used_for: All files of the guide. The record calls the study "Lee et al. 2011", which is wrong
+  - title: "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization (IWC pull request 1583)"
+    url: https://github.com/galaxyproject/iwc/pull/1583
+    version: a80c138db007
+    read: full
+    used_for: The analysis inside the guide's workflow, and expected values for PHO84 and TEF4
+  - title: DESeq2 wrapper of tools-iuc
+    url: https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52
+    version: 2.11.40.8+galaxy7
+    read: full
+    used_for: What the P values test, and that neither threshold reaches DESeq2
+  - title: Conservation of an RNA regulatory map between Drosophila and mammals (Brooks et al. 2011)
+    url: https://doi.org/10.1101/gr.108662.110
+    version: GSE18508
+    read: record
+    used_for: The seven fly samples of the question about a second factor
 existing_material:
-  searched: ["TODO: where you looked, with versions"]
+  searched: [GTN at 862a5e7]
   date: 2026-12-27
-  result: "TODO: what exists, and what this guide adds"
+  result: >-
+    No GTN tutorial on transcriptomics mentions sample sheets. ref-based teaches RNA-seq and DESeq2 in depth, from reads, and rna-seq-counts-to-genes starts from counts. We link to the first.
 claims:
-  - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: [{kind: output, evidence: "TODO: a file of the run, and what it shows"}]}
+  - text: The cells without CHD1 have about a quarter of the normal level of PHO84 RNA
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json. log2(FC) -1.954, P-adj 7.9e-11, first gene of the list"}
+      - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json, PHO84. Normalized 210.5 and 180.4 against 48.6 and 52.4"}
+  - text: CHD1 has 15.9 and 28.0 normalized reads in wt, and none in mut
+    section: 5. Check the samples before the genes
+    support:
+      - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json, CHD1. 12, 27, 0 and 0 reads in the files"}
+  - text: The log2(FC) of CHD1 is an estimate and not a ratio
+    section: 6. Read the list of genes
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md. -7.18 with a standard error of 1.6, from 0 and 0 reads"}
+      - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json: the ratio is without a limit"}
+  - text: 14 genes pass both thresholds, 12 lower and 2 higher in mut. At 0.05, TEF4 isn't among them
+    section: 6. Read the list of genes
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json, Significantly differentially expressed genes"}
+  - text: The P values test for any change, and the 0.5 is a filter after the test
+    section: 6. Read the list of genes
+    support:
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md. All 5,734 P values equal a two-sided test against no change"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md. ENO2 has a P-adj of 0.02 and a log2(FC) of -0.26, and isn't on the list"}
+  - text: 2,963 of the 5,734 genes with reads have no P-adj
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md. 4,356 of 7,127 genes are without one, and 1,393 of them have no reads"}
+  - text: Swapped labels or files give an empty list, all labels swapped turn every sign, and a file used twice gives 13 genes and a CHD1 check that looks right
+    section: 5. Check the samples before the genes
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json and findings.md, one run for each mistake"}
+  - text: With wt and mut changed over, PHO84 is at +1.95 and the list has the same 14 genes
+    section: 7. Turn the comparison round
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json, reference is the mutant"}
+  - text: BNA4 and BAT2 are higher without CHD1, and only BNA4 if one control file is used twice
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json for the right sheet, and mistakes.json (one file twice) for the wrong one, both with the names of the archive"}
+  - text: The five ways to make a sheet give the same table
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md"}
 runs: [2026-12-27-explore-1, 2026-12-27-explore-2]
 reviews: []
 approval: null
