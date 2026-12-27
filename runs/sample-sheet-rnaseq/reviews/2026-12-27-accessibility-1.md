@@ -43,7 +43,7 @@ Tested in print: /guides/sample-sheet-rnaseq/
 
 - **Copy buttons:** three, one for each box. Each works with Enter and Space, keeps the focus, says "Copied" in a status region, and has a name of its own ("Copy the text in step 3.3"). The copied text is the same as in the guide, with all 15 tabs in the final task. Copying by hand keeps them too, without the sign for continued lines. The buttons aren't in print.
 - **Tables:** each has a header row and a name. Those that are too wide on a phone scroll in their own frame, which takes the focus.
-- **Colour:** "blue button", "green item", "green tick" and "red item" all come with a name or a message in words.
+- **Colour:** "blue button", "green item" and "green tick" come with a name or a message in words. A "red item" also has a warning triangle, according to Galaxy's code (`states.ts`). We didn't see one.
 - **Phone, zoom, text spacing:** nothing is cut off at 390 and 320 pixels. The picture is small on a phone, and opens in full size.
 - **Print:** 20 pages, with all fold-outs open. The final task needs the page on a screen, because paper can't show tabs.
 
