@@ -97,7 +97,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 ## 3. Describe the samples
 
-A collection is a set of files that Galaxy handles as one item. A sample sheet is a collection with a small table attached: one row for each sample, with columns that describe it. This workflow wants the columns Condition and Replicate.
+A collection is a set of files that Galaxy handles as one item. A sample sheet is a collection with a small table attached: one row for each sample, with columns that describe it. This workflow needs a condition for each sample. A replicate number is optional, and the analysis in this guide doesn't use it.
 
 You make the sheet inside the form of the workflow. You paste only the links, and Galaxy takes each name from its link. So each name starts beside the right file.
 
@@ -260,6 +260,8 @@ You need four of the columns:
 | P-value | How surprising a difference this large or larger would be if the gene didn't change at all. Small is surprising |
 | P-adj | The P value, adjusted because thousands of genes were tested at once |
 | Gene name | The short name. YML123C is *PHO84*, which brings phosphate into the cell |
+
+The headings scroll away with the rows. log2(FC) is the third column, and Gene name is the last. To find the name for a value, scroll only to the right. The rows then stay in place.
 
 > **Question:** Is there more *PHO84* RNA in cells without *CHD1*, or less? By how much?
 >
