@@ -16,8 +16,10 @@ test('the page says who approved it, and shows what the evidence supports', asyn
     /\/blob\/main\/runs\/sample-guide\/reviews\/\S+-science\S*\.md$/
   );
   await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
-  await expect(page.getByRole('region', { name: 'Before you start' })).toContainText(
-    'An agent finished this guide here'
+  const before = page.getByRole('region', { name: 'Before you start' });
+  await expect(before).toContainText('An agent finished this guide here');
+  await expect(before.locator('p').last()).toHaveText(
+    /click Tools on the left and History at the top right to close these panels\.\s*$/
   );
 
   await page.goto('/guides/draft-guide/');

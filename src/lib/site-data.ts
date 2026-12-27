@@ -10,6 +10,10 @@ const stop = (file: string, message: string): never => {
   throw new Error(`${path.relative('.', file)}: ${message}. Run pnpm validate.`);
 };
 
+/** At 200% in a window of 1280 pixels, two open panels leave no room between them. Bold as in Markdown. */
+export const ZOOM_NOTE =
+  'If you zoom in and the middle of Galaxy gets too narrow, click **Tools** on the left and **History** at the top right to close these panels.';
+
 type Loaded = ReturnType<typeof loadGuide>;
 export type Guide = { [Key in keyof Loaded]: NonNullable<Loaded[Key]> };
 

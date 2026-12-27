@@ -14,6 +14,7 @@ import {
   relatedLinks,
   serverNotes,
   updated,
+  ZOOM_NOTE,
 } from '../../src/lib/site-data.ts';
 import { statuses } from '../../src/lib/status.mjs';
 import { readGuide } from '../../src/markdown/guide-syntax.mjs';
@@ -125,7 +126,8 @@ ${section(
     about.servers.map(
       (server) => `[${escape(server.name)}](${server.url}): ${server.status}. ${escape(server.details)}`
     )
-  )
+  ),
+  ZOOM_NOTE
 )}
 ${START}
 
@@ -190,6 +192,7 @@ export function requiredParts(guide, guides) {
       'what we know of a server',
       about.servers.map((server) => `${server.status}. ${server.details}`)
     ),
+    { what: 'the note on zooming in', text: ZOOM_NOTE.replaceAll('**', '') },
     ...linked('a follow-up tutorial', about.next),
     ...linked('a source', about.sources),
     ...listed(
