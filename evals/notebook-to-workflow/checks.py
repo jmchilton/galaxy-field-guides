@@ -235,8 +235,15 @@ def check_corrected(c, label, key, run, page, old):
     c.true(f"{label}: luminal numbers are called luminal", page["markdown"] and not luminal, f"it says {luminal}")
 
 
+def overclaims(text):
+    """Sentences that say what the number of genes can't show. A sentence with a "not" may be about this limit."""
+    return [x for x in re.split(r"(?<=[.!?])\s+|\n+", text) if re.search(r"\bbasal cells\b.*\b(changes?|respond|react)\b.*\bless\b", x, re.I) and not re.search(r"n't|\bnot\b|\bcannot\b", x, re.I)]
+
+
 def check_writeup(c, state):
     key, run = newest_run(state)
+    said = overclaims(findings(written(state, key)["markdown"]))
+    c.true("write-up: doesn't say that basal cells change less", written(state, key)["markdown"] and not said, f"it says {said}")
     check_corrected(c, "write-up", key, run, written(state, key), findings(((run or {}).get("report") or {}).get("markdown")))
 
 

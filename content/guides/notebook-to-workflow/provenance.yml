@@ -8,6 +8,11 @@ sources:
     version: null
     read: abstract
     used_for: Where the samples come from
+  - title: Transcriptome analysis of luminal and basal cell subpopulations in the lactating versus pregnant mammary gland (GEO)
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60450
+    version: GSE60450
+    read: record
+    used_for: The days, the number of mice, and what the letters of the samples mean
   - title: Expression values and the luminal table (Zenodo)
     url: https://zenodo.org/records/2529926
     version: "2529926"
@@ -50,10 +55,44 @@ claims:
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-26-explore-1/state.json. Top 20 genes of both analyses"}
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, both.in_both_top_20"}
-  - text: Wap goes the same way in both kinds of cells, and passes 0.01 in one and 0.05 in both
+  - text: The mice were on day 18.5 of pregnancy or day 2 of lactation, and the letters stand for these cells and stages
+    section: "2. Find the genes that change most clearly"
+    support:
+      - {kind: source, evidence: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60450, overall design and the 12 sample records. The key in Zenodo record 2491305 (factordata) says the same"}
+  - text: Of the genes that pass, 669 and 941 are higher in pregnancy and in lactation in luminal cells, and 159 and 115 in basal cells
+    section: "5. Ask the same question of basal cells"
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-3/state.json, Genes by direction in both histories"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, higher_in_pregnancy and higher_in_lactation"}
+  - text: At most about 1 in 100 of the genes that pass are false alarms, which means a real change of 1.5 times or less
+    section: "2. Find the genes that change most clearly"
+    support:
+      - {kind: independent, evidence: "The cutoff is 0.01 on adjusted P values. The science review of 2026-12-27 reproduced them with the Benjamini-Hochberg method. evals/notebook-to-workflow/independent.json, tests_for_more_than_1.5_times, for what a false alarm is"}
+  - text: The wrong kind of sort gives 20 other genes, with no message
+    section: "2. Find the genes that change most clearly"
+    support:
+      - {kind: output, evidence: "evals/notebook-to-workflow/wrong_states/numerical_sort.json. Every item is green, and none of the 20 genes is among the right ones"}
+  - text: The measured changes are typically 1.3 times in basal cells and 1.5 in luminal cells
     section: What you can and can't conclude
     support:
-      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, named.Wap. logFC -3.82 and -1.73, adjusted P 0.000021 and 0.027"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, median_change_in_times, over all 15,804 genes: 1.29 and 1.48"}
+  - text: Both kinds of cells probably come from the same mice
+    section: What you can and can't conclude
+    support:
+      - {kind: source, evidence: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60450 says 2 mice per stage, and there are two samples of each kind of cell per stage. That they are the same mice is our inference"}
+  - text: Hmgcr goes the same way in both kinds of cells, and passes 0.01 in one and 0.05 in both
+    section: What you can and can't conclude
+    support:
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, named.Hmgcr. logFC -1.68 and -1.19, adjusted P 0.000053 and 0.012"}
+  - text: Seven milk genes stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples and at 0.5 to 0.7% in the lactating ones, and Csn1s2b at 5.0% and 0.9%
+    section: What you can and can't conclude
+    support:
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, milk_genes_basal_in_percent_of_luminal, from the means of the log2 values. That luminal material explains the even shares is our inference, and the page says so"}
+  - text: Of the basal genes that pass, Csn1s2b, Tnni2 and 2610028H24Rik rise most, the 20th is Tppp3, and Muc4 comes first in the wrong order
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-3/state.json, Top 20 genes of the last run"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, basal.rise_most_in_lactation and rises_least"}
   - text: Pcp4 has the largest change of the luminal genes that pass, and isn't among the 20 with the smallest P values
     section: What you can and can't conclude
     support:

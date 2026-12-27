@@ -43,6 +43,7 @@ BREAKS = {
     "no-header": "step 2.2 with No for the header line, which turns an item red",
     "sort-defaults": "Sort left on its defaults, which step 2.4 has to catch",
     "inputs-as-filled": "both inputs left as Galaxy fills them, which step 5.5 has to catch",
+    "luminal-again": "the luminal table used again in step 5.3. The report then agrees with its typed text, and step 5.5 has to catch it",
     "old-sentences": "the luminal sentences left in the report of the basal run. Only the state checks can catch it",
 }
 
@@ -52,10 +53,11 @@ INTRODUCTION = "\n".join(line.strip() for line in INTRODUCTION.strip().splitline
 QUESTION = "Which genes change most clearly between late pregnancy and lactation?"
 BY_P_VALUE = "the 20 genes with the smallest P values"
 FOUND = "## What I found"
-LUMINAL_TEXT = re.search(r"for example: `(Of 1,610 genes, .*?)`", PAGE)[1]
-BASAL_TEXT = "Of 274 genes, 115 are higher in lactation. Igfbp6 changes most clearly. In luminal cells it was 941 of 1,610 genes, and only Csn1s2b is in both lists of 20."
+LUMINAL_TEXT = re.search(r"For example: `(Of the 1,610 genes that pass, .*?)`", PAGE)[1]
+BASAL_TEXT = "Of the 274 genes that pass, 115 are higher in lactation. Igfbp6 changes most clearly. In luminal cells it was 941 of 1,610 genes, and only Csn1s2b is in both lists of 20."
+OVERCLAIM = " So basal cells change less."  # what a reader may well write, and corrects in step 6.4
 PROMPT = re.search(r"with this one: `(Not written yet\..*?)`", PAGE)[1]
-FINAL_TEXT = "Of 274 genes, 115 are higher in lactation. Of these, Csn1s2b rises most, followed by Tnni2 and 2610028H24Rik."
+FINAL_TEXT = "Of the 274 genes that pass, 115 are higher in lactation. Among them, Csn1s2b rises most, followed by Tnni2 and 2610028H24Rik. Some of the Csn1s2b may come from luminal cells."
 
 
 def links(step):
@@ -313,13 +315,16 @@ class Guide(Replay):
         ticks = self.center.locator(".form-element-header-badge.populated").count()
         assert ticks == 2, f"{ticks} inputs have a green tick"
 
-    def choose_counts(self):
-        found = self.input(self.label(checks.COUNTS))
+    def choose_input(self, name, dataset):
+        found = self.input(name)
         found.locator(".multiselect").first.click()
-        found.locator("[role=option], .multiselect__option").locator("visible=true").filter(has_text=re.compile(rf"^\s*\d+:\s*{checks.COUNTS}\s*$")).first.click()
+        found.locator("[role=option], .multiselect__option").locator("visible=true").filter(has_text=re.compile(rf"^\s*\d+:\s*{re.escape(dataset)}\s*$")).first.click()
         self.page.wait_for_timeout(500)
-        found = [self.chosen(name) for name in (checks.TABLE, checks.COUNTS)]
-        assert found == [BASAL_TABLE, checks.COUNTS], f"the inputs hold {found}"
+        assert self.chosen(name) == dataset, f"{name} holds {self.chosen(name)}"
+
+    def choose_counts(self):
+        self.choose_input(checks.COUNTS, checks.COUNTS)
+        assert self.chosen(checks.TABLE) == BASAL_TABLE, f"{checks.TABLE} holds {self.chosen(checks.TABLE)}"
 
     def start_run(self):
         """Settings, Run Workflow, and wait for the last job."""
@@ -550,15 +555,13 @@ class Guide(Replay):
             self.open_run_form()
         with self.step("s5.3"):
             self.check_filled_in()
-            self.label(checks.TABLE)
             self.icon("View currently selected", self.input(checks.COUNTS)).first.wait_for()
             if wrong:
-                self.label(checks.COUNTS)
                 self.note("Left both inputs as Galaxy filled them, on purpose.")
             else:
                 self.choose_counts()
-            forms = [self.center.locator(".ui-form-element").filter(has=self.page.locator(f'[data-label="{name}"]')).first for name in (checks.TABLE, checks.COUNTS)]
-            self.screenshot(*forms)
+            if self.broken == "luminal-again":
+                self.choose_input(checks.TABLE, checks.TABLE)
         with self.step("s5.4"):
             self.start_run()
         with self.step("s5.5"):
@@ -576,11 +579,13 @@ class Guide(Replay):
             old.first.wait_for()  # the question asks readers to find it
             picture = self.center.locator("img").last
             picture.scroll_into_view_if_needed()
-            old.last.scroll_into_view_if_needed()
+            heading = self.center.get_by_role("heading", name="What I found").last
+            heading.scroll_into_view_if_needed()
             self.page.wait_for_timeout(500)
+            # Without the text below: readers have to find the wrong sentences themselves
             top = self.center.get_by_text("Runtime Report").first.bounding_box()["y"] - 14
-            text, panel = old.last.bounding_box(), self.center.bounding_box()
-            self.screenshot(box={"x": panel["x"], "y": top, "width": panel["width"], "height": text["y"] + text["height"] + 14 - top})
+            panel = self.center.bounding_box()
+            self.screenshot(box={"x": panel["x"], "y": top, "width": panel["width"], "height": heading.bounding_box()["y"] - 14 - top})
 
     def recover(self):
         """What the box "Likely mistake" says: steps 5.2 to 5.4 again, with the right second input."""
@@ -602,14 +607,22 @@ class Guide(Replay):
             shows = re.findall(r"^history_dataset_as_table\(", self.report_text.input_value(), re.M)
             assert len(shows) == 2, f"{len(shows)} lines start with history_dataset_as_table"
         with self.step("s6.2"):
-            old = LUMINAL_TEXT + "\n\n" if self.broken == "old-sentences" else ""
-            self.change_report(self.new_ending(old + BASAL_TEXT))
+            self.change_report(lambda old: old.replace(f"{FOUND}\n", f"{FOUND}\n\n{BASAL_TEXT}{OVERCLAIM}\n"))
+            assert LUMINAL_TEXT in self.report_text.input_value(), "the old sentences are gone already"
+        with self.step("s6.3"):
+            if self.broken != "old-sentences":
+                self.change_report(self.new_ending(BASAL_TEXT + OVERCLAIM))
             self.save_page()
             self.button("Preview").first.click()
             self.center.get_by_text(BASAL_TEXT).first.wait_for()
             self.center.locator("img").last.wait_for()
             self.check_report(BASAL["top"])
-        with self.step("s6.3"):
+        with self.step("s6.4"):
+            self.button("Edit").last.click()
+            self.report_text.wait_for()
+            self.change_report(lambda old: old.replace(OVERCLAIM, ""))
+            self.save_page()
+        with self.step("s6.5"):
             self.activity("Workflows")
             self.button("Edit", self.card()).first.click()
             self.page.wait_for_url(re.compile(r"/workflows/edit"))
@@ -617,7 +630,7 @@ class Guide(Replay):
             self.activity("Report")
             text = self.change_report(self.new_ending(PROMPT))
             assert len(re.findall(r"^history_dataset_as_\w+\(output=", text, re.M)) == 3, "the three lines that show results aren't there"
-        with self.step("s6.4"):
+        with self.step("s6.6"):
             self.save_workflow()
             self.leave_editor()
 
@@ -653,7 +666,7 @@ class Guide(Replay):
 
             def correct(old):
                 new = self.new_ending(FINAL_TEXT)(old)
-                for was, now in ((QUESTION, "Which genes rise most from late pregnancy to lactation in basal cells?"), (BY_P_VALUE, "the 20 genes that rise most, by logFC")):
+                for was, now in ((QUESTION, "Which genes rise most from late pregnancy to lactation in basal cells?"), (BY_P_VALUE, "the 20 genes that rise most, by logFC, among the genes that pass")):
                     assert was in new, f"the report doesn't say {was!r}"
                     new = new.replace(was, now)
                 return new

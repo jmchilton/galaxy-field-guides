@@ -9,7 +9,7 @@ topic: galaxy-interface
 tags: [notebooks, workflows, reports, gene-expression]
 subsites: [global]
 level: Introductory
-time_estimation: 1H30M
+time_estimation: 2H
 questions:
   - Which genes change most clearly in luminal cells of the mammary gland between pregnancy and lactation?
   - Do basal cells change in the same way?
@@ -44,11 +44,13 @@ maintainers: []
 
 When a mouse gives birth, its mammary glands start to make milk. The gland has two main kinds of cells. Luminal cells make the milk. Basal cells lie around them and help to squeeze it out. Many genes change in luminal cells at this time. Do basal cells change in the same way?
 
-[Fu and others](https://doi.org/10.1038/ncb3117) measured gene expression in both kinds of cells, from pregnant mice and from mice that were giving milk (lactating). You will find the genes that change most clearly in luminal cells and write down what you see in a Galaxy Notebook. Then you turn the notebook into a workflow, and ask the same question of the basal cells without filling in the forms again. At the end you have two reports to compare.
+[Fu and others](https://doi.org/10.1038/ncb3117) measured gene expression in both kinds of cells, from pregnant mice and from mice that were giving milk (lactating). The mice were on day 18.5 of pregnancy or day 2 of lactation ([GSE60450](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60450)). The Galaxy Training Network (GTN) calculated the tables you use here from the study's counts.
+
+You will find the genes that change most clearly in luminal cells and write down what you see in a Galaxy Notebook. Then you turn the notebook into a workflow, and ask the same question of the basal cells without filling in the forms again.
 
 ## 1. Meet the data
 
-The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both. You start with the luminal table and leave the basal one for later.
+The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both.
 
 1. <a id="s1.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. Then click the pencil icon (**Edit**) beside the words "Unnamed history", type `Mammary gland: pregnancy to lactation` and click **Save**.
 
@@ -61,11 +63,11 @@ The comparison of pregnant with lactating mice is already done, once for each ki
 
    > **Expected result:** A table with two rows, one for each file, and a column called Name.
 
-3. <a id="s1.3"></a>In the column **Name**, call the first file `Normalised counts` and the second `Differential expression table`. Click **Start**.
+3. <a id="s1.3"></a>In the column **Name**, call the first file `Normalised counts` (these are the expression values) and the second `Differential expression table`. Click **Start**.
 
-   > **Expected result:** The history has two green items with these names. Click a name to see its size: both have 15,805 lines.
+   > **Expected result:** The history has two green items with these names. Click a name to see its size: 15,805 lines each.
 
-   The names don't mention luminal cells. You will see later why that helps.
+   Leave "luminal" out of the names, because the workflow will show them for basal cells too.
 
 4. <a id="s1.4"></a>In the history, click the eye icon (**View**) of Differential expression table.
 
@@ -77,7 +79,7 @@ You need four of the eight columns. Galaxy's tools call them by number: `c2` is 
 |---|---|---|
 | 2 | SYMBOL | The short name of the gene |
 | 4 | logFC | The change, pregnant minus lactating, on a log2 scale. Each step of 1 doubles the difference |
-| 7 | P.Value | How surprising the data would be without a real change. Small is surprising |
+| 7 | P.Value | How surprising the data would be if the gene really changed by 1.5 times or less. Small is surprising |
 | 8 | adj.P.Val | The P value, adjusted because thousands of genes were tested at once |
 
 > **Question:** Csn1s2b carries the plan for a protein in milk. Is it higher in pregnancy or in lactation? Does the sign of its logFC fit?
@@ -85,15 +87,15 @@ You need four of the eight columns. Galaxy's tools call them by number: `c2` is 
 > <details>
 > <summary>Solution</summary>
 >
-> You would expect more of it in lactation. The table says pregnant minus lactating, so a negative number means higher in lactation. It fits. A logFC of -8.6 is a difference of about 390 times, because doubling 8.6 times gives 2<sup>8.6</sup>.
+> You would expect more of it in lactation. In pregnant minus lactating, a negative number means just that. It fits. A logFC of -8.6 is a difference of about 390 times, because doubling 8.6 times gives 2<sup>8.6</sup>.
 >
-> A gene you know is a good test of the direction. Do this with every table that somebody gives you.
+> Test the direction like this, with a gene you know, in every table you are given.
 >
 > </details>
 
 ## 2. Find the genes that change most clearly
 
-Eight small tools lead from the two files to two short tables and a heatmap. The GTN tutorial [Visualization of RNA-Seq results with heatmap2](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-viz-with-heatmap2/tutorial.html) takes nearly the same steps with the same data and explains them in more depth. It ends with heatmaps. This guide goes on to repeat the work on other cells.
+Eight small tools lead from the two files to two short tables and a heatmap. Steps 1 to 3 count the genes in each direction, steps 4 and 5 choose 20, and steps 6 to 8 draw them. You do this by hand once. In section 5, Galaxy does it for you. The GTN tutorial [Visualization of RNA-Seq results with heatmap2](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-viz-with-heatmap2/tutorial.html) explains nearly the same steps in more depth.
 
 For each tool, click **Tools** in the bar on the left and type its name in the search box. Some servers have several tools with one name, so compare the version beside the name in the form. If yours is different, the icon with three cubes at the top of the form lists other versions. Leave settings that a step doesn't mention as they are.
 
@@ -107,7 +109,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    > **Expected result:** Significant genes has 1,611 lines: a header and 1,610 genes.
 
-   Among thousands of genes, some look different only by chance. The adjusted P value allows for that. Of the genes you keep with this cutoff, expect about 1 in 100 to be false alarms, or fewer. Here that is about 16 genes, and you can't tell which.
+   With this cutoff, expect at most about 1 in 100 of the genes you keep to be false alarms, which means that they really change by 1.5 times or less.
 
 2. <a id="s2.2"></a>Mark the direction. Open **Compute** on rows (version 2.1+galaxy0).
 
@@ -132,20 +134,11 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    > **Expected result:** Genes by direction has a header and two rows: False with 669 and True with 941.
 
-> **Question:** Next you put the genes in order of their P values. Two of them, rounded, are `3.8e-15` for Csn1s2b and `0.0001` for Phc3. The tool Sort offers two ways to read numbers. "Numerical sort" reads only the plain number at the start, up to the letter `e`. "General numeric sort" also understands `e-15`, which makes a number very small. Which gene would come first with each, if the smallest is at the top?
->
-> <details>
-> <summary>Solution</summary>
->
-> Numerical sort reads `3.8e-15` as 3.8, so Phc3 with 0.0001 comes first. General numeric sort puts Csn1s2b first, which is right. The wrong choice gives no message. You would get 20 other genes and a heatmap that looks fine.
->
-> </details>
-
-4. <a id="s2.4"></a>Put the clearest changes at the top. Open **Sort** data in ascending or descending order (version 1.2.0). It starts with "Numerical sort" and "Descending order", and here both are wrong.
+4. <a id="s2.4"></a>Put the clearest changes at the top. Open **Sort** data in ascending or descending order (version 1.2.0). Its flavor and its order both start out wrong.
 
    - **Sort Dataset**: Significant genes
    - **on column**: **Column: 7**
-   - **with flavor**: **General numeric sort**, because of values such as `3.8e-15`
+   - **with flavor**: **General numeric sort**, because of values such as `3.8e-15`. The wrong choice gives no message, only 20 other genes
    - **everything in**: **Ascending order**, because small P values are the clearest
    - **Number of header lines to skip**: `1`
 
@@ -153,7 +146,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    > **Expected result:** The first three genes are Csn1s2b, Slc25a1 and Atp2b2.
 
-   This table came in this order already. Another one may not, and you will want another order before the end of this guide.
+   This table came in this order already. Another one may not.
 
 5. <a id="s2.5"></a>Take the first 20. Open **Select first** lines from a dataset (version 1.0.2).
 
@@ -197,7 +190,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    Click **Run Tool** and rename the result `Heatmap of top genes`.
 
-   > **Expected result:** The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF.
+   > **Expected result:** The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF. The color key at the top goes from about -2 to 2.
 
    ![A heatmap with 20 genes in rows and 12 samples in columns. In 17 rows the last two columns, MCL1.LE and MCL1.LF, are red. In Rbp1 and Ppl they are blue, and in Slc39a4 pale blue](images/s2.8-luminal-heatmap.png "The luminal genes in all 12 samples. The genes are listed in Top 20 genes")
 
@@ -208,7 +201,9 @@ The letters after MCL1 stand for the samples, two mice for each group:
 | **Basal cells** | DG, DH | DI, DJ | DK, DL |
 | **Luminal cells** | LA, LB | LC, LD | LE, LF |
 
-Red means high for that gene and blue means low. The colors come from a z-score, which says how far a sample is from the average of its row.
+The luminal table compares only LC and LD with LE and LF, and the basal table DI and DJ with DK and DL.
+
+Red means high for that gene and blue means low. The colors come from a z-score: how many standard deviations a sample is from the average of its row, over all 12 samples. The values are on a log2 scale.
 
 > **Question:** Where is Csn1s2b highest? And can you tell from the heatmap whether the cells make more of Csn1s2b or of Egf?
 >
@@ -221,15 +216,15 @@ Red means high for that gene and blue means low. The colors come from a z-score,
 
 ## 3. Write down what you found
 
-A Galaxy Notebook is a page that belongs to your history. It holds your text beside the results themselves. Galaxy knows how each of these results was made, which it can't know of a screenshot. The next section uses that.
+A Galaxy Notebook is a page that belongs to your history. It holds your text beside the results themselves. Galaxy has recorded how each result was made. It can't do that for a screenshot. The next section uses that.
 
-If you work with a keyboard only: write text in the **Text** view. In **Editor**, the Tab key can't leave a box with text or code. Use Editor only for the three results in step 3. After you insert a cell, press Escape to close the list. After you choose its dataset, press Shift+Tab until you reach **Collapse Editor** and press Enter. That closes the box of code, and Tab moves on.
+If you work with a keyboard only: write text in the **Text** view, because Tab can't leave a box of text or code in **Editor**. Use Editor only for the three results in step 3. After you insert a cell, press Escape. After you choose its dataset, press Shift+Tab until you reach **Collapse Editor**, then Enter. Now Tab moves on.
 
 1. <a id="s3.1"></a>At the top of the history, click the book icon (**Galaxy Notebooks**). Galaxy opens an empty notebook. At its top right, switch from **Text** to **Editor**.
 
    > **Expected result:** The page is called Untitled Notebook and has a button Insert a new cell.
 
-2. <a id="s3.2"></a>Click **Insert a new cell**, then **Heading 1**. Click into the box that now holds `# Heading 1` and replace that text with this:
+2. <a id="s3.2"></a>In a notebook, a cell is a box for text or for one result. Click **Insert a new cell**, then **Heading 1**. Click into the box that now holds `# Heading 1` and replace that text with this:
 
    ```text
    # Pregnancy to lactation
@@ -238,34 +233,32 @@ If you work with a keyboard only: write text in the **Text** view. In **Editor**
 
    **Data:** Fu and others (2015), doi 10.1038/ncb3117. Two mice in each group. The change is pregnant minus lactating, so a negative logFC means higher in lactation.
 
-   **Genes:** Adjusted P value below 0.01. The second table and the heatmap show the 20 genes with the smallest P values.
+   **Genes:** Adjusted P value below 0.01, in a test for a change of more than 1.5 times. The second table and the heatmap show the 20 genes with the smallest P values.
 
    **Samples:** DG and DH are basal, virgin. DI and DJ are basal, pregnant. DK and DL are basal, lactating. LA and LB are luminal, virgin. LC and LD are luminal, pregnant. LE and LF are luminal, lactating.
    ```
 
    > **Expected result:** The title and four short paragraphs appear above the box, with the first word of each in bold.
 
-3. <a id="s3.3"></a>Add your three results, each in a cell of its own. For each one, click the plus sign (**Insert Cell Below**) beside the last cell and choose the kind of cell. Then choose the dataset under **Select a History Dataset Id:**.
+3. <a id="s3.3"></a>Add your three results, each in a notebook cell of its own. For each one, click the plus sign (**Insert Cell Below**) beside the last cell and choose the kind. Then choose the dataset under **Select a History Dataset Id:**.
 
-   | Kind of cell | Dataset |
+   | Kind of notebook cell | Dataset |
    |---|---|
    | **Embedded Dataset as Table** | Genes by direction |
    | **Embedded Dataset as Table** | Top 20 genes |
    | **Image** | Heatmap of top genes |
 
-   > **Expected result:** The notebook shows two tables and the heatmap. Above each table is a row of column numbers that starts at 0.
-
-   The tools count from 1, so column 0 here is `c1` there.
+   > **Expected result:** The notebook shows two tables and the heatmap. Above each table is a row of column numbers that starts at 0. The tools count from 1.
 
 4. <a id="s3.4"></a>Add one more cell below the heatmap, of the kind **Heading 2**. Replace its text with `## What I found` and two or three sentences of your own. Say how many genes pass the cutoff, how many of them are higher in lactation, and which gene changes most clearly. Then click **Save** at the top.
 
    > **Expected result:** Your text is at the end of the notebook, and the word Unsaved at the top is gone.
 
-   Write it as you would in a lab book, for example: `Of 1,610 genes, 941 are higher in lactation. Csn1s2b, a gene for a milk protein, changes most clearly.`
+   For example: `Of the 1,610 genes that pass, 941 are higher in lactation. Csn1s2b, a gene for a milk protein, changes most clearly.`
 
 ## 4. Turn the notebook into a workflow
 
-A workflow is a list of steps that Galaxy can run on other files. You need one to repeat all this for the basal cells.
+A workflow is a list of steps that Galaxy can run on other files.
 
 1. <a id="s4.1"></a>At the top of the notebook, click **Extract Workflow**. Look at the list, but don't change it.
 
@@ -273,13 +266,13 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
    ![The top of the list: the two input datasets, then Filter, Compute and Datamash. Every box has a tick](images/s4.1-extract.png "Galaxy has chosen the steps")
 
-   You didn't tell Galaxy which steps to take. It started at the three results in your notebook and followed them back to the two files.
+   Galaxy started at the three results in your notebook and followed them back to the two files.
 
 2. <a id="s4.2"></a>In the box at the top, type `Expression change report` as the name of the workflow. Click **Create Workflow**.
 
    > **Expected result:** The workflow editor opens and shows the steps as boxes joined by lines.
 
-   You don't need to change anything here. At the bottom of the bar on the left, click **Exit**.
+   At the bottom of the bar on the left, click **Exit**.
 
 > **Question:** Suppose your notebook showed only the heatmap. Which two tools would have no tick?
 >
@@ -304,34 +297,32 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
    > **Expected result:** A form with two inputs, Normalised counts and Differential expression table. They have the names that you gave to your first two files.
 
-3. <a id="s5.3"></a>Galaxy has already filled in both inputs, and one of them is wrong. It put your newest file into each. Under **Normalised counts**, open the list and choose Normalised counts. Under **Differential expression table**, keep Basal differential expression table.
+3. <a id="s5.3"></a>Galaxy has already filled in both inputs. Check them. For each input, read its name and then the name of the dataset in it. Is this the kind of file that the input asks for? Is it the one you want to use this time? Is any dataset there twice? If you aren't sure, click the eye icon beside the dataset (**View currently selected**) to look inside. To correct an input, open its list and choose another dataset.
 
-   > **Expected result:** The two inputs show two different datasets.
+   > **Expected result:** The input Normalised counts holds the dataset of that name. The input Differential expression table holds Basal differential expression table.
 
-   ![The form with Normalised counts in the first input and Basal differential expression table in the second. Both have a green tick](images/s5.3-inputs.png "Two inputs, two different files")
+   Galaxy had put your newest file into both. The green tick means only that something is chosen, so do this check before every run of a workflow.
 
-   The green tick beside an input means only that something is chosen. So check it yourself, here and before every run of a workflow. For each input, read its name and then the name of the dataset in it. Is this the kind of file that the input asks for? Is any dataset there twice? If you aren't sure, click the eye icon beside the dataset (**View currently selected**) to look inside.
+4. <a id="s5.4"></a>At the top of the form, click the cog (**Workflow Run Settings**) and switch on **Send results to a new history**. This keeps the basal results apart from the luminal ones. On later runs, this switch may be visible without the cog. Then click **Run Workflow**.
 
-4. <a id="s5.4"></a>At the top of the form, click the cog (**Workflow Run Settings**) and switch on **Send results to a new history**. From the second run on, the cog's settings may already be open. This keeps the basal results apart from the luminal ones. Then click **Run Workflow**.
+   > **Expected result:** After a few minutes the page says "8 of 8 jobs complete." A job is one run of a tool.
 
-   > **Expected result:** After a few minutes the page says "8 of 8 jobs complete."
-
-5. <a id="s5.5"></a>Click **Report** and scroll down to the heatmap. Look at the names below it first.
+5. <a id="s5.5"></a>Click **Report**. Galaxy made this page from your notebook. Scroll down to the heatmap and look at the names below it first.
 
    > **Expected result:** All 12 names below the heatmap start with MCL1. In the first table, False has 159 and True has 115.
 
-   ![The report of the basal run. The names below the heatmap go from MCL1.DG to MCL1.LF, and the text What I found is below it](images/s5.5-basal-report.png "The report of the second run")
+   ![The heatmap in the basal report. The names below it go from MCL1.DG to MCL1.LF](images/s5.5-basal-report.png "The report of the second run")
 
-   > **Likely mistake:** The names below the heatmap are logFC, AveExpr, t and so on. The run finished, and both tables are right. But the heatmap shows columns of the differential expression table, because that file was also in the input Normalised counts.
+   > **Likely mistake:** The names below the heatmap are logFC, AveExpr, t and so on. The run finished, and both tables are right. But the heatmap shows columns of the differential expression table, because that file was also in the input Normalised counts. Or False has 669 and True has 941: then the luminal table was used again.
    >
-   > **Recovery:** Repeat steps [5.2](#s5.2) to [5.4](#s5.4) and choose Normalised counts for the input of that name. Don't use the button **Rerun** on this page, because it takes the same files again.
+   > **Recovery:** Repeat steps [5.2](#s5.2) to [5.4](#s5.4) and choose the two files named in step 5.3. Don't use the button **Rerun** on this page, because it takes the same files again.
 
-> **Question:** Read the whole report from the top, as if a colleague had sent it to you. Compare each sentence with the tables. Which sentences are wrong, and why are they there?
+> **Question:** Read the whole report from the top. Compare each sentence with the tables. Would you send this report on as it is?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> Everything under "What I found" is wrong here. It says that 941 genes are higher in lactation, and the table in the same report says 115. The second table starts with another gene, Igfbp6. These sentences are your own, about the luminal cells.
+> No. Nothing under "What I found" is about this report. It says that 941 genes are higher in lactation, and the table in the same report says 115. These sentences are your own, about the luminal cells.
 >
 > The title, the question, the direction of the change and the samples are still right.
 >
@@ -349,11 +340,13 @@ First correct the report of this run. Then correct the workflow, or the next rep
 
    Leave those lines as they are. Galaxy puts the results there.
 
-2. <a id="s6.2"></a>Find `## What I found`. The sentences below it hold your luminal numbers, so don't delete them yet. Write what the tables of this report show for the basal cells: how many genes pass (add up the two rows of the first table), how many of them are higher in lactation, and which gene changes most clearly. Add one sentence that compares this with the luminal cells. Now delete the old sentences. Click **Save**, then **Preview**.
+2. <a id="s6.2"></a>Find `## What I found`. Above the old sentences, write what the tables of this report show for the basal cells: how many genes pass (add up the two rows of the first table), how many of them are higher in lactation, and which gene changes most clearly. Add one sentence that compares this with the luminal cells.
+
+3. <a id="s6.3"></a>Delete the old sentences. Click **Save**, then **Preview**.
 
    > **Expected result:** The report shows its tables again, with your new sentences below the heatmap. The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
 
-> **Question:** Back to where you started. Do basal cells change like luminal cells? Compare the number of genes, their direction and the names in the two tables of 20 genes. The basal table is in this report. The luminal one is Top 20 genes in the history on the right.
+> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the names in the two tables of 20 genes. The basal genes are in this report, and the luminal ones beside the heatmap in section 2.
 >
 > <details>
 > <summary>Solution</summary>
@@ -364,15 +357,17 @@ First correct the report of this run. Then correct the workflow, or the next rep
 > | Higher in lactation | 941 (58%) | 115 (42%) |
 > | First gene | Csn1s2b | Igfbp6 |
 >
-> Only Csn1s2b is in both lists of 20. So the clearest changes are mostly in other genes. More than half of the luminal genes that pass are higher in lactation, and fewer than half of the basal ones. After the next two steps you will read what this does and doesn't show.
+> Only Csn1s2b is in both lists of 20. So the clearest changes are mostly in other genes.
 >
 > </details>
 
-3. <a id="s6.3"></a>Now the workflow. Click **Workflows** in the bar on the left and then **Edit** on the card Expression change report. In the bar on the left, click **Report**. Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`
+4. <a id="s6.4"></a>Read your comparison again. Does it say that basal cells change less than luminal cells? The number of genes can't show that. [The limits](#what-you-can-and-cant-conclude) say why. If yours says so, click **Edit**, change it and click **Save**.
 
-   > **Expected result:** The text has no result in it that you typed. The three lines that show results are still there.
+5. <a id="s6.5"></a>Click **Workflows** in the bar on the left and then **Edit** on the card Expression change report. In the bar on the left, click **Report**. Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`
 
-4. <a id="s6.4"></a>In the bar on the left, click **Save**. When the word Unsaved at the top is gone, click **Exit**.
+   > **Expected result:** None of your typed results is left. The three lines that show results are still there.
+
+6. <a id="s6.6"></a>In the bar on the left, click **Save**. When the word Unsaved at the top is gone, click **Exit**.
 
 ## What you can and can't conclude
 
@@ -380,53 +375,55 @@ You can conclude:
 
 - **Genes change in both kinds of cells.** With the same cutoff, 1,610 genes pass in luminal cells and 274 in basal cells.
 - **The clearest genes are mostly not the same.** Of the 20 genes with the smallest P values, the two kinds of cells share only Csn1s2b.
-- **Where both change clearly, they mostly agree.** We compared the full lists outside Galaxy. 65 genes pass in both kinds of cells, and 50 of them go in the same direction.
+- **Genes that pass in both mostly change in the same direction.** We compared the full lists outside Galaxy: 50 of 65 agree. Some of this may come from luminal cells in the basal samples (see below). And both kinds of cells probably come from the same mice.
 
 You can't conclude:
 
-- **That basal cells change less.** How many genes pass depends on the size of the changes and also on how much the mice in a group differ. With two mice in each group, that difference is hard to measure.
-- **That a gene behaves differently in the two because it is in one list only.** Take Wap, another gene for a milk protein:
+- **From the number of genes alone, that basal cells change less.** This number also depends on how exactly the changes are measured. The measured changes are smaller too, typically 1.3 times against 1.5. But with two mice in each group and no direct test, that is only a hint.
+- **That a gene behaves differently in the two because it is in one list only.** Take Hmgcr, a gene for making cholesterol:
 
   | | logFC | Adjusted P value | Passes 0.01? |
   |---|---|---|---|
-  | Luminal cells | -3.8 | 0.00002 | Yes |
-  | Basal cells | -1.7 | 0.027 | No |
+  | Luminal cells | -1.7 | 0.00005 | Yes |
+  | Basal cells | -1.2 | 0.012 | No |
 
-  It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly. These tables don't hold one.
-- **That a gene in neither list stays the same.** The P values in these tables ask whether a gene changes by more than 1.5 times. A smaller change can't pass, even if it is real.
+  It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly.
+- **That a gene in neither list stays the same.** The P values test for a change of more than 1.5 times. A gene that measures less can't pass, even if its change is real.
+- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured: seven other milk genes, such as Wap, all stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain shares this even. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
 - **That the first 20 genes change the most.** They have the smallest P values. In luminal cells, Pcp4 has the largest change of all genes that pass, and it isn't among them.
-- **Why Csn1s2b is higher in basal samples from lactating mice.** Basal cells may make it, or some luminal material may be in the samples. These tables can't tell.
 
 ## Use your own data
 
-**Do your own analysis once, then extract it.** This works with other tools too: use one history, show the results you care about in a notebook, and extract. In Galaxy 26.2, two things can spoil this:
+**Do your own analysis once, then extract it.** Use one history, with any tools, and show the results you care about in a notebook. In Galaxy 26.2, two things can spoil this:
 
 - Import the files into that history yourself, instead of copying results from another history. Otherwise a step of the workflow can lose its input.
-- If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow.
+- If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow. Pasted links are fine.
 
-**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column gives no message, only wrong results.
+**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column gives no message, only wrong results. To change a setting, click the box of the tool in the workflow editor.
 
 | The workflow expects | If yours is different |
 |---|---|
 | The same gene IDs in column 1 of both files | Stop. The join can't match the rows |
+| A header line in both files | Stop. The first gene would be read as column names |
 | The change in column 4, first group minus second | Change `c4<0` in Compute, and the text about direction |
 | The P value in column 7 and the adjusted one in column 8 | Change Sort and Filter |
-| Eight columns, then three about the gene, then 12 samples | Change `c2,c12-c23` in Cut |
-| Expression values on a log scale | Choose a log under **Data transformation** in heatmap2 |
+| P values that test for a change of more than 1.5 times | Most tables test for any change at all. Correct the words in the report |
+| Eight columns in the table of changes. In the other file, three about the gene and then 12 samples | Change `c2,c12-c23` in Cut |
+| Expression values on a log scale | Correct counts for the size of each library first. Then choose **Log2(value+1) transform my data** under **Data transformation** in heatmap2 |
 
-Names are typed text too. The column "Higher in lactation" keeps its name if you run the workflow on a drug and a control. So before you share a report, read each sentence and each name and ask: would this be true for any file, or only for the first one?
+Names are typed text too. The column "Higher in lactation" keeps its name even for a drug and a control. Before you share a report, ask of each sentence and each name: would this be true for any file, or only for the first one?
 
-**Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample, because the P values then have little to stand on.
+**Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample.
 
-> **Your turn:** A colleague asks for the 20 basal genes that rise most from pregnancy to lactation. She wants those with the largest change, not the smallest P value. Change your workflow so that it answers this (in the workflow editor, click a box to see its settings), run it on the basal cells, and finish the report so that every sentence in it is true.
+> **Your turn:** Of the basal genes that pass the cutoff, a colleague asks for the 20 that rise most from pregnancy to lactation. She wants the largest changes, not the smallest P values. Change your workflow so that it answers this, run it on the basal cells, and finish the report so that every sentence in it is true.
 >
 > <details>
 > <summary>Check your answer</summary>
 >
-> One step has to change. In the settings of Sort, type `4` in place of `7` under "on column". The order stays ascending, because genes that are higher in lactation have a negative logFC. The first three genes are Csn1s2b, Tnni2 and 2610028H24Rik, and the last is Tppp3. Igfbp6, the first gene before, is now number 17. Genes by direction is the same as before, with 159 and 115.
+> One step has to change. In the settings of Sort, type `4` in place of `7` under "on column". The order stays ascending, because genes that are higher in lactation have a negative logFC. The first three genes are Csn1s2b, Tnni2 and 2610028H24Rik, and the last is Tppp3. Genes by direction still has 159 and 115.
 >
 > If Muc4 is first, you have the genes that fall most. The order is descending.
 >
-> Did you correct the text near the top? The question "Which genes change most clearly" and the words "the 20 genes with the smallest P values" were right in both reports so far. Now they aren't.
+> Did you correct the text near the top? The question "Which genes change most clearly" and the words "the 20 genes with the smallest P values" were right in both reports so far. Now they aren't. The new text has to say "among the genes that pass the cutoff". And Csn1s2b may be first partly because of luminal cells in the samples.
 >
 > </details>

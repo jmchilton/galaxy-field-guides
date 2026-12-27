@@ -20,7 +20,7 @@ steps:
     labels:
       - Name
       - Start
-    expected: "The history has two green items with these names. Click a name to see its size: both have 15,805 lines."
+    expected: "The history has two green items with these names. Click a name to see its size: 15,805 lines each."
     screenshot: null
   - id: s1.4
     labels:
@@ -121,7 +121,7 @@ steps:
       - Output format
       - PNG
       - Run Tool
-    expected: The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF.
+    expected: The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF. The color key at the top goes from about -2 to 2.
     screenshot: s2.8-luminal-heatmap.png
   - id: s3.1
     labels:
@@ -144,7 +144,7 @@ steps:
       - "Select a History Dataset Id:"
       - Embedded Dataset as Table
       - Image
-    expected: The notebook shows two tables and the heatmap. Above each table is a row of column numbers that starts at 0.
+    expected: The notebook shows two tables and the heatmap. Above each table is a row of column numbers that starts at 0. The tools count from 1.
     screenshot: null
   - id: s3.4
     labels:
@@ -180,19 +180,17 @@ steps:
     screenshot: null
   - id: s5.3
     labels:
-      - Normalised counts
-      - Differential expression table
       - name: View currently selected
         icon: true
-    expected: The two inputs show two different datasets.
-    screenshot: s5.3-inputs.png
+    expected: The input Normalised counts holds the dataset of that name. The input Differential expression table holds Basal differential expression table.
+    screenshot: null
   - id: s5.4
     labels:
       - name: Workflow Run Settings
         icon: true
       - Send results to a new history
       - Run Workflow
-    expected: After a few minutes the page says "8 of 8 jobs complete."
+    expected: After a few minutes the page says "8 of 8 jobs complete." A job is one run of a tool.
     screenshot: null
   - id: s5.5
     labels:
@@ -207,19 +205,29 @@ steps:
     expected: The report opens as plain text. In place of each table is a line that starts with history_dataset_as_table.
     screenshot: null
   - id: s6.2
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s6.3
     labels:
       - Save
       - Preview
     expected: The report shows its tables again, with your new sentences below the heatmap. The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
     screenshot: null
-  - id: s6.3
+  - id: s6.4
+    labels:
+      - Edit
+      - Save
+    expected: null
+    screenshot: null
+  - id: s6.5
     labels:
       - Workflows
       - Edit
       - Report
-    expected: The text has no result in it that you typed. The three lines that show results are still there.
+    expected: None of your typed results is left. The three lines that show results are still there.
     screenshot: null
-  - id: s6.4
+  - id: s6.6
     labels:
       - Save
       - Exit

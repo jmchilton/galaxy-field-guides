@@ -45,3 +45,10 @@ Kept by the first agent that made a guide from this repository's documentation a
 24. **Is the server free?** `docs/GALAXY_SERVER.md` says to look at `status`, which doesn't show whether another agent's replay runs. **Fixed** there: how to look for one.
 25. **The validator asked for an entry that the documentation forbids.** `docs/CONTENT.md` says that a workflow which only the reader makes isn't listed in `depends.yml`. The first recorded replay failed validation for just that. **Fixed** in `src/lib/check-guide.mjs`, with a test. Galaxy's API also counts versions of a workflow from 0, and the screen from 1. The run record now uses the number on the screen.
 26. **Pictures after every step, from a fresh account.** `--keep` paid off at once. The ninth column of a table was off the screen, and the settings behind the cog were hidden, although a trial in a used account had shown them open. A trial by hand in a used account misses such things.
+
+## The first reviews
+
+27. **The same statistic had two meanings on one page.** The limits said what the P values test, and the table in section 1 gave the textbook meaning. I had checked the test against the tables and corrected only the sentence I was writing. Whoever finds out what a number means should search the page for every place that explains it.
+28. **A caution that I gave for one gene held for its neighbors.** I warned about luminal material for Csn1s2b and used another milk gene, Wap, as an example of basal cells changing. The comparison of seven milk genes takes one short function and is now in `independent_check.py`.
+29. **A check that a wrong answer passes.** "Two different datasets" is also true with the old luminal table, and that report looks perfect. For every expected result, ask which wrong result would also fit it. Another one was the heatmap: 20 rows and 12 columns are also there without the z-scores, so the page now names the numbers of the color key.
+30. **Room for corrections.** Two reviews with 30 points asked for more words than they cut. The question about sorting, one picture and many half sentences paid for them.

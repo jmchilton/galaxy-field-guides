@@ -168,6 +168,14 @@ class ChangedStates(unittest.TestCase):
         self.writeup["markdown"] += " In luminal cells it was 941."
         self.assertEqual(failures(self.state, "writeup"), set())
 
+    def test_says_that_basal_cells_change_less(self):
+        self.writeup["markdown"] += " So basal cells change much less."
+        self.assertEqual(failures(self.state, "writeup"), {"write-up: doesn't say that basal cells change less"})
+
+    def test_says_that_the_numbers_dont_show_it(self):
+        self.writeup["markdown"] += " This doesn't show that basal cells change less."
+        self.assertEqual(failures(self.state, "writeup"), set())
+
 
 class FinalTask(unittest.TestCase):
     def setUp(self):
