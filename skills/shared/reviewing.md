@@ -39,7 +39,7 @@ Not checked: the full text of the study, because it isn't open.
 
 ## Record it
 
-Add an entry under `reviews` in `content/guides/<slug>/provenance.yml`. The result is `approved` only if "Must fix" is empty. Then run `pnpm fingerprint <slug> --review <kind>`, before anyone edits the page. It ties your review to what you read, and records the version of your skill.
+Add an entry under `reviews` in `content/guides/<slug>/provenance.yml`. The result is `approved` only if "Must fix" is empty. Then name the commit that you read, and sign that: `pnpm fingerprint <slug> --review <kind> --at <commit>`. It ties your review to what you read, and records the version of your skill. Get the commit with `git rev-parse HEAD` before you start, and check with `git status` that nobody has uncommitted edits in the guide. If somebody does, or starts while you read, read the committed version: `git show <commit>:content/guides/<slug>/index.md`.
 
 After the fixes, a new review gets a new entry and a new report. Any change to the page, its pictures or its records ends the old review's effect, so make all the fixes first. A second review can be short: read the difference, and say what you didn't read again.
 

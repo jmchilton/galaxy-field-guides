@@ -27,7 +27,7 @@ On a new machine, run `node scripts/preflight.mjs` first. It names what is missi
 | `pnpm check:site [folder]` | Check every link, picture and download in a build, and that drafts stay out of feeds and search engines |
 | `pnpm new <slug> <topic> [tutorial\|how-to]` | Start a guide |
 | `pnpm steps <slug> --write` | Bring `steps.yml` in line with the page |
-| `pnpm fingerprint <slug>` | Tie a run, review or approval to the version it was about |
+| `pnpm fingerprint <slug>` | Tie a run, review or approval to the version it was about. For a review or approval, name the commit that was read with `--at` |
 | `pnpm deps:hash <slug>` | Update the checksums of files readers download |
 | `pnpm sync:gtn` | Fetch names and titles for GTN people and tutorials that pages use |
 | `pnpm check:online [slug]` | Compare guides with public servers, upstream bugs and links |

@@ -39,6 +39,6 @@ A second review can be short, but it must be a new one. Collect small fixes and 
 
 ## 4. Record it
 
-Add to the top of `version_history`: `minor` for small fixes, `major` when someone who did the guide before should look again. Major updates appear in the feeds. Update `provenance.yml`. A maintainer must approve the new version before it is published. Then run `pnpm fingerprint <slug> --approval`. Never run it for an approval that nobody gave.
+Add to the top of `version_history`: `minor` for small fixes, `major` when someone who did the guide before should look again. Major updates appear in the feeds. Update `provenance.yml`. A maintainer must approve the new version before it is published. Then name the commit that they read, and sign that: `pnpm fingerprint <slug> --approval --at <commit>`. Never run it for an approval that nobody gave.
 
 If a page is broken and can't be fixed soon, say so at the top in a **Warning** box and tell the maintainer. A page that stays broken is retired: replace it with a pointer to something better, and keep its address.

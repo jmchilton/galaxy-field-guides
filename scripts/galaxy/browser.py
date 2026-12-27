@@ -245,7 +245,7 @@ class Replay:
 def committed_page(slug):
     """The commit that holds the page being replayed. A run record has to name one."""
     git = lambda *args: subprocess.run(["git", *args], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
-    changed = git("status", "--porcelain", *(f"content/guides/{slug}/{name}" for name in ("index.md", "steps.yml", "depends.yml", "files")))
+    changed = git("status", "--porcelain", "content/gtn-faqs", *(f"content/guides/{slug}/{name}" for name in ("index.md", "steps.yml", "depends.yml", "files")))
     if changed:
         raise SystemExit(f"error: commit the guide before recording a run of it:\n{changed}")
     return git("rev-parse", "--short=12", "HEAD")

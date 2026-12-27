@@ -291,3 +291,11 @@ OTTR chapters have a frame around each table too. It always takes the focus, als
 ## A push to main puts the preview online
 
 The job `deploy` in `check.yml` publishes the build that `check` tested, after `check`, `ottr` and `hub` passed. It never runs for a pull request, and only it may write to GitHub Pages. It is in the same workflow, because then nothing has to ask whether the checks of this commit passed. The price: pushes to `main` wait for each other, so that a new one can't cancel a deployment. If several wait, GitHub keeps only the newest.
+
+## A review signs a commit, not the files in the folder
+
+`pnpm fingerprint --review` used to sign the page as it was in the folder. Once that held somebody else's uncommitted edit, which the reviewer hadn't read. Now `--review` and `--approval` always sign a commit: the one named with `--at`, or the newest. Without `--at` they stop if a file that counts has uncommitted changes. We compare fingerprints instead of asking Git which files changed, so a new entry under `reviews` or a comment in YAML doesn't stop anyone.
+
+This can't tell whether the newest commit is the one that was read, so the skills ask for `--at`. We didn't make it required, because then people would copy `HEAD` into it without looking.
+
+`--run` always used `page_commit`, so it had no such gap. A replay refused to record itself while the guide had uncommitted changes. Now it does so for the embedded FAQs too.

@@ -378,9 +378,11 @@ Line breaks, Markdown style and YAML comments don't count. Neither does what `pn
 ```sh
 pnpm fingerprint workbook-import                                 # print all three
 pnpm fingerprint workbook-import --run 2026-12-28-literal-1      # the page at page_commit, into run.yml
-pnpm fingerprint workbook-import --review science                # the page as it is, into the newest science review
-pnpm fingerprint workbook-import --approval                      # after a person has approved this version
+pnpm fingerprint workbook-import --review science --at 1a2b3c4   # the page at that commit, into the newest science review
+pnpm fingerprint workbook-import --approval --at 1a2b3c4         # after a person has approved that version
 ```
+
+Name the commit that you read, and sign that. Without `--at`, a review or an approval gets the newest commit. The command then stops if a file that counts has changes that aren't committed, and names it: in a shared checkout those may be somebody else's, and nobody has read them. Your own new entry under `reviews` or `approval` doesn't count. Commit the literal run and the reviews before you sign an approval, because it covers them too.
 
 The command never replaces a fingerprint. For a new version, add a new run or review. The exception is `--recalculate`, for after we changed what fingerprints cover: it calculates those of all runs again from the page in Git.
 
