@@ -12,7 +12,7 @@ const stop = (file: string, message: string): never => {
 
 /** Trouble that readers can meet in every guide. Bold as in Markdown. */
 export const GALAXY_NOTES = [
-  'If a file turns red in your history, click its name to see why. "Failed to fetch" with the number 504 means that the server with the files was too slow. Delete the red item, wait a few minutes and do the step again.',
+  'If a file turns red in your history, click its name to see why. "Failed to fetch" with the number 504 means that the server with the files was too slow. Delete the red item, wait a few minutes and do the step again, unless the step says otherwise.',
   // At 200% in a window of 1280 pixels, two open panels leave no room between them
   'If you zoom in and the middle of Galaxy gets too narrow, click **Tools** on the left and **History** at the top right to close these panels.',
 ];

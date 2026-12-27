@@ -20,7 +20,7 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   await expect(before).toContainText('An agent finished this guide here');
   const notes = before.locator('p').filter({ hasText: /^\s*If / });
   await expect(notes).toHaveText([
-    /click its name to see why\. "Failed to fetch" with the number 504 .* do the step again\.\s*$/,
+    /click its name to see why\. "Failed to fetch" with the number 504 .* do the step again, unless the step says otherwise\.\s*$/,
     /click Tools on the left and History at the top right to close these panels\.\s*$/,
   ]);
 
