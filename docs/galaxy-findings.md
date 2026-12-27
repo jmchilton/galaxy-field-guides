@@ -263,6 +263,22 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** step 4.3 of `sample-sheet-rnaseq` tells readers to go by the count of the jobs.
 
+## 21. An empty cell in an optional number column stops the import of a pasted sample sheet
+
+**Steps:** Open a workflow whose sample sheet input has an optional column for whole numbers. Choose **Pasted Table** and paste a table with its header, with links, and with one or all cells of that column empty. Click **Next** and **Import**. Or upload the same table as a `.tsv` file.
+
+**Expected:** The sheet is made, with no value in these cells. That is what happens if the table has only links and the cells are left empty in the grid.
+
+**Seen:** The form says "Unknown error encountered while running your data import job, this could be a server issue or a problem with the upload definition..". A sheet with 0 datasets stays in the history. If only some of the cells are empty, the grid shows "Invalid Number" in them before the import, and **Import** can still be clicked. The table stays in the form. Numbers typed into the empty cells make the next import work.
+
+**Other ways that work:** the same table as an Excel file, and a `.tsv` file without the column.
+
+**Why:** the reader of text tables keeps an empty cell as an empty text. The server skips an optional column only if the value is missing (`None`), so it refuses the empty text. The record of the job says "Failed to collect job outputs:  was not an integer as expected".
+
+**How we know:** the Galaxy review of 2026-12-27 tried each case in the browser on 26.2.rc1, and read `validate_column_value` in `sample_sheet_util.py`.
+
+**Effect on guides:** `sample-sheet-rnaseq` calls the replicate number optional and invites readers to paste a table of their own.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
