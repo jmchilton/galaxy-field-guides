@@ -54,6 +54,7 @@ INTRODUCTION = re.search(r"```text\n(\s*# Pregnancy to lactation\n.*?)```", PAGE
 INTRODUCTION = "\n".join(line.strip() for line in INTRODUCTION.strip().splitlines())
 QUESTION = "Which genes change most clearly between late pregnancy and lactation?"
 BY_P_VALUE = "the 20 genes with the smallest P values"
+RISE_MOST = "the 20 genes that rise most, by logFC, among the genes that pass"
 FOUND = "## What I found"
 LUMINAL_TEXT = re.search(r"For example: `(Of the 1,610 genes that pass, .*?)`", PAGE)[1]
 BASAL_TEXT = "Of the 274 genes that pass, 115 are higher in lactation. Igfbp6 changes most clearly. In luminal cells it was 941 of 1,610 genes, and only Csn1s2b is in both lists of 20."
@@ -254,9 +255,12 @@ class Guide(Replay):
             self.center.locator(".ace_editor").last.wait_for()
             return
         self.center.get_by_text(self.label("Select a History Dataset Id:")).last.wait_for()
+        missing = self.center.get_by_text(re.compile(r"Missing\s+history_dataset_id")).locator("visible=true")
+        missing.first.wait_for()  # the page says that this is normal until a dataset is chosen
         chooser = self.center.locator(".multiselect").locator("visible=true").last
         chooser.click()
         chooser.locator("[role=option], .multiselect__option").locator("visible=true").filter(has_text=re.compile(re.escape(dataset))).first.click()
+        missing.first.wait_for(state="hidden")
         self.page.wait_for_timeout(2000)
 
     def write_cell(self, text):
@@ -637,7 +641,11 @@ class Guide(Replay):
     def make_it_true(self):
         with self.step("s6.1"):
             self.label("Report")
+            counts, genes = self.shown_counts(), self.shown_genes()  # what readers write down before the tables disappear
+            noted = f"Of the {int(counts['False']) + int(counts['True'])} genes that pass, {counts['True']} are higher in lactation. {genes[0]} changes most clearly."
+            assert BASAL_TEXT.startswith(noted), f"the report shows: {noted}"
             self.edit_report()
+            assert not self.center.locator("table").locator("visible=true").count(), "the tables are still there, and the page says that they disappear"
             shows = re.findall(r"^history_dataset_as_table\(", self.report_text.input_value(), re.M)
             assert len(shows) == 2, f"{len(shows)} lines start with history_dataset_as_table"
         with self.step("s6.2"):
@@ -672,10 +680,7 @@ class Guide(Replay):
             unnamed = [s for s in re.split(r"(?<=[.!?])\s+", saved) if re.search(r"1,610|941", s) and "luminal" not in s]
             assert not unnamed, f"below What I found, these sentences don't name the luminal cells: {unnamed}"
         with self.step("s6.6"):
-            self.activity("Workflows")
-            self.button("Edit", self.card()).first.click()
-            self.page.wait_for_url(re.compile(r"/workflows/edit"))
-            self.page.locator(".workflow-node").nth(9).wait_for()
+            self.edit_workflow()
             self.activity("Report")
             text = self.change_report(self.new_ending(PROMPT))
             assert len(re.findall(r"^history_dataset_as_\w+\(output=", text, re.M)) == 3, "the three lines that show results aren't there"
@@ -722,9 +727,7 @@ class Guide(Replay):
     def final_task(self):
         """The 20 basal genes that rise most, as in "Check your answer"."""
         with self.task("Your turn"):
-            self.activity("Workflows")
-            self.button("Edit", self.card()).first.click()
-            self.page.wait_for_url(re.compile(r"/workflows/edit"))
+            self.edit_workflow()
             sort = self.page.locator(".workflow-node").filter(has=self.page.locator(".node-title", has_text=self.only("Sort")))
             sort.first.wait_for()
             sort.locator(".node-title").first.click()
@@ -743,15 +746,28 @@ class Guide(Replay):
             assert self.names_below_heatmap() == SAMPLES, "the heatmap shows something else"
             self.check_report(BASAL["rise_most_in_lactation"])
             self.edit_report()
-
-            def correct(old):
-                new = self.new_ending(FINAL_TEXT)(old)
-                for was, now in ((QUESTION, "Which genes rise most from late pregnancy to lactation in basal cells?"), (BY_P_VALUE, "the 20 genes that rise most, by logFC, among the genes that pass")):
-                    assert was in new, f"the report doesn't say {was!r}"
-                    new = new.replace(was, now)
-                return new
-            self.change_report(correct)
+            basal = (QUESTION, "Which genes rise most from late pregnancy to lactation in basal cells?")
+            self.change_report(lambda old: self.replaced(self.new_ending(FINAL_TEXT)(old), basal, (BY_P_VALUE, RISE_MOST)))
             self.save_page()
+            # The report of the workflow too. Its text is for any kind of cell, so it doesn't name the basal cells
+            self.edit_workflow()
+            self.activity("Report")
+            self.change_report(lambda old: self.replaced(old, (QUESTION, "Which genes rise most from late pregnancy to lactation?"), (BY_P_VALUE, RISE_MOST)))
+            self.save_workflow()
+            self.leave_editor()
+
+    @staticmethod
+    def replaced(text, *pairs):
+        for was, now in pairs:
+            assert was in text, f"the report doesn't say {was!r}"
+            text = text.replace(was, now)
+        return text
+
+    def edit_workflow(self):
+        self.activity("Workflows")
+        self.button("Edit", self.card()).first.click()
+        self.page.wait_for_url(re.compile(r"/workflows/edit"))
+        self.page.locator(".workflow-node").nth(9).wait_for()
 
     def follow(self):
         self.meet_the_data()

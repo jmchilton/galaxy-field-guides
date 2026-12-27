@@ -52,7 +52,7 @@ You will find the genes that change most clearly in luminal cells and write down
 
 The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both.
 
-1. <a id="s1.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. Then click the pencil icon (**Edit**) beside the words "Unnamed history", type `Mammary gland: pregnancy to lactation` and click **Save**.
+1. <a id="s1.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. With a new account you see no change, because your history is still empty. Then click the pencil icon (**Edit**) beside the words "Unnamed history", type `Mammary gland: pregnancy to lactation` and click **Save**.
 
 2. <a id="s1.2"></a>In the bar on the left, click **Upload**, then **Paste Links/URLs**. Paste these two links (expression values and luminal table) into the box and click **Add URLs**.
 
@@ -242,7 +242,7 @@ A Galaxy Notebook is a page that belongs to your history. It holds your text bes
 
    > **Expected result:** The title and four short paragraphs appear above the box, with the first word of each in bold.
 
-3. <a id="s3.3"></a>Add your three results, each in a notebook cell of its own. For each one, click the plus sign (**Insert Cell Below**) beside the last cell, scroll down in the list and choose the kind. Then choose the dataset under **Select a History Dataset Id:**.
+3. <a id="s3.3"></a>Add your three results, each in a notebook cell of its own. For each one, click the plus sign (**Insert Cell Below**) beside the last cell, scroll down in the list and choose the kind. Then choose the dataset under **Select a History Dataset Id:**. Until you do, an orange box says "Missing history_dataset_id", which is normal.
 
    | Kind of notebook cell | Dataset |
    |---|---|
@@ -336,7 +336,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
 Compare them in the report of this run.
 
-1. <a id="s6.1"></a>On the **Report** page, click **Edit**, then **Create Report**.
+1. <a id="s6.1"></a>On the **Report** page, write down three things for step 6.2, because the tables disappear when you edit: how many genes pass the cutoff (add up False and True in the first table), how many of them are higher in lactation, and the first gene of the second table. Then click **Edit** and **Create Report**.
 
    > **Expected result:** The report opens as plain text. In place of each table is a line that starts with `history_dataset_as_table`.
 
@@ -344,13 +344,13 @@ Compare them in the report of this run.
 
    Correct this report first, then the workflow, or the next report will have the same sentences.
 
-2. <a id="s6.2"></a>Find `## What I found`. Above the old sentences, write what the tables of this report show for the basal cells: how many genes pass (add up the two rows of the first table), how many of them are higher in lactation, and which gene changes most clearly. Add one sentence that compares this with the luminal cells.
+2. <a id="s6.2"></a>Find `## What I found`. Above the old sentences, write what you noted about the basal cells: how many genes pass, how many of them are higher in lactation, and which gene changes most clearly (the first gene). Add one sentence that compares this with the luminal cells.
 
 3. <a id="s6.3"></a>Delete the old sentences. Click **Save**, then **Preview**.
 
    > **Expected result:** The report shows its tables again, with your new sentences below the heatmap.
 
-> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the 20 names in the second table. The luminal names, from A to Z, are Acacb, Atp2b2, Ceacam10, Cidea, Csn1s2b, Ddah1, Egf, Elovl5, Elovl6, Ggt1, Pmvk, Ppl, Rbp1, Scd1, Slc25a1, Slc30a2, Slc34a2, Slc39a4, Slc39a8 and St6gal1.
+> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the 20 names in the second table. In luminal cells, 1,610 genes pass, and 941 of them are higher in lactation. The luminal names, from A to Z, are Acacb, Atp2b2, Ceacam10, Cidea, Csn1s2b, Ddah1, Egf, Elovl5, Elovl6, Ggt1, Pmvk, Ppl, Rbp1, Scd1, Slc25a1, Slc30a2, Slc34a2, Slc39a4, Slc39a8 and St6gal1.
 >
 > <details>
 > <summary>Solution</summary>
@@ -387,7 +387,7 @@ You can conclude:
 
 You can't conclude:
 
-- **From the number of genes alone, that basal cells change less.** This number also depends on how exactly the changes are measured. The measured changes are smaller too, typically 1.3 times against 1.5. But with two mice in each group and no direct test, that is only a hint.
+- **From the number of genes alone, that basal cells change less.** This number also depends on how exactly the changes are measured. The measured changes are smaller too, typically 1.3 times against 1.5 (also worked out outside Galaxy). But with two mice in each group and no direct test, that is only a hint.
 - **That a gene behaves differently in the two because it is in one list only.** Take Hmgcr, a gene for making cholesterol:
 
   | Cells | logFC | Adjusted P value | Passes 0.01? |
@@ -397,7 +397,7 @@ You can't conclude:
 
   It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly.
 - **That a gene in neither list stays the same.** The P values test for a change of more than 1.5 times. A gene that measures less can't pass, even if its change is real.
-- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
+- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured outside Galaxy, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
 - **That the first 20 genes change the most.** They have the smallest P values. In luminal cells, Pcp4 has the largest change of all genes that pass, and it isn't among them.
 
 ## Use your own data
@@ -423,7 +423,7 @@ Names are typed text too. The column "Higher in lactation" keeps its name even f
 
 **Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample.
 
-> **Your turn:** Of the basal genes that pass the cutoff, a colleague asks for the 20 that rise most from pregnancy to lactation. She wants the largest changes, not the smallest P values. Change your workflow ([how to open a tool's settings](#use-your-own-data)) so that it answers this, run it on the basal cells, and finish the report so that every sentence in it is true.
+> **Your turn:** Of the basal genes that pass the cutoff, a colleague asks for the 20 that rise most from pregnancy to lactation. She wants the largest changes, not the smallest P values. Change your workflow ([how to open a tool's settings](#use-your-own-data)) so that it answers this, run it on the basal cells, and finish the report of that run so that every sentence in it is true. Check the workflow's report in the same way, because later runs copy it.
 >
 > <details>
 > <summary>Check your answer</summary>
