@@ -125,7 +125,7 @@ Kept by the first agent that made a guide from this repository's documentation a
     | Gene IDs in columns 2 and 3, names in column 1 | As the table says | The same |
     | Header lines with ENTREZID and GeneID | **Keep the header lines** on Yes | Both header lines are joined, and nothing is lost |
 
-    Not tested yet: the same in Galaxy, and heatmap2.
+    **Then in Galaxy**, with heatmap2 (`2026-12-27-explore-3`): the same results. With 10 columns and nothing changed, all 8 jobs are green. The page was right, but it didn't say that the settings in the workflow editor can cover the next box. It does now. Not tried: **Data transformation** and a file without a header line.
 
 ## Wishes for the next edit
 

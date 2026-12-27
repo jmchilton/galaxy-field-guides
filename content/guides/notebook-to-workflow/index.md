@@ -416,7 +416,7 @@ You can't conclude:
 - Import the files into that history yourself, instead of copying results from another history. Otherwise a step of the workflow can lose its input.
 - If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow. Pasted links are fine.
 
-**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column often gives no message, only wrong results. To change a setting, click the box of the tool in the workflow editor. The settings open on the right. With a keyboard, press Tab until you reach the button **Output will be visible in history** in that box, then Enter twice. The second Enter undoes the first.
+**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column often gives no message, only wrong results. To change a setting, click the box of the tool in the workflow editor. The settings open on the right. If they cover the next box, close them with the cross. With a keyboard, press Tab until you reach the button **Output will be visible in history** in that box, then Enter twice. The second Enter undoes the first.
 
 | The workflow expects | If yours is different |
 |---|---|
