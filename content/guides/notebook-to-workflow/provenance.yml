@@ -33,6 +33,16 @@ sources:
     version: 862a5e7
     read: partial
     used_for: What section 2 has in common with it, and that the expression values are on a log2 scale
+  - title: Gene name errors are widespread in the scientific literature (Ziemann et al. 2016)
+    url: https://doi.org/10.1186/s13059-016-1044-7
+    version: null
+    read: partial
+    used_for: That Excel turns the names of some genes into dates
+  - title: A survey of best practices for RNA-seq data analysis (Conesa et al. 2016)
+    url: https://doi.org/10.1186/s13059-016-0881-8
+    version: null
+    read: partial
+    used_for: That the length of a gene changes how many reads it gives
 existing_material:
   searched: [GTN at 862a5e7, galaxyproject.org at 9c7e9fd, docs.galaxyproject.org, help.galaxyproject.org]
   date: 2026-12-26
@@ -117,13 +127,25 @@ claims:
   - text: With another number or order of columns, or another kind of numbers, the workflow gives the same results after the changes in the tables, and without them it can give wrong ones with no message
     section: Use your own data
     support:
-      - {kind: output, evidence: "runs/notebook-to-workflow/process-notes.md, note 48. The scripts of the tools up to Cut, on tables with 7, 8 and 10 columns"}
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-3/findings.md and results.json. The whole workflow in Galaxy, with the heatmap: 10 columns with nothing changed, and 7 and 10 columns changed as the table says"}
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-4/findings.md and results.json. Second group minus first, a ratio, NA and gene IDs without a column name, each before and after the change"}
-  - text: CSV files with commas work, an Excel file isn't offered as an input, and heatmap2 needs at least two genes
+  - text: CSV files with commas work, CSV files with semicolons and Excel files aren't offered as an input, and heatmap2 needs at least two genes
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-5/findings.md and results.json"}
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-6/findings.md and results.json. CSV files with semicolons"}
+  - text: Decimal commas give a heatmap with wrong colors and no message, or no gene passes
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-6/findings.md and results.json"}
+  - text: Many genes share their adjusted P value with another gene
+    section: "2. Find the genes that change most clearly"
+    support:
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, share_their_adjusted_p_value. In luminal cells 608 of the 1,610 genes that pass, and 8 of the first 20. No two P values are equal"}
+  - text: The expression values compare two genes only roughly, because a longer gene gives more reads
+    section: "2. Find the genes that change most clearly"
+    support:
+      - {kind: source, evidence: "https://doi.org/10.1186/s13059-016-0881-8. The number of reads depends on the length of the transcript"}
   - text: Excel can turn the names of some genes, such as SEPT2, into dates
     section: Use your own data
     support:
@@ -132,7 +154,7 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-2/findings.md and its pictures two-files-at-once.webp and one-at-a-time.webp"}
-runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-literal-1, 2026-12-27-replay-11, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14, 2026-12-27-replay-15, 2026-12-27-replay-16, 2026-12-27-replay-17, 2026-12-27-replay-18, 2026-12-27-replay-19, 2026-12-27-replay-20, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5]
+runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-literal-1, 2026-12-27-replay-11, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14, 2026-12-27-replay-15, 2026-12-27-replay-16, 2026-12-27-replay-17, 2026-12-27-replay-18, 2026-12-27-replay-19, 2026-12-27-replay-20, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}

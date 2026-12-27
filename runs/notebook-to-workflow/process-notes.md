@@ -140,7 +140,7 @@ Collected on 2026-12-27 from the last reviews and a check of every question. Non
 5. 3.1: "The arrow in its place" is a button called **History**. Give that name.
 6. 3.4: the example stands open below "two or three sentences of your own". Put it into a closed solution.
 7. 5.3: name the checkbox in the list.
-8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete.""
+8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete."" Also, from the eighth Galaxy review: "Galaxy counts failed jobs as complete too. If one failed, there is a tab called **Debug**, and the item is red in the history."
 9. 6.1: add "The heatmap's line starts with `history_dataset_as_image`."
 10. 6.2 asks for a comparison before the question after 6.3 does. Decide which of the two should ask first.
 11. 6.4: a model sentence. "What you can and can't conclude" has one since then. 6.5, from the eighth teaching review: "Below 'What I found' you see your new sentences and none of the old ones. Where you give a number for luminal cells, the sentence says so."

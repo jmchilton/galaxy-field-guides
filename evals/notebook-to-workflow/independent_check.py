@@ -11,6 +11,7 @@ next time). Shares no code with Galaxy's tools or with checks.py. For each table
 - the row of expression values that the heatmap should show for each of them, as z-scores
 - the same genes by size of change, highest in lactation first, for the final task
 - whether P values test for a change of more than 1.5 times: t is 0 for every smaller change, and for no larger one
+- how many genes that pass, and how many of the first 20, share their adjusted P value with another gene
 - how large the measured changes are: the median, as "times", over all genes
 - how large the share of false alarms can be: at most the cutoff, times the genes that pass
 - whether the direction in the table agrees with the expression values, which tests the sample key too
@@ -24,6 +25,7 @@ import csv
 import json
 import sys
 import urllib.request
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 from statistics import mean, median, stdev
@@ -66,12 +68,16 @@ def table(rows, values, groups, cells):
         if (by["pregnant"] < by["lactate"]) != r["logFC"].startswith("-"):
             disagree.append(r["SYMBOL"])
     by_change = sorted(passing, key=lambda r: Decimal(r["logFC"]))
+    adjusted = Counter(Decimal(r["adj.P.Val"]) for r in rows)
     p_values = [Decimal(r["P.Value"]) for r in rows]
     return {
         "genes": len(rows),
         "significant": len(passing),
         "higher_in_lactation": sum(Decimal(r["logFC"]) < 0 for r in passing),
         "higher_in_pregnancy": sum(Decimal(r["logFC"]) > 0 for r in passing),
+        "share_their_adjusted_p_value": sum(adjusted[Decimal(r["adj.P.Val"])] > 1 for r in passing),
+        "top_share_their_adjusted_p_value": sum(adjusted[Decimal(r["adj.P.Val"])] > 1 for r in top),
+        "p_values_all_differ": len(set(p_values)) == len(p_values),
         "file_is_sorted_by_p_value": p_values == sorted(p_values),
         "top": [r["SYMBOL"] for r in top],
         "top_higher_in_lactation": sum(r["logFC"].startswith("-") for r in top),

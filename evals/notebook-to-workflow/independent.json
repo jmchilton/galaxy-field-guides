@@ -4,6 +4,9 @@
   "significant": 1610,
   "higher_in_lactation": 941,
   "higher_in_pregnancy": 669,
+  "share_their_adjusted_p_value": 608,
+  "top_share_their_adjusted_p_value": 8,
+  "p_values_all_differ": true,
   "file_is_sorted_by_p_value": true,
   "top": [
    "Csn1s2b",
@@ -691,6 +694,9 @@
   "significant": 274,
   "higher_in_lactation": 115,
   "higher_in_pregnancy": 159,
+  "share_their_adjusted_p_value": 149,
+  "top_share_their_adjusted_p_value": 9,
+  "p_values_all_differ": true,
   "file_is_sorted_by_p_value": true,
   "top": [
    "Igfbp6",

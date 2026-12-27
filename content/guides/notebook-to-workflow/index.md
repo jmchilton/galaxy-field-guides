@@ -50,7 +50,7 @@ You will find the genes that change most clearly in luminal cells and write down
 
 ## 1. Meet the data
 
-The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both. You need Galaxy 26.2 or later: a click on the question mark at the top shows the server's version.
+The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both. You need Galaxy 26.2 or later: a click on the question mark (**Support, Contact, and Community**) at the top shows the server's version.
 
 1. <a id="s1.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. With a new account you see no change, because your history is still empty. Then click the pencil icon (**Edit**) beside the words "Unnamed history", type `Mammary gland: pregnancy to lactation` and click **Save**.
 
@@ -422,18 +422,20 @@ You can't conclude:
 
 To change a setting, click the box of the tool in the workflow editor. The settings open on the right. If they cover the next box, close them with the cross at the top right of the settings. The cross on a box deletes the tool.
 
+With a keyboard, press Tab in the workflow editor until you reach the button **Output will be visible in history** in the tool's box, then Enter twice to open the settings. The second Enter undoes the first.
+
 **Where things are in your files**
 
 | The workflow expects | If yours is different |
 |---|---|
-| A name for every column, in the first line of both files | Do this first, in the files on your computer, and count the columns afterwards. The gene IDs have no name, as in many tables from R: every other name can then stand one column too far to the left. Add a name, such as GeneID, at the start of the line. There is no line with names: add one. Otherwise the first gene would be read as column names |
-| Text files with a tab between the columns, often called .tsv or .txt | CSV files with commas work too. Galaxy doesn't offer an Excel file as an input: save each sheet as text with tabs, and upload that. Look at the gene names first, because Excel may have turned some, such as SEPT2, [into dates](https://doi.org/10.1186/s13059-016-1044-7) |
+| A name for every column, in the first line of both files | Do this first, in the files on your computer, and count the columns afterwards. The gene IDs have no name, as in many tables from R: the other names can then stand one column too far to the left, or get lost. Add a name, such as GeneID, at the start of the line. There is no line with names: add one. Otherwise the first gene would be read as column names |
+| Text files with a tab between the columns, often called .tsv or .txt, and numbers with a point, as in 0.01 | Numbers with a comma, as in 0,01: change it to a point in both files. Otherwise the heatmap gets wrong colors with no message, or no gene passes. CSV files with commas between the columns work too. Galaxy doesn't offer CSV files with semicolons or Excel files as an input: save each sheet as text with tabs, and upload that. Look at the gene names first, because Excel may have turned some, such as SEPT2, [into dates](https://doi.org/10.1186/s13059-016-1044-7) |
 | The change in column 4 of the table of changes | In Compute, put the number of your column in place of `4` in `c4<0` |
 | The P value in column 7 and the adjusted one in column 8 | Change `7` in Sort and `c8` in Filter |
 | Eight columns in the table of changes, because Compute adds its answer after your last column | In Datamash, change `9` in two places, **Group by fields** and **On column**, to one more than your number of columns: `11` for 10. If Genes by direction has other rows than False and True, this number is wrong |
 | Expression values with three columns about the gene and then 12 samples | Change `c12-c23` in Cut. Add the number of columns in your table of changes to the first and the last sample's column in the other file. Here that is 8 + 4 = 12 and 8 + 15 = 23. The heatmap must name all your samples. A name can change a little, such as `WT-1` to `WT.1` |
 | The same name for the column of gene IDs in both files | Choose **Yes** under **Keep the header lines** in Join two Datasets |
-| The gene name in column 2 of the table of changes | Change `c2` in Cut |
+| The gene name in column 2 of the table of changes | Change `c2` in Cut. No gene names: write `c1`, the gene IDs |
 | The same gene IDs in column 1 of both files | They are in another column: change **using column** (table of changes) and **and column** (expression values) in Join two Datasets. The files use two kinds of IDs, such as Entrez and Ensembl: stop, because the join can't match the rows |
 
 **What your numbers and words mean**
@@ -446,11 +448,11 @@ To change a setting, click the box of the tool in the workflow editor. The setti
 | No NA in a column of numbers in the table of changes | Compute can turn red with "Failed to convert some of the columns". Switch off **Autodetect column types** under **Error handling** in Compute, and write `float(c4)` in place of `c4` |
 | The question, the data and the samples that you typed in section 3 | Change them in the workflow's report, as in [step 6.6](#s6.6) |
 
-With a keyboard, press Tab in the workflow editor until you reach the button **Output will be visible in history** in the tool's box, then Enter twice to open the settings. The second Enter undoes the first.
-
 Names are typed text too. The column "Higher in lactation" keeps its name even for a drug and a control, until you change **The new column name** in Compute. Before you share a report, ask of each sentence and each name: would this be true for any file, or only for the first one?
 
-If fewer than 20 genes pass your cutoff, correct the words "the 20 genes" in the report. With one gene or none, heatmap2 stops with an error, because it needs at least two. Few genes or none are a result too, so don't raise the cutoff until genes appear.
+If fewer than 20 genes pass your cutoff, correct the words "the 20 genes" in the report. With one gene or none, heatmap2 stops with an error, because it needs at least two. Galaxy counts failed jobs as complete too, so the page of the run can still say "8 of 8 jobs complete." If the number stays below 8, or there is a tab called **Debug**, look for a red item in the history of the run.
+
+Before you believe such a result, check the columns and the decimal points. If they are right, few genes or none are a result too. It doesn't show that nothing changes. Don't raise the cutoff until genes appear.
 
 **Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample.
 
