@@ -179,12 +179,18 @@ class Guide(Replay):
         assert rows.count() == len(names), f"the table has {rows.count()} rows, not {len(names)}"
         assert self.page.get_by_text(self.only("Name")).locator("visible=true").count(), "the table has no column called Name"
 
+    def new_history(self):
+        self.icon("Create new history").first.click()
+        self.page.wait_for_timeout(1500)
+        self.label("Edit"), self.label("Save")
+        self.galaxy.name_history(checks.HISTORY)
+
     def first_try(self, step):
         """The page's links. With --failed-download, the last one is an address that fails."""
         return [*links(step)[:-1], TOO_SLOW] if self.failed_download else links(step)
 
     def name_files(self, names, urls, again=False):
-        """Name the files and start. If a download fails, do once what the box in step 1.3 says."""
+        """Name the files and start. If a download fails, do once what the box in the step says."""
         rows = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']")
         for number, name in enumerate(names):
             row = rows.nth(number)
@@ -192,16 +198,17 @@ class Guide(Replay):
             box.fill(name)
             box.press("Tab")
         self.page.get_by_role("button", name=self.label("Start"), exact=True).click()
-        for name, url in zip(names, urls, strict=True):
+        for name in names:
             try:
                 self.galaxy.wait_until_done(name)
             except AssertionError as problem:
                 if "turned red" not in str(problem):
                     raise
-                self.fetch_again(name, url, again)
+                return self.fetch_again(name, names, urls, again)
             self.has_size(name, 15805)
 
-    def fetch_again(self, name, url, again):
+    def fetch_again(self, name, names, urls, again):
+        """In step 1.3 with a new history, because a deleted item would still take the name of an input in step 4.1."""
         with self.aside():
             item = self.galaxy.item(name)
             item.locator(".content-title").first.click()
@@ -213,12 +220,17 @@ class Guide(Replay):
                 self.blocked = True
                 raise AssertionError(f"the download of {name} failed twice, which says nothing about the page: {reason[0]}")
             wait = 20 if self.failed_download else 180
-            self.note(f"The download of {name} failed{' on purpose' if self.failed_download else ''} ({reason[0]}). Deleted the red item, waited {wait} s and uploaded the file again, as the page says.")
-            self.icon("Delete", item).first.click()
-            item.wait_for(state="hidden")
+            self.note(f"The download of {name} failed{' on purpose' if self.failed_download else ''} ({reason[0]}). {'Started again in a new history' if self._now == 's1.3' else 'Deleted the red item and uploaded the file again'} after {wait} s, as the page says.")
+            if self._now == "s1.3":
+                self.galaxy.name_history("Failed download")
+            else:
+                self.icon("Delete", item).first.click()
+                item.wait_for(state="hidden")
             self.page.wait_for_timeout(wait * 1000)
-            self.upload([name], [url])
-            self.name_files([name], [url], again=True)
+            if self._now == "s1.3":
+                self.new_history()
+            self.upload(names, urls)
+            self.name_files(names, urls, again=True)
 
     # Tool forms
 
@@ -445,10 +457,7 @@ class Guide(Replay):
 
     def meet_the_data(self):
         with self.step("s1.1"):
-            self.icon("Create new history").first.click()
-            self.page.wait_for_timeout(1500)
-            self.label("Edit"), self.label("Save")
-            self.galaxy.name_history(checks.HISTORY)
+            self.new_history()
         with self.step("s1.2"):
             self.upload([checks.COUNTS, checks.TABLE], self.first_try("s1.2"))
         with self.step("s1.3"):

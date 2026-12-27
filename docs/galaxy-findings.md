@@ -307,6 +307,22 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** step 6.5 of `notebook-to-workflow` calls it "the button with the eye (**View**)", which fits both forms.
 
+## 25. A failed download that was deleted takes the name of a workflow input
+
+**Steps:** Upload a file from `https://httpbin.org/status/504` and name it "Table". It turns red. Delete it, upload the right file and name it "Table" too. Run a tool on it, show the result in a notebook and click **Extract Workflow**.
+
+**Expected:** One input, called Table.
+
+**Seen:** The list has two boxes for inputs. The deleted item's box has no tick, but is called Table. The good file is called Table (2), and so is the input of the workflow.
+
+**Why:** from the source. Two parts of this are intended. The list holds deleted items on purpose, without a tick (`all_contents` in `lib/galaxy/model/__init__.py`), and two inputs with one name get a number, because the server refuses equal names. But `uniqueInputLabel` in `WorkflowExtractionForm.vue` also counts boxes without a tick, which aren't sent to the server. Neither the commit (`063fb67738b`) nor its test speaks of such boxes, so this looks like an oversight. Renaming the good input gives (2) again, because it uses the same function. A workflow made from the history itself, without a notebook, goes through the same code. We tried neither of these two.
+
+**Suggested action:** give the plain name to a box with a tick first, or count only those boxes and check again when one is ticked.
+
+**How we know:** `runs/notebook-to-workflow/2026-12-27-replay-15/failure.png`, on 26.2.rc1. The run stopped at the list, so the name in the finished workflow is from the source.
+
+**Effect on guides:** step 1.3 of `notebook-to-workflow` starts again in a new history after a failed download.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

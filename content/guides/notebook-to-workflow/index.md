@@ -69,7 +69,7 @@ The comparison of pregnant with lactating mice is already done, once for each ki
 
    > **Likely mistake:** An item is red, because its download failed. Click its name to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
    >
-   > **Recovery:** On the red item, click the trash can (**Delete**), so that only one item will have this name. Wait a few minutes. Then repeat [steps 1.2](#s1.2) and [1.3](#s1.3) with only the link of this file, and give it the same name. If it fails again, wait longer.
+   > **Recovery:** Deleting the red item isn't enough here, because it would still change a name in your workflow later. Click the pencil icon beside the name of this history, call it `Failed download` and click **Save**. Wait a few minutes. Then start again at [step 1.1](#s1.1), with a new history and both files. If a download fails again, wait longer.
 
    Leave "luminal" out of the names, because the workflow will show them for basal cells too.
 
@@ -292,13 +292,17 @@ A workflow is a list of steps that Galaxy can run on other files.
 
 ## 5. Ask the same question of basal cells
 
-1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green. If it turns red, the download failed, and the box in [step 1.3](#s1.3) says what to do.
+1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green.
 
    ```text
    https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate
    ```
 
    > **Expected result:** The history has a new item, Basal differential expression table, with 15,805 lines.
+
+   > **Likely mistake:** The item is red, because its download failed.
+   >
+   > **Recovery:** Click the trash can (**Delete**) on the red item, wait a few minutes and repeat this step.
 
 2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the blue button with the triangle, at the bottom right (**Run workflow**).
 
