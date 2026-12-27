@@ -1,0 +1,80 @@
+id: 2026-12-27-literal-3
+guide: sample-sheet-rnaseq
+kind: literal
+date: 2026-12-27
+page_commit: 84aa1088f564
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-sonnet-5-6, tool: Claude Code, skill: skills/literal-run}
+access: [rendered-page, guide-files, browser, guide-links]
+result: pass-with-departures
+summary: >-
+  Followed all 18 steps, the questions and the final task in about 19 minutes, with the mouse. Every answer and the final state are right, and the reader chose the reference level of the final task without help, with the right reason. It couldn't tell whether step 2.1 had worked, and it had to read one sentence of the last answer twice. The coordinator read its commands: it used only the page, its files and links and the browser, and wrote each answer before it opened the solution.
+tools:
+  - id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool
+    version: 9.12+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat
+    version: 9.12+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool
+    version: 9.12+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines
+    version: 9.12+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param
+    version: 0.1.1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate
+    version: 1.1.0+galaxy1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2
+    version: 2.11.40.8+galaxy7
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2
+    version: 3.3.0+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot
+    version: 4.0.5+galaxy0
+departures:
+  - step: s2.1
+    printed: "Click the plus sign (**Create new history**) at its top."
+    happened: "The history of a new account is empty and has no name, so nothing on the screen changed. The reader couldn't tell whether the click had worked, and went on."
+    class: guide
+    resolved: true
+    resolution: "The step now says that with a new account you see no change, because your history is still empty"
+  - step: null
+    printed: "If you have only *BNA4*, the mistake is still there. If you have twelve genes, you chose `no_chd1`."
+    happened: "In the answer to the final task. The list has 14 genes, so the reader had to read the sentence twice to see that it means the genes in the answer. The task itself went well."
+    class: guide
+    resolved: true
+    resolution: "Both sentences now say what your answer names"
+fingerprint: steps-fa35f702c0479dac
+checks:
+  - {check: "sheet: it exists", passed: true}
+  - {check: "sheet: each name has its own file", passed: true}
+  - {check: "sheet: conditions", passed: true}
+  - {check: "sheet: replicates", passed: true}
+  - {check: "sheet: the annotation is there", passed: true}
+  - {check: "run: the workflow was run", passed: true}
+  - {check: "run: thresholds", passed: true}
+  - {check: "run: the other settings", passed: true}
+  - {check: "run: all jobs finished", passed: true}
+  - {check: "run: each file is there once", passed: true}
+  - {check: "run: files beside the wrong condition", passed: true}
+  - {check: "run: annotation", passed: true}
+  - {check: "run: no two samples are the same", passed: true}
+  - {check: "run: reference", passed: true}
+  - {check: "run: gene to check the samples with", passed: true}
+  - {check: "run: its normalized reads", passed: true}
+  - {check: "run: genes on the list", passed: true}
+  - {check: "run: fold changes", passed: true}
+  - {check: "run: the report shows the check before the genes", passed: true}
+  - {check: "final: the workflow was run", passed: true}
+  - {check: "final: thresholds", passed: true}
+  - {check: "final: the other settings", passed: true}
+  - {check: "final: all jobs finished", passed: true}
+  - {check: "final: each file is there once", passed: true}
+  - {check: "final: files beside the wrong condition", passed: true}
+  - {check: "final: annotation", passed: true}
+  - {check: "final: no two samples are the same", passed: true}
+  - {check: "final: reference", passed: true}
+  - {check: "final: gene to check the samples with", passed: true}
+  - {check: "final: its normalized reads", passed: true}
+  - {check: "final: genes on the list", passed: true}
+  - {check: "final: fold changes", passed: true}
+  - {check: "final: the report shows the check before the genes", passed: true}
+  - {check: "final: genes that are higher without CHD1", passed: true}
