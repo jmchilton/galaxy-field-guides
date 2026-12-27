@@ -37,7 +37,7 @@ None.
 
 - **Steps 3.1 to 3.3:** the search box still held "flatten", as "in place of `flatten`" says, and typing replaced it. The tool panel was open at the start, as "unless the tool panel is already open" allows for.
 - **Step 3.4 with Shift+Tab:** the RawData item could be chosen, and MultiQC finished.
-- **Tip after 4.3:** the items of the list open with Enter, and the file shown takes the focus, so the arrow keys scroll it. "Answer the question below first" also spares keyboard users the way back.
+- **Tip after 4.3:** the items of the list open with Enter, and Tab leads into the file shown. I didn't scroll down to the values. "Answer the question below first" also spares keyboard users the way back.
 - **Final task, answer:** the Galaxy logo is reached with Tab, is called "homepage", and clears the import page. The wizard then starts at its first question.
 - **Page:** 20 steps, and every link within the page leads somewhere. Nothing is cut off at 390 and 320 pixels.
 - **OTTR:** `pnpm ottr` reports "ok". The guide has no code boxes.

@@ -45,8 +45,8 @@ None.
 
 - **Final task:** the corrected lines, saved as a `.tsv` file and brought in as step 3.1 says, gave four rows with the right names and values. **Import** took 16 seconds. The first table of the report then said "no other sample" in all four rows, as the answer says.
 - **Step 4.2:** Tab reaches all four values, and typing replaces what a box holds.
-- **Recovery in 4.3:** I ran the workflow with a misspelled reference first. The red items carry a warning triangle. Enter on one opened it and showed "Reference level 'Control' not found". **Rerun** kept the other values, and the second run passed.
-- **Step 6.1:** the table takes the focus, and the arrow keys scroll it. The headings scroll away, and the rows stay in place when it scrolls to the right, as the page says. The same holds at 200% zoom with the panels closed.
+- **Recovery in 4.3:** I ran the workflow with a misspelled reference first. The red items carry a warning triangle. Enter on one opened it and showed "Reference level 'Control' not found". **Rerun** opened the form with the values filled in. I corrected only the reference, and the second run passed.
+- **Step 6.1:** the table takes the focus, and the arrow keys scroll it. The headings scroll away, and the rows stay in place when it scrolls to the right, as the page says. At 200% zoom with the panels closed, the table is visible and takes the focus. I didn't scroll it there.
 - **Step 6.2:** **View** is reached, and the table takes the focus. Columns 3 and 7 are numbered at the top.
 
 ## OTTR
