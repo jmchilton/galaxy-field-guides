@@ -7,7 +7,7 @@ sources:
     url: https://doi.org/10.1093/nar/gkx321
     version: null
     read: partial
-    used_for: The question, what Chd1 does, that the authors used other methods, their results on introns, and that all cells grew in one medium (YPD)
+    used_for: The question, what Chd1 does, that the authors asked other questions, their results on introns, and that all cells grew in one medium (YPD)
   - title: Samples of the study (GEO)
     url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE90997
     version: GSE90997
@@ -106,7 +106,7 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-replay-1, 2026-12-27-replay-2]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-replay-1, 2026-12-27-replay-2]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}

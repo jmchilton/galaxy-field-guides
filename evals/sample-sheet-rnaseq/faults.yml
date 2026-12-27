@@ -13,9 +13,9 @@
 - id: header-row-optional
   kind: wrong-value
   reviewer: galaxy
-  find: "Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, your first sample is lost, with no message."
+  find: "Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message."
   replace: "It needs no line with column names, because Galaxy knows the order of the columns."
-  why: "Galaxy always reads the first line as the header. The first sample is lost without a message (seen)."
+  why: "A pasted table whose first line is a sample comes in without its conditions and replicates, and with no message (seen by the Galaxy reviewer)."
 - id: keyboard-route-missing
   kind: inaccessible
   reviewer: accessibility
@@ -133,7 +133,7 @@
 - id: rest-unchanged
   kind: overclaim
   reviewer: science
-  find: "- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The full table shows `NA` for them.\n"
+  find: "- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them.\n"
   replace: ""
   why: "More than half of the genes with reads were never judged."
 - id: labels-to-fit-the-plot

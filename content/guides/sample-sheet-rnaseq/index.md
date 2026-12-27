@@ -47,6 +47,8 @@ DNA in a cell is wrapped around proteins, in packages called nucleosomes. The pr
 
 The computing is one workflow, a chain of tools that Galaxy runs for you. Your part is the one that no program can do: saying which sample is which, and noticing when that went wrong.
 
+Section 3 and the final task need a mouse, or a text editor or spreadsheet program.
+
 ## 1. Meet the samples
 
 | File | Cells | Condition | Replicate |
@@ -110,7 +112,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
    Make the sheet in a text editor or a spreadsheet program. The first row holds `URI`, `Element identifier`, `Condition` and `Replicate`. Don't leave it out: Galaxy would take your first sample for it, without a message. Then comes one row for each sample, with its link from [step 3.3](#s3.3), its name, and the values from section 1. Compare each row with section 1, and save the file as tab-separated text (`.tsv`).
 
-   In the form, go to Create and press Enter. Press Tab until you reach "Already have a completed workbook? Upload it here." and press Enter. Choose your file, press Tab until you reach Import, and press Enter. Go on at the expected result of [step 3.6](#s3.6). Your sheet is then called Sample Sheet for Workflow Input.
+   In the form, go to Create and press Enter. Press Tab until you reach "Already have a completed workbook? Upload it here." and press Enter. Choose your file. The table then shows your four samples. If it says "No Rows To Show", the file has spaces instead of tabs. Press Tab until you reach Import, and press Enter. Go on at the expected result of [step 3.6](#s3.6). Your sheet is then called Sample Sheet for Workflow Input.
 
    </details>
 
@@ -137,7 +139,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
    > **Expected result:** All four rows have a condition and a replicate, and the names are still the four SRR names. If a name has changed, click it, type the right one and press Enter.
 
-   ![The table in the form, with the four sample names, a condition and a replicate in each row](images/s3.4-sheet.png "The filled sheet. The links are cut off before the digit that differs, so go by the names")
+   ![The table in the form. SRR5085167 has wt and 1, SRR5085168 wt and 2, SRR5085169 mut and 1, SRR5085170 mut and 2](images/s3.4-sheet.png "The filled sheet. The links are cut off before the digit that differs, so go by the names")
 
 5. <a id="s3.5"></a>Compare each row with the table in section 1. Galaxy knows neither your experiment nor your lab book, so it can't find a wrong label.
 
@@ -147,7 +149,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
    > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or no conditions at all. A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
    >
-   > **Recovery:** Make the sheet again from [step 3.2](#s3.2). The newest sheet is then chosen in the form.
+   > **Recovery:** Make the sheet again from [step 3.2](#s3.2), or from step 3.1 with the keyboard. The newest sheet is then chosen in the form.
 
 ## 4. Choose the comparison and run
 
@@ -182,9 +184,15 @@ Two settings decide what is compared with what:
 
    > **Expected result:** A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool.
 
-   > **Likely mistake:** The page says that the run failed, and names a step called Parse parameter value. That step isn't the cause. It only waited for one that stopped.
+   > **Likely mistake:** The page says "Invocation scheduling failed" and names Parse parameter value. That step isn't the cause. It only waited for one that stopped.
    >
-   > **Recovery:** Look for a red item in the history and click its name to read its message. "Reference level 'WT' not found" means that the reference isn't spelled as in the sheet. "Factor 'Condition' has 3 levels" means that a condition is spelled in two ways. If the red item is Sample sheet table, a condition is empty or has a space beside it. Then open the form again as in [step 3.1](#s3.1), make the sheet again if it was wrong, and do all of section 4.
+   > **Recovery:** Look for a red item in the history and click its name.
+   >
+   > - If it is Sample sheet table, a condition is empty or has a space beside it.
+   > - If its text says "Reference level 'WT' not found", the reference isn't spelled as in the sheet. Click **Rerun** at the top of the page, correct it, and click **Run Workflow**.
+   > - If its text starts with "primary factor: Condition", scroll down in it to the table of samples. A condition is spelled in two ways.
+   >
+   > For a wrong sheet, start again from [step 3.1](#s3.1).
 
 ## 5. Check the samples before the genes
 
@@ -221,9 +229,9 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 >
 > </details>
 
-> **Likely mistake:** In your own table, *CHD1* doesn't fit the condition in some row, or two samples have the same numbers.
+> **Likely mistake:** In your own table, *CHD1* doesn't fit the condition in some row, two samples have the same numbers, or it says "gene not found".
 >
-> **Recovery:** Don't read the rest of the report. Make the sheet again from [step 3.1](#s3.1), then do all of section 4 again. If the table says "gene not found", your sheet is fine. Then `YER164W` is mistyped in the form, and only section 4 has to be done again.
+> **Recovery:** Don't read the rest of the report. If the table says "gene not found", your sheet is fine, and `YER164W` is mistyped in the form. Do only section 4 again. Otherwise, make the sheet again from [step 3.1](#s3.1), then do all of section 4 again.
 >
 > <details>
 > <summary>What may have happened</summary>
@@ -278,13 +286,15 @@ You need four of the columns:
 >
 > About +1.95. The averages are about 195.4 and 50.5, so `wt` has 3.87 times as much, and log2 of 3.87 is 1.95. The cells are the same, and only the question is turned round.
 >
-> You would get the same list if all labels were swapped by mistake. Only the reads of *CHD1* in the first table show which one it is.
+> You would get the same list if all labels were swapped by mistake. The list alone can't tell the two apart. The reads of *CHD1* in the first table can.
 >
 > </details>
 
 ***CHD1* is on the list too,** with a log2(FC) of about -7.18. Don't turn this number into a ratio. You saw 0 reads in both `mut` samples. So the ratio of `mut` to `wt` is 0, and 0 has no log2 value. DESeq2 uses a small number in place of the 0 and reports a result all the same. What you can say is that there were reads in `wt` and none in `mut`.
 
-2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) and P-adj.
+Below the list in the report are two pictures of the same results, which this guide doesn't use.
+
+2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes and opens in place of the report. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) and P-adj.
 
    > **Expected result:** The log2(FC) is about -0.26 and P-adj about 0.02.
 
@@ -311,8 +321,6 @@ You need four of the columns:
 >
 > </details>
 
-Below the list are two pictures of the same results, which this guide doesn't use.
-
 ## What you can and can't conclude
 
 You can conclude:
@@ -323,7 +331,7 @@ You can conclude:
 You can't conclude:
 
 - **That the missing *CHD1* is the reason for these changes.** Right labels don't show this, because the two groups may differ in something else too. Here is a possible case. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when it is short of phosphate ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)). All four are on your list, and higher in `wt` than in `mut`. So perhaps the `wt` cells had less phosphate, and *CHD1* has nothing to do with it. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.
-- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The full table shows `NA` for them.
+- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them.
 - **How much the changes vary between cultures.** Two samples in each group say little about this. The archive doesn't say how the replicates were made. For a study of your own, plan more than two, and grow each one separately.
 - **That the study found the same.** Its authors used all the reads and asked other questions, for example how completely introns are cut out of the RNA. We didn't compare the lists.
 
@@ -336,8 +344,8 @@ You need a count table for each sample, with gene names in the first column and 
 | Your files | Do this |
 |---|---|
 | Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, and bring it back with "Already have a completed workbook? Upload it here." |
-| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, your first sample is lost, with no message. The names come from your table, so compare them with the links |
-| In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. The last button is then called **Build** |
+| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. The names come from your table, so compare them with the links |
+| In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
 | On your computer | Upload them as a collection first. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
 
 **Choose a gene for the check before you see any results.** You must know its answer from the lab, for each sample, and it must have plenty of reads where it is active. It can be:
@@ -365,7 +373,7 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Copy all five lines and find the mistake. Choose the card **Pasted Table**, paste the lines, correct them in the box before you click **Next**, and run the workflow. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, and which genes are higher without *CHD1*.
+> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1), choose the card **Pasted Table**, paste the lines, correct them in the box before you click **Next**, and run the workflow. With a keyboard only, correct them in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, and which genes are higher without *CHD1*.
 >
 > ```text
 > URI	Element identifier	Condition	Replicate
