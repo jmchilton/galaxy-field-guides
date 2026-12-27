@@ -149,9 +149,9 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 6. <a id="s3.6"></a>Scroll down to the box **Collection Name** below the table. It holds a name already. Replace it with `CHD1 samples` and click **Import**.
 
-   > **Expected result:** The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.
+   > **Expected result:** The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". Until then it says that the values appear once the sample sheet is populated. The small guide stays open with a turning circle, but the import is done.
 
-   > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or no conditions at all. A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
+   > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or only "Replicate: 1, 2". A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
    >
    > **Recovery:** Make the sheet again from [step 3.1](#s3.1). The newest sheet is then chosen in the form.
 
@@ -258,7 +258,7 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 
 1. <a id="s6.1"></a>In the report, scroll down to "Significantly differentially expressed genes". Scroll inside the table: down for the last genes, and to the right for the last columns.
 
-   > **Expected result:** 14 genes. The first is YML123C, with a log2(FC) of about -1.95.
+   > **Expected result:** 14 genes, one in each row. The first is YML123C, with a log2(FC) of about -1.95. The last is YKL081W, which you see only after scrolling down.
 
 You need four of the columns:
 
@@ -285,7 +285,7 @@ The headings scroll away with the rows. log2(FC) is the third column, and Gene n
 > <details>
 > <summary>Solution</summary>
 >
-> Two, *BNA4* and *BAT2*. They have a positive sign. The other twelve are lower.
+> Two, *BNA4* (YBL098W) and *BAT2* (YJR148W). They have a positive sign. The other twelve are lower.
 >
 > </details>
 
@@ -357,7 +357,7 @@ You need a count table for each sample, with gene names in the first column and 
 | In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
 | On your computer | Upload them as a collection first. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
 
-**Choose a gene for the check before you see any results.** You must know its answer from the lab, for each sample, and it must have plenty of reads where it is active. It can be:
+**Choose a gene for the check before you see any results.** You must know its answer from the lab, for each sample, and it must have plenty of reads where it is active, so that they stand out from the few it may have elsewhere. Here, 15.9 and 28.0 against 0 were enough. It can be:
 
 - the gene you overexpressed, or deleted as a whole (after a small deletion, its RNA may still be there)
 - a gene that only one of the tissues uses
@@ -389,7 +389,7 @@ The final task takes about 15 minutes more.
 > Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague:
 >
 > - what was wrong, which line you changed, and what you still have to ask them
-> - what the last two columns of the first table said in their own report (work it out without another run)
+> - what the last two columns of the first table said in their own report. (Work it out from their sheet and your own table in section 5, without another run. Rough numbers of reads are enough.)
 > - what the first table shows now
 > - which reference level you chose, and what a positive change would mean with the other one
 > - which genes are higher without *CHD1*.
@@ -407,7 +407,7 @@ The final task takes about 15 minutes more.
 >
 > - **What was wrong:** culture_2 and culture_4 had the same file, so one sample was there twice. SRR5085168, a normal sample, was missing. The table in section 1 shows it.
 > - **The line you changed:** culture_2 or culture_4. Ask your colleague which of the two is SRR5085168, because the file names can't tell you which culture was which. For this result it makes no difference.
-> - **Their own report:** In the last column, culture_2 and culture_4 named each other. *CHD1* had the same reads in both, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake. The number was 15.1. If you said 15.9, as in your own table, you reasoned well. DESeq2 works out its correction from all samples of a run, so the number changes a little when one sample is different.
+> - **Their own report:** In the last column, culture_2 and culture_4 named each other, and the two others had "no other sample". *CHD1* had the same reads in both, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake. For the number of reads, "about 16" is enough, and so is "the same in both, and more than 0". You couldn't know the exact number, 15.1. It isn't 15.9, as in your own table, because DESeq2 works out its correction from all samples of a run. So the number changes a little when one sample is different.
 > - **The first table now:** "no other sample" in all four rows. *CHD1* has 15.9 and 28.0 reads in the two `normal` samples, and 0 in the two others.
 > - **Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*. With `no_chd1`, a positive change would mean lower without *CHD1*.
 > - **Higher without *CHD1*:** *BNA4* and *BAT2*. If your answer names only *BNA4*, the mistake is still there. If it names twelve genes, you chose `no_chd1`, or you took the genes with a negative sign.

@@ -70,7 +70,7 @@ steps:
     labels:
       - Collection Name
       - Import
-    expected: 'The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.'
+    expected: 'The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". Until then it says that the values appear once the sample sheet is populated. The small guide stays open with a turning circle, but the import is done.'
     screenshot: null
   - id: s4.1
     labels:
@@ -97,7 +97,7 @@ steps:
     screenshot: null
   - id: s6.1
     labels: []
-    expected: 14 genes. The first is YML123C, with a log2(FC) of about -1.95.
+    expected: 14 genes, one in each row. The first is YML123C, with a log2(FC) of about -1.95. The last is YKL081W, which you see only after scrolling down.
     screenshot: null
   - id: s6.2
     labels:
