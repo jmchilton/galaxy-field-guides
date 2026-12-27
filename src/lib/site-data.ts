@@ -10,6 +10,10 @@ const stop = (file: string, message: string): never => {
   throw new Error(`${path.relative('.', file)}: ${message}. Run pnpm validate.`);
 };
 
+/** True for datasets and collections in Galaxy 26.2: the message is the name of the icon that a finished item lacks. */
+export const SCREEN_READER_NOTE =
+  'In your history, the name of an item begins with a message until it is done, such as "This job is currently running." If it fails, the message is "An error occurred with this dataset." A finished item begins with its number.';
+
 /** Trouble that readers can meet in every guide. Bold as in Markdown. */
 export const GALAXY_NOTES = [
   'If a file turns red in your history, click its name to see why. "Failed to fetch" with the number 504 means that the server with the files was too slow. Delete the red item, wait a few minutes and do the step again, unless the step says otherwise.',

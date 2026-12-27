@@ -3,6 +3,7 @@
 import {
   type Guide,
   GALAXY_NOTES,
+  SCREEN_READER_NOTE,
   absolute,
   allGuides,
   guideFiles,
@@ -72,6 +73,8 @@ const servers = serverNotes(guide);
   ) : (
     <p>We don't know a public server where it works yet.</p>
   )}
+  <h3 class="mt-6">If you use a screen reader</h3>
+  <p class="text-meta">{SCREEN_READER_NOTE}</p>
   <h3 class="mt-6">If something goes wrong in Galaxy</h3>
   <div class="space-y-2 text-meta">
     {GALAXY_NOTES.map((note) => <p>

@@ -18,6 +18,8 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
   const before = page.getByRole('region', { name: 'Before you start' });
   await expect(before).toContainText('An agent finished this guide here');
+  const reader = before.getByRole('heading', { name: 'If you use a screen reader', level: 3 });
+  await expect(reader.locator('xpath=following-sibling::*[1]')).toHaveText(/begins with a message until it is done/);
   const trouble = before.getByRole('heading', { name: 'If something goes wrong in Galaxy', level: 3 });
   const notes = trouble.locator('xpath=following-sibling::*').locator('p');
   await expect(notes).toHaveText([

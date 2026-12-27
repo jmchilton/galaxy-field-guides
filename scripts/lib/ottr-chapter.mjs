@@ -6,6 +6,7 @@ import {
   credit,
   draftNotice,
   replayNotice,
+  SCREEN_READER_NOTE,
   formatDate,
   formatDuration,
   GALAXY_NOTES,
@@ -127,6 +128,8 @@ ${section(
       (server) => `[${escape(server.name)}](${server.url}): ${server.status}. ${escape(server.details)}`
     )
   ),
+  'If you use a screen reader:',
+  bullets([SCREEN_READER_NOTE]),
   'If something goes wrong in Galaxy:',
   bullets(GALAXY_NOTES)
 )}
@@ -193,6 +196,7 @@ export function requiredParts(guide, guides) {
       'what we know of a server',
       about.servers.map((server) => `${server.status}. ${server.details}`)
     ),
+    { what: 'the note for screen readers', text: SCREEN_READER_NOTE },
     ...listed(
       'a note on trouble in Galaxy',
       GALAXY_NOTES.map((note) => note.replaceAll('**', ''))
