@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { approvedBy, briefStatuses, failedReplay, literalRun, serverStatus, statuses } from '../../src/lib/status.mjs';
+import {
+  approvedBy,
+  briefStatuses,
+  failedReplay,
+  literalRun,
+  newestReview,
+  serverStatus,
+  statuses,
+} from '../../src/lib/status.mjs';
 import { atLeast, isBeforeFirstRelease } from '../../src/lib/versions.mjs';
 
 const NOW = { steps: 'steps-now', page: 'page-now', release: 'release-now' };
@@ -15,9 +23,10 @@ const run = (overrides = {}) => ({
   departures: [],
   ...overrides,
 });
-const review = (overrides = {}) => ({
+const review = ({ number = 1, ...overrides } = {}) => ({
   kind: 'science',
   date: '2026-12-02',
+  report: `runs/a/reviews/${overrides.date ?? '2026-12-02'}-${overrides.kind ?? 'science'}-${number}.md`,
   result: 'approved',
   fingerprint: 'page-now',
   reviewer: { model: 'm', tool: 't' },
@@ -127,11 +136,22 @@ describe('reviews', () => {
     expect(shown.join()).not.toMatch(/Science read|Checked by an expert/);
   });
 
-  test('on one day the worse review wins, whatever the order', () => {
-    const both = [review(), review({ result: 'changes-requested' })];
-    for (const reviews of [both, both.toReversed()]) {
-      expect(labels([], reviews)).toContain('An agent asked for changes to the science');
-    }
+  test('on one day the number of the report decides, whatever the order, the result or later changes to the page', () => {
+    const pick = (first, second) => {
+      const both = [review({ number: 2, ...first }), review({ number: 10, ...second })];
+      const [one, other] = [both, both.toReversed()].map((reviews) => newestReview(guide([], reviews), 'science'));
+      expect(one).toEqual(other);
+      return one.review.result;
+    };
+    const objection = { result: 'changes-requested' };
+    const old = { fingerprint: 'page-old' };
+    expect(pick(objection, {})).toBe('approved');
+    expect(pick({}, objection)).toBe('changes-requested');
+    expect(pick({ ...objection, ...old }, old)).toBe('approved');
+    expect(pick({}, { ...objection, ...old })).toBe('changes-requested');
+    // The first report of a day may have no number
+    const first = { ...review(objection), report: 'runs/a/reviews/2026-12-02-science.md' };
+    expect(newestReview(guide([], [first, review({ number: 2 })]), 'science').review.result).toBe('approved');
   });
 
   test('a review of an earlier version says so', () => {

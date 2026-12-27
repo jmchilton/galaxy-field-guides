@@ -313,7 +313,7 @@ approval: null                # or {by: <maintainer id>, date: 2026-12-30, versi
 
 - `reviewer` is either `{model, tool}` or `{person: <GTN id>}`. An `expert` review must be by a person who knows the field. `sources_read` lists the addresses under `sources` that they read, including the cited paper.
 - `evidence` of kind `output` names a file of the run. Of kind `source`, it names an address under `sources`, or a file here. No claim can rest on assumptions alone. A draft may still lack these.
-- Each review has its own `report`.
+- Each review has its own `report`, named `<date>-<kind>-<number>.md` with the date and kind of the entry. On one day, the highest number is the newest review. The first one may leave out the number.
 - `catch_rate` is `null` if the reviewer hasn't been tested on planted mistakes. The page then says so.
 
 ## Run records

@@ -59,18 +59,19 @@ export function failedReplay(guide) {
   return literal.verdict === 'passed' && literal.run.date > run.date ? null : run;
 }
 
-/** On one day, a review of the current page is newer than one of an earlier version. Then the worse result wins. */
+/** What the name of a report says: <date>-<kind>-<number>.md. The first of a day may leave out the number. */
+export function reportName(report) {
+  const [, date, kind, number = 1] = /\/(\d{4}-\d\d-\d\d)-([a-z]+)(?:-(\d+))?\.md$/.exec(report) ?? [];
+  return date ? { date, kind, number: Number(number) } : null;
+}
+
+/** Later reviews first. On one day, the number of the report decides. */
+export const byNewestReview = (a, b) =>
+  b.date.localeCompare(a.date) || (reportName(b.report)?.number ?? 0) - (reportName(a.report)?.number ?? 0);
+
 export function newestReview({ provenance, fingerprints }, kind) {
-  const current = (review) => review.fingerprint === fingerprints?.page;
-  const review = (provenance?.reviews ?? [])
-    .filter((r) => r.kind === kind)
-    .sort(
-      (a, b) =>
-        b.date.localeCompare(a.date) ||
-        Number(current(b)) - Number(current(a)) ||
-        Number(a.result === 'approved') - Number(b.result === 'approved')
-    )[0];
-  return review ? { review, current: current(review) } : null;
+  const [review] = (provenance?.reviews ?? []).filter((r) => r.kind === kind).sort(byNewestReview);
+  return review ? { review, current: review.fingerprint === fingerprints?.page } : null;
 }
 
 /** Reviews without which a guide can't be published. */

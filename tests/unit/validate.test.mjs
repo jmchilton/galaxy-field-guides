@@ -108,6 +108,20 @@ const FAULTS = [
     "none.md, which doesn't exist",
   ],
   [
+    'a report of another day',
+    `${GUIDE}/provenance.yml`,
+    '    date: 2026-12-02\n    result: approved\n    report: runs/sample-guide/reviews/2026-12-02-science.md',
+    '    date: 2026-12-01\n    result: approved\n    report: runs/sample-guide/reviews/2026-12-02-science.md',
+    'needs a report named 2026-12-01-science-<number>.md',
+  ],
+  [
+    'a report of another kind',
+    `${GUIDE}/provenance.yml`,
+    '  - kind: teaching',
+    '  - kind: accessibility',
+    'needs a report named 2026-12-02-accessibility-<number>.md',
+  ],
+  [
     'two reviews with one report',
     `${GUIDE}/provenance.yml`,
     'reviews/2026-12-02-galaxy.md',
@@ -141,11 +155,12 @@ function addRun(root, from, id, changes = {}, { listed = true } = {}) {
   if (listed) edit(root, provenance, 'runs: [', `runs: [${id}, `);
 }
 
-function addReview(root, review) {
+function addReview(root, { number = 2, ...review }) {
   const file = path.join(root, provenance);
   const record = parse(fs.readFileSync(file, 'utf8'));
   const base = record.reviews.find((r) => r.kind === review.kind) ?? record.reviews[0];
-  const report = `runs/sample-guide/reviews/${review.kind}-again.md`;
+  const { date } = { ...base, ...review };
+  const report = `runs/sample-guide/reviews/${date}-${review.kind}-${number}.md`;
   fs.writeFileSync(path.join(root, report), 'Made up for the tests.\n');
   record.reviews.push({ ...base, report, ...review });
   record.approval.date = '2026-12-20';
@@ -446,12 +461,14 @@ const EVIDENCE = [
     (r) => edit(r, provenance, science, '  - kind: accessibility\n'),
     [],
     'it has no science review',
+    2, // Its report is named after the other kind
   ],
   [
     'a missing Galaxy review',
     (r) => edit(r, provenance, '  - kind: galaxy\n', '  - kind: accessibility\n'),
     [],
     'it has no galaxy review',
+    2,
   ],
   [
     'an expert who read nothing',
@@ -649,13 +666,10 @@ const ALLOWED = [
   ],
   [
     'a new review after an objection that day',
-    (r) =>
-      addReview(r, {
-        kind: 'science',
-        result: 'changes-requested',
-        date: '2026-12-02',
-        fingerprint: 'page-1111111111111111',
-      }),
+    (r) => {
+      addReview(r, { kind: 'science', result: 'changes-requested', fingerprint: 'page-1111111111111111' });
+      addReview(r, { kind: 'science', number: 3 });
+    },
     [],
   ],
 ];

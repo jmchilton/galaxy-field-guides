@@ -18,6 +18,7 @@ import { parseDocument } from 'yaml';
 import { pathwayFingerprint } from '../src/lib/fingerprint.mjs';
 import { loadGuide } from '../src/lib/guides.mjs';
 import { GUIDES_DIR, PATHWAYS_DIR, ROOT } from '../src/lib/paths.mjs';
+import { byNewestReview } from '../src/lib/status.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -115,9 +116,7 @@ if (values.recalculate) {
       document
         .get('reviews')
         .items.filter((review) => review.get('kind') === values.review)
-        .sort(
-          (a, b) => String(b.get('date')).localeCompare(String(a.get('date'))) || (a.has('fingerprint') ? 1 : -1)
-        )[0];
+        .sort((a, b) => byNewestReview(a.toJSON(), b.toJSON()))[0];
     // The skill as it is now is the one that was followed, so it belongs to a review that has no fingerprint yet
     const skill = ['log', '-1', '--format=%h', '--abbrev=12', '--', `skills/review-${values.review}`, 'skills/shared'];
     const find = (document) => {

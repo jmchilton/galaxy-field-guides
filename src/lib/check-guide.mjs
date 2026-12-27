@@ -16,6 +16,7 @@ import {
   isExplored,
   literalRun,
   newestReview,
+  reportName,
   serverStatus,
 } from './status.mjs';
 import { atLeast } from './versions.mjs';
@@ -348,7 +349,14 @@ function checkEvidence({ slug, page, provenance }, { error, gap }) {
   for (const report of new Set(reports.filter((item, index) => reports.indexOf(item) !== index))) {
     error('provenance.yml', `two reviews point to ${report}. Give each its own report`);
   }
-  for (const { kind, report, catch_rate: rate, sources_read: read = [] } of provenance.reviews) {
+  for (const { kind, date, report, catch_rate: rate, sources_read: read = [] } of provenance.reviews) {
+    const name = reportName(report);
+    if (name?.date !== date || name.kind !== kind) {
+      error(
+        'provenance.yml',
+        `the ${kind} review of ${date} needs a report named ${date}-${kind}-<number>.md, not ${report}`
+      );
+    }
     for (const file of [report, rate?.evidence]) {
       if (file && !fs.existsSync(path.join(ROOT, file))) {
         error('provenance.yml', `the ${kind} review points to ${file}, which doesn't exist`);
