@@ -190,7 +190,7 @@ Two settings decide what is compared with what:
 
 3. <a id="s4.3"></a>At the top of the form, click **Run Workflow**.
 
-   > **Expected result:** A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool. Go by this count, because one box in the diagram of the workflow can stay gray with a clock.
+   > **Expected result:** A page that counts the jobs. After two to four minutes, or longer on a busy server, it says "24 of 24 jobs complete", and none has failed. A job is one run of a tool. For a moment the page can say "20 of 20", while Galaxy still adds jobs. Wait for 24, and not for the diagram of the workflow, where one box can stay gray with a clock.
 
    > **Likely mistake:** The page says "Invocation scheduling failed" and names Parse parameter value. That step isn't the cause. It only waited for one that stopped.
    >

@@ -241,14 +241,14 @@ class Guide(Replay):
     # Runs and reports
 
     def wait_for_run(self):
-        """Wait for the last job. Steps are scheduled one after another, so look at both counts."""
+        """Wait for the last job. Galaxy adds jobs as it goes, so the count can say "20 of 20" for a moment."""
         self.page.wait_for_url(re.compile(r"/invocations/"))
         end = time.time() + 1200
         while True:
             text = self.center.inner_text()
             assert not re.search(r"scheduling failed|jobs? (failed|errored)", text), f"the run failed: {' '.join(text.split())[:600]}"
             steps, jobs = re.search(r"(\d+) of (\d+) steps successfully scheduled", text), re.search(r"(\d+) of (\d+) jobs complete", text)
-            if steps and jobs and steps[1] == steps[2] and jobs[1] == jobs[2]:
+            if steps and jobs and steps[1] == steps[2] and jobs[1] == jobs[2] == "24":
                 break
             assert time.time() < end, f"the run didn't finish in 20 minutes: {steps and steps[0]}, {jobs and jobs[0]}"
             self.page.wait_for_timeout(1500)
