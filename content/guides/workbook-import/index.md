@@ -313,13 +313,13 @@ This gives you a list without groups, and it works with a keyboard alone.
 - Galaxy reads only the sheet that was in front when the file was saved.
 - Don't leave a header empty. Galaxy ignores all columns to the right of it.
 - Galaxy goes by how a header begins or ends. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
-- In Galaxy 26.2, "An internal server error occurred" usually means one of three things: paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date. Put a letter in front of it, as in S1. Numbers in a column such as Genome size cause it too.
+- In Galaxy 26.2, "An internal server error occurred" usually means one of three things: paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date. Put a letter in front of it, as in S1. Numbers in another column that Galaxy reads, such as Genome size, cause it too, so rename that column.
 
 **Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). If there are too many rows to count, check that your last sample is at the end of the table.
 
 **Flatten before FastQC** if your files are in pairs or groups.
 
-**Stop and find out more** if you expected one genome and a library has two humps, or one hump far from the GC content of that genome in the forward reads. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
+**Stop and find out more** if you expected one genome and a library has two humps, or one hump in the forward reads that is far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
 > **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`. To open the import page again, repeat [steps 2.2](#s2.2) to [2.4](#s2.4) with the same choices.
 >

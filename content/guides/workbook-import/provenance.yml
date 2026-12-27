@@ -89,6 +89,15 @@ claims:
     support:
       - kind: independent
         evidence: "evals/workbook-import/independent.json, high_gc_reads: 206 forward reads of B-VC have 56% GC or more. Their mean quality is 17, against 34 for the reads that match RYC, and 170 of them match no phage. A mean doesn't say how many of them are bad"
+  - text: The table shows an average GC content of 39 or 40% for the ten RYC files, 61% (forward) and 65% (reverse) for 7-LMG, and 48% and 50% for 6-LMG
+    section: 3. Check every library at once
+    support:
+      - kind: independent
+        evidence: "evals/workbook-import/independent.json, files, mean_gc, for all 14 files: 39.0 to 40.5 (RYC), 61.5 and 65.2 (7-LMG), 48.7 and 50.3 (6-LMG)"
+      - kind: output
+        evidence: "runs/workbook-import/2026-12-27-replay-7/run.yml, step s3.5. The replay reads the table in the browser and passes only with these numbers. They aren't in its state.json"
+      - kind: independent
+        evidence: runs/workbook-import/reviews/2026-12-26-science-2.md. FastQC rounds the averages down to whole numbers
   - text: The published genomes have a GC content of 39.0% (RYC), 61.4% (CKB-S1) and 46.0% (CKB-S2)
     section: 3. Check every library at once
     support:
