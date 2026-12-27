@@ -108,7 +108,7 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-2/findings.md and its pictures two-files-at-once.webp and one-at-a-time.webp"}
-runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-literal-1]
+runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-literal-1, 2026-12-27-replay-11]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
