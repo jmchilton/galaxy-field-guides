@@ -343,7 +343,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Expected:** Galaxy ignores the column, as it does with other headers it doesn't know.
 
-**Seen:** No message. Each sample has two rows in the table, one with its link and one with the word yes as its link. A new column, Paired Indicator, makes them a pair. If the Urine column stands before the links, the word becomes the forward file. An empty Urine column does the same with an empty link. With numbers in a column called `Uric acid`, the upload stops with "An internal server error occurred (500)".
+**Seen:** No message. Each sample has two rows in the table, one with its link and one with the word yes as its link. A new column, Paired Indicator, makes them a pair. If the Urine column stands before the links, the word becomes the forward file. An empty Urine column to the right of the links does the same with an empty link. To the left of them, the code gives no rows and no message. We ran that case only in the code, not in the browser. With numbers in a column called `Uric acid`, the upload stops with "An internal server error occurred (500)".
 
 With `URI 1` and `URI 2`, the upload stops with "Too many URI/URL columns in the supplied workbook", and the message names Urine. That is clear enough.
 
