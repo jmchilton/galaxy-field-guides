@@ -70,3 +70,13 @@ Kept by the first agent that made a guide from this repository's documentation a
 34. **A fix in a review can be wrong too.** Three proposals of the reviews of 2026-12-27 were tried in Galaxy before they went into the page. One would have broken the reader's workflow: Enter on **Connect output** removes a connection (finding 13 in `docs/galaxy-findings.md`). Another names **Close panel**, a button that has no width until the pointer is near it. The button **History** does the same and can be seen. The skills for reviews could ask reviewers to compare the state before and after a new route, not only whether it gets there.
 35. **`<a id>` is only for steps.** The validator refuses another anchor, so a link to one sentence has to go to the heading above it. The message is clear. `docs/CONTENT.md` wasn't needed.
 36. **A check on the page that the replay didn't make.** Step 6.3 told readers where 941 may stand, but the replay never looked. So no step seemed to notice old sentences that were left in on purpose. The check now stands in 6.4, on the saved copy, and the replay makes it in every run.
+
+37. **The mistakes again, on the text of replay 10.** One run each on 2026-12-27, not recorded for the reason in note 32. `no-header` and `sort-defaults` weren't repeated, because the settings and expected results of their steps are the same.
+
+    | Mistake (`--break`) | Noticed |
+    |---|---|
+    | `old-sentences` | Step 6.4, on the saved copy: "Of the 1,610 genes that pass, 941 are higher in lactation." doesn't name the luminal cells |
+    | `luminal-again` | Step 5.5, False has 669 and True has 941. The tab **Inputs** shows Differential expression table, without the word Basal |
+    | `inputs-as-filled` | Step 5.5, the names below the heatmap are logFC, AveExpr, t. The tab **Inputs** shows the basal table twice |
+
+38. **A browser that crashes on a busy machine.** The first try of `old-sentences` ended in step 5.4 with "Page crashed", before the mistake could show. The load had risen from 8 to 17, and the kernel's log has an abort of Chromium's compositor at that second. Nothing on the page or in Galaxy was wrong. The cause isn't proven, but `/tmp` was in memory, 79% full and used by others, and Playwright's Chromium keeps shared memory there. With `TMPDIR` set to a folder under `.cache/`, the same run got through at a load of 10. A crash like this ends the replay with a Python error in place of a FAIL line.
