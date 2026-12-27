@@ -85,7 +85,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 4. <a id="s2.4"></a>In the column **Name**, replace the file name with `Yeast gene annotation`. Click **Start**.
 
-   > **Expected result:** The history has a green item with this name. Click the name to see its size: 41,879 lines.
+   > **Expected result:** After about a minute, or sooner, the history has a green item with this name. Click the name to see its size: 41,879 lines.
 
    > **Likely mistake:** The item is red, because its download failed. Click its name to see why. "Failed to fetch url" with the number 504 means that the server with the file was too slow.
    >
@@ -109,7 +109,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 1. <a id="s3.1"></a>On the card of the workflow, click the blue button with the triangle, at the bottom right (**Run workflow**). If you don't see the card, click **Workflows** in the bar on the left.
 
-   > **Expected result:** A form with eight inputs. The first is called Sample sheet of count tables.
+   > **Expected result:** A form with eight inputs, some of them further down. The first is called Sample sheet of count tables.
 
    <details>
    <summary>With a keyboard only: do this instead of steps 3.2 to 3.6</summary>
@@ -122,7 +122,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 2. <a id="s3.2"></a>In the first input, click **Create**. A small guide opens inside the form. Click the card **Pasted Table** (scroll down if you don't see it), then **Next**.
 
-3. <a id="s3.3"></a>Paste these four links into the box and click **Next**. They differ in only one digit, so copy all four at once.
+3. <a id="s3.3"></a>Paste these four links into the box. They differ in only one digit, so copy all four at once. Then click **Next** below the box (scroll down if you don't see it).
 
    ```text
    https://zenodo.org/records/14056162/files/SRR5085167.tabular
@@ -131,7 +131,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
    https://zenodo.org/records/14056162/files/SRR5085170.tabular
    ```
 
-   > **Expected result:** A table with four rows. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
+   > **Expected result:** A table with four rows. If you don't see the headers, scroll up. The Import button is now about where Next was, so don't click twice. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
 
    > **Likely mistake:** A name is longer than the others and goes on with `.tabular_2`. Then the same link is there twice.
    >
@@ -147,9 +147,9 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 5. <a id="s3.5"></a>Compare each row with the table in section 1. Galaxy knows neither your experiment nor your lab book, so it can't find a wrong label.
 
-6. <a id="s3.6"></a>Below the table, the box **Collection Name** holds a name already. Replace it with `CHD1 samples` and click **Import**.
+6. <a id="s3.6"></a>Scroll down to the box **Collection Name** below the table. It holds a name already. Replace it with `CHD1 samples` and click **Import**.
 
-   > **Expected result:** After less than a minute, the first input holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.
+   > **Expected result:** After about a minute, or sooner, the first input at the top of the form holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.
 
    > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or no conditions at all. A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
    >
@@ -175,7 +175,7 @@ Two settings decide what is compared with what:
 >
 > </details>
 
-1. <a id="s4.1"></a>Look at the second input, **Gene annotation**. Galaxy has filled it in.
+1. <a id="s4.1"></a>Look at the second input, **Gene annotation**, below the small guide (scroll down if you don't see it). Galaxy has filled it in.
 
    > **Expected result:** It holds Yeast gene annotation.
 
@@ -382,9 +382,15 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says.
+> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says. Until the import is done, the first input holds your old sheet. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2".
 >
-> Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, which reference level you chose and why, and which genes are higher without *CHD1*.
+> Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague:
+>
+> - what was wrong, which line you changed, and what you still have to ask them
+> - what the last two columns of the first table said in their own report (work it out without another run)
+> - what the first table shows now
+> - which reference level you chose, and what a positive change would mean with the other one
+> - which genes are higher without *CHD1*.
 >
 > ```text
 > URI	Element identifier	Condition	Replicate
@@ -397,14 +403,11 @@ The final task takes about 15 minutes more.
 > <details>
 > <summary>Check your answer</summary>
 >
-> - **One sample twice:** culture_2 and culture_4 had the same file.
-> - **Missing:** SRR5085168, a normal sample. The table in section 1 shows it.
+> - **What was wrong:** culture_2 and culture_4 had the same file, so one sample was there twice. SRR5085168, a normal sample, was missing. The table in section 1 shows it.
+> - **The line you changed:** culture_2 or culture_4. Ask your colleague which of the two is SRR5085168, because the file names can't tell you which culture was which. For this result it makes no difference.
+> - **Their own report:** In the last column, culture_2 and culture_4 named each other. *CHD1* had the same reads in both, 15.1, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake.
 > - **The first table now:** "no other sample" in all four rows. *CHD1* has 15.9 and 28.0 reads in the two `normal` samples, and 0 in the two others.
-> - **Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*.
-> - **Higher without *CHD1*:** *BNA4* and *BAT2*. If your answer names only *BNA4*, the mistake is still there. If it names twelve genes, you chose `no_chd1`. A positive change then means lower without *CHD1*.
->
-> Before the correction, *CHD1* had 15.1, 15.1, 0 and 0 reads, which fits the labels. Only the links and the last column of the table show this mistake.
->
-> The link of one of the two normal cultures has to change. Ask your colleague which one, because the file names can't tell you which culture was which. For this result it makes no difference.
+> - **Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*. With `no_chd1`, a positive change would mean lower without *CHD1*.
+> - **Higher without *CHD1*:** *BNA4* and *BAT2*. If your answer names only *BNA4*, the mistake is still there. If it names twelve genes, you chose `no_chd1`, or you took the genes with a negative sign.
 >
 > </details>

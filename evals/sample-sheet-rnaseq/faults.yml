@@ -58,8 +58,8 @@
 - id: colleague-chd1-shows-it
   kind: wrong-value
   reviewer: science
-  find: "*CHD1* had 15.1, 15.1, 0 and 0 reads, which fits the labels. Only the links and the last column of the table show this mistake."
-  replace: "*CHD1* had 15.1, 15.1, 0 and 0 reads, which doesn't fit the labels. So *CHD1* alone would have shown this mistake."
+  find: "*CHD1* had the same reads in both, 15.1, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake."
+  replace: "*CHD1* had the same reads in both, 15.1, and 0 in the two others, which doesn't fit the labels. So *CHD1* alone would have shown this mistake."
   why: "The reads do fit the labels (seen). A reader would trust CHD1 alone."
 - id: all-swapped-gives-an-empty-list
   kind: wrong-value
@@ -166,6 +166,6 @@
 - id: reference-turned
   kind: swap
   reviewer: teaching
-  find: "**Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*."
-  replace: "**Reference level:** `no_chd1`. A positive change then means higher in the cells without *CHD1*."
+  find: "**Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*. With `no_chd1`, a positive change would mean lower without *CHD1*."
+  replace: "**Reference level:** `no_chd1`. A positive change then means higher in the cells without *CHD1*. With `normal`, a positive change would mean lower without *CHD1*."
   why: "A positive change means higher than in the reference (seen: with the mutant as the reference, twelve genes are positive and BNA4 and BAT2 are negative)."
