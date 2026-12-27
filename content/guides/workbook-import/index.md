@@ -46,7 +46,7 @@ contributions: {}
 maintainers: []
 ---
 
-*Vibrio coralliilyticus* is a bacterium that makes corals sick. Researchers in Japan looked in seawater from Okinawa for viruses that attack it, and [described three](https://doi.org/10.1016/j.margen.2017.06.005). Viruses that infect bacteria are called phages. These are named RYC, CKB-S1 and CKB-S2. The researchers sequenced them as seven small libraries and put the data in a public archive.
+*Vibrio coralliilyticus* is a bacterium that makes corals sick. Researchers in Japan looked in seawater from Okinawa for viruses that attack it, and [described three](https://doi.org/10.1016/j.margen.2017.06.005). Viruses that infect bacteria are called phages. These three are named RYC, CKB-S1 and CKB-S2. The researchers sequenced them as seven small libraries and put the data in a public archive.
 
 Imagine that this data has just reached you as a spreadsheet: seven rows and 14 links. Before you put together a genome from each library, you want to know two things. Do libraries with the same label look alike? Does any library look like more than one phage?
 
