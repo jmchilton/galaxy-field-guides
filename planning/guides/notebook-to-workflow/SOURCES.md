@@ -5,7 +5,7 @@
 - Listed in the draft 26.2 user notes as "From Notebook to Workflow" ([galaxy#25310](https://github.com/galaxyproject/galaxy/pull/25310), open).
 - [galaxy#22860](https://github.com/galaxyproject/galaxy/pull/22860) added extraction from a notebook (merged to dev 2026-10-06). [galaxy#25344](https://github.com/galaxyproject/galaxy/pull/25344) polished it (merged to `release_26.2` 2026-12-11).
 - [galaxy#24225](https://github.com/galaxyproject/galaxy/pull/24225) is **open and marked WIP**. It fixes copied inputs, leftover references in reports, and dataset names containing quotes. The guide should avoid those cases or wait for it.
-- [galaxy#22752](https://github.com/galaxyproject/galaxy/pull/22752) added the History Graph, which is useful for tracing a result before extracting.
+- [galaxy#22752](https://github.com/galaxyproject/galaxy/pull/22752) added the History Graph. It stays empty for tools run by hand on servers with `enable_tool_requests: false`, so the guide doesn't use it.
 
 ## Worked use cases
 

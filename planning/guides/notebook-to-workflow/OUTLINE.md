@@ -77,6 +77,8 @@ The first two are finished differential expression tables, one gene per row: Ent
 
 ## 4. Outline
 
+**The page has another order than this section.** Readers run the workflow with the luminal sentences still in its report, find the contradiction themselves, and only then correct the report and the workflow (4.7 before 4.6). Best Practices, the renaming of the notebook and the second visit to the extraction form (4.4) are cut. The final task is new: the same workflow, sorted by size of change.
+
 ### 4.1 Get the data (10 min)
 
 - **Reader does:** creates a history "Mammary gland: pregnancy to lactation" and imports the **luminal table and the counts only**. The basal table waits until 4.7.

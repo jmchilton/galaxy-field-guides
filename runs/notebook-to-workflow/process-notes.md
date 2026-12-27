@@ -14,8 +14,18 @@ Kept by the first agent that made a guide from this repository's documentation a
 
 ## Steps 1 to 3
 
-5. **Does a workflow that the reader makes need a Planemo test?** `AGENTS.md` says to build and test a companion workflow first. `docs/CONTENT.md` doesn't say whether that covers a workflow which only exists once the reader has extracted it. I tested the reader's workflow through the state checks, and left `workflows` out of `depends.yml`.
-6. **Server settings.** The outline trusted the History Graph from Galaxy's source and tests. It is empty on servers with `enable_tool_requests: false`, which is all three public ones. Suggestion for `skills/research-and-outline`: look at `/api/configuration` of the servers you name, not only at their version and tools.
+5. **Does a workflow that the reader makes need a Planemo test?** `AGENTS.md` says to build and test a companion workflow first, and nothing said whether that covers a workflow which only exists once the reader has extracted it. **Fixed** in `docs/CONTENT.md`: it doesn't, unless the page offers a file.
+6. **Server settings.** The outline trusted the History Graph from Galaxy's source and tests. It is empty on servers with `enable_tool_requests: false`, which is all three public ones. **Fixed** in `skills/research-and-outline`: look at `/api/configuration` too.
 7. **What the run on our server can't show.** `docs/GALAXY_SERVER.md` didn't say that Celery is off there, or what differs because of that. **Fixed.**
 8. **`servers.status` in `depends.yml`.** I guessed `not-working`. The validator's message named the right words, and `docs/CONTENT.md` has them. Nothing to fix.
-9. **`checks: []` in `run.yml`.** Before the first `pnpm grade`, validation asks for an array called `checks`. An empty one is enough, and `grade` fills it in. The skill could say so.
+9. **`checks: []` in `run.yml`.** Before the first `pnpm grade`, validation asks for an array called `checks`. An empty one is enough, and `grade` fills it in. **Fixed** in `skills/exploratory-run`.
+
+## Step 4, writing
+
+10. **"Take labels from the run."** The labels were in my scripts and pictures, not in the run's folder, because `findings.md` lists only what differs from the outline. An agent who starts at step 4 couldn't have written the page from the repository. Suggestion for `skills/exploratory-run`: save the list of labels, or the script, with the run.
+11. **The outline taught the lesson before the reader could meet it.** It corrected the report first and ran the workflow after. The skill says not to give findings away, but not to look for this in the order of the sections. Changing the order also changed three state checks.
+12. **How long may a page be?** Neither the skill nor `docs/CONTENT.md` says how long a page may be. I used the workbook guide as the limit and ended close to it.
+13. **Bold in steps.** My first draft began each step with a bold sentence. `pnpm steps --write` would have recorded those as labels on the screen. `docs/CONTENT.md` forbids it, but `pnpm validate` can't notice.
+14. **"Anything the reader must do goes in a step."** I moved "click Run Tool" into the text between the steps to save words. The validator can't notice this either, and the fingerprint wouldn't have covered it.
+15. **`pnpm sync:gtn`** is needed as soon as a page names a new GTN tutorial. The error message says so, which was enough.
+16. **A check for the final task.** I wrote none in step 3, although `docs/EVALS.md` says to check it. Then the outline had no final task to check. It is now tested on a changed copy of the good state, until a replay gives a real one.

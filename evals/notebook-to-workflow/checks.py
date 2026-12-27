@@ -7,7 +7,8 @@
     python3 evals/notebook-to-workflow/checks.py --state state.json                          # check a saved state
 
 Exits 1 if a check fails. Stages: analysis (the luminal results), notebook, workflow (the newest version, with its
-report template), run (the newest run, on the basal table) and writeup (the reader's report about that run).
+report template), run (the newest run on the basal table by P value), writeup (the reader's report about that run) and
+final (the final task: a changed workflow, by size of change, and its report).
 
 The expected values come from independent.json, which was made without Galaxy.
 """
@@ -36,7 +37,8 @@ TEXTS = [DIRECTION, TOP, "Datamash on *", "Select first on *", "Cut on *"]
 # The luminal results, as the reader types them. They mustn't reach the report of another dataset
 TYPED = re.compile(r"\b941\b|1,?610\b|luminal cells", re.I)
 MIN_PICTURE = 20_000  # bytes. The two good heatmaps have 69,000 and 74,000, and an empty plot from R about 2,000
-STAGES = ["analysis", "notebook", "workflow", "run", "writeup"]
+STAGES = ["analysis", "notebook", "workflow", "run", "writeup", "final"]
+P_VALUE, CHANGE = "7", "4"  # the column that Sort uses, which tells the runs apart
 
 
 def short(tool):
@@ -69,14 +71,14 @@ def cells(item):
 
 # Results
 
-def check_results(c, state, label, direction, top, heatmap, table):
+def check_results(c, state, label, direction, top, heatmap, table, order=("top", "heatmap")):
     """The three results that the notebook and the report show, traced back to the files they came from."""
     wanted = EXPECTED[table]
     for name, item in ((DIRECTION, direction), (TOP, top), (HEATMAP, heatmap)):
         c.true(f"{label}: {name} is ok", item and item["state"] == "ok", f"it is {item['state'] if item else 'missing'}")
     counts = {row[0]: row[1] for row in cells(direction)[1:] if len(row) == 2}
     c.equal(f"{label}: genes in each direction", counts, {"False": str(wanted["higher_in_pregnancy"]), "True": str(wanted["higher_in_lactation"])})
-    c.equal(f"{label}: the 20 genes, in order", [row[1] for row in cells(top)[1:]], wanted["top"])
+    c.equal(f"{label}: the 20 genes, in order", [row[1] for row in cells(top)[1:]], wanted[order[0]])
 
     # Back from the heatmap to the two files
     matrix = source(state, heatmap, "input1")
@@ -91,7 +93,7 @@ def check_results(c, state, label, direction, top, heatmap, table):
 
     rows = cells(matrix)
     c.equal(f"{label}: columns of the heatmap", rows[0][1:] if rows else [], list(EXPECTED["samples"]))
-    c.true(f"{label}: values of the heatmap", same_heatmap(rows, wanted["heatmap"]), "they differ from the expression values of these genes")
+    c.true(f"{label}: values of the heatmap", same_heatmap(rows, wanted[order[1]]), "they differ from the expression values of these genes")
     settings = maker(state, heatmap)["parameters"]
     c.equal(f"{label}: scaled within each gene", (settings.get("zscore_cond") or {}).get("zscore"), "rows")
     c.equal(f"{label}: samples stay in the order of the file", (settings.get("cluster_cond") or {}).get("cluster"), "no")
@@ -146,9 +148,14 @@ def check_notebook(c, state):
 
 # The workflow
 
-def newest_run(state):
-    """(ID, run) of the newest run of the guide's workflow."""
-    runs = [(key, run) for key, run in state["invocations"].items() if state["workflows"][run["workflow"]]["name"] == WORKFLOW]
+def sorts_by(workflow):
+    return next((str(s["settings"].get("column")) for s in workflow["steps"] if s["tool"] == "sort1"), None)
+
+
+def newest_run(state, column=P_VALUE):
+    """(ID, run) of the newest run whose version sorted by this column. For the final task, a copy under another name will do."""
+    runs = [(key, run) for key, run in state["invocations"].items()
+            if sorts_by(version := state["workflows"][run["workflow"]]) == column and (column == CHANGE or version["name"] == WORKFLOW)]
     return max(runs, key=lambda pair: pair[1]["created"], default=(None, None))
 
 
@@ -172,7 +179,6 @@ def check_workflow(c, state):
     c.true("workflow: every step is connected", steps and not loose, f"not connected: {loose}")
     c.equal("workflow: labelled outputs", sorted(o["label"] or "" for s in steps for o in s["outputs"]), sorted([DIRECTION, TOP, HEATMAP]))
     check_template(c, workflow)
-    c.true("workflow: the newest run used the newest version", run and used == workflow["uuid"], "it was edited after the run, or never run")
 
 
 def check_template(c, workflow):
@@ -198,9 +204,8 @@ def check_run(c, state):
         c.true(f"run: input {name}", comes_from(inputs.get(name), file), f"it is {(inputs.get(name) or {}).get('name')!r}")
     direction, top, heatmap = (find(state, run["outputs"].get(name)) for name in (DIRECTION, TOP, HEATMAP))
     check_results(c, state, "run", direction, top, heatmap, "basal")
+    # The report of this run may hold the luminal sentences: readers meet them there, and correct them in the write-up
     check_shows(c, "run: the report", run["report"].get("shows") or [], key)
-    text = run["report"].get("markdown") or ""
-    c.true("run: the report has no luminal finding", text and not TYPED.search(text), f"it says {TYPED.findall(text)}")
 
 
 def check_shows(c, label, shows, run):
@@ -208,19 +213,47 @@ def check_shows(c, label, shows, run):
             [(directive, name, run) for directive, name in SHOWS])
 
 
-def check_writeup(c, state):
-    key, run = newest_run(state)
-    page = next((p for p in reversed(state["pages"]) if key and p["invocation"] == key), None)
-    c.true("write-up: the newest run has an edited report", page, "none was made from it")
-    page = page or {"shows": [], "markdown": ""}
-    check_shows(c, "write-up: it", page["shows"], key)
+def written(state, key):
+    """The newest report that the reader made from this run."""
+    return next((p for p in reversed(state["pages"]) if key and p["invocation"] == key), None) or {"shows": [], "markdown": ""}
+
+
+def sentences(text):
+    return {part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", text) if len(part.strip()) > 20}
+
+
+def check_corrected(c, label, key, run, page, old):
+    """The report was made from this run, shows its results, and no longer holds the sentences it started with."""
+    c.true(f"{label}: the run has an edited report", page["markdown"], "none was made from it")
+    check_shows(c, f"{label}: it", page["shows"], key)
     text = findings(page["markdown"])
     numbers = {str(EXPECTED["basal"][k]) for k in ("significant", "higher_in_lactation", "higher_in_pregnancy")}
-    c.true("write-up: gives a basal number", numbers & set(re.findall(r"\d+", text)), f"none of {sorted(numbers)} is in the last section")
-    c.true("write-up: the prompt is gone", page["markdown"] and "Write this after checking the run" not in page["markdown"], "it still asks for an interpretation")
+    c.true(f"{label}: gives a basal number", numbers & set(re.findall(r"\d+", text)), f"none of {sorted(numbers)} is in the last section")
+    left = sentences(old) & sentences(text)
+    c.true(f"{label}: the old sentences are gone", page["markdown"] and not left, f"it still says {sorted(left)}")
+    luminal = [x for x in re.split(r"(?<=[.!?])\s+|\n+", text) if TYPED.search(x) and "luminal" not in x.lower()]
+    c.true(f"{label}: luminal numbers are called luminal", page["markdown"] and not luminal, f"it says {luminal}")
 
 
-CHECKS = {"analysis": check_analysis, "notebook": check_notebook, "workflow": check_workflow, "run": check_run, "writeup": check_writeup}
+def check_writeup(c, state):
+    key, run = newest_run(state)
+    check_corrected(c, "write-up", key, run, written(state, key), findings(((run or {}).get("report") or {}).get("markdown")))
+
+
+# The final task
+
+def check_final(c, state):
+    key, run = newest_run(state, CHANGE)
+    c.true("final: a workflow that sorts by the change was run", run, "no run sorted by column 4")
+    run = run or {"inputs": [], "outputs": {}, "report": {}}
+    direction, top, heatmap = (find(state, run["outputs"].get(name)) for name in (DIRECTION, TOP, HEATMAP))
+    check_results(c, state, "final", direction, top, heatmap, "basal", ("rise_most_in_lactation", "rise_most_heatmap"))
+    page = written(state, key)
+    check_corrected(c, "final report", key, run, page, findings(run["report"].get("markdown")))
+    c.true("final report: doesn't say that the genes have the smallest P values", page["markdown"] and not re.search(r"smallest (adjusted )?P[- ]values", page["markdown"], re.I), "it still does")
+
+
+CHECKS = {"analysis": check_analysis, "notebook": check_notebook, "workflow": check_workflow, "run": check_run, "writeup": check_writeup, "final": check_final}
 
 
 def run_checks(state, stages):

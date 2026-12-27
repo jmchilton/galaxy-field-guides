@@ -19,8 +19,12 @@ HERE = Path(__file__).parent
 GOOD = json.loads((checks.REPO / "runs/notebook-to-workflow/2026-12-26-explore-1/state.json").read_text())
 
 
+# What the exploratory run did. It has no final task: see FinalTask
+DONE = [stage for stage in checks.STAGES if stage != "final"]
+
+
 def failures(state, *stages):
-    return {r["check"] for r in checks.run_checks(state, stages or checks.STAGES).failed}
+    return {r["check"] for r in checks.run_checks(state, stages or DONE).failed}
 
 
 class RealHistories(unittest.TestCase):
@@ -43,7 +47,8 @@ class RealHistories(unittest.TestCase):
             "run: genes in each direction", "run: the 20 genes, in order", "run: values of the heatmap"})
 
     def test_luminal_text_left_in_the_report(self):
-        self.assertEqual(self.wrong("stale_text"), {"report template: has no luminal finding", "run: the report has no luminal finding"})
+        # The report of the run may say it, because the guide lets readers find it there. The template may not
+        self.assertEqual(self.wrong("stale_text"), {"report template: has no luminal finding"})
 
     def test_sorted_by_the_wrong_kind_of_number(self):
         self.assertEqual(self.wrong("numerical_sort"), {
@@ -121,8 +126,9 @@ class ChangedStates(unittest.TestCase):
         self.assertIn("report template: has no fixed dataset", failures(self.state, "workflow"))
 
     def test_edited_after_the_run(self):
+        # The guide's own order: run it, see the old sentences, then correct the workflow
         self.workflow["uuid"] = "another"
-        self.assertEqual(failures(self.state, "workflow"), {"workflow: the newest run used the newest version"})
+        self.assertEqual(failures(self.state, "workflow"), set())
 
     def test_second_extraction_that_never_ran(self):
         self.state["saved_workflows"].append({**copy.deepcopy(self.workflow), "uuid": "another", "steps": []})
@@ -148,16 +154,54 @@ class ChangedStates(unittest.TestCase):
     def test_writeup_with_the_luminal_number(self):
         head = self.writeup["markdown"].rsplit("## ", 1)[0]
         self.writeup["markdown"] = head + "## Interpretation\n\n941 genes are higher in lactation."
-        self.assertEqual(failures(self.state, "writeup"), {"write-up: gives a basal number"})
+        self.assertEqual(failures(self.state, "writeup"), {"write-up: gives a basal number", "write-up: luminal numbers are called luminal"})
 
-    def test_prompt_never_answered(self):
-        self.writeup["markdown"] += "\n\nWrite this after checking the run"
-        self.assertEqual(failures(self.state, "writeup"), {"write-up: the prompt is gone"})
+    def test_old_sentences_never_replaced(self):
+        old = "In this table 941 of 1,610 genes are higher in lactation. Csn1s2b changes most clearly of them all."
+        self.run["report"]["markdown"] += f"\n\n## What I found\n\n{old}"
+        self.writeup["markdown"] += f"\n\n## What I found\n\n115 genes are higher. {old}"
+        self.assertEqual(failures(self.state, "writeup"), {"write-up: the old sentences are gone", "write-up: luminal numbers are called luminal"})
 
     def test_comparison_may_name_luminal_numbers(self):
         self.writeup["markdown"] += " In luminal cells it was 941."
         self.assertEqual(failures(self.state, "writeup"), set())
 
+
+class FinalTask(unittest.TestCase):
+    """Made from the good state, because no run has done this task yet. Replace it with a real state after the first replay."""
+
+    def setUp(self):
+        self.state = copy.deepcopy(GOOD)
+        self.key, self.run = checks.newest_run(self.state)
+        workflow = self.state["workflows"][self.run["workflow"]]
+        next(s for s in workflow["steps"] if s["tool"] == "sort1")["settings"]["column"] = checks.CHANGE
+        self.top = checks.find(self.state, self.run["outputs"][checks.TOP])
+        self.matrix = checks.source(self.state, checks.find(self.state, self.run["outputs"][checks.HEATMAP]), "input1")
+        self.fill(checks.EXPECTED["basal"]["rise_most_heatmap"])
+        self.page = next(p for p in self.state["pages"] if p["invocation"])
+
+    def fill(self, genes):
+        head = self.top["text"].splitlines()[0]
+        self.top["text"] = "\n".join([head, *(f"1\t{gene}" for gene in genes)])
+        head = self.matrix["text"].splitlines()[0]
+        self.matrix["text"] = "\n".join([head, *("\t".join([gene, *map(str, row)]) for gene, row in genes.items())])
+
+    def test_good(self):
+        self.assertEqual(failures(self.state, "final"), set())
+
+    def test_not_done(self):
+        self.assertIn("final: a workflow that sorts by the change was run", failures(GOOD, "final"))
+
+    def test_still_by_p_value(self):
+        self.fill(checks.EXPECTED["basal"]["heatmap"])
+        self.assertEqual(failures(self.state, "final"), {"final: the 20 genes, in order", "final: values of the heatmap"})
+
+    def test_says_smallest_p_values(self):
+        self.page["markdown"] = "The table shows the 20 genes with the smallest P values.\n\n" + self.page["markdown"]
+        self.assertEqual(failures(self.state, "final"), {"final report: doesn't say that the genes have the smallest P values"})
+
+
+class Files(unittest.TestCase):
     def test_nothing_private(self):
         for file in [checks.REPO / "runs/notebook-to-workflow/2026-12-26-explore-1/state.json", *HERE.glob("wrong_states/*.json")]:
             for word in ("@", "/home/", "api_key", "username"):

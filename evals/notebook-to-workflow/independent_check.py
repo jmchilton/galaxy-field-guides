@@ -9,6 +9,8 @@ next time). Shares no code with Galaxy's tools or with checks.py. For each table
 - how many genes have an adjusted P value under 0.01, and how many of them are higher in lactation
 - the 20 genes with the smallest P values, sorted here again, so the order of the file doesn't matter
 - the row of expression values that the heatmap should show for each of them, as z-scores
+- the same genes by size of change, highest in lactation first, for the final task
+- whether P values test for a change of more than 1.5 times: t is 0 for every smaller change, and for no larger one
 - whether the direction in the table agrees with the expression values, which tests the sample key too
 
 And between the tables: genes that pass in both, and genes that the guide's text names.
@@ -29,7 +31,8 @@ FILES = {
     "key": ("2491305", "factordata"),
 }
 CUTOFF = Decimal("0.01")
-NAMED = ["Csn1s2b", "Wap", "Lalba", "Egf", "Mcl1", "Igfbp6"]
+LIMIT = Decimal("0.58")  # log2 of 1.5, as in the GTN tutorial that makes these tables
+NAMED = ["Pcp4", "Csn1s2b", "Wap", "Lalba", "Egf", "Mcl1", "Igfbp6"]
 
 
 def read(folder, name):
@@ -41,17 +44,23 @@ def read(folder, name):
         return list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
+def scores(row, groups):
+    """Z-scores: how far each sample is from the average of its gene, in standard deviations."""
+    row = [float(row[sample]) for sample in groups]
+    return [round((v - mean(row)) / stdev(row), 2) for v in row]
+
+
 def table(rows, values, groups, cells):
     passing = [r for r in rows if Decimal(r["adj.P.Val"]) < CUTOFF]
     top = sorted(rows, key=lambda r: Decimal(r["P.Value"]))[:20]
     heatmap, disagree = {}, []
     for r in top:
         row = {sample: float(values[r["ENTREZID"]][sample]) for sample in groups}
-        centre, spread = mean(row.values()), stdev(row.values())
-        heatmap[r["SYMBOL"]] = [round((v - centre) / spread, 2) for v in row.values()]
+        heatmap[r["SYMBOL"]] = scores(row, groups)
         by = {stage: mean(v for s, v in row.items() if groups[s] == cells + stage) for stage in ("pregnant", "lactate")}
         if (by["pregnant"] < by["lactate"]) != r["logFC"].startswith("-"):
             disagree.append(r["SYMBOL"])
+    by_change = sorted(passing, key=lambda r: Decimal(r["logFC"]))
     p_values = [Decimal(r["P.Value"]) for r in rows]
     return {
         "genes": len(rows),
@@ -64,6 +73,10 @@ def table(rows, values, groups, cells):
         "top_ids": [r["ENTREZID"] for r in top],
         "top_direction_differs_from_expression_values": disagree,
         "heatmap": heatmap,
+        "rise_most_in_lactation": [r["SYMBOL"] for r in by_change[:20]],
+        "rise_most_heatmap": {r["SYMBOL"]: scores(values[r["ENTREZID"]], groups) for r in by_change[:20]},
+        "rises_least": by_change[-1]["SYMBOL"],
+        "tests_for_more_than_1.5_times": all((abs(Decimal(r["logFC"])) < LIMIT) == (Decimal(r["t"]) == 0) for r in rows),
         "named": {r["SYMBOL"]: {"logFC": round(float(r["logFC"]), 2), "times": round(2 ** abs(float(r["logFC"])), 1),
                                 "adj.P.Val": float(f"{float(r['adj.P.Val']):.2g}"), "passes": Decimal(r["adj.P.Val"]) < CUTOFF}
                   for r in rows if r["SYMBOL"] in NAMED},

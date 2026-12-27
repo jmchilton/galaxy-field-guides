@@ -48,7 +48,6 @@ checks:
   - {check: "report template: shows the three results by name", passed: true}
   - {check: "report template: has no fixed dataset", passed: true}
   - {check: "report template: has no luminal finding", passed: true}
-  - {check: "workflow: the newest run used the newest version", passed: true}
   - {check: "run: the workflow was run", passed: true}
   - {check: "run: its results are in a history of their own", passed: true}
   - {check: "run: jobs", passed: true}
@@ -70,8 +69,9 @@ checks:
   - {check: "run: the heatmap is a PNG", passed: true}
   - {check: "run: the heatmap isn't empty", passed: true}
   - {check: "run: the report shows the three results of this run", passed: true}
-  - {check: "run: the report has no luminal finding", passed: true}
-  - {check: "write-up: the newest run has an edited report", passed: true}
+  - {check: "write-up: the run has an edited report", passed: true}
   - {check: "write-up: it shows the three results of this run", passed: true}
   - {check: "write-up: gives a basal number", passed: true}
-  - {check: "write-up: the prompt is gone", passed: true}
+  - {check: "write-up: the old sentences are gone", passed: true}
+  - {check: "write-up: luminal numbers are called luminal", passed: true}
+graded_with: [--stage, analysis, --stage, notebook, --stage, workflow, --stage, run, --stage, writeup]

@@ -2,6 +2,227 @@ guide: notebook-to-workflow
 steps:
   - id: s1.1
     labels:
-      - TODO label
-    expected: "TODO: what the reader now sees, with a number or name they can compare."
+      - name: Create new history
+        icon: true
+      - name: Edit
+        icon: true
+      - Save
+    expected: null
+    screenshot: null
+  - id: s1.2
+    labels:
+      - Upload
+      - Paste Links/URLs
+      - Add URLs
+    expected: A table with two rows, one for each file, and a column called Name.
+    screenshot: null
+  - id: s1.3
+    labels:
+      - Name
+      - Start
+    expected: "The history has two green items with these names. Click a name to see its size: both have 15,805 lines."
+    screenshot: null
+  - id: s1.4
+    labels:
+      - name: View
+        icon: true
+    expected: The first gene is Csn1s2b. Its logFC is about -8.6.
+    screenshot: null
+  - id: s2.1
+    labels:
+      - Filter
+      - With following condition
+      - Number of header lines to skip
+      - Run Tool
+      - name: Edit attributes
+        icon: true
+      - Name
+      - Save
+    expected: "Significant genes has 1,611 lines: a header and 1,610 genes."
+    screenshot: null
+  - id: s2.2
+    labels:
+      - Compute
+      - Input file
+      - Input has a header line with column names?
+      - Yes
+      - Insert Expressions
+      - Add expression
+      - The new column name
+      - Run Tool
+    expected: The new item has a ninth column. For Csn1s2b, in the first row, it says True.
+    screenshot: null
+  - id: s2.3
+    labels:
+      - Datamash
+      - Input tabular dataset
+      - Group by fields
+      - Sort input
+      - Input file has a header line
+      - Print header line
+      - Type
+      - count
+      - On column
+      - "Column: 9"
+      - Run Tool
+    expected: "Genes by direction has a header and two rows: False with 669 and True with 941."
+    screenshot: null
+  - id: s2.4
+    labels:
+      - Sort
+      - Sort Dataset
+      - on column
+      - "Column: 7"
+      - with flavor
+      - General numeric sort
+      - everything in
+      - Ascending order
+      - Number of header lines to skip
+      - Run Tool
+    expected: The first three genes are Csn1s2b, Slc25a1 and Atp2b2.
+    screenshot: null
+  - id: s2.5
+    labels:
+      - Select first
+      - from
+      - Dataset has a header
+      - Run Tool
+    expected: Top 20 genes has 21 lines. The last gene is Scd1.
+    screenshot: null
+  - id: s2.6
+    labels:
+      - Join two Datasets
+      - Join
+      - using column
+      - "Column: 1"
+      - with
+      - and column
+      - Run Tool
+    expected: The new item has 21 lines and 23 columns.
+    screenshot: null
+  - id: s2.7
+    labels:
+      - Cut
+      - Cut columns
+      - From
+      - Run Tool
+    expected: "The new item has 13 columns: SYMBOL, then MCL1.DG to MCL1.LF."
+    screenshot: null
+  - id: s2.8
+    labels:
+      - heatmap2
+      - Input should have column headers - these will be the columns that are plotted and row names.
+      - Compute z-scores prior to clustering
+      - Compute on rows
+      - Enable data clustering
+      - No
+      - Type of colormap to use
+      - Gradient with 3 colors
+      - Output format
+      - PNG
+      - Run Tool
+    expected: The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF.
+    screenshot: s2.8-luminal-heatmap.png
+  - id: s3.1
+    labels:
+      - name: Galaxy Notebooks
+        icon: true
+      - Text
+      - Editor
+    expected: The page is called Untitled Notebook and has a button Insert a new cell.
+    screenshot: null
+  - id: s3.2
+    labels:
+      - Insert a new cell
+      - Heading 1
+    expected: The title and four short paragraphs appear above the box, with the first word of each in bold.
+    screenshot: null
+  - id: s3.3
+    labels:
+      - name: Insert Cell Below
+        icon: true
+      - "Select a History Dataset Id:"
+      - Embedded Dataset as Table
+      - Image
+    expected: The notebook shows two tables and the heatmap. Above each table is a row of column numbers that starts at 0.
+    screenshot: null
+  - id: s3.4
+    labels:
+      - Heading 2
+      - Save
+    expected: Your text is at the end of the notebook, and the word Unsaved at the top is gone.
+    screenshot: null
+  - id: s4.1
+    labels:
+      - Extract Workflow
+    expected: Ten boxes, all ticked. Two are called Input Dataset and eight are called Workflow Step.
+    screenshot: s4.1-extract.png
+  - id: s4.2
+    labels:
+      - Create Workflow
+      - Exit
+    expected: The workflow editor opens and shows the steps as boxes joined by lines.
+    screenshot: null
+  - id: s5.1
+    labels:
+      - Upload
+      - Paste Links/URLs
+      - Add More URLs
+      - Add URLs
+      - Start
+    expected: The history has a new item, Basal differential expression table, with 15,805 lines.
+    screenshot: null
+  - id: s5.2
+    labels:
+      - Workflows
+      - name: Run workflow
+        icon: true
+    expected: A form with two inputs, Differential expression table and Normalised counts. They have the names that you gave to your first two files.
+    screenshot: null
+  - id: s5.3
+    labels:
+      - Differential expression table
+      - Normalised counts
+      - name: View currently selected
+        icon: true
+    expected: The two inputs show two different datasets.
+    screenshot: s5.3-inputs.png
+  - id: s5.4
+    labels:
+      - name: Workflow Run Settings
+        icon: true
+      - Send results to a new history
+      - Run Workflow
+    expected: After a few minutes the page says "8 of 8 jobs complete."
+    screenshot: null
+  - id: s5.5
+    labels:
+      - Report
+    expected: All 12 names below the heatmap start with MCL1. In the first table, False has 159 and True has 115.
+    screenshot: s5.5-basal-report.png
+  - id: s6.1
+    labels:
+      - Report
+      - Edit
+      - Create Report
+    expected: The report opens as plain text. In place of each table is a line that starts with history_dataset_as_table.
+    screenshot: null
+  - id: s6.2
+    labels:
+      - Save
+      - Notebooks
+    expected: The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
+    screenshot: null
+  - id: s6.3
+    labels:
+      - Workflows
+      - Edit
+      - Report
+    expected: The text has no result in it that you typed. The three lines that show results are still there.
+    screenshot: null
+  - id: s6.4
+    labels:
+      - Save
+      - Exit
+    expected: null
     screenshot: null

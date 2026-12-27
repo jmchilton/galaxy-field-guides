@@ -1,6 +1,7 @@
 guide: notebook-to-workflow
 agents:
   - {role: exploratory-run, model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run, skill_version: null, date: 2026-12-26}
+  - {role: draft, model: claude-opus-5-6, tool: Claude Code, skill: skills/draft-guide, skill_version: null, date: 2026-12-27}
 sources:
   - title: EGF-mediated induction of Mcl-1 at the switch to lactation is essential for alveolar cell survival (Fu et al. 2015)
     url: https://doi.org/10.1038/ncb3117
@@ -17,6 +18,16 @@ sources:
     version: "2491305"
     read: record
     used_for: The file of the second run
+  - title: RNA-seq counts to genes (GTN)
+    url: https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-counts-to-genes/tutorial.html
+    version: 862a5e7
+    read: partial
+    used_for: The test behind the P values
+  - title: Visualization of RNA-Seq results with heatmap2 (GTN)
+    url: https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-viz-with-heatmap2/tutorial.html
+    version: 862a5e7
+    read: partial
+    used_for: What section 2 has in common with it, and that the expression values are on a log2 scale
 existing_material:
   searched: [GTN at 862a5e7, galaxyproject.org at 9c7e9fd, docs.galaxyproject.org, help.galaxyproject.org]
   date: 2026-12-26
@@ -25,7 +36,37 @@ existing_material:
     release announcement of 26.1. The GTN has tutorials on extracting from a history, on workflow reports, and one that
     draws the same luminal heatmap, and we link to them.
 claims:
-  - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: [{kind: output, evidence: "TODO: a file of the run, and what it shows"}]}
+  - text: 1,610 genes pass the cutoff in luminal cells and 274 in basal cells
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-26-explore-1/state.json. Genes by direction adds up to 1,610 in the first history and to 274 in the workflow run"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, significant"}
+  - text: 65 genes pass in both kinds of cells, and 50 of them go in the same direction
+    section: What you can and can't conclude
+    support:
+      - { kind: independent, evidence: "evals/notebook-to-workflow/independent.json, both.pass and both.same_direction" }
+  - text: The 20 genes with the smallest P values share only Csn1s2b
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-26-explore-1/state.json. Top 20 genes of both analyses"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, both.in_both_top_20"}
+  - text: Wap goes the same way in both kinds of cells, and passes 0.01 in one and 0.05 in both
+    section: What you can and can't conclude
+    support:
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, named.Wap. logFC -3.82 and -1.73, adjusted P 0.000021 and 0.027"}
+  - text: Pcp4 has the largest change of the luminal genes that pass, and isn't among the 20 with the smallest P values
+    section: What you can and can't conclude
+    support:
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json. First in rise_most_in_lactation with -9.31. The largest change the other way is 7.4"}
+  - text: The P values test for a change of more than 1.5 times
+    section: 2. Find the genes that change most clearly
+    support:
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, tests_for_more_than_1.5_times. In both tables t is 0 for every gene with a log2 change under 0.58, and for no other gene"}
+      - {kind: source, evidence: "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-counts-to-genes/tutorial.html describes this test (TREAT, 0.58), with the same mice. The record of the tables doesn't name the setting"}
+  - text: A new run refreshes the results in a report and repeats the typed text
+    section: 5. Ask the same question of basal cells
+    support:
+      - {kind: output, evidence: "evals/notebook-to-workflow/wrong_states/stale_text.json. The report of the basal run shows its own results and says 941 of the 1,610"}
 runs: [2026-12-26-explore-1]
 reviews: []
 approval: null

@@ -87,4 +87,4 @@ upstream:
     owner: galaxyproject/galaxy
     checked: 2026-12-26
     affects: []
-    workaround: The guide avoids these cases. It imports the files instead of copying them, puts one result in each cell and gives plain names. Repeat the extraction when a release has the change.
+    workaround: The guide avoids these cases. It imports the files instead of copying them, puts one result in each cell and gives plain names. "Use your own data" tells readers not to copy results from another history. Repeat the extraction when a release has the change.
