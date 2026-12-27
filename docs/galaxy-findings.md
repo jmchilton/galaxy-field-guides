@@ -539,9 +539,9 @@ G1	1	2
 
 This happens only if the failed job is one of the last steps. If other steps wait for it, they are paused. Paused jobs don't count as complete, so the first number stays lower. If a later step needs the value of a result, the page says "Invocation scheduling failed".
 
-**Another way that works:** look for the tab **Debug**. It appears when the run has ended and a job or the run itself has failed.
+**Another way that works:** look for red items in the history. The tab **Debug** helps only in part. `canSubmitFeedback` in the same file shows it if a job or the run itself has failed, but only when no job is new, waiting, running or paused. So it is there if one of the last steps failed. If an earlier step fails, the steps after it stay paused and the tab never comes, as in four runs that had stopped early (`runs/sample-sheet-rnaseq/2026-12-27-explore-11/findings.md`). In such a run, the first number stays below the second.
 
-**Suggested action:** name the failed jobs in the words, such as "8 of 8 jobs finished, 1 failed."
+**Suggested action:** name the failed jobs in the words, such as "8 of 8 jobs finished, 1 failed." Show **Debug** also if the only jobs left are paused.
 
 **Also on:** `dev` at `7a37cb6d63d`, where the words are made in the same way, now in `useInvocationProgress.ts`. Not tried there.
 
