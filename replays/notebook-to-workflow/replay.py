@@ -263,6 +263,11 @@ class Guide(Replay):
         self.page.keyboard.insert_text(text)
         self.page.wait_for_timeout(600)
 
+    def cut_off(self, button):
+        """Whether the right edge of the middle hides a part of the button."""
+        button, middle = button.bounding_box(), self.center.bounding_box()
+        return button["x"] + button["width"] > middle["x"] + middle["width"]
+
     def save_page(self):
         self.button("Save").last.click()
         self.center.get_by_text("Unsaved", exact=True).wait_for(state="detached")
@@ -514,6 +519,10 @@ class Guide(Replay):
             self.cell("Heading 2")
             self.write_cell(f"{FOUND}\n\n{LUMINAL_TEXT}")
             self.center.get_by_text("Unsaved", exact=True).first.wait_for()
+            tools = self.label("Tools")
+            if self.cut_off(self.button("Save").last):  # Playwright would scroll sideways to it, and a reader may not
+                self.activity(tools)
+                assert not self.cut_off(self.button("Save").last), "Save is still cut off without the Tools panel"
             self.save_page()
             self.center.get_by_role("heading", name="What I found").first.wait_for()
 

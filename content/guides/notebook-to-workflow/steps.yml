@@ -150,7 +150,8 @@ steps:
     labels:
       - Heading 2
       - Save
-    expected: Your text is at the end of the notebook, and the word Unsaved at the top is gone.
+      - Tools
+    expected: Your text ends the notebook, and the word Unsaved is gone.
     screenshot: null
   - id: s4.1
     labels:

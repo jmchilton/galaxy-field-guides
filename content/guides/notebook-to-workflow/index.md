@@ -250,9 +250,9 @@ If you work with a keyboard only: write text in the **Text** view, because Tab c
 
    > **Expected result:** The notebook shows two tables and the heatmap. Above each table is a row of column numbers that starts at 0. The tools count from 1.
 
-4. <a id="s3.4"></a>Add one more cell below the heatmap, of the kind **Heading 2**. Replace its text with `## What I found` and two or three sentences of your own. Say how many genes pass the cutoff, how many of them are higher in lactation, and which gene changes most clearly. Then click **Save** at the top.
+4. <a id="s3.4"></a>Add one more cell below the heatmap, of the kind **Heading 2**. Replace its text with `## What I found` and two or three sentences of your own. Say how many genes pass the cutoff, how many of them are higher in lactation, and which gene changes most clearly. Then click **Save** at the top right. If it's cut off, click **Tools** on the left first, which closes that panel.
 
-   > **Expected result:** Your text is at the end of the notebook, and the word Unsaved at the top is gone.
+   > **Expected result:** Your text ends the notebook, and the word Unsaved is gone.
 
    For example: `Of the 1,610 genes that pass, 941 are higher in lactation. Csn1s2b, a gene for a milk protein, changes most clearly.`
 
