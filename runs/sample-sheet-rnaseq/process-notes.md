@@ -73,6 +73,7 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 42. **Put first what can end the work.** Our first version of that section began with the count tables and said "Stop" at the end. A reader would have changed tables for an hour and then learned that the workflow doesn't fit the experiment. The section now begins with the experiment, and readers with ordinary tables can go on after one sentence.
 43. **"It has no place for this" can be wrong.** The page said that the sheet has no column for pairs. The replicate number can hold the patient, and the formula is a setting of the form. Before we said so, we compared the tool with plain R, because a number that is read as a quantity gives a wrong list with no message there.
 44. **Follow a piece of advice to its end.** The box said "make a collection of them" and "run again". Nobody had done either with new files. The first led to a list of pairs, which the sheet doesn't offer, and the second to a form in which the setting was on again. A reviewer found both by reading the source, and a short look at the screen confirmed them.
+45. **Look for a way without the trap before you add a warning.** **Cut** with **Tab** and with **Comma** each needed a warning for CSV files. Galaxy's own change to tabular needs none, and it works for all readers. We found it because another guide's form had done it by itself.
 
 **Wishes for the next edit that changes steps** (none of them stopped the sixth literal reader):
 

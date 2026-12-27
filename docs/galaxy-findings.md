@@ -184,7 +184,9 @@ Two other mistakes end in the same message: a `File type` that Galaxy doesn't kn
 
 **Seen:** The focus goes from the numbers of the steps to the link "Already have a completed workbook? Upload it here." and to **Next**. The cards are left out, as in finding 5. The link is a way round: a table file made in another program works with the keyboard from start to end.
 
-**Effect on guides:** `sample-sheet-rnaseq` gives this route.
+**The same in the list builder:** the cards of **Advanced Build List**, such as **Flat List**, are left out too, and so are the card **Select collection** and the names behind it. With names such as wt_1 and wt_2, **List of Paired Datasets** is already chosen, and the keyboard can't change that. See `runs/sample-sheet-rnaseq/2026-12-27-explore-12/findings.md`.
+
+**Effect on guides:** `sample-sheet-rnaseq` gives this route, and says early what needs a mouse.
 
 ## 16. A red item in the history cuts its message off, sometimes before the reason
 
@@ -572,6 +574,30 @@ G2	10,5	9,5
 **How we know:** one run in Galaxy (`runs/notebook-to-workflow/2026-12-27-explore-6/findings.md` and its picture). The example ran only outside Galaxy: these lines of the script, in R 4.3.3, with points and with commas.
 
 **Effect on guides:** `notebook-to-workflow` says in "Use your own data" to change decimal commas to points first.
+
+## 37. Cut with Comma splits a quoted text that has a comma of its own
+
+**Steps:** Run **Cut** (`Cut1`, 1.0.2) with `c1,c4` and **Delimited by** at **Comma** on this CSV file:
+
+```text
+"gene","description","length","sample_1","sample_2"
+"G1","actin, beta",500,12,27
+"G2","actin",600,5,7
+```
+
+**Expected:** 12 for G1 and 5 for G2.
+
+**Seen:** 500 for G1, which is the length, and 5 for G2, with no message. In our count tables with 7,127 genes, we gave every tenth gene such a description. DESeq2 then listed 709 genes instead of 14, also with no message.
+
+**Why:** `cutWrapper.pl` splits each line at every comma and doesn't know quotation marks. The help doesn't mention this.
+
+**Another way that works:** change the file first, with the pencil, **Datatypes** and **Convert to Datatype**. `tabular_csv.py` reads quotation marks.
+
+**Suggested action:** let **Cut** take only tabular files, so that Galaxy changes a CSV file by itself, as it does for other tools. Or say in the help that quotation marks are ignored.
+
+**How we know:** the scripts alone (`csv_cases.py` in `runs/sample-sheet-rnaseq/2026-12-27-explore-12/`). In Galaxy we ran **Cut** with **Comma** only on a file without such texts.
+
+**Effect on guides:** `sample-sheet-rnaseq` tells readers to change CSV files before **Cut**.
 
 ## Already reported
 

@@ -1,0 +1,18 @@
+id: 2026-12-27-explore-12
+guide: sample-sheet-rnaseq
+kind: exploratory
+date: 2026-12-27
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run}
+access: [outline, guide-files, browser, galaxy-api]
+result: pass
+summary: >-
+  Galaxy's change from CSV to tabular respects quotation marks, and Cut then takes the right columns, for one file and for a collection. Cut with Comma gave 709 genes instead of 14 from a file with descriptions, with no message. Tab doesn't reach the cards Flat List, An Existing Collection and Select collection.
+tools:
+  - {id: csv_to_tabular, version: 1.0.0}
+  - {id: Cut1, version: 1.0.2}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, version: 2.11.40.8+galaxy7}
+departures: []
+checks: []

@@ -201,11 +201,25 @@ claims:
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md, Cut and a first line that begins with #"}
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-7.md, must 2"}
-  - text: "Cut needs Comma for CSV files. With Tab it doesn't split the lines and gives no message, and the workflow stops. Its form begins with Tab and the newest table each time"
+  - text: "Cut can take counts from the wrong column of a CSV file, without a message. After the change to tabular, it takes the right ones"
     section: Use your own data
     support:
-      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-11/findings.md, The form of Cut, and 14 genes in Whole runs from one CSV file with all samples"}
-      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-teaching-11.md, must 1. With Tab, the script of DESeq2 stopped"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-12/findings.md, One CSV file from R, with descriptions. 709 genes instead of 14 with Comma, and 14 after the change, also as whole runs in Galaxy"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-9.md, must 1. 615 genes instead of 14 with a file of the reviewer"}
+  - text: "The pencil leads to Convert to Datatype for a file, and to Convert CSV to tabular for a collection. The form of Cut begins with the newest table"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-12/findings.md, From CSV to tabular on the screen"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-11/findings.md, The form of Cut"}
+  - text: "CSV files with semicolons stop the workflow"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-12/findings.md, Semicolons and decimal commas. The script of the tool alone"}
+  - text: "The cards Flat List, An Existing Collection and Select collection react only to a mouse or a touch screen"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-12/findings.md, With the keyboard. Tab reaches none of them. A touch screen wasn't tried"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-accessibility-6.md, must 1, from the code"}
   - text: "Tables of featureCounts stop the workflow as they are. Cut to c1,c7, with Count tables have header on, they give the right list"
     section: Use your own data
     support:
@@ -233,7 +247,7 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Names. Seen for 01 to 04, for mut#4 as a name and for 5' end as a condition"}
-  - text: "A swap can shorten the list and not empty it. In made-up data with six samples in each group, one swapped pair left 44 of 328 genes"
+  - text: "A swap can shorten the list and not empty it. In made-up data with six samples in each group, two swapped labels left 44 of 328 genes"
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Samples and labels, with made-up data"}
@@ -287,7 +301,7 @@ claims:
     support:
       - {kind: source, evidence: "https://rest.ensembl.org/lookup/id/ENSG00000229807, and the step Compare samples with their conditions in the workflow file"}
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md. CHD1 in place of YER164W gave 'gene not found'"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-explore-10, 2026-12-27-explore-11, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14, 2026-12-27-replay-15]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-explore-10, 2026-12-27-explore-11, 2026-12-27-explore-12, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14, 2026-12-27-replay-15]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
