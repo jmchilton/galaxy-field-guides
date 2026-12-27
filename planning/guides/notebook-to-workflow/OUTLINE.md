@@ -102,7 +102,7 @@ Kept brief. Every number below was seen in Galaxy. Link to the GTN heatmap2 tuto
 | 8 | heatmap2 | "Plot the data as it is", "Compute z-scores prior to clustering" > "Compute on rows", "Enable data clustering" No, "Labeling columns and rows" > "Label my columns and rows", "Gradient with 3 colors", **"Output format" PNG**. Rename "Heatmap of top genes" | One PNG |
 
 - **Concept:** each result has a recorded chain of steps behind it.
-- **Likely mistake 1:** leaving heatmap2 on its default, PDF. A notebook image cell cannot show a PDF. Recover by running the tool again with PNG and renaming the new output.
+- **Likely mistake 1:** leaving heatmap2 on its default, PDF. The notebook's image cell then says "This dataset does not appear to be an image" (seen). Recover by running the tool again with PNG and renaming the new output.
 - **Likely mistake 2:** leaving Sort on its defaults, "Numerical sort" and "Descending order". Numerical sort doesn't read values such as 3.8e-15 and gives 20 entirely different genes, with no message (seen). Tell readers to look for Csn1s2b in the first row.
 - **Likely mistake 3:** leaving clustering on. Samples and genes change places, with no message (seen).
 - **Agent check:** compare counts, the ordered top 20 and the matrix header with stored values. Check that the image is a PNG and not blank.

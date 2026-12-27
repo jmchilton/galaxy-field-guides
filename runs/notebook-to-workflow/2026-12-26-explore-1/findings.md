@@ -56,6 +56,7 @@ All of the outline's numbers are right. Galaxy and a calculation without Galaxy 
 | Datamash without "Sort input" | 742 groups, no message |
 | Join without "Keep the header lines" | The same result |
 | Clustering left on | Samples and genes in another order, no message |
+| Heatmap left on PDF | The Image cell says "This dataset does not appear to be an image". The extraction and the second run still work |
 | Luminal finding left in the report | "941 of the 1,610 significant genes in luminal cells" under a basal table that says 115 |
 
 More of these, made by following the whole route, are in `evals/notebook-to-workflow/wrong_states/`.
