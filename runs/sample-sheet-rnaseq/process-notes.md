@@ -58,3 +58,12 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 ## For the next change of the final task
 
 30. **Let the reader choose the reference level.** The task now names `control`, because the first literal reader had to infer it. The fourth teaching review suggests a better way, for when the task changes anyway: ask the reader to choose the reference level so that a positive change means higher without *CHD1*. Then the choice is practised again, and nothing has to be guessed.
+
+## For the next change of the page
+
+The last reviews approved the page at `36fbc95` and left these wishes. None is needed now, and any change ends the approvals. So make them together, when the page changes for another reason.
+
+31. **Say what the first table shows without a gene for the check.** All three reviews have a wish for the sentence after "Diagnostic plots from DESeq2", because with `none` the table can't check the labels. Science suggests "If you chose none, the labels stay unchecked". Galaxy suggests "With `none`, it only shows whether a file is there twice". Teaching suggests "where you check the labels with the gene you chose", because the reader judges, not the table. One sentence can cover all three.
+32. **"Use your own data", first row:** add "Fill in every replicate". A file with empty cells under Replicate stops the import, as a pasted table does (teaching). The keyboard way after step 3.1 uses such a file too.
+33. **The workflow names only an organization as its creator, no person** (Galaxy). Add a person only if that person agrees. It changes the workflow file, so its hash and its checks need a new look.
+34. **The reference level in the final task:** see 30. The fifth teaching review repeats the wish.
