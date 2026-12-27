@@ -27,7 +27,7 @@ A replay repeats the steps you worked out in the exploratory run. It shows that 
 - Crop to what the step is about, plus enough around it to find the place. The picture must be readable at 650 pixels wide.
 - Save as `content/guides/<slug>/images/<step>-<name>.png`. Don't draw arrows on it. If it needs an arrow, crop closer or say it in the text.
 - Run once with `--keep <folder>`, which also saves the whole window after each step. Compare each with the words on the page. This finds text that is wrong although every label is right.
-- Run once with `--window 1280x800`. Some menus disappear in a small window.
+- Run once with `--window 1280x800`. Some menus disappear in a small window. Add `--keep` and look at the pictures: Playwright scrolls sideways to a button that a reader can't see, so the run can pass.
 - **Open every picture and look at it.** Is it the right moment, with nothing loading, cut off or covered?
 - Write alt text that gives the information, not the look: "The plot has two peaks, at 38% and 45% GC".
 

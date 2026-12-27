@@ -53,3 +53,16 @@ Kept by the first agent that made a guide from this repository's documentation a
 29. **A check that a wrong answer passes.** "Two different datasets" is also true with the old luminal table, and that report looks perfect. For every expected result, ask which wrong result would also fit it. Another one was the heatmap: 20 rows and 12 columns are also there without the z-scores, so the page now names the numbers of the color key.
 30. **Room for corrections.** Two reviews with 30 points asked for more words than they cut. The question about sorting, one picture and many half sentences paid for them.
 31. **Planting mistakes needs an answer to "can they notice it?"** `docs/EVALS.md` says that `find` must appear once, but not that two planted mistakes may not overlap in the text: then the second one isn't found, and the message says that the text appears 0 times. **Fixed** in `docs/EVALS.md`.
+32. **Nowhere to record deliberate mistakes.** The replay can make a mistake on purpose, but a run record knows only passed and failed, so these runs aren't recorded. `docs/` says nothing about it. Results of 2026-12-27 on the text of replay 5, one run each:
+
+    | Mistake (`--break`) | Noticed |
+    |---|---|
+    | `no-header`: the header switch in Compute stays off | Step 2.2, Compute turns red |
+    | `sort-defaults`: no header line and no general numeric sort | Step 2.4, the first three genes are Ccdc74a, Syt9 and Gprc5b |
+    | `inputs-as-filled`: both inputs keep what Galaxy filled in | Step 5.5, the names below the heatmap are logFC, AveExpr, t |
+    | `luminal-again`: the old luminal table in the second run | Step 5.5, False has 669 and True has 941 |
+    | `old-sentences`: the luminal sentences stay in the basal report | Not by a step. Two of the 79 checks of the final state fail |
+
+    Galaxy itself gives a message for the first one only. The other four runs end green.
+
+33. **A small window passes even when the reader can't see the button.** Replay 6 ran at 1280x800 and passed every check, but its pictures show that the panel Tools pushes **Save** out of sight in step 3.4. Playwright scrolls sideways by itself. **Fixed** in `skills/replay-and-screenshots/SKILL.md`, which now says to look at the pictures of that run. Step 3.4 has a hint, and the replay compares the button with the edge of its panel (`cut_off`).
