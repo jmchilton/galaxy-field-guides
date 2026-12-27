@@ -715,6 +715,7 @@ def main():
     if args.record:
         folder = REPO / "runs" / SLUG / args.record
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
+                  leaves_out=[f"The window was {args.window}."] if args.window != parser.get_default("window") else [],
                   graded_with=[x for stage in checks.STAGES for x in ("--stage", stage)])
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
