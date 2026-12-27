@@ -20,7 +20,7 @@ import {
 import { statuses } from '../../src/lib/status.mjs';
 import { readGuide } from '../../src/markdown/guide-syntax.mjs';
 import { SITE, reportUrl } from '../../src/site.config.mjs';
-import { bodyToQuarto, OTTR_BOX, STEPS_CLASS } from './to-quarto.mjs';
+import { bodyToQuarto, OTTR_BOX, STEPS_CLASS, TABLE_CLASS } from './to-quarto.mjs';
 
 const START = '<!-- guide starts -->';
 const END = '<!-- guide ends -->';
@@ -97,7 +97,11 @@ ${Object.entries(header)
 # ${escape(data.title)}
 
 \`\`\`{=html}
-<style>.${STEPS_CLASS} > ol { list-style: none; }</style>
+<style>
+.${STEPS_CLASS} > ol { list-style: none; }
+.${TABLE_CLASS} { overflow-x: auto; }
+main { overflow-wrap: break-word; }
+</style>
 \`\`\`
 
 ${about.notices.map(({ title, text }) => `::: {.warning}\n**${title}** ${text}\n:::\n\n`).join('')}${escape(data.tease)}

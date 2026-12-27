@@ -134,6 +134,17 @@
   border: 1px solid var(--gx-line);
 }
 
+/* Marked by rehype-table-columns. Three columns of sentences just fit on a phone of 390 pixels */
+.prose .text-column {
+  min-width: 7.4rem;
+}
+
+@media (width >= 40rem) {
+  .prose .phrase-column {
+    white-space: nowrap;
+  }
+}
+
 /* The typography plugin overrides the alignment set in Markdown */
 .prose :is(th, td)[align='right'] {
   text-align: right;

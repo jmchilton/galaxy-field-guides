@@ -48,6 +48,18 @@ describe('Markdown to Quarto', () => {
     expect(convert('> **Tip:** Text:\n> - a')).toBe('::: {.notice}\n**Tip:** Text:\n\n- a\n:::');
   });
 
+  test('puts each table in a frame that scrolls, with its headers as the name', () => {
+    const frame = '::: {.guide-table role="region" tabindex="0" aria-label="Table: A \\"b\\", C"}';
+    const table = '| A "b" | **C** |\n|---|---|\n| 1 | 2 |';
+    expect(convert(table)).toBe(`${frame}\n${table}\n\n:::`);
+    expect(convert(`> **Tip:** Text\n>\n${table.replace(/^/gm, '> ')}`)).toBe(
+      `::: {.notice}\n**Tip:** Text\n\n${frame}\n${table}\n\n:::\n:::`
+    );
+    expect(convert(`- Text\n\n${table.replace(/^/gm, '  ')}`)).toBe(
+      `- Text\n\n  ${frame}\n${table.replace(/^/gm, '  ')}\n\n  :::`
+    );
+  });
+
   test('turns boxes in steps into indented divs', () => {
     expect(convert('1. A\n\n   > **Warning:** B\n   >\n   > C')).toBe(
       '1. A\n\n   ::: {.warning}\n   **Warning:** B\n\n   C\n   :::'

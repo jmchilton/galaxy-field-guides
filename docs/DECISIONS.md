@@ -279,3 +279,11 @@ The hub keeps every YAML file in `content/` under its bare name, so the records 
 ## Runs that say nothing about the current steps are folded away
 
 "About this guide" shows the newest run of each kind on the current steps, and every run on them that failed or had departures. The rest is in one closed list whose label counts the results, failures first. Reviews work the same way: the newest of each kind is shown, the earlier ones are counted and listed, and each links to its report. Paper shows only the counts and the address of the full record, because the lists took five pages of 26.
+
+## Table cells wrap by column
+
+The hub's plugin keeps every cell of up to 24 characters on one line. In a column of sentences, one short cell then sets the width, and on a phone the other columns held one to three words in a line. Our own plugin runs after it, `src/markdown/rehype-table-columns.mjs`, because the hub's file is a pinned copy. It leaves tables with only short cells alone. In the others, a column of names or numbers (up to 16 characters) stays whole. A column of short phrases (up to 24) wraps only on narrow screens. A column of sentences always wraps and is at least 7.4rem wide, so three of them just fit on a phone of 390 pixels.
+
+We measured all 17 tables of the three guides at 1280, 390 and 320 pixels. "Whole only where every cell is short", without the rest, made one table half as tall again on a phone and still too wide at 320. In the hub, its own plugin applies.
+
+OTTR chapters have a frame around each table too. It always takes the focus, also when the table fits, because a script to change that isn't worth it.

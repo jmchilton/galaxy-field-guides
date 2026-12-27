@@ -10,6 +10,7 @@ import rehypeSlug from 'rehype-slug';
 import { listGuides, loadGuide } from './src/lib/guides.mjs';
 import { FAQ_DIR } from './src/lib/paths.mjs';
 import rehypeScrollableTables from './src/markdown/rehype-scrollable-tables.mjs';
+import rehypeTableColumns from './src/markdown/rehype-table-columns.mjs';
 import rehypeTableNames from './src/markdown/rehype-table-names.mjs';
 import remarkFieldGuide from './src/markdown/remark-field-guide.mjs';
 import { describe, findProblems } from './src/lib/validate.mjs';
@@ -69,6 +70,7 @@ export default defineConfig({
           },
         ],
         rehypeScrollableTables,
+        rehypeTableColumns,
         rehypeTableNames,
       ],
     }),

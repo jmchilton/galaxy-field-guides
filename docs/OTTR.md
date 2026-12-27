@@ -36,6 +36,7 @@ You need [Quarto](https://quarto.org/docs/download/). Set `QUARTO=/path/to/quart
 | Sources, and the data with its owner and license | "Sources" |
 | Who wrote it, how it was checked, citation, license, version | "About This Chapter", with the date of the conversion and the fingerprint of the page |
 | Summary, tags and, once published, the date | The YAML header |
+| Tables | The same, in a frame. A wide table scrolls in it, also with the arrow keys, so the page doesn't scroll sideways on a phone. Screen readers read the table's headers as the name of the frame |
 | Tabs in code | The same, because the header says `preserve-tabs: true`. Without it, Pandoc writes spaces, and Galaxy can't read a pasted table |
 
 **Left out on purpose.** The chapter links to the original page for these: the list of runs, which agent did what, the maintainers, the version history and BibTeX. Tick boxes and the "Didn't work?" links don't work in a book. One link for reporting a problem takes their place.

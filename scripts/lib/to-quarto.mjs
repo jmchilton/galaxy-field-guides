@@ -22,6 +22,9 @@ export const OTTR_BOX = {
 /** Around each list of steps. The chapter's style hides the list's own numbers there, because each step has ours. */
 export const STEPS_CLASS = 'guide-steps';
 
+/** Around each table. The chapter's style lets a wide table scroll in it, so that the page doesn't on a phone. */
+export const TABLE_CLASS = 'guide-table';
+
 /** Applies `{ start, end, text }` edits to a string. */
 function applyEdits(source, edits) {
   let result = source;
@@ -101,6 +104,22 @@ function wrapSteps(source) {
   return applyEdits(source, edits);
 }
 
+/** As on our page, the frame takes the focus, so that the arrow keys scroll it, and its name is the table's headers. */
+function frameTables(source) {
+  const edits = [];
+  visit(parseMarkdown(source), 'table', (table) => {
+    const { start, end } = at(table);
+    const prefix = source.slice(source.lastIndexOf('\n', start) + 1, start);
+    const headers = table.children[0].children.map((cell) => plainText(cell).trim()).filter(Boolean);
+    const name = attribute(`Table: ${headers.join(', ')}`);
+    edits.push(
+      { start, end: start, text: `::: {.${TABLE_CLASS} role="region" tabindex="0" aria-label="${name}"}\n${prefix}` },
+      { start: end, end, text: `\n${prefix.trimEnd()}\n${prefix}:::` }
+    );
+  });
+  return applyEdits(source, edits);
+}
+
 /** As on our page: screen readers hear which question a solution is for. The class is Bootstrap's, which Quarto uses. */
 function nameSolution(lines, summary, question) {
   const at = lines.findIndex((line) => line.includes(`<summary>${summary}</summary>`));
@@ -133,4 +152,4 @@ function convertBoxes(source) {
 
 /** The page body as Quarto Markdown. FAQs must already be filled in. */
 export const bodyToQuarto = (source, options) =>
-  convertBoxes(wrapSteps(separateBlocks(convertInline(source, options))));
+  convertBoxes(frameTables(wrapSteps(separateBlocks(convertInline(source, options)))));
