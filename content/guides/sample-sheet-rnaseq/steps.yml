@@ -24,7 +24,7 @@ steps:
     labels:
       - Name
       - Start
-    expected: "After about a minute, or sooner, the history has a green item with this name. Click the name to see its size: 41,879 lines."
+    expected: "Within about a minute, or later on a busy server, the history has a green item with this name. Click the name to see its size: 41,879 lines."
     screenshot: null
   - id: s2.5
     labels:
@@ -70,7 +70,7 @@ steps:
     labels:
       - Collection Name
       - Import
-    expected: 'The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". Until then it says that the values appear once the sample sheet is populated. The small guide stays open with a turning circle, but the import is done.'
+    expected: 'The first input at the top of the form soon holds CHD1 samples. Within about a minute, or later on a busy server, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". Until then it says that the values appear once the sample sheet is populated. The small guide stays open with a turning circle, but the import is done.'
     screenshot: null
   - id: s4.1
     labels:

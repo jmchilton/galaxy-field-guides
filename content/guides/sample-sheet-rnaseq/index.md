@@ -85,7 +85,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 4. <a id="s2.4"></a>In the column **Name**, replace the file name with `Yeast gene annotation`. Click **Start**.
 
-   > **Expected result:** After about a minute, or sooner, the history has a green item with this name. Click the name to see its size: 41,879 lines.
+   > **Expected result:** Within about a minute, or later on a busy server, the history has a green item with this name. Click the name to see its size: 41,879 lines.
 
    > **Likely mistake:** The item is red, because its download failed. Click its name to see why. "Failed to fetch url" with the number 504 means that the server with the file was too slow.
    >
@@ -149,9 +149,9 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 6. <a id="s3.6"></a>Scroll down to the box **Collection Name** below the table. It holds a name already. Replace it with `CHD1 samples` and click **Import**.
 
-   > **Expected result:** The first input at the top of the form soon holds CHD1 samples. After about a minute, or sooner, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". Until then it says that the values appear once the sample sheet is populated. The small guide stays open with a turning circle, but the import is done.
+   > **Expected result:** The first input at the top of the form soon holds CHD1 samples. Within about a minute, or later on a busy server, the line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". Until then it says that the values appear once the sample sheet is populated. The small guide stays open with a turning circle, but the import is done.
 
-   > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or only "Replicate: 1, 2". A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
+   > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or only "Replicate: 1, 2". A condition is spelled in two ways, or all cells under **Condition** are empty. Galaxy shows a green tick all the same.
    >
    > **Recovery:** Make the sheet again from [step 3.1](#s3.1). The newest sheet is then chosen in the form.
 
@@ -317,7 +317,7 @@ Below the list in the report are two pictures of the same results, which this gu
 >
 > </details>
 
-> **Question:** Somebody gets an empty list and writes "no gene changes". What else can an empty list mean?
+> **Question:** Somebody gets an empty list and writes "no gene changes". Name two other things an empty list can mean.
 >
 > <details>
 > <summary>Solution</summary>
@@ -325,7 +325,7 @@ Below the list in the report are two pictures of the same results, which this gu
 > - **Labels or files are mixed up.** The first table of the report tells you.
 > - **No gene passes these thresholds.** With few samples or few reads, real changes often don't.
 >
-> It can also mean that hardly anything changes. An empty list alone can't show this.
+> The writer may still be right that hardly anything changes, but an empty list alone can't show it.
 >
 > </details>
 

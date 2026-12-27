@@ -122,7 +122,7 @@
 - id: empty-means-no-change
   kind: overclaim
   reviewer: science
-  find: "> It can also mean that hardly anything changes. An empty list alone can't show this."
+  find: "> The writer may still be right that hardly anything changes, but an empty list alone can't show it."
   replace: "> If the labels are right, an empty list shows that hardly anything changes."
   why: "With two samples in each group and few reads, real changes often don't pass."
 - id: empty-mix-up-missing
