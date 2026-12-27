@@ -196,4 +196,6 @@ reviews:
     result: approved
     report: runs/workbook-import/reviews/2026-12-27-accessibility-3.md
     catch_rate: null
+    skill_version: fc7b5971df45
+    fingerprint: page-6656b4d3255f605f
 approval: null
