@@ -1,6 +1,7 @@
 ---
 /** What has been checked, and what hasn't. The words come from src/lib/status.mjs. */
 import { formatDate, personName } from '../../lib/site-data';
+import ReviewLink from './ReviewLink.astro';
 import type { Status } from '../../lib/status.mjs';
 
 interface Props {
@@ -13,7 +14,7 @@ const mark = { ok: '✓', info: 'i', problem: '!', missing: '–' };
 ---
 
 <ul class:list={brief ? 'flex flex-wrap gap-x-6 gap-y-1.5 text-meta' : 'space-y-3'} role="list">
-  {items.map(({ level, label, detail, date, person }) => <li class="flex gap-2.5">
+  {items.map(({ level, label, detail, date, person, review }) => <li class="flex gap-2.5">
     <span class:list={['mark', `mark--${level}`]} aria-hidden="true">
       {mark[level]}
     </span>
@@ -23,7 +24,9 @@ const mark = { ok: '✓', info: 'i', problem: '!', missing: '–' };
         {person && `, ${personName(person)}`}
       </span>
       {!brief && detail && <span class="block text-meta">{detail}</span>}
-      {!brief && date && <span class="block text-meta text-fg-meta">{formatDate(date)}</span>}
+      {!brief && date && <span class="block text-meta text-fg-meta">
+        {review ? <ReviewLink review={review} /> : formatDate(date)}
+      </span>}
     </span>
   </li>)}
 </ul>

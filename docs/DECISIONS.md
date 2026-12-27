@@ -278,4 +278,4 @@ The hub keeps every YAML file in `content/` under its bare name, so the records 
 
 ## Runs that say nothing about the current steps are folded away
 
-"About this guide" shows the newest run of each kind on the current steps, and every run on them that failed or had departures. The rest is in one closed list whose label counts the results, failures first. Reviews work the same way: the newest of each kind is shown, the earlier ones are counted, listed and linked. Paper shows the lists open.
+"About this guide" shows the newest run of each kind on the current steps, and every run on them that failed or had departures. The rest is in one closed list whose label counts the results, failures first. Reviews work the same way: the newest of each kind is shown, the earlier ones are counted and listed, and each links to its report. Paper shows only the counts and the address of the full record, because the lists took five pages of 26.

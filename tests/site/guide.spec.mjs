@@ -11,6 +11,10 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   const about = page.getByRole('region', { name: 'About this guide' });
   await expect(about).toContainText('Fixture Person approved this version and is responsible for it.');
   await expect(about).toContainText('literal run on Galaxy 26.2.0: passed');
+  await expect(about.getByRole('link', { name: 'science review' })).toHaveAttribute(
+    'href',
+    /\/blob\/main\/runs\/sample-guide\/reviews\/\S+-science\S*\.md$/
+  );
   await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
   await expect(page.getByRole('region', { name: 'Before you start' })).toContainText(
     'An agent finished this guide here'
@@ -31,10 +35,12 @@ for (const javaScriptEnabled of [true, false]) {
     await expect(earlier).toBeHidden();
     await about.getByText('2 other runs: 1 passed with departures, 1 passed').click();
     await expect(earlier).toBeVisible();
-    // Paper can't be opened
-    await page.reload();
+    // On paper only the count, and where the list is
     await page.emulateMedia({ media: 'print' });
-    await expect(earlier).toBeVisible();
+    await expect(earlier).toBeHidden();
+    await expect(about.getByText('2 other runs: 1 passed')).toBeVisible();
+    await expect(about.getByText(/full record: https:.*\/guides\/sample-guide\/record\.json/)).toBeVisible();
+    await expect(page.getByText('It compares the first character')).toBeVisible();
   });
 }
 

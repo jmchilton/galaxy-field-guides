@@ -1,0 +1,16 @@
+---
+/** Links a review to its report. The name has the number of the report, because one day can have several of a kind. */
+import { formatDate } from '../../lib/site-data';
+import { reportName } from '../../lib/status.mjs';
+import { SITE } from '../../site.config.mjs';
+
+interface Props {
+  review: { kind: string; date: string; report: string };
+}
+const { kind, date, report } = Astro.props.review;
+const address = `${SITE.repository}/blob/main/${report}`;
+const number = reportName(report)?.number ?? 1;
+const name = `${formatDate(date)}, ${kind === 'galaxy' ? 'Galaxy' : kind} review${number > 1 ? ` ${number}` : ''}`;
+---
+
+<a class="link" href={address} data-address={address} set:text={name} />

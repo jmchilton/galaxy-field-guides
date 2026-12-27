@@ -66,12 +66,15 @@ function loadYaml(schema, file, report) {
     report(file, 'missing file. See docs/CONTENT.md for its fields');
     return null;
   }
+  let data;
   try {
-    return check(schema, parseYaml(fs.readFileSync(file, 'utf8')), file, report);
+    data = parseYaml(fs.readFileSync(file, 'utf8'));
   } catch (error) {
     report(file, `not valid YAML: ${error.message.split('\n')[0]}`);
     return null;
   }
+  // Not in the try, because `report` may throw to stop a build
+  return check(schema, data, file, report);
 }
 
 /**
@@ -86,18 +89,20 @@ function loadMarkdown(schema, file, report) {
     report(file, 'missing file');
     return null;
   }
+  const source = fs.readFileSync(file, 'utf8');
+  let page;
   try {
-    const source = fs.readFileSync(file, 'utf8');
     // The default parser turns the impossible date 2026-13-01 into 2027-01-01
-    const { data, content } = matter(source, { engines: { yaml: parseYaml } });
-    const parsed = check(schema, data, file, report);
-    // Lines counted from the start of the file, so messages match an editor
-    const offset = source.slice(0, source.length - content.length).split('\n').length - 1;
-    return parsed && { data: parsed, body: content, offset };
+    page = matter(source, { engines: { yaml: parseYaml } });
   } catch (error) {
     report(file, `the frontmatter is not valid YAML: ${error.message.split('\n')[0]}`);
     return null;
   }
+  const { data, content } = page;
+  const parsed = check(schema, data, file, report);
+  // Lines counted from the start of the file, so messages match an editor
+  const offset = source.slice(0, source.length - content.length).split('\n').length - 1;
+  return parsed && { data: parsed, body: content, offset };
 }
 
 /** @param {string} slug @param {string} id @param {Report} report */

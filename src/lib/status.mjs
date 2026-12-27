@@ -157,7 +157,7 @@ export const approvedBy = (guide) => (guideApprovalProblems(guide).length ? null
 /**
  * ok: true. info: true, with a limit. problem: something went wrong. missing: not done, or done for an earlier version.
  * @typedef {{ level: 'ok' | 'info' | 'problem' | 'missing', label: string, detail?: string, person?: string,
- *   date?: string, unreviewed?: string }} Status
+ *   date?: string, unreviewed?: string, review?: { kind: string, date: string, report: string } }} Status
  */
 
 /** @returns {Status} */
@@ -242,7 +242,13 @@ function reviewStatus(guide, kind) {
 export const statuses = (guide) => [
   literalStatus(guide),
   ...replayStatus(guide),
-  ...[...Object.keys(SUBJECTS), 'expert'].map((kind) => reviewStatus(guide, kind)),
+  ...[...Object.keys(SUBJECTS), 'expert'].map((kind) => {
+    const status = reviewStatus(guide, kind);
+    const newest = newestReview(guide, kind);
+    if (!newest) return status;
+    const { date, report } = newest.review;
+    return { ...status, review: { kind, date, report } };
+  }),
 ];
 
 /** The same for the top of the page, with the reviews nobody did on one line. */

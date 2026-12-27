@@ -93,6 +93,11 @@
     block-size: auto !important;
   }
 
+  /* Long lists of evidence stay closed, also if the reader opened them. Their label has the counts */
+  [data-print='closed'] > :not(summary) {
+    display: none !important;
+  }
+
   /* The highlighter writes light letters for a dark box into the page, and browsers don't print the box */
   .prose pre,
   .prose pre * {

@@ -1,8 +1,18 @@
 ---
 /** How the page was checked and made, how to cite it, and its history. */
-import { earlierReviews, isCurrent, reportName, runsForPage, statuses, tally } from '../../lib/status.mjs';
-import { type Guide, READ, approver, citation, formatDate, licenseUrl, personName } from '../../lib/site-data';
-import { SITE, reportUrl } from '../../site.config.mjs';
+import { earlierReviews, isCurrent, runsForPage, statuses, tally } from '../../lib/status.mjs';
+import {
+  type Guide,
+  READ,
+  absolute,
+  approver,
+  citation,
+  formatDate,
+  licenseUrl,
+  personName,
+} from '../../lib/site-data';
+import { reportUrl } from '../../site.config.mjs';
+import ReviewLink from './ReviewLink.astro';
 import StatusList from './StatusList.astro';
 
 interface Props {
@@ -52,12 +62,6 @@ const RESULT = {
   pass: 'passed',
 };
 const REVIEW_RESULT = { 'changes-requested': 'asked for changes', approved: 'approved' };
-const reportAddress = (review: (typeof reviews)[number]) => `${SITE.repository}/blob/main/${review.report}`;
-/** With the number of the report, because one day can have several of a kind. */
-const nameReview = ({ date, kind, report }: (typeof reviews)[number]) => {
-  const number = reportName(report)?.number ?? 1;
-  return `${formatDate(date)}, ${kind === 'galaxy' ? 'Galaxy' : kind} review${number > 1 ? ` ${number}` : ''}`;
-};
 const describeRun = (run: (typeof runs.now)[number]) =>
   `${formatDate(run.date)}, ${run.kind} run on Galaxy ${run.galaxy.version}` +
   `${run.galaxy.patches.length ? ' with unreleased fixes' : ''}: ${RESULT[run.result]}` +
@@ -70,17 +74,15 @@ const describeRun = (run: (typeof runs.now)[number]) =>
     <div>
       <h3>How it was checked</h3>
       <StatusList items={statuses(guide)} />
-      {reviews.length > 0 && <details class="mt-4 text-meta">
+      {reviews.length > 0 && <details class="mt-4 text-meta" data-print="closed">
         <summary set:text={tally('earlier review', reviews, (review) => REVIEW_RESULT[review.result])} />
-        <p class="mt-2">Above is the newest review of each kind. These came before it.</p>
+        <p class="mt-2">
+          Above is the newest review of each kind. These came before it.
+          {reviews.some(({ result }) => result !== 'approved') && ' Those that asked for changes come first.'}
+        </p>
         <ul class="mt-2 space-y-1" role="list">
           {reviews.map((review) => <li>
-            <a
-              class="link"
-              href={reportAddress(review)}
-              data-address={reportAddress(review)}
-              set:text={nameReview(review)}
-            />:
+            <ReviewLink review={review} />:
             {REVIEW_RESULT[review.result]}
           </li>)}
         </ul>
@@ -111,10 +113,12 @@ const describeRun = (run: (typeof runs.now)[number]) =>
       ) : (
         <p class="text-meta">No run has followed the current steps yet.</p>
       )}
-      {runs.others.length > 0 && <details class="mt-4 text-meta">
+      {runs.others.length > 0 && <details class="mt-4 text-meta" data-print="closed">
         <summary set:text={tally('other run', runs.others, (run) => RESULT[run.result])} />
         <p class="mt-2">
           These explored Galaxy, followed earlier versions of the steps, or were repeated by a newer run.
+          {runs.others.some(({ result }) => result !== 'pass') &&
+            ' Those that failed come first, then those that passed with departures.'}
         </p>
         <ul class="mt-2 space-y-2" role="list">
           {runs.others.map((run) => <li>
@@ -166,6 +170,9 @@ const describeRun = (run: (typeof runs.now)[number]) =>
       )}
     </div>
   </div>
+  <p class="mt-6 hidden text-meta print:block">
+    Every run and review is in the full record: {absolute(`${guide.url}record.json`)}
+  </p>
   <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-meta" data-print="hide">
     <li><a class="link" href={reportUrl(slug)}>Report a problem or suggest a change</a></li>
     <li><a class="link" href="index.md">This page as Markdown</a></li>
