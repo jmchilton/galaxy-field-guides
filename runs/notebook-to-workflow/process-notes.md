@@ -10,7 +10,7 @@ Kept by the first agent that made a guide from this repository's documentation a
 ## Working on this machine
 
 3. **Where temporary files go.** `docs/LAYOUT.md` names `.cache/` for downloads and says nothing about an agent's scratch files. I first used the scratch folder that my own session gave me, and didn't know that other agents share it. I overwrote four of their files. I now use `.cache/<guide>/`. **Fixed** in `docs/LAYOUT.md`.
-4. **`scripts/galaxy/browser.py` on notebook pages.** Its `center` finds two elements there, because Galaxy gives two the ID `center`. I used the first one in my own script. The replay for this guide will need that in the shared script.
+4. **`scripts/galaxy/browser.py` on notebook pages.** Its `center` finds two elements there, because Galaxy gives two the ID `center`. I used the first one in my own script. **Fixed** in the shared script, with a test.
 
 ## Steps 1 to 3
 
@@ -22,10 +22,17 @@ Kept by the first agent that made a guide from this repository's documentation a
 
 ## Step 4, writing
 
-10. **"Take labels from the run."** The labels were in my scripts and pictures, not in the run's folder, because `findings.md` lists only what differs from the outline. An agent who starts at step 4 couldn't have written the page from the repository. Suggestion for `skills/exploratory-run`: save the list of labels, or the script, with the run.
+10. **"Take labels from the run."** The labels were in my scripts and pictures, not in the run's folder, because `findings.md` lists only what differs from the outline. An agent who starts at step 4 couldn't have written the page from the repository. **Fixed:** the labels are in the run's `labels.md`, and `skills/exploratory-run` asks for this file.
 11. **The outline taught the lesson before the reader could meet it.** It corrected the report first and ran the workflow after. The skill says not to give findings away, but not to look for this in the order of the sections. Changing the order also changed three state checks.
 12. **How long may a page be?** Neither the skill nor `docs/CONTENT.md` says how long a page may be. I used the workbook guide as the limit and ended close to it.
 13. **Bold in steps.** My first draft began each step with a bold sentence. `pnpm steps --write` would have recorded those as labels on the screen. `docs/CONTENT.md` forbids it, but `pnpm validate` can't notice.
 14. **"Anything the reader must do goes in a step."** I moved "click Run Tool" into the text between the steps to save words. The validator can't notice this either, and the fingerprint wouldn't have covered it.
 15. **`pnpm sync:gtn`** is needed as soon as a page names a new GTN tutorial. The error message says so, which was enough.
 16. **A check for the final task.** I wrote none in step 3, although `docs/EVALS.md` says to check it. Then the outline had no final task to check. It is now tested on a changed copy of the good state, until a replay gives a real one.
+
+## The replay, written without Galaxy
+
+17. **Yes and No in `steps.yml`.** Our JavaScript tools follow YAML 1.2, where they are words. Python's reader turns them into true and false, so a replay would have crashed on the first label called Yes. **Fixed** in `scripts/galaxy/browser.py`. I found it by walking through the replay with a stand-in for the browser, which also compares all its labels with the page in a second. That could become a command for every replay.
+18. **A final task and a recovery have labels that `steps.yml` doesn't hold.** The workbook replay goes around the check of labels for its recovery and leaves out the final task. **Fixed:** `Replay` has `aside()` and `task()`.
+19. **Tools and workflow runs in a replay's record.** `write_run` could read tools only from the older kind of saved state, and didn't write down workflow runs, although `docs/CONTENT.md` has a field for them. **Fixed.**
+20. **My own steps, read again as a bench scientist.** Three things I had missed: two hard ideas about P values in two sentences, a step that said to get a field back without saying where the button is, and a trip to a second tab for numbers that were already on the screen. None of our checks looks for these, so a second reading by somebody else is worth its time.

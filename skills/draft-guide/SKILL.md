@@ -14,7 +14,7 @@ description: Write or rewrite a Galaxy guide page and its records from an outlin
 ## Write
 
 1. Start the folder: `pnpm new <slug> <topic> [tutorial|how-to]`. Skip this if it exists.
-2. Write the page in the order a reader works. Take labels, numbers and messages from the run, not from memory or from the outline.
+2. Write the page in the order a reader works. Take labels from the run's `labels.md`, and numbers and messages from its state and findings, not from memory or from the outline.
 3. After each section, ask what the reader now knows that they didn't. If the answer is nothing, cut or merge it.
 4. Open with the question and why it matters. The page puts your opening paragraphs above "Before you start", so they are the first thing a reader sees.
 5. If the run found something in Galaxy that needs a mouse, say so before the first step it affects, with another way if there is one.
