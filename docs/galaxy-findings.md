@@ -108,7 +108,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Seen:** One input card that holds both files. **Create Workflow** is disabled, with "Step labels must be unique and distinct from input names".
 
-**Effect on guides:** None for readers. Links pasted in the upload panel are sent one request each. A script that prepares a history has to do the same.
+**Effect on guides:** None for readers. Links pasted in the upload panel are sent one request each. A script that prepares a history has to do the same. Files chosen with **Upload from Computer** go in one request together, according to `uploadFilesViaTus` in `client/src/utils/upload.ts`, so readers with their own files would meet this. We haven't tried that yet. The guide tells them to upload one file at a time.
 
 ## 10. Small ones in notebooks
 

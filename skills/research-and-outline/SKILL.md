@@ -33,7 +33,7 @@ Put it in `planning/guides/<slug>/OUTLINE.md`, with `SOURCES.md` beside it. Use 
 3. The study, samples, files, sizes, checksums and licenses
 4. Each section: what the reader does, the idea it teaches, the expected result, the likely mistakes, a question
 5. What the result can and can't show
-6. Tools, versions and features needed, and which public servers have them
+6. Tools, versions and features needed, and which public servers have them. Look at `/api/configuration` of each server too, not only at its version and tools, because a feature can be switched off there
 7. Open problems
 
 Mark every fact as **checked** (say how) or **unverified**. Expected results stay unverified until the exploratory run.

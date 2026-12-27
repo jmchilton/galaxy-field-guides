@@ -28,7 +28,7 @@ The outline says what should happen. You find out what does. Everything the guid
 
 In `runs/<slug>/<date>-explore-<n>/`:
 
-- `run.yml`, with `kind: exploratory` and `page_commit: null`. If you ran a workflow, record its version and invocation under `workflows`. If the guide depends on a workflow that doesn't exist yet, build and test it first (`docs/EVALS.md`, "Workflow tests")
+- `run.yml`, with `kind: exploratory` and `page_commit: null`. If you ran a workflow, record its version and invocation under `workflows`. Start with `checks: []`, and let `pnpm grade` fill it in. If the guide depends on a workflow that doesn't exist yet, build and test it first (`docs/EVALS.md`, "Workflow tests")
 - `state.json`: what the account holds in Galaxy, written by `scripts/galaxy/capture.py`. **Do this first**, before you write a checker or delete anything (`docs/EVALS.md`, "Capture first, then check")
 - `findings.md`: what differs from the outline, the messages you saw, the timings, the steps that need a mouse, ideas for the text
 - small screenshots of anything a writer needs to see. Keep files over 1 MB out of Git and say where they are.
