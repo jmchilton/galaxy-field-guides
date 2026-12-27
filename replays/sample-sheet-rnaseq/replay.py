@@ -155,7 +155,9 @@ class Guide(Replay):
         return [(name, *(self.cell(row, column).inner_text().strip() for column in ("Condition", "Replicate"))) for row, name in enumerate(self.names())]
 
     def paste_into_builder(self, text):
-        self.builder.locator("textarea").fill(text)
+        box = self.builder.locator("textarea")
+        assert not box.input_value(), "a new form keeps the lines of the last one, and the final task says that it doesn't"
+        box.fill(text)
         self.page.wait_for_timeout(500)
         self.button("Next", self.builder).first.click()
         self.cell(0, "list_identifiers").wait_for()
@@ -179,15 +181,16 @@ class Guide(Replay):
             found.wait_for(timeout=20_000)
         except PlaywrightTimeout:
             raise AssertionError(f"{name} turned red, and not because of its download") from None
-        return re.search(r"Failed to fetch url.{0,60}", " ".join(found.inner_text().split()))[0]
+        return re.search(r"Failed to fetch url.{0,80}", " ".join(found.inner_text().split()))[0]
 
     def once_more(self, first, again):
         """If a download fails, wait and do once what the page says. A second failure says nothing about the page."""
         try:
             return first()
         except DownloadFailed as problem:
-            wait = 20 if self.failed_download else 180
-            self.note(f"A download failed{' on purpose' if self.failed_download else ''} ({problem}). Waited {wait} s and followed the recovery of the page.")
+            on_purpose = TOO_SLOW in str(problem)
+            wait = 20 if on_purpose else 180
+            self.note(f"A download failed{' on purpose' if on_purpose else ''} ({problem}). Waited {wait} s and followed the recovery of the page.")
             self.page.wait_for_timeout(wait * 1000)
         with self.aside():
             try:
@@ -486,7 +489,9 @@ class Guide(Replay):
                 return
             head, last = table.rstrip().rsplit("\n", 1)
             assert "SRR5085167" in last, f"the last row is {last}"
-            shown = self.colleague(f"{head}\n{last.replace('SRR5085167', 'SRR5085168')}")
+            corrected = f"{head}\n{last.replace('SRR5085167', 'SRR5085168')}"
+            link = last.split("\t")[0]
+            shown = self.colleague(corrected, f"{head}\n{last.replace(link, TOO_SLOW)}" if self.failed_download else None)
             assert [row[2:] for row in shown] == [[reads, "no other sample"] for reads in ("0", "15.9", "0", "28.0")], f"the first table shows {shown}"
             higher = {gene for gene, change in self.genes().items() if change > 0}
             assert higher == checks.HIGHER, f"higher are {higher}"
@@ -500,8 +505,9 @@ class Guide(Replay):
             self.paste_into_builder(table)
             self.import_sheet("Sample Sheet for Workflow Input", "no_chd1, normal")
 
-    def colleague(self, table):
-        self.once_more(lambda: self.colleagues_sheet(table), lambda: self.colleagues_sheet(table))
+    def colleague(self, table, spoiled=None):
+        """Make the sheet, run the workflow and read the first table. A spoiled table goes first, for the recovery of the page."""
+        self.once_more(lambda: self.colleagues_sheet(spoiled or table), lambda: self.colleagues_sheet(table))
         self.settings("normal", checks.CHD1)
         self.button("Run Workflow").first.click()
         self.wait_for_run()
@@ -522,7 +528,7 @@ def main():
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--record", metavar="RUN_ID")
     parser.add_argument("--keyboard", action="store_true", help="make the sheet of section 3 and those of the final task with the keyboard only")
-    parser.add_argument("--failed-download", action="store_true", help="give steps 2.3 and 3.3 an address that answers 504, then follow the page's recovery")
+    parser.add_argument("--failed-download", action="store_true", help="give steps 2.3 and 3.3 and the final task an address that answers 504, then follow the page's recovery")
     parser.add_argument("--stop-before", metavar="STEP", help="stop there, without checking Galaxy's state")
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
@@ -570,7 +576,7 @@ def main():
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
                               *(["The keyboard was used alone only from Create to Import, for the sheet of section 3 and both sheets of the final task. The script put the focus on Create and chose the file. All other steps used the mouse."] if args.keyboard else []),
-                              *(["In steps 2.3 and 3.3 it first gave an address that answers 504, on purpose, and followed the page's recovery."] if args.failed_download else [])],
+                              *(["In steps 2.3 and 3.3 and for the corrected sheet of the final task it first gave an address that answers 504, on purpose, and followed the page's recovery."] if args.failed_download else [])],
                   graded_with=[x for stage in checks.STAGES for x in ("--stage", stage)])  # fmt: skip
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)

@@ -382,11 +382,11 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Copy all five lines at the end of this task and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. The first input soon holds the new sheet, but its files are still on their way. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2".
+> Copy all five lines at the end of this task and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. The first input soon holds the new sheet, but its files are still on their way. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2". If the line is missing, a download failed, as in the second likely mistake of [step 3.6](#s3.6). Wait a few minutes, then do this paragraph again from the start. The new form doesn't keep your corrected lines, so correct them once more.
 >
-> With a keyboard only, correct the lines in a text editor and save them as a `.tsv` file. Bring it in as [step 3.1](#s3.1) says, and wait for the same line.
+> With a keyboard only, correct the lines in a text editor and save them as a `.tsv` file. Bring it in as [step 3.1](#s3.1) says, and wait for the same line. If it is missing, wait a few minutes and bring the file in again, in a new form.
 >
-> Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague:
+> Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow as in [step 4.3](#s4.3). Then tell your colleague:
 >
 > - what was wrong, which line you changed, and what you still have to ask them
 > - what the last two columns of the first table said in their own report. (Work it out from their sheet and your own table in section 5, without another run. Rough numbers of reads are enough.)
