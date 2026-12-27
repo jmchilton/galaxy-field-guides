@@ -18,7 +18,7 @@ import checks
 HERE = Path(__file__).parent
 RUNS = checks.REPO / "runs/notebook-to-workflow"
 GOOD = json.loads((RUNS / "2026-12-26-explore-1/state.json").read_text())
-FINISHED = json.loads((RUNS / "2026-12-27-replay-1/state.json").read_text())  # with the final task
+FINISHED = json.loads((RUNS / "2026-12-27-replay-5/state.json").read_text())  # with the final task
 
 
 # What the exploratory run did. It has no final task
