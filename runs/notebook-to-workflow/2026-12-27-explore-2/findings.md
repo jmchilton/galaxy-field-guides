@@ -18,7 +18,7 @@ Galaxy `release_26.2` at `fe84c387a65`, local server, window 1400 by 1000, fresh
 
 ## Keyboard only
 
-We did section 3 from the book icon to the extraction form with Tab, Shift+Tab, Enter, arrows and Escape. It works, but not in the way the page described.
+We did section 3 from the book icon to the extraction form with Tab, Shift+Tab, Enter, arrows and Escape. It works, but not in the way the page described. To save time, the script put the focus on the notebook's name a few times and went on from there with Tab, so we didn't tab through the whole window each time. We didn't try the edited report or the workflow editor this way.
 
 - In **Text** view, everything works. The switch between **Text** and **Editor** takes the arrow keys.
 - In **Editor**, the cell of a result shows a box of code below it, and Tab can't leave that box. It stands between the plus sign and the next cell, so the second result can't get its dataset.
