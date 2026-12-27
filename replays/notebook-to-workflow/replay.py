@@ -10,6 +10,7 @@
     uv run replays/notebook-to-workflow/replay.py --record 2026-12-28-replay-1   # also write runs/notebook-to-workflow/<id>/
     uv run replays/notebook-to-workflow/replay.py --window 1280x800    # does it work on a small laptop?
     uv run replays/notebook-to-workflow/replay.py --recovery           # run with the wrong input first, then follow the page's recovery
+    uv run replays/notebook-to-workflow/replay.py --failed-download    # the first downloads fail, then follow the page's recovery
     uv run replays/notebook-to-workflow/replay.py --break sort-defaults    # must fail: tests the replay itself
 
 Needs the local Galaxy server (docs/GALAXY_SERVER.md). Makes its own fresh account. Takes about twelve minutes.
@@ -49,6 +50,8 @@ BREAKS = {
     "old-sentences": "the luminal sentences left in the report of the basal run. Step 6.5 has to catch it in the saved copy",
 }
 
+TOO_SLOW = "https://httpbin.org/status/504"  # answers like a server that is too slow
+
 # What the reader types. The long text is copied from the page
 INTRODUCTION = re.search(r"```text\n(\s*# Pregnancy to lactation\n.*?)```", PAGE, re.S)[1]
 INTRODUCTION = "\n".join(line.strip() for line in INTRODUCTION.strip().splitlines())
@@ -79,9 +82,10 @@ def server(*args):
 class Guide(Replay):
     """The steps of the guide. Each method is one section."""
 
-    def __init__(self, galaxy, broken=None, images=None, every_step=False, recovery=False):
+    def __init__(self, galaxy, broken=None, images=None, every_step=False, recovery=False, failed_download=False):
         super().__init__(SLUG, galaxy, images, every_step)
         self.broken, self.recovery, self.center = broken, recovery, galaxy.center
+        self.failed_download = failed_download
         self.page.set_default_timeout(120_000)  # Galaxy sometimes answers nothing for a minute: see docs/GALAXY_SERVER.md
         self.api = Galaxy(galaxy.account["url"], galaxy.account["api_key"])
 
@@ -146,8 +150,8 @@ class Guide(Replay):
         self.button("Save").first.click()
         self.galaxy.item(new).wait_for()
 
-    def upload(self, names, step):
-        """Paste the page's links, name the files and start."""
+    def upload(self, names, urls):
+        """Paste the links and look at the table of files."""
         self.activity("Upload")
         card = self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first
         if not card.count():  # the panel was open, and the click closed it
@@ -161,14 +165,19 @@ class Guide(Replay):
         if not box.count():
             self.note("The upload page still showed the last upload.")
             more.click()
-        box.fill("\n".join(links(step)))
+        box.fill("\n".join(urls))
         self.page.get_by_role("button", name=self.label("Add URLs"), exact=True).click()
         rows = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']")
         rows.first.wait_for()
         assert rows.count() == len(names), f"the table has {rows.count()} rows, not {len(names)}"
         assert self.page.get_by_text(self.only("Name")).locator("visible=true").count(), "the table has no column called Name"
 
-    def name_files(self, names):
+    def first_try(self, step):
+        """The page's links. With --failed-download, the last one is an address that fails."""
+        return [*links(step)[:-1], TOO_SLOW] if self.failed_download else links(step)
+
+    def name_files(self, names, urls, again=False):
+        """Name the files and start. If a download fails, do once what the box in step 1.3 says."""
         rows = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']")
         for number, name in enumerate(names):
             row = rows.nth(number)
@@ -176,9 +185,33 @@ class Guide(Replay):
             box.fill(name)
             box.press("Tab")
         self.page.get_by_role("button", name=self.label("Start"), exact=True).click()
-        for name in names:
-            self.galaxy.wait_until_done(name)
+        for name, url in zip(names, urls, strict=True):
+            try:
+                self.galaxy.wait_until_done(name)
+            except AssertionError as problem:
+                if "turned red" not in str(problem):
+                    raise
+                self.fetch_again(name, url, again)
             self.has_size(name, 15805)
+
+    def fetch_again(self, name, url, again):
+        with self.aside():
+            item = self.galaxy.item(name)
+            item.locator(".content-title").first.click()
+            self.page.wait_for_timeout(3000)
+            look = " ".join(item.inner_text().split())
+            reason = re.search(r"Failed to fetch url.{0,60}", look)
+            assert reason, f"{name} turned red, and not because of its download: {look}"
+            if again:
+                self.blocked = True
+                raise AssertionError(f"the download of {name} failed twice, which says nothing about the page: {reason[0]}")
+            wait = 20 if self.failed_download else 180
+            self.note(f"The download of {name} failed{' on purpose' if self.failed_download else ''} ({reason[0]}). Deleted the red item, waited {wait} s and uploaded the file again, as the page says.")
+            self.icon("Delete", item).first.click()
+            item.wait_for(state="hidden")
+            self.page.wait_for_timeout(wait * 1000)
+            self.upload([name], [url])
+            self.name_files([name], [url], again=True)
 
     # Tool forms
 
@@ -410,10 +443,10 @@ class Guide(Replay):
             self.label("Edit"), self.label("Save")
             self.galaxy.name_history(checks.HISTORY)
         with self.step("s1.2"):
-            self.upload([checks.COUNTS, checks.TABLE], "s1.2")
+            self.upload([checks.COUNTS, checks.TABLE], self.first_try("s1.2"))
         with self.step("s1.3"):
             self.label("Name")
-            self.name_files([checks.COUNTS, checks.TABLE])
+            self.name_files([checks.COUNTS, checks.TABLE], links("s1.2"))
         with self.step("s1.4"):
             self.icon("View", self.galaxy.item(checks.TABLE)).first.wait_for()
             first = self.rows(checks.TABLE)[0]
@@ -482,6 +515,8 @@ class Guide(Replay):
             self.choose("using column", "Column: 1", names_option=True)
             self.choose("with", checks.COUNTS)
             self.choose("and column", "Column: 1", names_option=True)
+            wanted, header = self.label("No"), self.setting("Keep the header lines").locator(".multiselect").first.inner_text().strip().splitlines()[0]
+            assert header == wanted, f"Keep the header lines is on {header}, and the page says No"
             self.has_size(self.run_tool("Join two Datasets"), 21, 23)
         with self.step("s2.7"):
             self.open_tool("cut", "Cut", "columns from a table", "1.0.2")
@@ -580,8 +615,8 @@ class Guide(Replay):
     def ask_basal(self):
         wrong = self.recovery or self.broken == "inputs-as-filled"
         with self.step("s5.1"):
-            self.upload([BASAL_TABLE], "s5.1")
-            self.name_files([BASAL_TABLE])
+            self.upload([BASAL_TABLE], self.first_try("s5.1"))
+            self.name_files([BASAL_TABLE], links("s5.1"))
         with self.step("s5.2"):
             self.open_run_form()
         with self.step("s5.3"):
@@ -785,16 +820,17 @@ def main():
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--record", metavar="RUN_ID")
     parser.add_argument("--recovery", action="store_true", help="leave both inputs as Galaxy fills them, then follow the page's recovery")
+    parser.add_argument("--failed-download", action="store_true", help="give steps 1.2 and 5.1 an address that answers 504, then follow the page's recovery")
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
     parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
     args = parser.parse_args()
     width, height = map(int, args.window.split("x"))
-    if args.screenshots and (args.recovery or args.window != parser.get_default("window")):
+    if args.screenshots and (args.recovery or args.failed_download or args.window != parser.get_default("window")):
         parser.error("the guide's screenshots are taken at the default size and without the mistake")
     if args.record and (REPO / "runs" / SLUG / args.record).exists():
         parser.error(f"there is already a run {args.record}")
-    if args.broken and (args.record or args.screenshots or args.recovery):
+    if args.broken and (args.record or args.screenshots or args.recovery or args.failed_download):
         parser.error("--break is a test of the replay, so it goes with none of the others")
     commit = committed_page(SLUG) if args.record else None
     facts = json.loads(server("status"))
@@ -805,7 +841,7 @@ def main():
         images.mkdir(parents=True, exist_ok=True)
         try:
             with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
-                guide = Guide(galaxy, args.broken, images, every_step=bool(args.keep), recovery=args.recovery)
+                guide = Guide(galaxy, args.broken, images, every_step=bool(args.keep), recovery=args.recovery, failed_download=args.failed_download)
                 guide.follow()
         except AssertionError as problem:
             failure = str(problem)
@@ -825,7 +861,8 @@ def main():
         folder = REPO / "runs" / SLUG / args.record
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
-                              *(["It first ran with both inputs as Galaxy fills them, and followed the page's recovery."] if args.recovery else [])],
+                              *(["It first ran with both inputs as Galaxy fills them, and followed the page's recovery."] if args.recovery else []),
+                              *(["In steps 1.2 and 5.1 it first gave an address that answers 504, on purpose, and followed the page's recovery."] if args.failed_download else [])],
                   graded_with=[x for stage in checks.STAGES for x in ("--stage", stage)])
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)

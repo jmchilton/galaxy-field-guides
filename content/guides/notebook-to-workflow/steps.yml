@@ -97,6 +97,8 @@ steps:
       - "Column: 1"
       - with
       - and column
+      - Keep the header lines
+      - No
       - Run Tool
     expected: The new item has 21 lines and 23 columns.
     screenshot: null

@@ -138,6 +138,7 @@ class Replay:
         self.failure_picture = None
         self.timings, self.off_route, self.notes, self.done, self._used, self._now = [], [], {}, [], set(), None
         self._aside = False
+        self.blocked = False  # stopped by something that says nothing about the guide, such as a download that failed
 
     @contextlib.contextmanager
     def _named(self, name):
@@ -273,7 +274,7 @@ def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, gr
         "id": folder.name, "guide": slug, "kind": "replay", "date": date.today().isoformat(), "page_commit": commit,
         "galaxy": {"version": facts["version"], "commit": facts["commit"], "server": "local", **({"patches": facts["patches"]} if facts.get("patches") else {})},
         "account": "fresh", "agent": None, "access": ["guide-files", "browser", "galaxy-api"],
-        "result": "pass" if passed else "fail",
+        "result": "pass" if passed else "blocked" if replay and replay.blocked else "fail",
         "summary": failure.splitlines()[0] if failure else " ".join([f"Repeated {len(replay.done)} steps and passed {len(checks)} checks of Galaxy's state.", *(f"In {item['step']} it {item['why']}." for item in replay.off_route), *leaves_out]),
         "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
         **({"graded_with": list(graded_with)} if checks and graded_with else {}),

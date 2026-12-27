@@ -67,6 +67,10 @@ The comparison of pregnant with lactating mice is already done, once for each ki
 
    > **Expected result:** The history has two green items with these names. Click a name to see its size: 15,805 lines each.
 
+   > **Likely mistake:** An item is red, because its download failed. Click its name to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
+   >
+   > **Recovery:** On the red item, click the trash can (**Delete**), so that only one item will have this name. Wait a few minutes. Then repeat [steps 1.2](#s1.2) and [1.3](#s1.3) with only the link of this file, and give it the same name. If it fails again, wait longer.
+
    Leave "luminal" out of the names, because the workflow will show them for basal cells too.
 
 4. <a id="s1.4"></a>In the history, click the eye icon (**View**) of Differential expression table.
@@ -164,6 +168,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
    - **using column**: **Column: 1**
    - **with**: Normalised counts
    - **and column**: **Column: 1**
+   - **Keep the header lines**: leave it on **No**. The two header lines are joined like all other rows, because both start with ENTREZID.
 
    Click **Run Tool**.
 
@@ -287,7 +292,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
 ## 5. Ask the same question of basal cells
 
-1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green.
+1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green. If it turns red, the download failed, and the box in [step 1.3](#s1.3) says what to do.
 
    ```text
    https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate
@@ -412,7 +417,7 @@ You can't conclude:
 | The workflow expects | If yours is different |
 |---|---|
 | The same gene IDs in column 1 of both files | Stop. The join can't match the rows |
-| A header line in both files | Stop. The first gene would be read as column names |
+| A header line in both files, with the same name for column 1 | Stop. The first gene would be read as column names |
 | The change in column 4, first group minus second | Change `c4<0` in Compute, and the text about direction |
 | The P value in column 7 and the adjusted one in column 8 | Change Sort and Filter |
 | P values that test for a change of more than 1.5 times | Most tables test for any change at all. Correct the words in the report |
