@@ -277,7 +277,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **How we know:** the Galaxy review of 2026-12-27 tried each case in the browser on 26.2.rc1, and read `validate_column_value` in `sample_sheet_util.py`.
 
-**Effect on guides:** `sample-sheet-rnaseq` calls the replicate number optional and invites readers to paste a table of their own.
+**Effect on guides:** `sample-sheet-rnaseq` asks readers who paste a table of their own to give each sample a number, and says how to go on after the error.
 
 ## Already reported
 

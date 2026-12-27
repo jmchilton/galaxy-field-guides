@@ -97,7 +97,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 ## 3. Describe the samples
 
-A collection is a set of files that Galaxy handles as one item. A sample sheet is a collection with a small table attached: one row for each sample, with columns that describe it. This workflow needs a condition for each sample. A replicate number is optional, and the analysis in this guide doesn't use it.
+A collection is a set of files that Galaxy handles as one item. A sample sheet is a collection with a small table attached: one row for each sample, with columns that describe it. This workflow needs a condition for each sample. A replicate number is optional if you fill in the table in Galaxy, and the analysis in this guide doesn't use it.
 
 You make the sheet inside the form of the workflow. You paste only the links, and Galaxy takes each name from its link. So each name starts beside the right file.
 
@@ -345,7 +345,7 @@ You need a count table for each sample, with gene names in the first column and 
 | Your files | Do this |
 |---|---|
 | Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, and bring it back with "Already have a completed workbook? Upload it here." |
-| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. The names come from your table, so compare them with the links |
+| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. Give each sample a number under `Replicate`. If a cell there is empty, the import stops with "Unknown error". The table stays, so type the missing numbers and click **Import** again. The names come from your table, so compare them with the links |
 | In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
 | On your computer | Upload them as a collection first. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
 

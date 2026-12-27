@@ -107,6 +107,10 @@ claims:
     section: Use your own data
     support:
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-1.md, point 2. The reviewer pasted four lines without a header. All four samples stayed, and both columns were empty"}
+  - text: An empty cell under Replicate in a pasted table stops the import with "Unknown error". The table stays, and the import works once the missing numbers are typed. With pasted links, the cells can stay empty
+    section: Use your own data
+    support:
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md, point 1 and The run without replicates. The reviewer tried it with one empty cell and with four, and ran the workflow with no replicates"}
   - text: The five ways to make a sheet give the same table
     section: Use your own data
     support:
