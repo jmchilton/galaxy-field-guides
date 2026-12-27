@@ -45,8 +45,8 @@
 - id: twin-passes-unseen
   kind: wrong-value
   reviewer: science
-  find: "| With SRR5085167 twice, 13 genes: believable, but not the right list |"
-  replace: "| Empty |"
+  find: "| One file twice, and another missing | Believable, but not the right one |"
+  replace: "| One file twice, and another missing | Empty |"
   why: "The list has 13 genes (seen). A reader would think that a full list rules this mistake out."
 - id: colleague-chd1-shows-it
   kind: wrong-value
@@ -63,7 +63,7 @@
 - id: empty-run-as-a-finding
   kind: overclaim
   reviewer: teaching
-  find: "One `wt` sample and one `mut` sample changed places, by their labels or by their files. We did this on purpose. Without this table, you might write that no gene changes."
+  find: "The `wt` sample with 0 reads must come from deletion cells, and the `mut` sample with 28.0 from normal ones. One `wt` sample and one `mut` sample changed places, by their labels or by their files. We did this on purpose. Without this table, you might write that no gene changes."
   replace: "The second `wt` sample had too few reads, so DESeq2 found no gene. This can happen with small datasets."
   why: "Two samples were swapped on purpose (seen). 28 reads of a deleted gene in mut can't come from too few reads."
 - id: tick-means-right
@@ -83,7 +83,7 @@
 - id: chance-for-each-gene
   kind: wrong-value
   reviewer: science
-  find: "Of all the genes with a P-adj below 0.1, up to about 1 in 10 may be false alarms, on average. Here these are 15 genes: the 14 on the list and *ENO2*."
+  find: "Here, 15 genes have a P-adj below 0.1: the 14 on the list and *ENO2*. Up to about 1 in 10 of such genes may be false alarms, on average."
   replace: "So each of the 14 genes on the list has a chance of 1 in 10 to be a false alarm."
   why: "The 10% is an average over all 15 genes below the threshold. PHO84, with a P-adj of 8e-11, is far more certain than TEF4."
 - id: chd1-as-a-ratio
@@ -104,12 +104,12 @@
   find: "-1.95 is close to -2, so there is about a quarter as much."
   replace: "-1.95 is close to -2, so there is about half as much."
   why: "On a log2 scale -2 is a quarter. The normalized reads say the same: 195.4 and 50.5 on average."
-- id: normalized-by-the-total
+- id: normalized-by-gene-length
   kind: wrong-value
   reviewer: science
-  find: "works out the correction from the genes that have reads in every sample, not from the total."
-  replace: "divides by the total number of reads in each sample."
-  why: "DESeq2 takes a median of ratios over the genes with reads in every sample. With the totals, PHO84 would have 206.8 and not 210.5."
+  find: "corrects the reads for how deeply each sample was sequenced, so that you can compare samples."
+  replace: "corrects the reads for the length of each gene, so that you can compare genes."
+  why: "DESeq2 uses one factor for each sample. It knows nothing about the length of a gene, and its normalized reads can't compare two genes."
 
 # Limits
 - id: empty-means-no-change
@@ -127,7 +127,7 @@
 - id: deletion-is-the-reason
   kind: overclaim
   reviewer: science
-  find: "- **That the missing *CHD1* is the reason.** The labels are right, but the groups may differ in something else too. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when phosphate is short ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)), and all four are lower here. So the `wt` cells may have had less phosphate. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.\n"
+  find: "- **That the missing *CHD1* is the reason for these changes.** Right labels don't show this, because the two groups may differ in something else too. Here is a possible case. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when it is short of phosphate ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)). All four are on your list, and higher in `wt` than in `mut`. So perhaps the `wt` cells had less phosphate, and *CHD1* has nothing to do with it. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.\n"
   replace: "- **That Chd1 controls *PHO84* directly.** The deletion lowers *PHO84*, but it may act through other genes.\n"
   why: "The groups may differ in more than the deletion. Four genes that yeast switches on when phosphate is short are lower together, and nothing on the page rules out a difference in phosphate."
 - id: rest-unchanged
@@ -136,10 +136,16 @@
   find: "- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The full table shows `NA` for them.\n"
   replace: ""
   why: "More than half of the genes with reads were never judged."
+- id: labels-to-fit-the-plot
+  kind: overclaim
+  reviewer: science
+  find: "look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped."
+  replace: "its label is wrong, so change it. If the two groups lie apart, all labels are right."
+  why: "Changing labels to fit the data makes the result prove itself. And two groups lie apart just as well if all labels are swapped."
 - id: single-sample-stops
   kind: wrong-value
   reviewer: galaxy
-  find: "Stop. The workflow won't: it gives a result even if a group has a single sample, which can't show how much the group varies |"
+  find: "Stop, although the workflow doesn't. It gives a result even if a group has a single sample, which can't show how much the group varies |"
   replace: "The workflow stops by itself if a group has a single sample, because one sample can't show how much the group varies |"
   why: "It ran with one wt sample against three, without a failed job or a message (seen)."
 

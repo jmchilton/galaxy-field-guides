@@ -343,7 +343,6 @@ class Guide(Replay):
         with self.step("s6.1"):
             genes = self.genes()
             assert len(genes) == 14 and next(iter(genes)) == checks.PHO84 and round(genes[checks.PHO84], 2) == -1.95, f"the list is {genes}"
-            assert list(genes)[-1] == "YKL081W", f"the last gene is {list(genes)[-1]}, and the page says TEF4"
             assert round(genes[checks.CHD1], 2) == -7.18, f"CHD1 has {genes[checks.CHD1]}"
             assert {gene for gene, change in genes.items() if change > 0} == checks.HIGHER, f"the page says that only BNA4 and BAT2 are higher: {genes}"
         with self.step("s6.2"):

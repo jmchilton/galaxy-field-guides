@@ -24,7 +24,7 @@ key_points:
   - Galaxy can't see that a label or a file is wrong. Check a gene you know before you read the list
   - A fold change means something only when you know the reference
   - A gene that isn't on the list may still change
-  - Right labels don't prove the explanation, because the groups may differ in something else too
+  - Right labels don't show what caused a change, because the groups may differ in something else too
 requirements:
   - type: none
     title: An account on a server with Galaxy 26.2 or later
@@ -184,7 +184,7 @@ Two settings decide what is compared with what:
 
    > **Likely mistake:** The page says that the run failed, and names a step called Parse parameter value. That step isn't the cause. It only waited for one that stopped.
    >
-   > **Recovery:** Look for a red item in the history and click its name to read its message. "Reference level 'WT' not found" means that the reference isn't spelled as in the sheet. "Factor 'Condition' has 3 levels" means that a condition is spelled in two ways. If the red item is Sample sheet table, a condition is empty or has a space beside it. Then open the form again as in [step 3.1](#s3.1), make the sheet, and do all of section 4.
+   > **Recovery:** Look for a red item in the history and click its name to read its message. "Reference level 'WT' not found" means that the reference isn't spelled as in the sheet. "Factor 'Condition' has 3 levels" means that a condition is spelled in two ways. If the red item is Sample sheet table, a condition is empty or has a space beside it. Then open the form again as in [step 3.1](#s3.1), make the sheet again if it was wrong, and do all of section 4.
 
 ## 5. Check the samples before the genes
 
@@ -194,7 +194,7 @@ A mix-up of samples gives no message, and every job is green. So check the sampl
 
    > **Expected result:** A table with four rows. Its columns are sample, Condition, "normalized reads of YER164W" and "same numbers as".
 
-Normalized reads are corrected for how deeply each sample was sequenced, so that you can compare samples. DESeq2, the tool that does this, works out the correction from the genes that have reads in every sample, not from the total.
+DESeq2, the tool behind this report, corrects the reads for how deeply each sample was sequenced, so that you can compare samples. These are the normalized reads.
 
 > **Question:** Are your samples in order? Answer two questions. Does *CHD1* fit the condition in every row, as you predicted in section 1? And does any sample have the same numbers as another one?
 >
@@ -217,19 +217,26 @@ Normalized reads are corrected for how deeply each sample was sequenced, so that
 > <details>
 > <summary>Solution</summary>
 >
-> One `wt` sample and one `mut` sample changed places, by their labels or by their files. We did this on purpose. Without this table, you might write that no gene changes.
+> The `wt` sample with 0 reads must come from deletion cells, and the `mut` sample with 28.0 from normal ones. One `wt` sample and one `mut` sample changed places, by their labels or by their files. We did this on purpose. Without this table, you might write that no gene changes.
 >
 > </details>
 
-> **Likely mistake:** Your own table doesn't look like the one in the first solution.
+> **Likely mistake:** In your own table, *CHD1* doesn't fit the condition in some row, or two samples have the same numbers.
 >
-> **Recovery:** Don't read the rest of the report. Make the sheet again from [step 3.1](#s3.1), then do all of section 4 again. One of these may have happened. The last column says what we got when we did each one on purpose:
+> **Recovery:** Don't read the rest of the report. Make the sheet again from [step 3.1](#s3.1), then do all of section 4 again. If the table says "gene not found", your sheet is fine. Then `YER164W` is mistyped in the form, and only section 4 has to be done again.
+>
+> <details>
+> <summary>What may have happened</summary>
+>
+> The last column says what we got when we did each one on purpose.
 >
 > | You see | It may mean | The list of genes |
 > |---|---|---|
 > | One or two rows don't fit | One wrong label, or two labels or files swapped | Empty |
 > | No row fits | All labels swapped | The right genes, with every sign wrong |
-> | The name of another sample in the last column | One file twice, and another missing | With SRR5085167 twice, 13 genes: believable, but not the right list |
+> | The name of another sample in the last column | One file twice, and another missing | Believable, but not the right one |
+>
+> </details>
 
 ## 6. Read the list of genes
 
@@ -264,6 +271,17 @@ You need four of the columns:
 >
 > </details>
 
+> **Question:** *PHO84* has 210.5 and 180.4 normalized reads in `wt`, and 48.6 and 52.4 in `mut`. What would its log2(FC) be with `mut` as the reference?
+>
+> <details>
+> <summary>Solution</summary>
+>
+> About +1.95. The averages are about 195.4 and 50.5, so `wt` has 3.87 times as much, and log2 of 3.87 is 1.95. The cells are the same, and only the question is turned round.
+>
+> You would get the same list if all labels were swapped by mistake. Only the reads of *CHD1* in the first table show which one it is.
+>
+> </details>
+
 ***CHD1* is on the list too,** with a log2(FC) of about -7.18. Don't turn this number into a ratio. You saw 0 reads in both `mut` samples. So the ratio of `mut` to `wt` is 0, and 0 has no log2 value. DESeq2 uses a small number in place of the 0 and reports a result all the same. What you can say is that there were reads in `wt` and none in `mut`.
 
 2. <a id="s6.2"></a>Below the table, click **Results for all genes**. It opens in a new tab. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) and P-adj.
@@ -279,16 +297,7 @@ You need four of the columns:
 >
 > </details>
 
-**The two thresholds do different things.** The test behind P-adj asks whether a gene changes at all. Of all the genes with a P-adj below 0.1, up to about 1 in 10 may be false alarms, on average. Here these are 15 genes: the 14 on the list and *ENO2*. The 0.5 isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change.
-
-> **Question:** *TEF4* is the last gene on the list, with a P-adj of 0.097. Would it be there with a threshold of 0.05? Would *TEF4* behave differently in the cell?
->
-> <details>
-> <summary>Solution</summary>
->
-> No to both questions. It would leave the list, although its reads and its P-adj stay the same. The threshold is your choice, and nothing in the cell happens at 0.05. Choose it before you look at the genes.
->
-> </details>
+**The two thresholds do different things.** The test behind P-adj asks whether a gene changes at all. Here, 15 genes have a P-adj below 0.1: the 14 on the list and *ENO2*. Up to about 1 in 10 of such genes may be false alarms, on average. The 0.5 isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change. Choose both before you look at the genes.
 
 > **Question:** Somebody gets an empty list and writes "no gene changes". What else can an empty list mean?
 >
@@ -302,18 +311,7 @@ You need four of the columns:
 >
 > </details>
 
-> **Question:** *PHO84* has 210.5 and 180.4 normalized reads in `wt`, and 48.6 and 52.4 in `mut`. What would its log2(FC) be with `mut` as the reference?
->
-> <details>
-> <summary>Solution</summary>
->
-> About +1.95. The averages are about 195.4 and 50.5, so `wt` has 3.87 times as much, and log2 of 3.87 is 1.95. The cells are the same, and only the question is turned round.
->
-> You would get the same list if all labels were swapped by mistake. The list can't tell a question from a mistake. The reads of *CHD1* in the first table can.
->
-> </details>
-
-Below the list are two pictures of the same results. This guide doesn't use them.
+Below the list are two pictures of the same results, which this guide doesn't use.
 
 ## What you can and can't conclude
 
@@ -324,10 +322,10 @@ You can conclude:
 
 You can't conclude:
 
-- **That the missing *CHD1* is the reason.** The labels are right, but the groups may differ in something else too. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when phosphate is short ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)), and all four are lower here. So the `wt` cells may have had less phosphate. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.
+- **That the missing *CHD1* is the reason for these changes.** Right labels don't show this, because the two groups may differ in something else too. Here is a possible case. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when it is short of phosphate ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)). All four are on your list, and higher in `wt` than in `mut`. So perhaps the `wt` cells had less phosphate, and *CHD1* has nothing to do with it. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.
 - **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The full table shows `NA` for them.
-- **How much the changes vary between cultures.** Two samples in each group say little about this. They miss many changes that aren't large. The archive doesn't say how the replicates were made. For a study of your own, plan more than two, and grow each one separately.
-- **That the study found the same.** Its authors used all the reads and other methods. Their main results are about marks on the packages of DNA and, from RNA like this, about how completely introns are cut out. We didn't compare the lists.
+- **How much the changes vary between cultures.** Two samples in each group say little about this. The archive doesn't say how the replicates were made. For a study of your own, plan more than two, and grow each one separately.
+- **That the study found the same.** Its authors used all the reads and asked other questions, for example how completely introns are cut out of the RNA. We didn't compare the lists.
 
 ## Use your own data
 
@@ -352,14 +350,14 @@ If you have none, leave the setting on `none`. You then still learn whether a fi
 
 **In the form, change three things:** the annotation, the reference level (your control, spelled as in your sheet) and the gene for the check. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
 
-**After the run, open Diagnostic plots from DESeq2** in the report. Its first two pages show how alike the samples are, so if one lies closer to the other group than to its own, check its label.
+**After the run, open Diagnostic plots from DESeq2** in the report. On the first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped.
 
 **Compare your experiment with what the workflow expects:**
 
 | The workflow expects | If yours is different |
 |---|---|
 | Two conditions | With three, it stops. Make a sheet for each pair |
-| Two samples or more in each group | Stop. The workflow won't: it gives a result even if a group has a single sample, which can't show how much the group varies |
+| Two samples or more in each group | Stop, although the workflow doesn't. It gives a result even if a group has a single sample, which can't show how much the group varies |
 | Column names in the first line of each count table | Switch off **Count tables have header** |
 | No other known difference between the samples, such as the day or the way of sequencing | Stop. This sheet has no column for it. The GTN tutorial above shows how to include one. If all treated samples were made on one day and all untreated ones on another, no analysis can separate the two |
 
@@ -367,7 +365,7 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Choose the card **Pasted Table**, paste all five lines, and find the mistake. Correct it and run the workflow. Then tell your colleague which two samples were one, which file was missing, what the first table of the report shows now, and which genes are higher without *CHD1*.
+> Copy all five lines and find the mistake. Choose the card **Pasted Table**, paste the lines, correct them in the box before you click **Next**, and run the workflow. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, and which genes are higher without *CHD1*.
 >
 > ```text
 > URI	Element identifier	Condition	Replicate

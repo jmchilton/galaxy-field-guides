@@ -58,7 +58,7 @@ claims:
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md. -7.18 with a standard error of 1.6, from 0 and 0 reads"}
       - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json, 0 and 0 reads in mut. runs/sample-sheet-rnaseq/reviews/2026-12-27-science-1.md: the smallest fitted count that DESeq2 allows, 0.5, gives the same -7.18"}
-  - text: 14 genes pass both thresholds, 12 lower and 2 higher in mut. At 0.05, TEF4 isn't among them
+  - text: 14 genes pass both thresholds, 12 lower and 2 higher in mut
     section: 6. Read the list of genes
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json, Significantly differentially expressed genes"}
@@ -76,7 +76,7 @@ claims:
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json. PHO84 -1.95, PHO5 -2.15, VTC3 -1.42 and VTC4 -1.37, all lower in mut"}
       - {kind: source, evidence: "https://doi.org/10.1091/mbc.11.12.4309 for VTC3 and VTC4, https://doi.org/10.1093/nar/gku784 for PHO5 and PHO84"}
-      - {kind: assumption, evidence: "That the phosphate really differed. No record gives the phosphate of these cultures. The study names one medium (YPD) and one density for all cells, so a difference would be an accident"}
+      - {kind: assumption, evidence: "That the phosphate really differed. No record gives the phosphate of these cultures. The study names one medium (YPD) and a density of 0.8 for all cells (0.6 to 0.8 in the archive), so a difference would be an accident"}
   - text: 2,963 of the 5,734 genes with reads have no P-adj
     section: What you can and can't conclude
     support:
@@ -97,6 +97,10 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json, one label wrong. One wt sample against three, no job failed, and the list was empty"}
+  - text: On the first page of the diagnostic plots each point is a sample, and alike samples lie close together
+    section: Use your own data
+    support:
+      - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52, deseq2.R: plotPCA comes first, with the name of each sample beside its point. Nobody has looked at the file from this workflow yet"}
   - text: The five ways to make a sheet give the same table
     section: Use your own data
     support:
