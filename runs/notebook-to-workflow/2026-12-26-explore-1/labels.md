@@ -2,7 +2,7 @@
 
 The labels that this run used, in the order of the work, so that the page and the replay can be written without the server. Written on 2026-12-27 from the run's own scripts and pictures. Galaxy `release_26.2` at `fe84c387a65`.
 
-*Hover* marks the name of an icon, which appears only when the pointer is on it. *Source* marks what we read in Galaxy's code and didn't see on the screen.
+*Hover* marks the name of an icon, which appears only when the pointer is on it. *Source* marks what we read in Galaxy's code and didn't see on the screen. The later run `2026-12-27-explore-2` saw some of these, and their marks are gone.
 
 ## History, on the right
 
@@ -17,11 +17,11 @@ The labels that this run used, in the order of the work, so that the page and th
 
 ## Upload
 
-**Upload** in the bar on the left, then the card **Paste Links/URLs**. A box **Paste URLs** and the button **Add URLs**. Then a table with **Name**, Type and Reference, below it **Add More URLs**, Clear All, Cancel and **Start**. *Source:* if links are waiting, the page opens on this table and not on the box.
+**Upload** in the bar on the left, then the card **Paste Links/URLs**. A box **Paste URLs** and the button **Add URLs**. Then a table with **Name**, Type and Reference, below it **Add More URLs**, Clear All, Cancel and **Start**. After an upload, the page opens on the empty box again. *Source:* if links are waiting, it opens on this table.
 
 ## Tools
 
-**Tools** in the bar on the left, then the box "search tools". The form shows "(Galaxy Version …)" beside the name and **Run Tool** at its top right. *Source:* if the server has several versions, an icon with three cubes (Select Versions) lists them.
+**Tools** in the bar on the left, then the box "search tools". The form shows "(Galaxy Version …)" beside the name and **Run Tool** at its top right. If the server has several versions, an icon with three cubes (Select Versions) lists them.
 
 | Search for | Tool | Settings we changed | Start value to know about |
 |---|---|---|---|
@@ -53,7 +53,7 @@ A box "Please provide a name for the workflow" and **Create Workflow**. One card
 
 ## Workflow editor
 
-The bar on the left has Attributes, Inputs, Tools, **Report**, Changes, **Save**, Save as, Best Practices, Run and **Exit**. Report shows the template as plain text, with lines such as `history_dataset_as_table(output="Top 20 genes")`. *Source:* the settings of a step show a column as a box for a number, not as a list.
+The bar on the left has Attributes, Inputs, Tools, **Report**, Changes, **Save**, Save as, Best Practices, Run and **Exit**. Report shows the template as plain text, with lines such as `history_dataset_as_table(output="Top 20 genes")`. The settings of a step show a column as a box for a number, not as a list.
 
 ## Running it
 
@@ -61,7 +61,7 @@ The bar on the left has Attributes, Inputs, Tools, **Report**, Changes, **Save**
 |---|---|
 | **Workflows** in the bar on the left | A card for each workflow, with **Edit** and a triangle (*Hover* Run workflow) |
 | Top of the run form | "Workflow: Expression change report (Version: 1)", a cog (*Hover* Workflow Run Settings), **Run Workflow** |
-| Behind the cog | **Send results to a new history**, "Re-use jobs with identical parameters" |
+| Behind the cog | **Send results to a new history**, which can be open from the start, "Re-use jobs with identical parameters" |
 | Each input | Its name, a green tick (*Source:* "Step is populated"), the dataset, an eye (*Hover* View currently selected), Upload |
 | While it runs | "10 of 10 steps successfully scheduled." and "8 of 8 jobs complete." |
 | Tabs | Overview, Steps, Inputs, Outputs, **Report**, Export, Metrics. Run and **Rerun** at the top (*Hover* Rerun Workflow with same inputs) |

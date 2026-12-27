@@ -96,19 +96,21 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Seen:** Tab types spaces. Shift+Tab and Escape do nothing. The cells use the Ace editor. The code of a Galaxy cell, such as an image, traps the focus too.
 
-**Also seen:** the list of cells stays open after inserting one with Enter, so Tab goes on through the list until Escape is pressed.
+**Also seen:** the list of cells stays open after inserting one with Enter, so Tab goes on through the list until Escape is pressed. The code of a result stands between that result and the next cell, so a keyboard user can add one result but not a second. **Collapse Editor**, reached with Shift+Tab, closes the box of code and is a way round.
 
-**Effect on guides:** `notebook-to-workflow` has to offer **Text** view, where Tab moves on.
+**Effect on guides:** `notebook-to-workflow` sends keyboard users to **Text** view for their text, and tells them about **Collapse Editor**.
 
 ## 9. Two files from one upload request block the extraction, with a message about labels
 
-**Steps:** Send two files in one request to `POST /api/tools/fetch`, use both in an analysis, and click **Extract Workflow**.
+**Steps:** Choose two files together in **Upload** > **Upload from Computer** and click **Start**. Use both in an analysis, and click **Extract Workflow**.
 
 **Expected:** Two input cards.
 
 **Seen:** One input card that holds both files. **Create Workflow** is disabled, with "Step labels must be unique and distinct from input names".
 
-**Effect on guides:** None for readers. Links pasted in the upload panel are sent one request each. A script that prepares a history has to do the same. Files chosen with **Upload from Computer** go in one request together, according to `uploadFilesViaTus` in `client/src/utils/upload.ts`, so readers with their own files would meet this. We haven't tried that yet. The guide tells them to upload one file at a time.
+**Cause:** Files chosen together go in one request to `POST /api/tools/fetch`, so one job made both. Links pasted in the upload panel are sent one request each and don't have this problem.
+
+**Effect on guides:** `notebook-to-workflow` tells readers with their own files to upload one at a time, with **Start** after each, which works. A script that prepares a history has to do the same. See `runs/notebook-to-workflow/2026-12-27-explore-2/`.
 
 ## 10. Small ones in notebooks
 

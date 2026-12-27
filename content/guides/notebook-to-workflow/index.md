@@ -199,7 +199,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    > **Expected result:** The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF.
 
-   ![A heatmap with 20 genes in rows and 12 samples in columns. In 17 rows the last two columns, MCL1.LE and MCL1.LF, are red. In Rbp1, Ppl and Slc39a4 they are blue](images/s2.8-luminal-heatmap.png "The luminal genes in all 12 samples. The genes are listed in Top 20 genes")
+   ![A heatmap with 20 genes in rows and 12 samples in columns. In 17 rows the last two columns, MCL1.LE and MCL1.LF, are red. In Rbp1 and Ppl they are blue, and in Slc39a4 pale blue](images/s2.8-luminal-heatmap.png "The luminal genes in all 12 samples. The genes are listed in Top 20 genes")
 
 The letters after MCL1 stand for the samples, two mice for each group:
 
@@ -223,7 +223,7 @@ Red means high for that gene and blue means low. The colors come from a z-score,
 
 A Galaxy Notebook is a page that belongs to your history. It holds your text beside the results themselves. Galaxy knows how each of these results was made, which it can't know of a screenshot. The next section uses that.
 
-If you work with a keyboard only: in the **Editor** view, the Tab key can't leave a box with text or code. Write text in the **Text** view, where it can. After you choose a dataset in **Editor**, go back with Shift+Tab.
+If you work with a keyboard only: write text in the **Text** view. In **Editor**, the Tab key can't leave a box with text or code. Use Editor only for the three results in step 3. After you insert a cell, press Escape to close the list. After you choose its dataset, press Shift+Tab until you reach **Collapse Editor** and press Enter. That closes the box of code, and Tab moves on.
 
 1. <a id="s3.1"></a>At the top of the history, click the book icon (**Galaxy Notebooks**). Galaxy opens an empty notebook. At its top right, switch from **Text** to **Editor**.
 
@@ -292,7 +292,7 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
 ## 5. Ask the same question of basal cells
 
-1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. If you see your last upload, click **Add More URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green.
+1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green.
 
    ```text
    https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate
@@ -302,17 +302,17 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
 2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the triangle (**Run workflow**).
 
-   > **Expected result:** A form with two inputs, Differential expression table and Normalised counts. They have the names that you gave to your first two files.
+   > **Expected result:** A form with two inputs, Normalised counts and Differential expression table. They have the names that you gave to your first two files.
 
-3. <a id="s5.3"></a>Galaxy has already filled in both inputs, and one of them is wrong. It put your newest file into each. Under **Differential expression table**, keep Basal differential expression table. Under **Normalised counts**, open the list and choose Normalised counts.
+3. <a id="s5.3"></a>Galaxy has already filled in both inputs, and one of them is wrong. It put your newest file into each. Under **Normalised counts**, open the list and choose Normalised counts. Under **Differential expression table**, keep Basal differential expression table.
 
    > **Expected result:** The two inputs show two different datasets.
 
-   ![The form with Basal differential expression table in the first input and Normalised counts in the second. Both have a green tick](images/s5.3-inputs.png "Two inputs, two different files")
+   ![The form with Normalised counts in the first input and Basal differential expression table in the second. Both have a green tick](images/s5.3-inputs.png "Two inputs, two different files")
 
    The green tick beside an input means only that something is chosen. So check it yourself, here and before every run of a workflow. For each input, read its name and then the name of the dataset in it. Is this the kind of file that the input asks for? Is any dataset there twice? If you aren't sure, click the eye icon beside the dataset (**View currently selected**) to look inside.
 
-4. <a id="s5.4"></a>At the top of the form, click the cog (**Workflow Run Settings**) and switch on **Send results to a new history**. This keeps the basal results apart from the luminal ones. Then click **Run Workflow**.
+4. <a id="s5.4"></a>At the top of the form, switch on **Send results to a new history**. If you don't see it, click the cog (**Workflow Run Settings**) first. This keeps the basal results apart from the luminal ones. Then click **Run Workflow**.
 
    > **Expected result:** After a few minutes the page says "8 of 8 jobs complete."
 
@@ -324,7 +324,7 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
    > **Likely mistake:** The names below the heatmap are logFC, AveExpr, t and so on. The run finished, and both tables are right. But the heatmap shows columns of the differential expression table, because that file was also in the input Normalised counts.
    >
-   > **Recovery:** Repeat steps [5.2](#s5.2) to [5.4](#s5.4) and choose Normalised counts for the second input. Don't use the button **Rerun** on this page, because it takes the same files again.
+   > **Recovery:** Repeat steps [5.2](#s5.2) to [5.4](#s5.4) and choose Normalised counts for the input of that name. Don't use the button **Rerun** on this page, because it takes the same files again.
 
 > **Question:** Read the whole report from the top, as if a colleague had sent it to you. Compare each sentence with the tables. Which sentences are wrong, and why are they there?
 >
@@ -372,7 +372,7 @@ First correct the report of this run. Then correct the workflow, or the next rep
 
    > **Expected result:** The text has no result in it that you typed. The three lines that show results are still there.
 
-4. <a id="s6.4"></a>In the bar on the left, click **Save**, then **Exit**.
+4. <a id="s6.4"></a>In the bar on the left, click **Save**. When the word Unsaved at the top is gone, click **Exit**.
 
 ## What you can and can't conclude
 
@@ -402,7 +402,7 @@ You can't conclude:
 **Do your own analysis once, then extract it.** This works with other tools too: use one history, show the results you care about in a notebook, and extract. In Galaxy 26.2, two things can spoil this:
 
 - Import the files into that history yourself, instead of copying results from another history. Otherwise a step of the workflow can lose its input.
-- If your files are on your computer, upload them one at a time. Galaxy treats files that arrive together as one input, and you can't create the workflow.
+- If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow.
 
 **Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column gives no message, only wrong results.
 
@@ -423,7 +423,7 @@ Names are typed text too. The column "Higher in lactation" keeps its name if you
 > <details>
 > <summary>Check your answer</summary>
 >
-> One step has to change: Sort now uses column 4, still in ascending order, because genes that are higher in lactation have a negative logFC. The first three genes are Csn1s2b, Tnni2 and 2610028H24Rik, and the last is Tppp3. Igfbp6, the first gene before, is now number 17. Genes by direction is the same as before, with 159 and 115.
+> One step has to change. In the settings of Sort, type `4` in place of `7` under "on column". The order stays ascending, because genes that are higher in lactation have a negative logFC. The first three genes are Csn1s2b, Tnni2 and 2610028H24Rik, and the last is Tppp3. Igfbp6, the first gene before, is now number 17. Genes by direction is the same as before, with 159 and 115.
 >
 > If Muc4 is first, you have the genes that fall most. The order is descending.
 >

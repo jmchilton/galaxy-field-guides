@@ -77,6 +77,7 @@ class Guide(Replay):
     def __init__(self, galaxy, broken=None, images=None, every_step=False, recovery=False):
         super().__init__(SLUG, galaxy, images, every_step)
         self.broken, self.recovery, self.center = broken, recovery, galaxy.center
+        self.page.set_default_timeout(120_000)  # Galaxy sometimes answers nothing for a minute: see docs/GALAXY_SERVER.md
         self.api = Galaxy(galaxy.account["url"], galaxy.account["api_key"])
 
     # Finding things
@@ -96,7 +97,10 @@ class Guide(Replay):
         self.page.wait_for_timeout(1000)
 
     def button(self, name, within=None):
-        return (within or self.center).get_by_role("button", name=self.label(name), exact=True).locator("visible=true")
+        # Galaxy puts the text for the pointer inside the button too: "Run Tool Run tool: Cut (1.0.2)"
+        name, within = re.compile(rf"^\s*{re.escape(self.label(name))}(\s+[A-Z].*)?\s*$"), within or self.center
+        # Some of its buttons are links
+        return within.get_by_role("button", name=name).or_(within.get_by_role("link", name=name)).locator("visible=true")
 
     # The history
 
@@ -140,7 +144,10 @@ class Guide(Replay):
     def upload(self, names, step):
         """Paste the page's links, name the files and start."""
         self.activity("Upload")
-        self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first.click()
+        card = self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first
+        if not card.count():  # the panel was open, and the click closed it
+            self.activity("Upload")
+        card.click()
         box = self.page.get_by_label("Paste URLs")
         more = self.page.get_by_role("button", name="Add More URLs")
         box.or_(more).first.wait_for()
@@ -208,8 +215,10 @@ class Guide(Replay):
         self.page.wait_for_timeout(300)
         assert box.is_checked(), f"{label} is still off"
 
-    def open_tool(self, search, name, version):
-        self.galaxy.open_tool(search, re.compile(rf"^\s*{re.escape(self.label(name))}\b"))
+    def open_tool(self, search, name, rest, version):
+        """name is the bold part of the tool's title, and rest what comes after it: many tools are called Filter."""
+        title = r"\s+".join(map(re.escape, f"{self.label(name)} {rest}".split()))
+        self.galaxy.open_tool(search, re.compile(rf"^\s*{title}"))
         self.center.get_by_text(re.compile(rf"Version {re.escape(version)}\)")).first.wait_for()
 
     def run_tool(self, start, new_name=None):
@@ -387,14 +396,14 @@ class Guide(Replay):
 
     def find_the_genes(self):
         with self.step("s2.1"):
-            self.open_tool("filter", "Filter", "1.1.1")
+            self.open_tool("filter", "Filter", "data on any column", "1.1.1")
             self.choose("Filter", checks.TABLE)
             self.fill("With following condition", "c8<0.01")
             self.fill("Number of header lines to skip", "1")
             self.run_tool("Filter", SIGNIFICANT)
             self.has_size(SIGNIFICANT, 1611)
         with self.step("s2.2"):
-            self.open_tool("compute on rows", "Compute", "2.1+galaxy0")
+            self.open_tool("compute", "Compute", "on rows", "2.1+galaxy0")
             self.choose("Input file", SIGNIFICANT)
             if self.broken == "no-header":
                 self.label("Insert Expressions"), self.label("The new column name"), self.label("Yes"), self.label("Input has a header line with column names?")
@@ -410,7 +419,7 @@ class Guide(Replay):
             first = self.rows(computed)[0]
             assert (first[1], first[8]) == ("Csn1s2b", "True"), f"the first row is {first}"
         with self.step("s2.3"):
-            self.open_tool("datamash", "Datamash", "1.9+galaxy1")
+            self.open_tool("datamash", "Datamash", "", "1.9+galaxy1")
             self.choose_result("Input tabular dataset", "Compute")
             self.fill("Group by fields", "9")
             for name in ("Sort input", "Input file has a header line", "Print header line"):
@@ -421,7 +430,7 @@ class Guide(Replay):
             found = self.rows(checks.DIRECTION)
             assert found == [["False", "669"], ["True", "941"]], f"the table shows {found}"
         with self.step("s2.4"):
-            self.open_tool("sort", "Sort", "1.2.0")
+            self.open_tool("sort", "Sort", "data in ascending or descending order", "1.2.0")
             self.choose("Sort Dataset", SIGNIFICANT)
             self.choose("on column", "Column: 7", names_option=True)
             if self.broken == "sort-defaults":
@@ -434,7 +443,7 @@ class Guide(Replay):
             found = [row[1] for row in self.rows(self.run_tool("Sort"))[:3]]
             assert found == LUMINAL["top"][:3], f"the first three genes are {found}"
         with self.step("s2.5"):
-            self.open_tool("select first", "Select first", "1.0.2")
+            self.open_tool("select first", "Select first", "lines from a dataset", "1.0.2")
             self.fill("Select first", "20")
             self.choose_result("from", "Sort")
             self.switch_on("Dataset has a header")
@@ -443,14 +452,14 @@ class Guide(Replay):
             found = [row[1] for row in self.rows(checks.TOP)]
             assert found == LUMINAL["top"] and found[-1] == "Scd1", f"the genes are {found}"
         with self.step("s2.6"):
-            self.open_tool("join two datasets", "Join two Datasets", "2.1.3")
+            self.open_tool("join two datasets", "Join two Datasets", "side by side", "2.1.3")
             self.choose("Join", checks.TOP)
             self.choose("using column", "Column: 1", names_option=True)
             self.choose("with", checks.COUNTS)
             self.choose("and column", "Column: 1", names_option=True)
             self.has_size(self.run_tool("Join two Datasets"), 21, 23)
         with self.step("s2.7"):
-            self.open_tool("cut columns", "Cut", "1.0.2")
+            self.open_tool("cut", "Cut", "columns from a table", "1.0.2")
             self.fill("Cut columns", "c2,c12-c23")
             self.choose_result("From", "Join two Datasets")
             cut = self.run_tool("Cut")
@@ -459,7 +468,7 @@ class Guide(Replay):
             for name in ("SYMBOL", "MCL1.DG", "MCL1.LF"):
                 self.center.get_by_text(name, exact=True).first.wait_for()
         with self.step("s2.8"):
-            self.open_tool("heatmap2", "heatmap2", "3.3.0+galaxy0")
+            self.open_tool("heatmap2", "heatmap2", "", "3.3.0+galaxy0")
             self.choose_result("Input should have column headers - these will be the columns that are plotted and row names.", "Cut")
             self.choose("Compute z-scores prior to clustering", "Compute on rows", names_option=True)
             self.choose("Enable data clustering", "No", names_option=True)
@@ -512,7 +521,8 @@ class Guide(Replay):
             assert all(card.locator("input[type=checkbox]").first.is_checked() for card in cards.all()), "a box has no tick"
             kinds = [cards.filter(has_text=kind).count() for kind in ("Input Dataset", "Workflow Step")]
             assert kinds == [2, 8], f"{kinds[0]} are called Input Dataset and {kinds[1]} Workflow Step"
-            self.screenshot(cards.first, cards.nth(4))
+            self.center.get_by_text("Loading dataset").first.wait_for(state="detached")
+            self.screenshot(cards.first, cards.nth(4), pad=5)
         with self.step("s4.2"):
             self.center.get_by_placeholder("Please provide a name for the workflow").fill(checks.WORKFLOW)
             self.button("Create Workflow").click()
@@ -520,6 +530,12 @@ class Guide(Replay):
             self.page.locator(".workflow-node").nth(9).wait_for()
             assert self.page.locator(".workflow-node").count() == 10, "the editor doesn't show ten boxes"
             self.leave_editor()
+
+    def save_workflow(self):
+        unsaved = self.page.get_by_text("Unsaved", exact=True).locator("visible=true")
+        unsaved.first.wait_for()
+        self.activity("Save")
+        unsaved.first.wait_for(state="detached")
 
     def leave_editor(self):
         self.activity("Exit")
@@ -562,7 +578,9 @@ class Guide(Replay):
             picture.scroll_into_view_if_needed()
             old.last.scroll_into_view_if_needed()
             self.page.wait_for_timeout(500)
-            self.screenshot(picture, old.last)
+            top = self.center.get_by_text("Runtime Report").first.bounding_box()["y"] - 14
+            text, panel = old.last.bounding_box(), self.center.bounding_box()
+            self.screenshot(box={"x": panel["x"], "y": top, "width": panel["width"], "height": text["y"] + text["height"] + 14 - top})
 
     def recover(self):
         """What the box "Likely mistake" says: steps 5.2 to 5.4 again, with the right second input."""
@@ -600,7 +618,7 @@ class Guide(Replay):
             text = self.change_report(self.new_ending(PROMPT))
             assert len(re.findall(r"^history_dataset_as_\w+\(output=", text, re.M)) == 3, "the three lines that show results aren't there"
         with self.step("s6.4"):
-            self.activity("Save")
+            self.save_workflow()
             self.leave_editor()
 
     def edit_report(self):
@@ -622,7 +640,7 @@ class Guide(Replay):
             column.fill(checks.CHANGE)
             column.press("Tab")
             self.page.wait_for_timeout(1500)  # Galaxy checks the new setting
-            self.activity("Save")
+            self.save_workflow()
             self.leave_editor()
             self.open_run_form()
             self.check_filled_in()

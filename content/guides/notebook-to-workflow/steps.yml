@@ -167,7 +167,6 @@ steps:
     labels:
       - Upload
       - Paste Links/URLs
-      - Add More URLs
       - Add URLs
       - Start
     expected: The history has a new item, Basal differential expression table, with 15,805 lines.
@@ -177,21 +176,21 @@ steps:
       - Workflows
       - name: Run workflow
         icon: true
-    expected: A form with two inputs, Differential expression table and Normalised counts. They have the names that you gave to your first two files.
+    expected: A form with two inputs, Normalised counts and Differential expression table. They have the names that you gave to your first two files.
     screenshot: null
   - id: s5.3
     labels:
-      - Differential expression table
       - Normalised counts
+      - Differential expression table
       - name: View currently selected
         icon: true
     expected: The two inputs show two different datasets.
     screenshot: s5.3-inputs.png
   - id: s5.4
     labels:
+      - Send results to a new history
       - name: Workflow Run Settings
         icon: true
-      - Send results to a new history
       - Run Workflow
     expected: After a few minutes the page says "8 of 8 jobs complete."
     screenshot: null
