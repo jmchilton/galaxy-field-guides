@@ -61,6 +61,8 @@ python3 evals/workbook-import/checks.py --account <file>       # check a history
 - `scripts/galaxy/browser.py`: signing in, histories, the tool panel, waiting for green items, screenshots. `Replay` compares every step with `steps.yml`. A label that the page names and the script doesn't use, or the other way round, is an error.
 - `scripts/galaxy/state.py`: reads a history as plain data, with collections, datatypes, source addresses and tool versions.
 
+Start one replay at a time. `pgrep -af "replays/.*replay.py"` shows whether another agent runs one, and `free -m` whether there is memory for it.
+
 A replay needs the server, and the unit tests don't. `pnpm test` runs `evals/<slug>/test_checks.py`, which tests the checks on saved histories.
 
 ## Tools

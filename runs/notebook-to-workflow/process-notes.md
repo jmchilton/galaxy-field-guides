@@ -36,3 +36,10 @@ Kept by the first agent that made a guide from this repository's documentation a
 18. **A final task and a recovery have labels that `steps.yml` doesn't hold.** The workbook replay goes around the check of labels for its recovery and leaves out the final task. **Fixed:** `Replay` has `aside()` and `task()`.
 19. **Tools and workflow runs in a replay's record.** `write_run` could read tools only from the older kind of saved state, and didn't write down workflow runs, although `docs/CONTENT.md` has a field for them. **Fixed.**
 20. **My own steps, read again as a bench scientist.** Three things I had missed: two hard ideas about P values in two sentences, a step that said to get a field back without saying where the button is, and a trip to a second tab for numbers that were already on the screen. None of our checks looks for these, so a second reading by somebody else is worth its time.
+
+## By hand, then the replay
+
+21. **Labels read in the source, and what they were worth.** The page was written from labels and code. By hand, all labels were right. What was wrong was the order of things: two inputs in the other order, a cog that was already open, a link list that was empty, a question from Galaxy when you leave the editor too quickly. A label can be checked against a list, and an order only on the screen.
+22. **The first exploratory run stopped its keyboard trial early** and said so. The advice on the page came from that half trial and was not enough to finish section 3. **Fixed** on the page. The skill already asks for each step with the keyboard, so this was my shortcut and not a gap in it.
+23. **What a replay has to know about Galaxy's buttons.** Their names contain the tooltip, which cost me most of the first hour. **Fixed** in `skills/replay-and-screenshots`, together with the advice to walk through the sections in one open browser first.
+24. **Is the server free?** `docs/GALAXY_SERVER.md` says to look at `status`, which doesn't show whether another agent's replay runs. **Fixed** there: how to look for one.

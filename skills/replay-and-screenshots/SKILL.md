@@ -16,6 +16,8 @@ A replay repeats the steps you worked out in the exploratory run. It shows that 
 - End with the state checks in `evals/<slug>/`, and save the state with the run. If the replay leaves out a part, such as the final task, put the checker's arguments in `graded_with`.
 - Subclass `Replay` from `scripts/galaxy/browser.py`. Each step is `with self.step("s2.1")`, and `self.label("Next")` checks the label against `steps.yml`. A step fails if the page names a label that you never used.
 - Find history items with `item()` and wait with `wait_until_done()`, which stops when an item turns red. Galaxy puts hidden text in front of the number of an item that isn't finished, so a search for the whole line only finds green items.
+- The name of a Galaxy button often holds its tooltip too, such as "Run Tool Run tool: Cut (1.0.2)", and some buttons are links. Look for the label at the start of the name. In the tool search, match the whole title, because "filter" finds twelve tools.
+- Before the first replay, walk through the sections by hand in one browser that stays open. A mistake then costs seconds and not a whole replay.
 - Read what is on the screen, not what the script put there: count the rows, read the numbers in the table, count the lines in the plot.
 - Add a few `--break` options that make a real mistake. At least one should get past every step and fail only in the state checks, and at least one should turn an item red.
 
