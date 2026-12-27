@@ -16,10 +16,12 @@ from pathlib import Path
 import checks
 
 HERE = Path(__file__).parent
-GOOD = json.loads((checks.REPO / "runs/notebook-to-workflow/2026-12-26-explore-1/state.json").read_text())
+RUNS = checks.REPO / "runs/notebook-to-workflow"
+GOOD = json.loads((RUNS / "2026-12-26-explore-1/state.json").read_text())
+FINISHED = json.loads((RUNS / "2026-12-27-replay-1/state.json").read_text())  # with the final task
 
 
-# What the exploratory run did. It has no final task: see FinalTask
+# What the exploratory run did. It has no final task
 DONE = [stage for stage in checks.STAGES if stage != "final"]
 
 
@@ -168,17 +170,12 @@ class ChangedStates(unittest.TestCase):
 
 
 class FinalTask(unittest.TestCase):
-    """Made from the good state, because no run has done this task yet. Replace it with a real state after the first replay."""
-
     def setUp(self):
-        self.state = copy.deepcopy(GOOD)
-        self.key, self.run = checks.newest_run(self.state)
-        workflow = self.state["workflows"][self.run["workflow"]]
-        next(s for s in workflow["steps"] if s["tool"] == "sort1")["settings"]["column"] = checks.CHANGE
+        self.state = copy.deepcopy(FINISHED)
+        self.key, self.run = checks.newest_run(self.state, checks.CHANGE)
         self.top = checks.find(self.state, self.run["outputs"][checks.TOP])
         self.matrix = checks.source(self.state, checks.find(self.state, self.run["outputs"][checks.HEATMAP]), "input1")
-        self.fill(checks.EXPECTED["basal"]["rise_most_heatmap"])
-        self.page = next(p for p in self.state["pages"] if p["invocation"])
+        self.page = next(p for p in self.state["pages"] if p["invocation"] == self.key)
 
     def fill(self, genes):
         head = self.top["text"].splitlines()[0]
@@ -187,7 +184,7 @@ class FinalTask(unittest.TestCase):
         self.matrix["text"] = "\n".join([head, *("\t".join([gene, *map(str, row)]) for gene, row in genes.items())])
 
     def test_good(self):
-        self.assertEqual(failures(self.state, "final"), set())
+        self.assertEqual(failures(self.state, *checks.STAGES), set())
 
     def test_not_done(self):
         self.assertIn("final: a workflow that sorts by the change was run", failures(GOOD, "final"))
@@ -203,7 +200,7 @@ class FinalTask(unittest.TestCase):
 
 class Files(unittest.TestCase):
     def test_nothing_private(self):
-        for file in [checks.REPO / "runs/notebook-to-workflow/2026-12-26-explore-1/state.json", *HERE.glob("wrong_states/*.json")]:
+        for file in [*RUNS.glob("*/state.json"), *HERE.glob("wrong_states/*.json")]:
             for word in ("@", "/home/", "api_key", "username"):
                 self.assertNotIn(word, file.read_text(), file.name)
 

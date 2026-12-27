@@ -28,7 +28,7 @@ Kept by the first agent that made a guide from this repository's documentation a
 13. **Bold in steps.** My first draft began each step with a bold sentence. `pnpm steps --write` would have recorded those as labels on the screen. `docs/CONTENT.md` forbids it, but `pnpm validate` can't notice.
 14. **"Anything the reader must do goes in a step."** I moved "click Run Tool" into the text between the steps to save words. The validator can't notice this either, and the fingerprint wouldn't have covered it.
 15. **`pnpm sync:gtn`** is needed as soon as a page names a new GTN tutorial. The error message says so, which was enough.
-16. **A check for the final task.** I wrote none in step 3, although `docs/EVALS.md` says to check it. Then the outline had no final task to check. It is now tested on a changed copy of the good state, until a replay gives a real one.
+16. **A check for the final task.** I wrote none in step 3, although `docs/EVALS.md` says to check it. Then the outline had no final task to check. It was tested on a changed copy of the good state until the first replay gave a real one.
 
 ## The replay, written without Galaxy
 
@@ -43,3 +43,4 @@ Kept by the first agent that made a guide from this repository's documentation a
 22. **The first exploratory run stopped its keyboard trial early** and said so. The advice on the page came from that half trial and was not enough to finish section 3. **Fixed** on the page. The skill already asks for each step with the keyboard, so this was my shortcut and not a gap in it.
 23. **What a replay has to know about Galaxy's buttons.** Their names contain the tooltip, which cost me most of the first hour. **Fixed** in `skills/replay-and-screenshots`, together with the advice to walk through the sections in one open browser first.
 24. **Is the server free?** `docs/GALAXY_SERVER.md` says to look at `status`, which doesn't show whether another agent's replay runs. **Fixed** there: how to look for one.
+25. **The validator asked for an entry that the documentation forbids.** `docs/CONTENT.md` says that a workflow which only the reader makes isn't listed in `depends.yml`. The first recorded replay failed validation for just that. **Fixed** in `src/lib/check-guide.mjs`, with a test. Galaxy's API also counts versions of a workflow from 0, and the screen from 1. The run record now uses the number on the screen.
