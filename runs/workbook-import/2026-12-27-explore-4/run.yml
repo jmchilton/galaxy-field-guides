@@ -1,0 +1,55 @@
+id: 2026-12-27-explore-4
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: f2fcba74d146
+galaxy: {version: 26.2.rc1, commit: "fe84c387a65", server: local}
+account: existing
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: null}
+access: [guide-files, browser, galaxy-api]
+result: pass-with-departures
+summary: >-
+  Scripts followed routes that no replay takes, in the account of replay-3 and at 1280x800: the recovery of step 3.4, a wrong import in the final task and the way back, and step 3.1 with the tool panel open. All three work. In step 2.6 the ends of the links are off the screen at this size when the table is at its last column.
+checks:
+  - {check: "all libraries: the collection exists", passed: true}
+  - {check: "all libraries: structure", passed: true}
+  - {check: "all libraries: groups", passed: true}
+  - {check: "all libraries: names", passed: true}
+  - {check: "all libraries: every file is in its place", passed: true}
+  - {check: "all libraries: files", passed: true}
+  - {check: "all libraries: all files are ok", passed: true}
+  - {check: "all libraries: datatype", passed: true}
+  - {check: "FastQC: Webpage exists", passed: true}
+  - {check: "FastQC: Webpage is ok", passed: true}
+  - {check: "FastQC: RawData exists", passed: true}
+  - {check: "FastQC: RawData is ok", passed: true}
+  - {check: "FastQC: names", passed: true}
+  - {check: "FastQC: version", passed: true}
+  - {check: "FastQC: reads in each file", passed: true}
+  - {check: "GC: the RYC files peak at 38 to 41", passed: true}
+  - {check: "GC: the 7-LMG files peak at 62 to 67", passed: true}
+  - {check: "GC: the 6-LMG files peak at 45 to 48", passed: true}
+  - {check: "GC: both 6-LMG files have a second hump", passed: true}
+  - {check: "GC: no other file has one", passed: true}
+  - {check: "GC: the tails of the RYC files stay below 0.5%", passed: true}
+  - {check: "MultiQC: Webpage exists", passed: true}
+  - {check: "MultiQC: Webpage is ok", passed: true}
+  - {check: "MultiQC: Stats exists", passed: true}
+  - {check: "MultiQC: Stats is ok", passed: true}
+  - {check: "MultiQC: samples", passed: true}
+  - {check: "MultiQC: version", passed: true}
+  - {check: "MultiQC: made from the newest FastQC RawData", passed: true}
+  - {check: "final task: a second grouped collection exists", passed: true}
+  - {check: "final task: groups", passed: true}
+  - {check: "final task: names", passed: true}
+  - {check: "final task: every file is in its place", passed: true}
+  - {check: "final task: files", passed: true}
+  - {check: "final task: all files are ok", passed: true}
+  - {check: "final task: datatype", passed: true}
+departures:
+  - step: s2.6
+    printed: "Then scroll the table sideways to its last column, Paired Indicator, or go to a cell with a click or Tab and press the right arrow key."
+    happened: "At 1280x800 the ends of the links are then off the screen, so they can't be compared with the indicator. At 1400x1000 both are visible."
+    class: guide
+    resolved: false
+    resolution: "Reported to the coordinator. The text hasn't been changed yet"
