@@ -62,7 +62,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **How we know:** we went through the whole wizard on our server with Tab and Enter, and used the mouse only for the cards.
 
-**Effect on guides:** `workbook-import` says before section 2's steps that two choices need a mouse or a touch screen.
+**Effect on guides:** `workbook-import` lists a mouse or a touch screen under what readers need, and says so again before section 2's steps.
 
 ## 6. The run form fills several workflow inputs with the same dataset, and marks them as good
 
@@ -116,6 +116,28 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 - A table cell numbers its columns from 0. Tool forms count the same columns from 1.
 - A notebook's page has two elements with `id="center"`, from `Analysis.vue` and `MarkdownEditor.vue`.
+
+## 11. The message about a bad workbook stays after a good one
+
+**Steps:** In the wizard for a workbook, upload a sheet without a link column, such as `phage_lab_sheet.xlsx` from `workbook-import`. Then upload `phage_all_libraries.xlsx` on the same page.
+
+**Expected:** The message about the first sheet goes away.
+
+**Seen:** The red message "There was an error processing the file. Failed to find any URI or URL like column in the supplied workbook." stays above the table of the second sheet, which is right. It also stays after **Back**. It has a cross to close it.
+
+**Effect on guides:** step 2.6 of `workbook-import` says what the message means and that it stays.
+
+## 12. Files from the computer are paired by their order, and the finished pairs hide a mistake
+
+**Steps:** Open **Upload** > **Upload from Computer** and choose four files, `S1_1`, `S2_1`, `S2_2` and `S3_1`. Switch on **Create a collection from these files**, set **Collection Type** to **List of Pairs** and click **Start**.
+
+**Expected:** A warning that the names in a pair don't match, or the file names somewhere in the result.
+
+**Seen:** Galaxy pairs `S1_1` with `S2_1` and `S2_2` with `S3_1`, and the list of pairs turns green. The pairs are called S1 and S, and the files in them only forward and reverse, so the mistake can't be seen any more. Files chosen in a mixed order are paired wrongly in the same way. **Pairing Preview:** shows the pairs before **Start**. Galaxy only refuses an odd number of files.
+
+**How we know:** the Galaxy review of 2026-12-27 tried the four files. We repeated the mixed order. A click on the title **Name**, or Enter on it, sorts the files and corrects the preview.
+
+**Effect on guides:** `workbook-import` tells readers with their own files to check the preview and sort by **Name** before **Start**.
 
 ## Already reported
 

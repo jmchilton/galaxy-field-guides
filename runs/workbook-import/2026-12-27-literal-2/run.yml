@@ -55,24 +55,24 @@ departures:
     printed: "Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`"
     happened: "In the final task, the page doesn't say what to do with the Phage header. The reader left it alone, and the result was right."
     class: guide
-    resolved: false
-    resolution: null
+    resolved: true
+    resolution: "The answer now says that Phage can stay as it is, because Galaxy ignores that header."
   - step: s2.4
     printed: "You have your own, so click **Next** without changing anything"
     happened: "The page in Galaxy asks for a type of collection and has Flat List selected. That felt wrong to a reader who wants pairs in groups. The result was right."
     class: guide
-    resolved: false
-    resolution: null
+    resolved: true
+    resolution: "Step 2.4 now says to leave Flat List as it is, because it only shapes Galaxy's blank workbook and the headers of the sheet decide the type."
   - step: s3.5
     printed: "39.0% in the table can mean anything up to 39.9%"
     happened: "Two reverse files of RYC show 40%, so they seemed not to fit. The solution accepts them and doesn't mention the rounding."
     class: guide
-    resolved: false
-    resolution: null
+    resolved: true
+    resolution: "The remark about rounding is gone. The solution already says that 39% and 40% are less than two points above the genome."
   - step: s2.5
     printed: "It gives no warning about the mistake"
     happened: "An orange box asks for a name. The page explains that box only in step 2.7."
     class: guide
-    resolved: false
-    resolution: null
+    resolved: true
+    resolution: "The expected result of step 2.5 now says that the orange box only asks for a name."
 fingerprint: steps-1943838fda3f84fd

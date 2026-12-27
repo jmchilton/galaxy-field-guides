@@ -37,12 +37,13 @@ steps:
     labels:
       - External Workbook
       - Next
+      - Flat List
     expected: "You see three boxes, called Step 1: Download, Step 2: Fill Out and Step 3: Upload."
     screenshot: null
   - id: s2.5
     labels:
       - Drop completed workbook here or click to upload.
-    expected: Galaxy moves on to Specify Rules and shows a table. It gives no warning about the mistake.
+    expected: Galaxy moves on to Specify Rules and shows a table. The orange box only asks for a name. There is no warning about the mistake.
     screenshot: null
   - id: s2.6
     labels:

@@ -96,11 +96,11 @@ claims:
         evidence: "evals/workbook-import/independent.json: 16.8% of reads for 48,157 bases and 81.8% for 34,713 bases give 12.9 to 87.1, and the record says 11.6 to 88.4"
       - kind: assumption
         evidence: The record's ratio counts copies of the genomes, and both were sequenced equally well. The record doesn't say how it measured
-  - text: FastQC rounds its averages down, and the values behind its GC curve are weighted, so they aren't numbers of reads
-    section: 3. Check every library at once
+  - text: The values behind FastQC's GC curve are weighted, so they aren't numbers of reads
+    section: 4. Look at the spread
     support:
       - kind: independent
-        evidence: runs/workbook-import/reviews/2026-12-26-science-2.md. The reviewer rebuilt the weighting and got all 101 values of all 14 files, and found every average rounded down
+        evidence: runs/workbook-import/reviews/2026-12-26-science-2.md. The reviewer rebuilt the weighting and got all 101 values of all 14 files
   - text: The mixture was probably there before the library was made
     section: What you can and can't conclude
     support:

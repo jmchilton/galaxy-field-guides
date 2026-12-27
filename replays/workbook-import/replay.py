@@ -204,11 +204,13 @@ class Guide(Replay):
         with self.step("s2.4"):
             self.choose("External Workbook")
             self.next()
+            self.sees("Flat List", self.center)
             self.next()
             for box in ("Step 1: Download", "Step 2: Fill Out", "Step 3: Upload"):
                 self.center.get_by_text(box).first.wait_for()
         with self.step("s2.5"):
             self.upload(FILES / "phage_sheet_with_a_mistake.xlsx", 7)
+            self.center.get_by_text("Name the collection.").wait_for()
         with self.step("s2.6"):
             self.center.get_by_role("button", name=self.label("Back"), exact=True).click()
             self.upload(first, 14, self.center.get_by_text("Drop completed workbook here or click to upload."))

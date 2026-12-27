@@ -8,8 +8,8 @@ servers:
     status: expected
     open_accounts: true
     galaxy_version: 26.2.rc1
-    checked: 2026-12-26
-    note: "Has both tools at these versions. We looked without signing in and followed no steps there. Not tested there: the final task with the Phage header left as it is. That needs a Galaxy fix of 8 December 2026 (commit b77a8ae2f33), and we don't know whether this server has it."
+    checked: 2026-12-27
+    note: "Has both tools at these versions. We looked without signing in, and followed no steps there. It reads our workbook with the mistake of step 2.5 as the page says."
   - name: usegalaxy.eu
     url: https://usegalaxy.eu
     status: unknown
@@ -83,6 +83,15 @@ files:
     sha256: "b91de61687e8a219908af8c6b9146343448cbc8e9899bc6d406c09f4f896fa51"
 workflows: []
 upstream:
+  - url: https://github.com/galaxyproject/galaxy/pull/24113
+    kind: bug
+    title: The upload icon beside "Rule Based Data Import" does nothing
+    status: merged
+    version: 26.2.rc1
+    owner: galaxyproject/galaxy
+    checked: 2026-12-27
+    affects: [ s2.3, s2.4 ]
+    workaround: Go through the pages of the import. Merged to dev for 27.0, and not in release_26.2 when we last looked. When a release has the fix, the icon could replace s2.3 and s2.4.
   - url: https://github.com/galaxyproject/galaxy/pull/25538
     kind: bug
     title: A blank row, or a row with no link, ends the import without a message
