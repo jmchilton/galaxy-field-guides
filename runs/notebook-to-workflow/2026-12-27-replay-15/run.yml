@@ -1,0 +1,55 @@
+id: 2026-12-27-replay-15
+guide: notebook-to-workflow
+kind: replay
+date: '2026-12-27'
+page_commit: 709f63e8abc3
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65
+  server: local
+account: fresh
+agent: null
+access:
+  - guide-files
+  - browser
+  - galaxy-api
+result: fail
+summary: 's4.1: 11 boxes'
+checks: []
+departures: []
+tools: []
+timings:
+  - step: s1.1
+    seconds: 2
+  - step: s1.2
+    seconds: 2
+  - step: s1.3
+    seconds: 69
+    note: 'The download of Differential expression table failed on purpose (Failed to fetch url: 504 Server Error: Gateway Timeout for url: https://httpbin). Deleted the red item, waited 20 s and uploaded the file again, as the page says.'
+  - step: s1.4
+    seconds: 2
+  - step: s2.1
+    seconds: 16
+  - step: s2.2
+    seconds: 15
+  - step: s2.3
+    seconds: 15
+  - step: s2.4
+    seconds: 13
+  - step: s2.5
+    seconds: 14
+  - step: s2.6
+    seconds: 14
+  - step: s2.7
+    seconds: 11
+  - step: s2.8
+    seconds: 21
+  - step: s3.1
+    seconds: 2
+  - step: s3.2
+    seconds: 1
+  - step: s3.3
+    seconds: 8
+  - step: s3.4
+    seconds: 1
+fingerprint: steps-0123c6eead693bfa
