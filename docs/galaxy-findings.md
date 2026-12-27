@@ -522,6 +522,33 @@ G2	3	4
 
 **Effect on guides:** `sample-sheet-rnaseq` names **Advanced Build List** and warns of the other.
 
+## 35. The page of a run counts failed jobs as complete
+
+**Steps:** Make a workflow with one step, **heatmap2** (`3.3.0+galaxy0`), and run it on this table, separated by tabs. The tool stops, because it needs two genes or more.
+
+```text
+gene	a	b
+G1	1	2
+```
+
+**Expected:** The page of the run says that a job failed, for example "1 of 1 jobs finished, 1 failed."
+
+**Seen:** In the workflow of `notebook-to-workflow`, with one gene that passes the cutoff, heatmap2 failed. The page said "8 of 8 jobs complete.", as after a run without errors. Only the end of the green bar was red. The words in the bar never say that a job failed. Beside the tabs there was a new one, **Debug**.
+
+**Why:** from the source. `jobStatesStr` in `client/src/components/WorkflowInvocationState/WorkflowInvocationState.vue` counts with `numTerminal`, and `TERMINAL_STATES` in `client/src/api/jobs.ts` includes `error`, `deleted` and `failed`. The number of failed jobs is known in the same file, but it only sets the width of the red part. The label "Failed" for screen readers is on all bars, also when no job failed.
+
+This happens only if the failed job is one of the last steps. If other steps wait for it, they are paused. Paused jobs don't count as complete, so the first number stays lower. If a later step needs the value of a result, the page says "Invocation scheduling failed".
+
+**Another way that works:** look for the tab **Debug**. It appears when the run has ended and a job or the run itself has failed.
+
+**Suggested action:** name the failed jobs in the words, such as "8 of 8 jobs finished, 1 failed."
+
+**Also on:** `dev` at `7a37cb6d63d`, where the words are made in the same way, now in `useInvocationProgress.ts`. Not tried there.
+
+**How we know:** one run in the browser on 26.2.rc1, with a run without errors beside it (`runs/notebook-to-workflow/2026-12-27-explore-5/findings.md` and its pictures). The example with one step wasn't run.
+
+**Effect on guides:** `sample-sheet-rnaseq` and `notebook-to-workflow` tell readers to wait for these words. The data of the guides don't lead to this, but a reader's own data can.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
