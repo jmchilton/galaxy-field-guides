@@ -66,6 +66,8 @@ Two limits of Planemo 0.75.48:
 - **It can't expect a failure.** A workflow run with a failed job is an error, whatever the test says. To check that a mistake stops with a helpful message, run the workflow through the API. `evals/sample-sheet-rnaseq/wrong_inputs.py` does this.
 - **A sample sheet arrives without its column names.** Write the values in the order of the workflow's columns: `{class: Collection, collection_type: sample_sheet, rows: {SRR5085167: [wt, 1]}, elements: [...]}`. The tool *Sample sheet to tabular* then writes no header line, also with **Include column headers** on. In the run form the names are there.
 
+**Ask only for tool versions that a public server has**, also inside a subworkflow. If the exact version is missing, the run form shows a warning instead of the inputs (read from the source of 26.2, not yet seen). `https://<server>/api/tools/<tool ID>/<version>` answers with another version when the one you ask for isn't there, so compare the version in the answer.
+
 `planemo workflow_lint <file>.ga` checks a workflow without a server, but asks the Tool Shed about every tool. It has no option to leave that out, and seems to hang while the Tool Shed doesn't answer.
 
 ## Planted mistakes

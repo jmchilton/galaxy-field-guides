@@ -260,7 +260,7 @@ upstream:                     # bugs and unmerged changes
     workaround: Count the rows before importing   # or null
 ```
 
-- `servers.status`: **expected** means that the server has the tools and a Galaxy version that is new enough. Nobody writes "passed": the page says "An agent finished this guide here" when the newest literal run on that server passed. A server used only for testing (a local one) doesn't go in this list. It is recorded with the run.
+- `servers.status`: **expected** means that the server has the tools and a Galaxy version that is new enough. If it has another version of a tool, write **unknown** until somebody has tried it. Nobody writes "passed": the page says "An agent finished this guide here" when the newest literal run on that server passed. A server used only for testing (a local one) doesn't go in this list. It is recorded with the run.
 - `pnpm deps:hash <slug>` fills in `sha256` for `files/`.
 - A **workflow kept with the guide** goes in `files/`, and also under `files` in this file. Its tools and versions must match `tools`, and it needs a test before the guide is published. This also goes for a file that readers only compare with.
 - A **workflow that only the reader makes**, by following the steps, isn't listed under `workflows` and needs no Planemo test. The state checks and the replay test it: which steps it has, how they are connected, and what a run of it gives.

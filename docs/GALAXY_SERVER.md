@@ -79,6 +79,8 @@ curl -s "https://usegalaxy.eu/api/tools/toolshed.g2.bx.psu.edu/repos/iuc/multiqc
 uv run scripts/galaxy/server.py install-tools workbook-import --from-github ea60000308
 ```
 
+To find the commit, list the changes to the tool's folder with `gh api "repos/galaxyproject/tools-iuc/commits?path=tools/<folder>"`. Take the one that set the version you want in the tool's XML file or `macros.xml`. Later commits can change a tool without a new version, so the newest one isn't always what the Tool Shed has. The script stops if the version is wrong.
+
 Tools from other people live in other repositories. Name those with their commit. The option can be repeated:
 
 ```sh

@@ -47,7 +47,7 @@ The outlines are in `planning/guides/<slug>/`. The folder's name is the guide's 
 | | Step | Skill | Galaxy? | You are done when |
 |---|---|---|---|---|
 | 1 | Check that the guide is needed, and complete the outline | `research-and-outline` | | Another agent could run it |
-| 2 | **Explore.** Do the analysis on a real server, starting with what the outline is least sure of | `exploratory-run` | yes | `runs/<slug>/…-explore-1/` holds the evidence |
+| 2 | **Explore.** Run `pnpm new <slug> <topic>` first, because `depends.yml` and a companion workflow live in the guide's folder. Then do the analysis on a real server, starting with what the outline is least sure of | `exploratory-run` | yes | `runs/<slug>/…-explore-1/` holds the evidence |
 | 3 | Write the state checks: does Galaxy hold the right result? | `exploratory-run`, `docs/EVALS.md` | yes | `evals/<slug>/checks.py` passes on the good history and fails on wrong ones |
 | 4 | **Write** the page and its records | `draft-guide` | | `pnpm validate <slug>` shows only later gaps |
 | 5 | Write the replay and take the pictures | `replay-and-screenshots` | yes | The replay passes once, and you looked at every picture |
