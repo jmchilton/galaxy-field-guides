@@ -1,5 +1,5 @@
 /**
- * axe on every page in light, dark, mobile and print, plus the checks axe can't do. Runs on SITE_DIR too.
+ * axe on every page in light, dark, mobile and print, plus checks that axe can't do. Runs on SITE_DIR too.
  * Every guide counts, also drafts, which no list on the site shows. GUIDE=<slug> tests only that one.
  */
 import fs from 'node:fs';
@@ -25,8 +25,58 @@ const MODES = {
   light: {},
   dark: { colorScheme: 'dark' },
   mobile: { viewport: { width: 390, height: 844 } },
-  print: { media: 'print' },
+  // As wide as the text on A4 paper
+  print: { media: 'print', viewport: { width: 688, height: 1000 } },
 };
+
+/**
+ * Text that a reader can't see in full. axe doesn't notice either of these: text that ends outside its box, and on paper
+ * light text on a dark box, because browsers don't print the box.
+ */
+function hiddenText(onPaper) {
+  const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+  const contrastWithPaper = (color) => {
+    brush.fillStyle = '#fff';
+    brush.fillRect(0, 0, 1, 1);
+    brush.fillStyle = color;
+    brush.fillRect(0, 0, 1, 1);
+    const [r, g, b] = [...brush.getImageData(0, 0, 1, 1).data].map((value) => {
+      const part = value / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    });
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+  };
+  const found = [];
+  const main = document.querySelector('main');
+  const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const { data, parentElement: parent } = texts.currentNode;
+    // On the screen, a wide table scrolls and says so
+    if (!data.trim() || !parent.checkVisibility() || parent.closest('.sr-only')) continue;
+    if (!onPaper && !parent.closest('pre')) continue;
+    // Word by word, because a space at the end of a row may hang over the edge
+    let right = 0;
+    for (const { 0: word, index } of data.matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(texts.currentNode, index);
+      range.setEnd(texts.currentNode, index + word.length);
+      for (const box of range.getClientRects()) right = Math.max(right, box.right);
+    }
+    const name = `"${data.trim().slice(0, 50)}"`;
+    for (let box = parent; box !== main.parentElement; box = box.parentElement) {
+      if (
+        ['inline', 'contents'].includes(getComputedStyle(box).display) ||
+        right <= box.getBoundingClientRect().right + 1
+      )
+        continue;
+      found.push(`${name} is wider than its ${box.tagName.toLowerCase()}`);
+      break;
+    }
+    const contrast = contrastWithPaper(getComputedStyle(parent).color);
+    if (onPaper && contrast < 4.5) found.push(`${name} is too pale on paper (${contrast.toFixed(1)}:1)`);
+  }
+  return found;
+}
 
 for (const [mode, { media, ...options }] of Object.entries(MODES)) {
   test.describe(mode, () => {
@@ -46,8 +96,9 @@ for (const [mode, { media, ...options }] of Object.entries(MODES)) {
           .analyze();
         const found = violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join(' | ')}`);
         expect.soft(found, `${address} (${mode})`).toEqual([]);
+        expect.soft(await page.evaluate(hiddenText, media === 'print'), `${address} (${mode})`).toEqual([]);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        if (!media) expect.soft(overflow, `${address} (${mode}) scrolls sideways`).toBeLessThanOrEqual(0);
+        expect.soft(overflow, `${address} (${mode}) scrolls sideways`).toBeLessThanOrEqual(0);
       }
       console.log(`Tested in ${mode}: ${addresses.join(' ')}`);
     });

@@ -1,4 +1,5 @@
 /** What a reader does on a guide page. Uses the sample guide in tests/fixtures. */
+import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test.skip(Boolean(process.env.SITE_DIR), 'needs the sample guide');
@@ -205,4 +206,33 @@ test('paper shows every address', async ({ page }) => {
   const silent = printed.filter(([name, after]) => !after.includes('http') && name !== 'fruit.tsv');
   expect(silent).toEqual([]);
   expect(printed.find(([name]) => name === 'fruit.tsv')[1]).toContain('/guides/sample-guide/files/fruit.tsv');
+});
+
+test('long lines of code wrap with a sign, and are copied as they were written', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/guides/draft-guide/');
+  await page.locator('summary', { hasText: 'Is 3 less than 5' }).click();
+  const code = page.locator('.prose pre', { hasText: '3 < 5' });
+  const written = fs
+    .readFileSync('tests/fixtures/content/guides/draft-guide/index.md', 'utf8')
+    .match(/^> ```text\n(.*?)\n> ```$/ms)[1]
+    .replace(/^> ?/gm, '');
+  expect(written.split('\n')).toHaveLength(4);
+  await code.evaluate((node) => getSelection().selectAllChildren(node));
+  expect(await page.evaluate(() => getSelection().toString())).toBe(written);
+  if (browserName === 'chromium') {
+    await page.keyboard.press('Control+c');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(written);
+  }
+  // The sign stands beside the second row and later ones, so a short or empty line has none
+  const signs = await code
+    .locator('.line')
+    .evaluateAll((lines) => lines.map((line) => parseFloat(getComputedStyle(line, '::before').height) > 0));
+  expect(signs).toEqual([false, true, false, true]);
+  await expect(code).not.toHaveAttribute('tabindex');
 });

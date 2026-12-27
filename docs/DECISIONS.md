@@ -263,3 +263,7 @@ Evidence of kind `output` names a file of a run, and of kind `source` an address
 ## The converters compare code and picture names exactly
 
 Two hyphens in code were equal to one, and `chart-old.png` passed for `chart.png`. The hub check now lists what a real move still needs, apart from its result. More work on the FAQ converter and the feeds waits until a guide needs it.
+
+## Long lines of code wrap, with a sign
+
+They scrolled sideways on the screen and were cut off on paper. Now they wrap, and `↳` stands before each part that continues a line. An indent alone looks like the indents of code, and a line number is wrong beside a list of links. The sign is made by the style sheet, so it's never copied. It repeats 40 times, enough for a line of 41 rows.

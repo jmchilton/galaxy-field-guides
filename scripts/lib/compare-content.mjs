@@ -115,7 +115,7 @@ function read(root, { boxes = {}, skip = () => false, href = (url) => url, marke
       found.ids.add(String(properties.id));
       if (inside && STEP.test(properties.id)) found.steps.push({ id: properties.id, at: found.words.length });
     }
-    if (classes(node).includes('sr-only') || skip(node)) return;
+    if (classes(node).some((name) => ['sr-only', 'visually-hidden'].includes(name)) || skip(node)) return;
     if (!INLINE.has(tagName)) {
       word = null;
       if (!inside) found.blocks.push({ text: [], links: [], place: where.join(', ') });

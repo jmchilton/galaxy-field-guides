@@ -48,6 +48,8 @@ export default defineConfig({
   ],
   // The hub's processor and rehype plugins, plus our remark plugin and better names for links and tables
   markdown: {
+    // Code wraps, so it never scrolls and needs no stop for the Tab key
+    shikiConfig: { transformers: [{ pre: (node) => void delete node.properties.tabindex }] },
     processor: unified({
       remarkPlugins: [[remarkFieldGuide, { faqDir: FAQ_DIR, reportUrl }]],
       rehypePlugins: [

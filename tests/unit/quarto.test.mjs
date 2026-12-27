@@ -11,6 +11,15 @@ const { allGuides } = await import('../../src/lib/site-data.ts');
 const convert = (text) => bodyToQuarto(text, { slug: 'x', siteUrl: 'https://example.org' });
 
 describe('Markdown to Quarto', () => {
+  test('tells screen readers which question a solution is for, as text and not as Markdown', () => {
+    const text = convert(
+      '> **Question:** Is $a_b$ < 5? Look again.\n>\n> <details>\n> <summary>Solution</summary>\n>\n> Yes.\n>\n> </details>'
+    );
+    expect(text).toContain(
+      '<summary>Solution<span class="visually-hidden">: Is &#36;a&#95;b&#36; &#60; 5?</span></summary>'
+    );
+  });
+
   test('keeps step IDs, captions and alt text', () => {
     expect(convert('1. <a id="s1.1"></a>Click **Go**.')).toBe(
       '::: {.guide-steps}\n1. []{#s1.1}**1.1** Click **Go**.\n\n:::'

@@ -71,4 +71,5 @@ OTTR checks addresses in pull requests and allows no errors either. `pnpm ottr` 
 - Leanpub and Coursera copies, which OTTR makes with its own tools. We haven't tried them.
 - OTTR's graded quizzes. Our questions have written solutions, not choices.
 - The step numbers in outputs other than HTML. There the list's own number may stand before ours, as in "1. 2.1".
+- Long lines of code. They wrap on our pages, but scroll sideways in the chapter. `code-overflow: wrap` in the course's `_quarto.yml` should wrap them. We haven't tried it.
 - The template's own accessibility. A reviewer found light blue links with too little contrast.

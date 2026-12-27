@@ -73,6 +73,9 @@ Prices such as $5 and $6, an account like @galaxyproject, about ~3 minutes, 10^6
 >
 > ```text
 > 3 < 5
+>   https://example.org/records/1234567/files/a-very-long-file-name-without-any-space_that-goes-on_and-on_and-on_and-on_and-on_until-it-is-wider-than-a-page.tsv
+>
+> A sentence with many words, which has to go over several lines on a phone and on paper, because nobody wants to scroll sideways to read it.
 > ```
 >
 > </details>

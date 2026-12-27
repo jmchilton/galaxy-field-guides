@@ -93,6 +93,17 @@
     block-size: auto !important;
   }
 
+  /* The highlighter writes light letters for a dark box into the page, and browsers don't print the box */
+  .prose pre,
+  .prose pre * {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .prose pre {
+    border: 1px solid #999;
+  }
+
   .table-wrapper {
     overflow: visible !important;
   }

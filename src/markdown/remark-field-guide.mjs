@@ -42,10 +42,15 @@ function renderBox(quote, id) {
   if (following?.type === 'text') following.value = following.value.trimStart();
 }
 
+/** The first sentence of a box, after its label. */
+export function questionOf(quote) {
+  const text = plainText({ type: 'paragraph', children: quote.children[0].children.slice(1) });
+  return /^.*?[.?](?= |$)/.exec(text)?.[0] ?? text;
+}
+
 /** Adds the question to "Solution" for screen readers, because a list of controls has many of them. */
 function nameSolution(quote, summary) {
-  const text = plainText({ type: 'paragraph', children: quote.children[0].children.slice(1) });
-  const question = /^.*?[.?](?= |$)/.exec(text)?.[0] ?? text;
+  const question = questionOf(quote);
   for (const node of quote.children) {
     if (node.type !== 'html') continue;
     node.value = node.value.replace(

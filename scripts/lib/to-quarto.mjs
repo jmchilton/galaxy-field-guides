@@ -6,6 +6,7 @@ import path from 'node:path';
 import GithubSlugger from 'github-slugger';
 import { visit } from 'unist-util-visit';
 import { boxLabel, BOXES, parseMarkdown, plainText, stepId } from '../../src/markdown/guide-syntax.mjs';
+import { questionOf } from '../../src/markdown/remark-field-guide.mjs';
 
 /** The box styles in the OTTR template's assets/style.css. */
 export const OTTR_BOX = {
@@ -100,6 +101,17 @@ function wrapSteps(source) {
   return applyEdits(source, edits);
 }
 
+/** As on our page: screen readers hear which question a solution is for. The class is Bootstrap's, which Quarto uses. */
+function nameSolution(lines, summary, question) {
+  const at = lines.findIndex((line) => line.includes(`<summary>${summary}</summary>`));
+  if (at < 0) return;
+  // Pandoc reads Markdown inside HTML too
+  const text = question
+    .trim()
+    .replace(/[^\p{L}\p{N}\s,.?:;'()/=+-]/gu, (character) => `&#${character.codePointAt(0)};`);
+  lines[at] = lines[at].replace('</summary>', () => `<span class="visually-hidden">: ${text}</span></summary>`);
+}
+
 function convertBoxes(source) {
   const edits = [];
   visit(parseMarkdown(source), 'blockquote', (quote) => {
@@ -112,6 +124,7 @@ function convertBoxes(source) {
       .split('\n')
       .map((line, i) => (i === 0 ? line : line.slice(indent.length)).replace(/^> ?/, ''))
       .map((line, i) => (line && i > 0 ? indent + line : line));
+    if (box.summary) nameSolution(inside, box.summary, questionOf(quote));
     const text = [`::: {.${OTTR_BOX[box.kind]}}`, indent + inside[0], ...inside.slice(1), `${indent}:::`];
     edits.push({ start, end, text: text.join('\n') });
   });
