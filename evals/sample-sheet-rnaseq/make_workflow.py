@@ -18,9 +18,10 @@ import uuid
 from pathlib import Path
 
 COMMIT = "a80c138db007f7d2a9a35c4fb4cba5f5810c740a"
+PULL_REQUEST = "https://github.com/galaxyproject/iwc/pull/1583"  # the address in IWC, once it is merged
 SHA256 = "e535de913244631940f8af581237a968656c310f73a7bb6286e99a97c028052b"
 SOURCE = f"https://raw.githubusercontent.com/galaxyproject/iwc/{COMMIT}/workflows/transcriptomics/rnaseq-de-sample-sheet/rnaseq-de-sample-sheet.ga"
-VERSION = "3"
+VERSION = "4"
 
 DESEQ2 = "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy"
 
@@ -216,7 +217,8 @@ def build(iwc, note):
     by_label = {inner["label"]: inner for inner in iwc["steps"].values() if inner.get("label")}
     formula = json.loads(by_label["DESeq2 design formula"]["tool_state"])
     columns = [
-        {"name": "Condition", "type": "string", "optional": False, "default_value": "",
+        {"name": "Condition", "type": "string", "optional": False,
+         "validators": [{"type": "regex", "negate": False, "expression": r"^\S(.*\S)?$", "message": "Type a condition, without a space before or after it"}],
          "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row"},
         {"name": "Replicate", "type": "int", "optional": True, "default_value": None,
          "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it"},
@@ -274,7 +276,7 @@ def build(iwc, note):
         ),
         tool(
             10, AWK, "9.12+galaxy0", "Text reformatting", "Check conditions and add column names",
-            "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy accepts both in a sample sheet.",
+            "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy refuses both in a new sample sheet, but a sheet made for another workflow may have them.",
             600, 160, {"code": CHECK, "variables": []}, {"infile": (9, "output")}, "outfile", "input",
             tool_shed_repository=TEXT_PROCESSING,
             post_job_actions={"RenameDatasetActionoutfile": {"action_type": "RenameDatasetAction", "output_name": "outfile", "action_arguments": {"newname": "Sample sheet table"}}},
@@ -327,6 +329,7 @@ def build(iwc, note):
         "comments": [],
         "creator": [{"class": "Organization", "name": "Galaxy Field Guides"}],
         "format-version": "0.1",
+        "is_based_on": [{"class": "ComputationalWorkflow", "name": iwc["name"], "license": iwc["license"], "identifier": PULL_REQUEST, "creator": iwc["creator"]}],
         "license": "MIT",
         "name": "RNA-seq differential expression from a sample sheet of count tables",
         "release": VERSION,

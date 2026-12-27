@@ -9,9 +9,24 @@
         }
     ],
     "format-version": "0.1",
+    "is_based_on": [
+        {
+            "class": "ComputationalWorkflow",
+            "name": "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization",
+            "license": "MIT",
+            "identifier": "https://github.com/galaxyproject/iwc/pull/1583",
+            "creator": [
+                {
+                    "class": "Person",
+                    "identifier": "https://orcid.org/0000-0002-9676-7032",
+                    "name": "Marius van den Beek"
+                }
+            ]
+        }
+    ],
     "license": "MIT",
     "name": "RNA-seq differential expression from a sample sheet of count tables",
-    "release": "3",
+    "release": "4",
     "report": {
         "markdown": "# Differential expression report\n\n## Check the samples first\n\nEach sample with its condition, how much of the gene you chose it has, and any other sample with the same numbers for every gene. If the gene doesn't fit the conditions, or two samples have the same numbers, correct the sample sheet and run again. The results below would be wrong.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample check\", compact=true, show_column_headers=false)\n```\n\n## Settings\n\nThe reference level is the condition that the other one is compared against.\n\n```galaxy\ninvocation_inputs()\n```\n\n## Significantly differentially expressed genes\n\nGenes with an adjusted p-value below the first threshold and a measured change larger than the second. A positive log2 fold change means higher than in the reference level. A negative one means lower. If the list is empty, look at the check of the samples again.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"Results for all genes\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## Volcano plot\n\nEach point is a gene. The names are those of the ten genes with the smallest p-values, except genes without a name.\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n## Heatmap\n\nEach row is a gene from the table above. Colors compare the samples within one gene. With fewer than two genes there is no heatmap.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n## More\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"Diagnostic plots from DESeq2\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
     },
@@ -41,7 +56,7 @@
             "when": null,
             "workflow_outputs": [],
             "name": "Input dataset collection",
-            "tool_state": "{\"optional\": false, \"format\": [\"tabular\"], \"tag\": null, \"collection_type\": \"sample_sheet\", \"fields\": null, \"column_definitions\": [{\"name\": \"Condition\", \"type\": \"string\", \"optional\": false, \"default_value\": \"\", \"description\": \"The group that the sample belongs to, such as control or treated. Spell each group the same way in every row\"}, {\"name\": \"Replicate\", \"type\": \"int\", \"optional\": true, \"default_value\": null, \"description\": \"The number of the replicate. A label for you, which the analysis uses only if the design formula names it\"}]}"
+            "tool_state": "{\"optional\": false, \"format\": [\"tabular\"], \"tag\": null, \"collection_type\": \"sample_sheet\", \"fields\": null, \"column_definitions\": [{\"name\": \"Condition\", \"type\": \"string\", \"optional\": false, \"validators\": [{\"type\": \"regex\", \"negate\": false, \"expression\": \"^\\\\S(.*\\\\S)?$\", \"message\": \"Type a condition, without a space before or after it\"}], \"description\": \"The group that the sample belongs to, such as control or treated. Spell each group the same way in every row\"}, {\"name\": \"Replicate\", \"type\": \"int\", \"optional\": true, \"default_value\": null, \"description\": \"The number of the replicate. A label for you, which the analysis uses only if the design formula names it\"}]}"
         },
         "1": {
             "id": 1,
@@ -314,7 +329,7 @@
             "id": 10,
             "type": "tool",
             "label": "Check conditions and add column names",
-            "annotation": "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy accepts both in a sample sheet.",
+            "annotation": "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy refuses both in a new sample sheet, but a sheet made for another workflow may have them.",
             "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
             "errors": null,
             "input_connections": {

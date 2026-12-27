@@ -57,14 +57,14 @@ datasets:
 files:
   - path: files/rnaseq_sample_sheet.ga
     description: The workflow that this guide runs
-    version: "3"
+    version: "4"
     owner: Galaxy Field Guides
-    sha256: 8ae41577153c86cd0217f625dc51801702442f5129b7cfb9257f8b08487e8583
+    sha256: 6eb5388b3a5e925d753d7bed0cbb518485e81bab2f9169404cd29ece1ac0737e
 workflows:
   - name: RNA-seq differential expression from a sample sheet of count tables
     path: files/rnaseq_sample_sheet.ga
     test: evals/sample-sheet-rnaseq/rnaseq_sample_sheet-tests.yml
-    version: "3"
+    version: "4"
     owner: Galaxy Field Guides
 upstream:
   - url: https://github.com/galaxyproject/iwc/pull/1583
