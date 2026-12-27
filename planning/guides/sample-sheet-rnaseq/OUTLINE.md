@@ -203,7 +203,7 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 ### The trial, before anything else
 
-The riskiest part is whether one run form can build the sheet from pasted links and hand its columns to the workflow. Galaxy's own browser tests do this (`test_collection_input_sample_sheet_selected_while_importing` in `lib/galaxy_test/selenium/test_workflow_run.py`), but not with this workflow. About an hour, most of it waiting:
+The riskiest part is whether one run form can build the sheet from pasted links and hand its columns to the workflow. Galaxy's own browser tests do this (`test_collection_input_sample_sheet_selected_while_importing` in `lib/galaxy_test/selenium/test_workflow_run.py`), but not with this workflow. In this order:
 
 1. Install the tools and pull three images, one at a time, looking at the free disk space after each.
 
