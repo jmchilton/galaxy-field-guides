@@ -1,0 +1,20 @@
+id: 2026-12-27-explore-5
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: 4d7a19c5bec1
+galaxy: { version: 26.2.rc1, commit: "fe84c387a65", server: local }
+account: existing
+agent: { model: claude-opus-5-6, tool: Claude Code, skill: null }
+access: [guide-files, browser]
+result: pass
+summary: >-
+  The new sentences of steps 2.6 and 3.4, tried with the keyboard at 1280x800 in the account of replay-6.
+  Both work as written. Nothing was imported or run.
+checks:
+  - { check: "2.6: with the history open, the ends of the links are off the screen", passed: true }
+  - { check: "2.6: with the history closed, all 14 links and indicators are visible together", passed: true }
+  - { check: "2.6: the arrow brings the history back", passed: true }
+  - { check: "3.4: Shift+Tab from Insert FastQC or Falco output leads to the right icon first", passed: true }
+  - { check: "3.4: the RawData item can be chosen", passed: true }
+departures: []
