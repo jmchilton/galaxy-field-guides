@@ -31,9 +31,9 @@ Put it in `planning/guides/<slug>/OUTLINE.md`, with `SOURCES.md` beside it. Use 
 1. The question, who it is for, and why this data
 2. Draft metadata, with the fields in `docs/CONTENT.md`
 3. The study, samples, files, sizes, checksums and licenses
-4. Each section: what the reader does, the idea it teaches, the expected result, the likely mistakes, a question
+4. Each section: what the reader does, the idea it teaches, the expected result, the likely mistakes, a question. Then the final task ("Your turn") with its answer, because its state check needs one too
 5. What the result can and can't show
-6. Tools, versions and features needed, and which public servers have them. Look at `/api/configuration` of each server too, not only at its version and tools, because a feature can be switched off there
+6. Tools, versions and features needed, and which public servers have them. Look at `/api/configuration` of each server too, not only at its version and tools, because a feature can be switched off there. `/api/version` doesn't give the exact build. `curl -sI https://<server>/static/client_build_hash.txt` shows the day its web pages were built, so you can tell whether a fix can be in them
 7. Open problems
 
 Mark every fact as **checked** (say how) or **unverified**. Expected results stay unverified until the exploratory run.
