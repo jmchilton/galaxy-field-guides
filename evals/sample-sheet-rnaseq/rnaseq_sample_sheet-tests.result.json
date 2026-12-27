@@ -1,0 +1,26 @@
+{
+  "workflow": "RNA-seq differential expression from a sample sheet of count tables",
+  "source": "files/rnaseq_sample_sheet.ga",
+  "workflow_sha256": "10aedabfc05e7f8a312f5d5a9484c826c469fa53e162081c59e25a06bfad1c98",
+  "test_sha256": "cfde659a1119da81e43b99eaf641077ae314941ad711fc3fff6a0f6244478e2a",
+  "date": "2026-12-27",
+  "galaxy": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "planemo": "0.75.48",
+  "tests": [
+    {
+      "test": "workflow-under-test.ga_0",
+      "status": "success"
+    },
+    {
+      "test": "workflow-under-test.ga_1",
+      "status": "success"
+    },
+    {
+      "test": "workflow-under-test.ga_2",
+      "status": "success"
+    }
+  ]
+}
