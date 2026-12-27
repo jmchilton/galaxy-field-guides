@@ -549,6 +549,30 @@ This happens only if the failed job is one of the last steps. If other steps wai
 
 **Effect on guides:** `sample-sheet-rnaseq` and `notebook-to-workflow` tell readers to wait for these words. The data of the guides don't lead to this, but a reader's own data can.
 
+## 36. heatmap2 draws wrong colors for numbers with a decimal comma, without a message
+
+**Steps:** Run **heatmap2** (`3.3.0+galaxy0`) on this table, separated by tabs, with z-scores by row. In some countries, Excel writes numbers this way.
+
+```text
+gene	a	b
+G1	9,5	10,5
+G2	10,5	9,5
+```
+
+**Expected:** The tool stops and says that columns a and b hold text, or it reads 9,5 as 9.5.
+
+**Seen:** with 20 genes and 12 samples in `notebook-to-workflow`, the job was green. The heatmap had the right names of genes and samples and wrong colors. Slc34a2, for example, is highest in the last two samples, and there it was blue.
+
+**Why:** from the script. `read.delim` reads `9,5` as text. `data.matrix` then replaces each text by its place in the sorted list of texts in its column, and these places are drawn. In the example, `10,5` comes before `9,5`, so G1 gets 2 and 1 in place of 9.5 and 10.5. High and low are exactly swapped. Any other text in a column of samples is drawn in the same way.
+
+**Another way that works:** change the commas to points before the upload.
+
+**Suggested action:** stop with a message if a column after the first isn't made of numbers. The script is in `heatmap2.xml`, in the repository `ggplot2_heatmap2` of the owner `iuc`.
+
+**How we know:** one run in Galaxy (`runs/notebook-to-workflow/2026-12-27-explore-6/findings.md` and its picture). The example ran only outside Galaxy: these lines of the script, in R 4.3.3, with points and with commas.
+
+**Effect on guides:** `notebook-to-workflow` says in "Use your own data" to change decimal commas to points first.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
