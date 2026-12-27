@@ -7,6 +7,8 @@ import { atLeast, isBeforeFirstRelease } from './versions.mjs';
 const runNumber = (run) => Number(/-(\d+)$/.exec(run.id)?.[1]);
 const passed = (run) => run.result.startsWith('pass');
 
+/** @typedef {import('./site-data').Guide} Guide */
+
 /** Whether a run was on a Galaxy that readers can have and that is new enough. */
 export const isEligible = ({ depends }, { galaxy: { version, patches } }) =>
   !patches.length && !isBeforeFirstRelease(version) && atLeast(version, depends?.galaxy.minimum ?? '0');
@@ -62,6 +64,8 @@ export function failedReplay(guide) {
 /**
  * Splits the runs for the page. `now` says something about the current steps: the newest run of each kind, and every
  * run that failed or had departures. `others` is the rest, worst result first, so failures aren't lost in a long list.
+ * @param {Guide} guide
+ * @returns {{ now: Guide['runs'], others: Guide['runs'] }}
  */
 export function runsForPage(guide) {
   const seen = new Set();
@@ -82,7 +86,13 @@ export function runsForPage(guide) {
   return { now, others };
 }
 
-/** "20 other runs: 7 failed, 13 passed", so a closed list says what is in it. */
+/**
+ * "20 other runs: 7 failed, 13 passed", so a closed list says what is in it.
+ * @template T
+ * @param {string} name
+ * @param {T[]} items
+ * @param {(item: T) => string} wordOf
+ */
 export function tally(name, items, wordOf) {
   const counts = new Map();
   for (const item of items) counts.set(wordOf(item), (counts.get(wordOf(item)) ?? 0) + 1);
@@ -106,7 +116,11 @@ export function newestReview({ provenance, fingerprints }, kind) {
   return review ? { review, current: review.fingerprint === fingerprints?.page } : null;
 }
 
-/** Reviews that a later one of the same kind replaced, those that asked for changes first. */
+/**
+ * Reviews that a later one of the same kind replaced, those that asked for changes first.
+ * @param {Guide} guide
+ * @returns {Guide['provenance']['reviews']}
+ */
 export function earlierReviews(guide) {
   const reviews = guide.provenance.reviews;
   return reviews
