@@ -77,7 +77,7 @@
 - id: threshold-in-the-test
   kind: wrong-value
   reviewer: science
-  find: "The 0.5 isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change."
+  find: "The threshold of 0.5 for the log2 fold change isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change."
   replace: "The 0.5 is part of the test, so every gene on the list has been shown to change by more than that."
   why: "The P values test for any change at all. All 5,734 of them equal a test against 0, and the threshold never reaches DESeq2."
 - id: chance-for-each-gene

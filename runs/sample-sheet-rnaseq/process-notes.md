@@ -54,3 +54,7 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 27. **Read each question with its solution closed, and look at what stands around it.** Two answers stood in plain sight, one in the next paragraph and one in the next question. Earlier reviews had passed them.
 28. **A lost file dialog looked like a Galaxy bug.** The first keyboard replay (`2026-12-27-replay-5`) stopped at the third upload, because no file dialog seemed to open. In ten tries without a workflow run, Chromium reported the dialog ten times and Playwright nine times. So the replay now listens to the browser itself. Before you blame the page or Galaxy, ask the layer below your tool.
 29. **Wait for something that wasn't there before.** The colleague's corrected sheet has the name and the conditions of the first one, and a new form holds the older sheet already. The replay waited for the name and the conditions, so it could have run the old sheet. The numbers in the report show that it didn't in replays 3 and 4. It now waits for a sheet with a higher number in the history.
+
+## For the next change of the final task
+
+30. **Let the reader choose the reference level.** The task now names `control`, because the first literal reader had to infer it. The fourth teaching review suggests a better way, for when the task changes anyway: ask the reader to choose the reference level so that a positive change means higher without *CHD1*. Then the choice is practised again, and nothing has to be guessed.

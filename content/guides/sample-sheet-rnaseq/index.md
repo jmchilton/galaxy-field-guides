@@ -17,7 +17,7 @@ questions:
 objectives:
   - Describe the samples of an RNA-seq experiment in a Galaxy sample sheet
   - Check that the files, names and conditions of the samples belong together
-  - Choose a reference and predict the sign of a fold change
+  - Predict the sign of a fold change from the reference
   - Say what a list of significant genes shows, and what an empty list can mean
 key_points:
   - A sample sheet keeps the description of each sample attached to its data
@@ -332,7 +332,7 @@ You can't conclude:
 
 - **That the missing *CHD1* is the reason for these changes.** Right labels don't show this, because the two groups may differ in something else too. Here is a possible case. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when it is short of phosphate ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)). All four are on your list, and higher in `wt` than in `mut`. So perhaps the `wt` cells had less phosphate, and *CHD1* has nothing to do with it. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.
 - **That every gene on the list changes.** The test behind P-adj asks whether a gene changes at all. Here, 15 genes have a P-adj below 0.1: the 14 on the list and *ENO2*. Up to about 1 in 10 of such genes may be false alarms, on average.
-- **That the genes that aren't on the list don't change.** The 0.5 isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change. And of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them.
+- **That the genes that aren't on the list don't change.** 2,756 genes were tested and have a P-adj above 0.1. That means too little evidence for a change, not that there is none. The threshold of 0.5 for the log2 fold change isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change. And of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them.
 - **How much the changes vary between cultures.** Two samples in each group say little about this. The archive doesn't say how the replicates were made. For a study of your own, plan more than two, and grow each one separately.
 - **That the study found the same.** Its authors used all the reads and asked other questions, for example how completely introns are cut out of the RNA. We didn't compare the lists.
 
