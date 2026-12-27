@@ -45,3 +45,8 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 21. **`history_dataset_link` in a report template makes a download, not a view.** Our page said that the table opens in a new tab. Nobody had clicked the link, and three reviews read past the sentence. A step that hasn't been done once in Galaxy should carry a mark in the draft.
 22. **A report fills its tables one after another.** The replay took the first table below a heading while the right one was loading, and got the next one. It now asks for the table that belongs to the heading.
 23. **A checker built from runs through the API refused a right run from the form.** Numbers typed in the form are saved as text. Try a checker on a state made with the mouse before you trust it.
+
+## Four reviews of one text
+
+24. **A message from the API isn't the message on the screen.** Our page quoted "Factor 'Condition' has 3 levels" from the saved output of the job. The history shows only the first 255 characters, in a box of two or three lines, and the reason comes later. Open the red item of each mistake that the page names, and write down what stands there.
+25. **Old failed runs are still there.** Opening them again answered most of the questions about failed runs in a few minutes, without a new job.

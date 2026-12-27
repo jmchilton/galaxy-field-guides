@@ -194,9 +194,9 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Why:** `HistoryDatasetAssociation.info` is a `TrimmedString(255)`. It takes the standard output first and then the standard error, so the end is lost, where most tools write the reason.
 
-**How we know:** from the source, and from the whole text in `runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json`. Nobody has looked at this item on the screen yet.
+**How we know:** from the source, from the whole text in `runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json`, and from the screen (`runs/sample-sheet-rnaseq/2026-12-27-explore-4`). The box of the text shows only two or three lines at a time.
 
-**Effect on guides:** step 4.3 of `sample-sheet-rnaseq` sends readers to the red item for this reason. The Galaxy review of 2026-12-27 proposes other words.
+**Effect on guides:** step 4.3 of `sample-sheet-rnaseq` tells readers to scroll down to the table of samples in the red item, and to look there for a condition spelled in two ways.
 
 ## 17. The page of a failed run gives step numbers of the inner workflow
 
@@ -206,7 +206,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Seen:** The record says that step 21 (counted from 0) needed step 18, in the inner workflow at step 11. The message is made from these numbers alone: "step 22 requires a dataset created by step 19", in a workflow with 14 steps. It doesn't say that the numbers belong to the inner workflow. Step 19 was itself only waiting, for DESeq2, which had failed.
 
-**How we know:** from `InvocationMessage.vue`, and from the record of the failed run in `runs/sample-sheet-rnaseq/2026-12-27-explore-3/state.json`. The review didn't see the page itself.
+**How we know:** from `InvocationMessage.vue`, and from the record of the failed run in `runs/sample-sheet-rnaseq/2026-12-27-explore-3/state.json`. The page was seen later (`runs/sample-sheet-rnaseq/2026-12-27-explore-4/failed-run.png`). A box under the message names the item, "Parse parameter value".
 
 **Effect on guides:** step 4.3 of `sample-sheet-rnaseq` tells readers that the named step isn't the cause.
 
@@ -220,7 +220,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **How we know:** from `SampleSheetGrid.vue` and `sample_sheet_util.py`. The Galaxy review of 2026-12-27 tried the server with existing datasets. Pasted links weren't tried.
 
-**Effect on guides:** none yet. The workflow of `sample-sheet-rnaseq` checks for empty conditions in a step of its own.
+**Effect on guides:** version 4 of the workflow of `sample-sheet-rnaseq` has a validator for Condition, and still checks for empty conditions in a step of its own. What a reader sees with pasted links hasn't been tried yet.
 
 ## Already reported
 

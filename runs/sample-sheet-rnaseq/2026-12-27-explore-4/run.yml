@@ -1,0 +1,15 @@
+id: 2026-12-27-explore-4
+guide: sample-sheet-rnaseq
+kind: exploratory
+date: 2026-12-27
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: existing
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run}
+access: [outline, guide-files, browser, galaxy-api]
+result: pass
+summary: >-
+  The failed runs of the trial and of explore-3, opened again in the browser without starting a job. The page of the run reads the same for four different mistakes. The red item shows the reason only for a misspelled reference, so step 4.3 now says what to look for in each case. Version 4 of the workflow was not run.
+departures: []
+tools: []
+checks: []
