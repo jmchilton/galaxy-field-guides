@@ -166,10 +166,11 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 - The grid cuts long links off at the end, where they differ. In a 1400 pixel window it shows `https://zenodo.…`. If the names come from a pasted table, a link that is there twice can't be seen.
 - A required text column can stay empty. The form shows a green tick.
 - **Back** discards what was typed in the grid.
-- In an uploaded or pasted table the first line is always the header. Without one, the first sample is missing.
+- In an uploaded table the first line is always the header. Without one, the first sample is missing. The names in it aren't compared: `Group` in place of `Condition` was accepted.
+- A **pasted** table behaves differently. If its first cell isn't a link, Galaxy compares the header and names a wrong column. If its first cell is a link, all samples stay, but only the link and the name are read. The columns after them come out empty, with no message.
 - An uploaded text file without tabs gives an empty grid. The server answers with an error 400.
 
-**How we know:** `runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md`.
+**How we know:** `runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md`. The Galaxy review of 2026-12-27 pasted a table without a header and one with a wrong header.
 
 **Effect on guides:** `sample-sheet-rnaseq` lets Galaxy take the names from the links, says how to move in the grid, and has a check for a repeated file in its workflow.
 
@@ -182,6 +183,44 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 **Seen:** The focus goes from the numbers of the steps to the link "Already have a completed workbook? Upload it here." and to **Next**. The cards are left out, as in finding 5. The link is a way round: a table file made in another program works with the keyboard from start to end.
 
 **Effect on guides:** `sample-sheet-rnaseq` gives this route.
+
+## 16. A red item in the history cuts its message off, sometimes before the reason
+
+**Steps:** Run DESeq2 with a sample sheet in which one `wt` is typed as `WT`. Click the name of a red item in the history.
+
+**Expected:** The reason, "Factor 'Condition' has 3 levels: wt, WT, mut".
+
+**Seen:** The first 255 characters of what the tool wrote. Here they end inside the line "4 samples with counts over 7127 genes". The reason starts after more than 600 characters. The item doesn't say that something is missing. The whole text is under **Tool Standard Output** on the page **Dataset Details** (the i in the item). The page behind the bug icon shows only the standard error, and DESeq2 writes this reason to the standard output.
+
+**Why:** `HistoryDatasetAssociation.info` is a `TrimmedString(255)`. It takes the standard output first and then the standard error, so the end is lost, where most tools write the reason.
+
+**How we know:** from the source, and from the whole text in `runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json`. Nobody has looked at this item on the screen yet.
+
+**Effect on guides:** step 4.3 of `sample-sheet-rnaseq` sends readers to the red item for this reason. The Galaxy review of 2026-12-27 proposes other words.
+
+## 17. The page of a failed run gives step numbers of the inner workflow
+
+**Steps:** Run a workflow that contains another workflow, and let a tool in the inner one fail before a step that needs its value.
+
+**Expected:** The name of the tool that failed.
+
+**Seen:** The record says that step 21 (counted from 0) needed step 18, in the inner workflow at step 11. The message is made from these numbers alone: "step 22 requires a dataset created by step 19", in a workflow with 14 steps. It doesn't say that the numbers belong to the inner workflow. Step 19 was itself only waiting, for DESeq2, which had failed.
+
+**How we know:** from `InvocationMessage.vue`, and from the record of the failed run in `runs/sample-sheet-rnaseq/2026-12-27-explore-3/state.json`. The review didn't see the page itself.
+
+**Effect on guides:** step 4.3 of `sample-sheet-rnaseq` tells readers that the named step isn't the cause.
+
+## 18. The grid of a sample sheet doesn't use the validators of a column
+
+**Steps:** Give a text column of a sample sheet input a validator, such as a regular expression that refuses an empty cell. Fill in the sheet in the form of the workflow and leave a cell empty.
+
+**Expected:** The grid marks the cell.
+
+**Seen:** In the source, the grid checks only the type, the list of allowed values and the characters. The server does check validators. It refuses a sheet made from existing datasets at once, with the message of the validator. For pasted links the check comes only at the end of the import. The workflow editor has no field for validators either.
+
+**How we know:** from `SampleSheetGrid.vue` and `sample_sheet_util.py`. The Galaxy review of 2026-12-27 tried the server with existing datasets. Pasted links weren't tried.
+
+**Effect on guides:** none yet. The workflow of `sample-sheet-rnaseq` checks for empty conditions in a step of its own.
 
 ## Already reported
 
