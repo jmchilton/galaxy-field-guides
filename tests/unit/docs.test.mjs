@@ -4,6 +4,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import matter from 'gray-matter';
 import { parse } from 'yaml';
+import { formatDuration } from '../../src/lib/site-data.ts';
+import { SITE } from '../../src/site.config.mjs';
 
 const { scripts } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const skills = fs.readdirSync('skills').filter((name) => name !== 'shared');
@@ -35,6 +37,20 @@ describe.each(files)('%s', (file) => {
     const missing = [...named.map((match) => match[1]), ...linked].filter((name) => !fs.existsSync(name));
     expect([...new Set(missing)]).toEqual([]);
   });
+});
+
+const guides = fs.readdirSync('content/guides').filter((name) => fs.existsSync(`content/guides/${name}/index.md`));
+test.each(guides)('the table in README.md has the guide %s as it is now', (slug) => {
+  const { data } = matter(fs.readFileSync(`content/guides/${slug}/index.md`, 'utf8'), { engines: { yaml: parse } });
+  const row = fs
+    .readFileSync('README.md', 'utf8')
+    .split('\n')
+    .find((line) => line.startsWith('| [') && line.includes(`(${SITE.url}/guides/${slug}/)`));
+  expect(row, 'its row, with a link to the page').toBeDefined();
+  const [title, , time, status] = row.slice(2, -2).split(' | ');
+  expect(title).toContain(`[${data.title}]`);
+  expect(time).toBe(formatDuration(data.time_estimation));
+  expect(status).toBe(data.draft ? 'Draft' : 'Published');
 });
 
 test.each(skills)('the skill %s says what it is for', (name) => {

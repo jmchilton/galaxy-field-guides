@@ -1,5 +1,5 @@
 /** Feeds for the site, each topic and each tag. A guide has one entry when it is new and one per major update. */
-import { SITE } from '../site.config.mjs';
+import { SITE, sitePath } from '../site.config.mjs';
 import { type Guide, absolute, publishedGuides, topics } from './site-data';
 
 interface Entry {
@@ -153,4 +153,4 @@ ${entry.tags.map((name) => `      <category>${xml(name)}</category>`).join('\n')
 };
 
 /** The page a feed is about. "new" and "updates" have no page of their own. */
-const feedPage = (path: string) => absolute(path.includes('/') ? `/${path}/` : '/guides/');
+const feedPage = (path: string) => absolute(sitePath(path.includes('/') ? `/${path}/` : '/guides/'));

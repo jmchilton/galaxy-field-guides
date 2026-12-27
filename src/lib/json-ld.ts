@@ -1,5 +1,5 @@
 /** Bioschemas TrainingMaterial, close to what the GTN emits: https://bioschemas.org/profiles/TrainingMaterial */
-import { SITE } from '../site.config.mjs';
+import { SITE, sitePath } from '../site.config.mjs';
 import {
   type Guide,
   absolute,
@@ -84,7 +84,7 @@ export function guideJsonLd(guide: Guide) {
     // schema.org allows only people and organisations as authors, so the agents are named in words
     creditText: credit(guide),
     digitalSourceType: `https://schema.org/${authorship.length || editing.length ? 'CompositeWith' : ''}TrainedAlgorithmicMediaDigitalSource`,
-    publishingPrinciples: absolute('/about/'),
+    publishingPrinciples: absolute(sitePath('/about/')),
     author: authorship.length ? authorship.map(contributor) : [organisation],
     maintainer: data.maintainers.map(contributor),
     contributor: [...helpers].filter((id) => !authorship.includes(id)).map(contributor),

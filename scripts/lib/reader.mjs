@@ -130,13 +130,13 @@ const ADDRESS = /https?:\/\/[^\s"'`)>|;\\]+/g;
 const addressesIn = (text) => [...text.matchAll(ADDRESS)].map(([url]) => url.replace(/[.,]$/, ''));
 
 /** The addresses a reader may open: the page, its links and files, and those in its boxes with text to copy. */
-export function addressesOf(html, page, slug) {
+export function addressesOf(html, page) {
   const found = new Set([page]);
   const { origin } = new URL(page);
+  const files = new URL('files/', page).href;
   const add = (address) => {
     const url = new URL(address, page);
-    if (url.origin !== origin || url.pathname.startsWith(`/guides/${slug}/files/`))
-      found.add(url.href.replace(/#.*/, ''));
+    if (url.origin !== origin || url.href.startsWith(files)) found.add(url.href.replace(/#.*/, ''));
   };
   visit(unified().use(rehypeParse).parse(html), { tagName: 'main' }, (main) => {
     visit(main, { tagName: 'a' }, ({ properties }) => add(String(properties.href ?? '')));

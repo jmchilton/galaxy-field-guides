@@ -1,4 +1,5 @@
 ---
+import DraftLabel from '../../components/DraftLabel.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { listedPathways } from '../../lib/site-data';
@@ -15,10 +16,8 @@ const pathways = listedPathways();
     {pathways.length ? (
       <ul class="space-y-5" role="list">
         {pathways.map(({ url, data }) => <li class="panel p-5">
-          {data.draft && <p class="mb-2 w-fit rounded-md bg-warn-bg px-2 py-0.5 text-meta font-bold text-warn-fg">
-            Draft
-          </p>}
-          <h2 class="text-h3 font-bold">
+          {data.draft && <DraftLabel />}
+          <h2 class:list={['text-h3 font-bold', { 'mt-2': data.draft }]}>
             <a class="link" href={url} set:text={data.title} />
           </h2>
           <p class="mt-1">{data.description}</p>

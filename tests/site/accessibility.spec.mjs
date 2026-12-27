@@ -3,23 +3,22 @@
  * Every guide counts, also drafts, which no list on the site shows. GUIDE=<slug> tests only that one.
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const content = process.env.SITE_DIR ? 'content/guides' : 'tests/fixtures/content/guides';
-const everyGuide = fs
-  .readdirSync(content, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map(({ name }) => `/guides/${name}/`);
-
-const pages = async (request) => {
-  if (process.env.GUIDE) return [`/guides/${process.env.GUIDE}/`];
-  const sitemap = await (await request.get('/sitemap-0.xml')).text();
-  const published = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((match) => match[1]);
-  const guides = await (await request.get('/guides/')).text();
-  const listed = [...guides.matchAll(/href="(\/guides\/[^"/]+\/)"/g)].map((match) => match[1]);
-  return [...new Set([...published, ...listed, ...everyGuide])];
-};
+const root = process.env.SITE_DIR ?? '.cache/test-site';
+/** Every page in the build, without those that only lead from an old address to a new one. */
+const pages = () =>
+  process.env.GUIDE
+    ? [`guides/${process.env.GUIDE}/`]
+    : fs
+        .readdirSync(root, { recursive: true })
+        .filter(
+          (name) => name.endsWith('.html') && !fs.readFileSync(path.join(root, name), 'utf8').includes('http-equiv')
+        )
+        .map((name) => name.replace(/index\.html$/, ''))
+        .sort();
 
 const MODES = {
   light: {},
@@ -81,9 +80,9 @@ function hiddenText(onPaper) {
 for (const [mode, { media, ...options }] of Object.entries(MODES)) {
   test.describe(mode, () => {
     test.use(options);
-    test('every page passes axe', async ({ page, request }) => {
-      test.setTimeout(120_000);
-      const addresses = await pages(request);
+    test('every page passes axe', async ({ page }) => {
+      test.setTimeout(180_000);
+      const addresses = pages();
       for (const address of addresses) {
         const answer = await page.goto(address);
         // The page for a wrong address passes axe too
@@ -100,7 +99,7 @@ for (const [mode, { media, ...options }] of Object.entries(MODES)) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         expect.soft(overflow, `${address} (${mode}) scrolls sideways`).toBeLessThanOrEqual(0);
       }
-      console.log(`Tested in ${mode}: ${addresses.join(' ')}`);
+      console.log(`Tested in ${mode}: ${addresses.map((address) => `/${address}`).join(' ')}`);
     });
   });
 }

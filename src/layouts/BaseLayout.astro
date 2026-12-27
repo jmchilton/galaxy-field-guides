@@ -1,22 +1,22 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../site.config.mjs';
+import { SITE, sitePath } from '../site.config.mjs';
 
 interface Props {
   title: string;
   description?: string;
   /** Keep drafts out of search engines. */
   noindex?: boolean;
-  /** Feeds for this page, besides the site's own. */
+  /** Feeds for this page, besides the site's own. The path is the page's, such as /topics/transcriptomics/ */
   feed?: { title: string; path: string };
 }
 
 const { title, description = SITE.description, noindex = false, feed } = Astro.props;
 const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
 const nav = [
-  { href: '/guides/', label: 'Guides' },
-  { href: '/pathways/', label: 'Pathways' },
-  { href: '/about/', label: 'About' },
+  { href: sitePath('/guides/'), label: 'Guides' },
+  { href: sitePath('/pathways/'), label: 'Pathways' },
+  { href: sitePath('/about/'), label: 'About' },
 ];
 const current = (href: string) => (Astro.url.pathname.startsWith(href) ? 'page' : undefined);
 const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
@@ -27,7 +27,7 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={sitePath('/favicon.svg')} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? (
@@ -39,9 +39,9 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {feeds.map(({ title, path }) => <Fragment>
-      <link rel="alternate" type="application/atom+xml" title={title} href={`${path}feed.atom`} />
-      <link rel="alternate" type="application/rss+xml" title={title} href={`${path}feed.rss`} />
-      <link rel="alternate" type="application/feed+json" title={title} href={`${path}feed.json`} />
+      <link rel="alternate" type="application/atom+xml" title={title} href={sitePath(`${path}feed.atom`)} />
+      <link rel="alternate" type="application/rss+xml" title={title} href={sitePath(`${path}feed.rss`)} />
+      <link rel="alternate" type="application/feed+json" title={title} href={sitePath(`${path}feed.json`)} />
     </Fragment>)}
     <slot name="head" />
     <script is:inline>
@@ -68,8 +68,11 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
     </a>
     <header class="focus-scope-dark bg-chrome text-chrome-fg" data-print="hide">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
-        <a href="/" class="mr-auto flex items-center gap-2 text-lg font-bold text-white hover:text-accent-gold">
-          <img src="/favicon.svg" alt="" width="24" height="24" />
+        <a
+          href={sitePath('/')}
+          class="mr-auto flex items-center gap-2 text-lg font-bold text-white hover:text-accent-gold"
+        >
+          <img src={sitePath('/favicon.svg')} alt="" width="24" height="24" />
           {SITE.name}
         </a>
         <nav aria-label="Main" class="order-last flex w-full gap-1 sm:order-none sm:w-auto">
@@ -103,12 +106,12 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
     <footer class="focus-scope-dark mt-12 bg-chrome text-meta text-chrome-meta" data-print="hide">
       <div class="mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-3 px-4 py-6 sm:px-6">
         <p class="mr-auto max-w-md">
-          Written by agents, approved by people. Text is
+          Written by AI agents. A person approves each guide before it is published. Text is
           <a class="underline hover:text-accent-gold" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
           code is MIT.
         </p>
         <ul class="flex flex-wrap gap-x-5 gap-y-2">
-          <li><a class="underline hover:text-accent-gold" href="/feeds/">Feeds and data</a></li>
+          <li><a class="underline hover:text-accent-gold" href={sitePath('/feeds/')}>Feeds and data</a></li>
           <li><a class="underline hover:text-accent-gold" href="https://galaxyproject.org/">Galaxy Project</a></li>
           <li>
             <a class="underline hover:text-accent-gold" href="https://training.galaxyproject.org/"

@@ -2,7 +2,10 @@
 import PageHeader from '../components/PageHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { feeds } from '../lib/feeds';
-import { SITE } from '../site.config.mjs';
+import { SITE, sitePath } from '../site.config.mjs';
+
+const all = feeds();
+const empty = all.every((feed) => feed.entries.length === 0);
 ---
 
 <BaseLayout title="Feeds and data" description="Follow new guides, or read them with a program.">
@@ -11,13 +14,17 @@ import { SITE } from '../site.config.mjs';
     <section>
       <h2 class="mb-3 text-h2 font-bold text-fg-strong">Feeds</h2>
       <p class="mb-4">Small corrections don't appear in feeds. New guides and major updates do.</p>
+      {empty && <p class="panel mb-4 p-5">
+        The feeds are empty, because no guide is published yet. Drafts don't appear in feeds or in the catalog. You find
+        them in the <a class="link" href={sitePath('/guides/')}>list of guides</a>.
+      </p>}
       <ul class="space-y-2 [&>li]:first-letter:uppercase" role="list">
-        {feeds().map(({ path, title }) => <li>
+        {all.map(({ path, title }) => <li>
           {title.replace(`${SITE.name}: `, '')}:{' '}
           {Object.entries({ atom: 'Atom', rss: 'RSS', json: 'JSON' }).map(([format, name]) => (
             <a
               class="link mr-3"
-              href={`${path ? `/${path}` : ''}/feed.${format}`}
+              href={sitePath(`${path ? `/${path}` : ''}/feed.${format}`)}
               aria-label={`${name} feed for ${title}`}
               set:text={name}
             />
@@ -28,8 +35,10 @@ import { SITE } from '../site.config.mjs';
     <section>
       <h2 class="mb-3 text-h2 font-bold text-fg-strong">Data</h2>
       <ul class="list-disc space-y-2 pl-5">
-        <li><a class="link" href="/catalog.json">catalog.json</a>: every published guide with its metadata</li>
-        <li><a class="link" href="/llms.txt">llms.txt</a>: a short map of the site for language models</li>
+        <li>
+          <a class="link" href={sitePath('/catalog.json')}>catalog.json</a>: every published guide with its metadata
+        </li>
+        <li><a class="link" href={sitePath('/llms.txt')}>llms.txt</a>: a short map of the site for language models</li>
         <li>
           Add <code>index.md</code> to a guide's address for its text as Markdown, or <code>record.json</code> for its
           steps, dependencies, runs and reviews

@@ -1,5 +1,5 @@
 /** A short map of the site for language models: https://llmstxt.org */
-import { SITE } from '../site.config.mjs';
+import { SITE, sitePath } from '../site.config.mjs';
 import { absolute, publishedGuides } from '../lib/site-data';
 
 export function GET() {
@@ -20,8 +20,8 @@ export function GET() {
       '',
       '## Data',
       '',
-      `- [Catalog](${absolute('/catalog.json')}): every published guide with its metadata`,
-      `- [About](${absolute('/about/')}): how guides are written and checked`,
+      `- [Catalog](${absolute(sitePath('/catalog.json'))}): every published guide with its metadata`,
+      `- [About](${absolute(sitePath('/about/'))}): how guides are written and checked`,
       '',
     ].join('\n'),
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } }

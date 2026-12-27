@@ -11,10 +11,10 @@ on:
 permissions:
   contents: read
 
-# A newer push replaces the checks of an older one that are still waiting or running
+# On a pull request, a newer push cancels older checks. On main it waits, so that it can't cancel a deployment
 concurrency:
   group: check-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -30,10 +30,23 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test
-      - run: pnpm build
+      # A site at the top of a domain, without drafts
+      - run: pnpm build && pnpm check:site .cache/other-site
+        env:
+          SITE_URL: https://field-guides.example.org
+          OUT_DIR: .cache/other-site
+      # The preview: src/site.config.mjs has its address
+      - run: pnpm build && pnpm check:site
+        env:
+          SHOW_DRAFTS: 1
       - run: pnpm test:site
         env:
           SITE_DIR: dist
+      # Exactly what was tested, for the job "deploy"
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
 
   # Needs Quarto and takes longer, so it runs beside the main check
   ottr:
@@ -67,6 +80,24 @@ jobs:
       - run: scripts/clone-hub.sh "$RUNNER_TEMP/galaxy-hub"
       - run: pnpm check:hub "$RUNNER_TEMP/galaxy-hub"
       - run: pnpm check:hub "$RUNNER_TEMP/galaxy-hub" $(ls content/guides)
+
+  # Only main goes online, and only if everything above passed
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, ottr, hub]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
 
   # Things outside this repository change without a commit here
   weekly:

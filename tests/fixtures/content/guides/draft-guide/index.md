@@ -87,4 +87,4 @@ Nothing yet.
 
 ## Use your own data
 
-Nothing changes.
+Nothing changes. Start with [sorting the table](/guides/sample-guide/#s2.1).

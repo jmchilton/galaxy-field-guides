@@ -2,23 +2,26 @@
 import GuideList from '../../../components/GuideList.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { listedGuides, topics } from '../../../lib/site-data';
+import { listedGuides, publishedGuides, topics } from '../../../lib/site-data';
+import { sitePath } from '../../../site.config.mjs';
 
 export const getStaticPaths = () => topics().map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
 
 const { topic } = Astro.props;
 const guides = listedGuides().filter((guide) => guide.data.topic === topic.slug);
+const published = publishedGuides().some((guide) => guide.data.topic === topic.slug);
 ---
 
 <BaseLayout
   title={topic.title}
   description={topic.description}
+  noindex={!published}
   feed={{ title: topic.title, path: `/topics/${topic.slug}/` }}
 >
   <PageHeader title={topic.title} description={topic.description} eyebrow="Topic" />
   <section aria-labelledby="guides" class="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
     <h2 id="guides" class="mb-4 text-h2 font-bold text-fg-strong">Guides</h2>
     <GuideList guides={guides} />
-    <p class="mt-6"><a class="link" href="/guides/">All guides</a></p>
+    <p class="mt-6"><a class="link" href={sitePath('/guides/')}>All guides</a></p>
   </section>
 </BaseLayout>

@@ -1,0 +1,16 @@
+---
+/** Above the lists, while they show guides that nobody has approved. */
+import { approver, listedGuides } from '../lib/site-data';
+import { SITE } from '../site.config.mjs';
+
+const guides = listedGuides();
+const waiting = guides.filter((guide) => !approver(guide));
+const which = waiting.length === guides.length ? 'these guides' : 'the guides marked "Draft"';
+---
+
+{waiting.length > 0 && <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+  <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+    <strong>This is a preview.</strong> No person has approved {which} yet, so parts may be wrong or missing. If you
+    find a problem, <a class="underline" href={`${SITE.repository}/issues`}>tell us on GitHub</a>.
+  </p>
+</div>}

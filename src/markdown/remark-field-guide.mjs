@@ -113,8 +113,9 @@ export const readFaq = (faqDir) => (name) => {
  * @param {object} options
  * @param {string} [options.faqDir] Folder with the vendored FAQs
  * @param {(slug: string, step: string) => string} [options.reportUrl] Where "Didn't work?" goes
+ * @param {(path: string) => string} [options.sitePath] Makes a link of /guides/<slug>/, if the site isn't at the top of a domain
  */
-export default function remarkFieldGuide({ faqDir, reportUrl } = {}) {
+export default function remarkFieldGuide({ faqDir, reportUrl, sitePath } = {}) {
   return (tree, file) => {
     const dir = file.path ? path.dirname(file.path) : null;
     const report = reportUrl && dir ? (step) => reportUrl(path.basename(dir), step) : null;
@@ -122,6 +123,7 @@ export default function remarkFieldGuide({ faqDir, reportUrl } = {}) {
     let boxes = 0;
     if (faqDir) expandFaqTree(tree, readFaq(faqDir));
     visit(tree, (node) => {
+      if (sitePath && node.type === 'link' && node.url.startsWith('/')) node.url = sitePath(node.url);
       if (node.type === 'blockquote') renderBox(node, `box-${++boxes}`);
       if (node.type === 'list' && node.children.every((item) => stepId(item))) {
         for (const item of node.children) {

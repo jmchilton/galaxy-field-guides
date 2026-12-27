@@ -14,7 +14,7 @@ content/guides/<slug>/
   files/            files readers download
 ```
 
-The folder name is the slug and the web address: `/guides/<slug>/`. Use lowercase words joined by hyphens. Don't rename a published guide without adding the old address to `redirect_from`.
+The folder name is the slug and the end of the web address: `/guides/<slug>/`. Link to another guide with that short form. The site adds the rest. Use lowercase words joined by hyphens. Don't rename a published guide without adding the old address to `redirect_from`.
 
 ## Why plain Markdown
 
@@ -408,7 +408,7 @@ Runs count only on a Galaxy that readers can have: without `patches`, at least `
 
 ## Publishing
 
-`draft: true` pages build and are marked as drafts, but stay out of the catalog, feeds, sitemap and search engines. To write `draft: false`, `pnpm validate` must find:
+A push to `main` updates the preview at <https://jmchilton.github.io/galaxy-field-guides/>, which shows drafts too. That is not publishing. `draft: true` pages are marked as drafts wherever they are listed, and stay out of the catalog, feeds, sitemap and search engines. To write `draft: false`, `pnpm validate` must find:
 
 1. an `approval` of exactly this version by a person in `maintainers`, not older than the evidence
 2. an exploratory run that counts

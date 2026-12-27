@@ -17,6 +17,7 @@ import { fingerprints, pathwayFingerprint, withEvidence } from './fingerprint.mj
 import { readGuide } from '../markdown/guide-syntax.mjs';
 import { GUIDES_DIR, PATHWAYS_DIR, ROOT } from './paths.mjs';
 import { approvalEvidence } from './status.mjs';
+import { sitePath } from '../site.config.mjs';
 
 export const folders = (dir) =>
   fs.existsSync(dir)
@@ -136,7 +137,7 @@ export function loadGuide(slug, report) {
   const guide = {
     slug,
     dir,
-    url: `/guides/${slug}/`,
+    url: sitePath(`/guides/${slug}/`),
     data: index?.data ?? null,
     body: index?.body ?? null,
     offset: index?.offset ?? 0,
@@ -164,7 +165,9 @@ export function loadPathways(report) {
   return folders(PATHWAYS_DIR).flatMap((slug) => {
     const file = path.join(PATHWAYS_DIR, slug, 'index.md');
     const loaded = loadMarkdown(pathwaySchema, file, report);
-    return loaded ? [{ slug, file, url: `/pathways/${slug}/`, fingerprint: pathwayFingerprint(file), ...loaded }] : [];
+    return loaded
+      ? [{ slug, file, url: sitePath(`/pathways/${slug}/`), fingerprint: pathwayFingerprint(file), ...loaded }]
+      : [];
   });
 }
 

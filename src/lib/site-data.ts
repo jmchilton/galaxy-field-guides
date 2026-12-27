@@ -40,6 +40,7 @@ export const published = (guide: Guide): string => guide.data.version_history.at
 
 const sortByUpdate = (guides: Guide[]) => guides.sort((a, b) => updated(b).localeCompare(updated(a)));
 
+/** With the domain. Give it a `url` of a guide or a `sitePath`, not a bare path. */
 export const absolute = (url: string) => new URL(url, SITE.url).href;
 
 export const formatDate = (date: string) =>

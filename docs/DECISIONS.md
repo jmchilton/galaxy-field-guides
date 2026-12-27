@@ -70,13 +70,17 @@ We copy two sections of Foundry's documentation skill at a pinned commit. `skill
 
 `skills/` is the source. `.claude/skills` and `.agents/skills` are links to it, which is where Claude Code, Codex and others look.
 
-## Placeholder site address
+## One setting for the site's address
 
-The repository is `jmchilton/galaxy-field-guides`, and "Didn't work?" links open a new issue there with the guide and step filled in. The site has no address yet, so `url` and `idAuthority` in `src/site.config.mjs` are still placeholders.
+The site is a preview at `https://jmchilton.github.io/galaxy-field-guides/`. That address, or `SITE_URL`, is the only setting. Astro's `base` and every link come from it, through `sitePath()` in `src/site.config.mjs`, so the site also works at the top of a domain. Guides keep links such as `/guides/<slug>/`, which the hub and OTTR conversions understand, and the site adds its path when it renders them. In the Markdown copy (`index.md`) they get the full address, because that text is read elsewhere too. `pnpm check:site` fails on any address that leads outside the path or to nothing, and CI also checks a build for the top of a domain.
+
+GitHub Pages can't use our `robots.txt`, because search engines read it only at the top of a domain. `noindex` on the pages keeps drafts out of search engines. `idAuthority` is still a placeholder, so nothing can be published yet.
+
+If the site moves, change the address and the links in `README.md`. GitHub Pages redirects old addresses only if the new domain is set there.
 
 ## Drafts are built but not listed (goal 12)
 
-A draft has a page, marked as a draft and hidden from search engines, so reviewers can open it. Lists show drafts only in `pnpm dev` or with `SHOW_DRAFTS=1`. Feeds, the catalog, `llms.txt` and the sitemap never do, and a check on the built site makes sure.
+A draft has a page, marked as a draft and hidden from search engines, so reviewers can open it. Lists show drafts only in `pnpm dev` or with `SHOW_DRAFTS=1`, which the public preview uses. There, each card says "Draft", and the home page and the list of guides say that no person has approved them. Feeds, the catalog, `llms.txt` and the sitemap never list drafts, and a check on the built site makes sure. A topic or tag with only drafts has `noindex` too.
 
 ## The test server is the release, and fixes are a second mode (goal 23)
 
@@ -216,10 +220,6 @@ The reader's copy of the site has only the page, its pictures and its downloads.
 
 The first guide had its literal run before the revision, which then removed six steps. A literal run takes an hour with Galaxy, and most reviews need no server, so reviews go first. The replay comes before both, because reviewers need the pictures.
 
-## Problem reports link to the guide's source for now
-
-While the site has no address, "Didn't work?" links to `index.md` on GitHub. It switches to the page when `SITE.url` is set.
-
 ## A run is graded from what it saved (goal 33)
 
 Checks in a run record used to be typed. Now `state.json` is saved with the run, `pnpm grade` writes the checks, and `pnpm test` grades the state again. We didn't add a checker version or an audit field to the record: grading again with today's checker shows more than a version number would. Runs of earlier steps aren't graded again, because today's checker may ask for something else.
@@ -287,3 +287,7 @@ The hub's plugin keeps every cell of up to 24 characters on one line. In a colum
 We measured all 17 tables of the three guides at 1280, 390 and 320 pixels. "Whole only where every cell is short", without the rest, made one table half as tall again on a phone and still too wide at 320. In the hub, its own plugin applies.
 
 OTTR chapters have a frame around each table too. It always takes the focus, also when the table fits, because a script to change that isn't worth it.
+
+## A push to main puts the preview online
+
+The job `deploy` in `check.yml` publishes the build that `check` tested, after `check`, `ottr` and `hub` passed. It never runs for a pull request, and only it may write to GitHub Pages. It is in the same workflow, because then nothing has to ask whether the checks of this commit passed. The price: pushes to `main` wait for each other, so that a new one can't cancel a deployment. If several wait, GitHub keeps only the newest.

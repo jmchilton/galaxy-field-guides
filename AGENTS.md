@@ -20,10 +20,11 @@ On a new machine, run `node scripts/preflight.mjs` first. It names what is missi
 | Command | What it does |
 |---|---|
 | `pnpm install && pnpm setup:browser` | Install everything for the site and its tests |
-| `pnpm dev` | The site with drafts, at `http://localhost:4321` |
+| `pnpm dev` | The site with drafts, at `http://localhost:4321/galaxy-field-guides/` |
 | `pnpm validate [slug]` | Check guides. Says what is wrong and what a draft still needs |
 | `pnpm test` | Every check that needs no Galaxy, in one or two minutes. `--quick` leaves out the browser tests |
-| `pnpm build` | The site, in `dist/`. Drafts are built but not listed |
+| `pnpm build` | The site, in `dist/`. Drafts are built but not listed. `SHOW_DRAFTS=1` lists them, as on the public preview |
+| `pnpm check:site [folder]` | Check every link, picture and download in a build, and that drafts stay out of feeds and search engines |
 | `pnpm new <slug> <topic> [tutorial\|how-to]` | Start a guide |
 | `pnpm steps <slug> --write` | Bring `steps.yml` in line with the page |
 | `pnpm fingerprint <slug>` | Tie a run, review or approval to the version it was about |
@@ -123,7 +124,9 @@ Do **one heavy thing at a time**: a build, a browser test, a replay or a literal
 - Every new rule needs a test that breaks it on purpose. `tests/unit/validate.test.mjs` has tables to add to. After you change the sample guide, run `node tests/refresh-fixtures.mjs`.
 - To run a command on the test content, set `FIELD_GUIDES_ROOT=tests/fixtures ID_AUTHORITY=fixtures.invalid,2026-01-01`.
 - After a visual change, look at the page yourself on a wide screen, at half width, on a phone, in dark and in print.
-- The site's address and `idAuthority` in `src/site.config.mjs` are placeholders until the site has a home.
+- **Every push to `main` goes online** at <https://jmchilton.github.io/galaxy-field-guides/> once the checks pass (`.github/workflows/check.yml`). It is a preview: drafts are listed and marked. `idAuthority` in `src/site.config.mjs` is still a placeholder.
+- The site may move, so write no address as `/guides/`. Use `sitePath('/guides/')`, or a guide's `url`. In a guide's own Markdown, `/guides/<slug>/` is right: the site rewrites it. `pnpm check:site` finds what you missed.
+- When you add a guide or change its title, time or status, update the table in `README.md`. A test compares them.
 - When you make a design choice, add a short entry to `docs/DECISIONS.md`: the choice, why, and what would change it.
 
 Commit small batches with explicit paths. Other agents may be working in the same checkout, so don't use `git add -A` or `git commit -a`.

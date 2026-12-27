@@ -1,5 +1,6 @@
 ---
 import { type Guide, formatDuration } from '../lib/site-data';
+import DraftLabel from './DraftLabel.astro';
 
 interface Props {
   guide: Guide;
@@ -8,7 +9,7 @@ const { data, url, depends } = Astro.props.guide;
 ---
 
 <article class="card panel relative flex flex-col gap-2 p-5 shadow-sm">
-  {data.draft && <p class="w-fit rounded-md bg-warn-bg px-2 py-0.5 text-meta font-bold text-warn-fg">Draft</p>}
+  {data.draft && <DraftLabel />}
   <h3 class="text-h3 font-bold text-fg-strong">
     <a href={url} class="after:absolute after:inset-0"
       >{data.title}{data.draft && <span class="sr-only"> (draft)</span>}</a

@@ -7,17 +7,28 @@ import { defineConfig } from 'astro/config';
 import { toString } from 'mdast-util-to-string';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
-import { listGuides, loadGuide } from './src/lib/guides.mjs';
+import { listGuides, loadGuide, loadPathways, loadTopics } from './src/lib/guides.mjs';
 import { FAQ_DIR } from './src/lib/paths.mjs';
 import rehypeScrollableTables from './src/markdown/rehype-scrollable-tables.mjs';
 import rehypeTableColumns from './src/markdown/rehype-table-columns.mjs';
 import rehypeTableNames from './src/markdown/rehype-table-names.mjs';
 import remarkFieldGuide from './src/markdown/remark-field-guide.mjs';
 import { describe, findProblems } from './src/lib/validate.mjs';
-import { SITE, reportUrl } from './src/site.config.mjs';
+import { SITE, reportUrl, sitePath } from './src/site.config.mjs';
 
 const guides = listGuides().map((slug) => loadGuide(slug, () => {}));
-const draftUrls = guides.filter((guide) => guide.data?.draft).map((guide) => guide.url);
+const published = guides.filter((guide) => guide.data && !guide.data.draft);
+/** Drafts, and lists that hold only drafts. These pages have `noindex` too. */
+const hidden = new Set([
+  ...[...guides, ...loadPathways(() => {})].filter(({ data }) => data?.draft).map(({ url }) => url),
+  ...loadTopics(() => {})
+    .filter(({ slug }) => !published.some(({ data }) => data.topic === slug))
+    .map(({ slug }) => sitePath(`/topics/${slug}/`)),
+  ...guides
+    .flatMap(({ data }) => data?.tags ?? [])
+    .filter((tag) => !published.some(({ data }) => data.tags.includes(tag)))
+    .map((tag) => sitePath(`/tags/${tag}/`)),
+]);
 const redirects = Object.fromEntries(
   guides.flatMap((guide) => (guide.data?.redirect_from ?? []).map((from) => [from, guide.url]))
 );
@@ -35,6 +46,7 @@ const refuseInvalidGuides = {
 
 export default defineConfig({
   site: SITE.url,
+  base: SITE.base || '/',
   trailingSlash: 'always',
   // As on the hub: keeps the spaces between inline elements
   compressHTML: true,
@@ -42,17 +54,13 @@ export default defineConfig({
   // Not in node_modules, which copies of this folder share
   cacheDir: './.cache/astro',
   redirects,
-  integrations: [
-    refuseInvalidGuides,
-    vue(),
-    sitemap({ filter: (page) => !draftUrls.includes(new URL(page).pathname) }),
-  ],
+  integrations: [refuseInvalidGuides, vue(), sitemap({ filter: (page) => !hidden.has(new URL(page).pathname) })],
   // The hub's processor and rehype plugins, plus our remark plugin and better names for links and tables
   markdown: {
     // Code wraps, so it never scrolls and needs no stop for the Tab key
     shikiConfig: { transformers: [{ pre: (node) => void delete node.properties.tabindex }] },
     processor: unified({
-      remarkPlugins: [[remarkFieldGuide, { faqDir: FAQ_DIR, reportUrl }]],
+      remarkPlugins: [[remarkFieldGuide, { faqDir: FAQ_DIR, reportUrl, sitePath }]],
       rehypePlugins: [
         rehypeSlug,
         [

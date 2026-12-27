@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test.skip(Boolean(process.env.SITE_DIR), 'needs the sample guide');
-const GUIDE = '/guides/sample-guide/';
+const GUIDE = 'guides/sample-guide/';
 const tick = (page, id) => page.locator(`input[data-step="${id}"]`);
 
 test('the page says who approved it, and shows what the evidence supports', async ({ page }) => {
@@ -27,7 +27,7 @@ test('the page says who approved it, and shows what the evidence supports', asyn
     /click Tools on the left and History at the top right to close these panels\.\s*$/,
   ]);
 
-  await page.goto('/guides/draft-guide/');
+  await page.goto('guides/draft-guide/');
   await expect(page.getByRole('region', { name: 'About this guide' })).not.toContainText('approved by');
 });
 
@@ -152,10 +152,44 @@ test('printing opens the solutions and hides the controls', async ({ page }) => 
 });
 
 test('a draft says so, is kept out of search engines and shows missing pictures', async ({ page }) => {
-  await page.goto('/guides/draft-guide/');
+  await page.goto('guides/draft-guide/');
   await expect(page.getByText('This is a draft.')).toBeVisible();
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
   await expect(page.getByText('Picture to come: The disk icon')).toBeVisible();
+});
+
+test('every list marks drafts, and the front pages say what a preview is', async ({ page }) => {
+  const draft = { hasText: 'Draft fixture' };
+  for (const address of ['./', 'guides/', 'topics/transcriptomics/', 'tags/tables/']) {
+    await page.goto(address);
+    await expect(page.locator('main li', draft).getByText('Draft', { exact: true })).toBeVisible();
+    await expect(page.locator('main li', { hasText: 'Sample guide' }).getByText('Draft', { exact: true })).toHaveCount(
+      0
+    );
+  }
+  for (const address of ['./', 'pathways/']) {
+    await page.goto(address);
+    await expect(page.locator('main li', { hasText: 'An idea' }).getByText('Draft', { exact: true })).toBeVisible();
+  }
+  for (const address of ['./', 'guides/']) {
+    await page.goto(address);
+    const notice = page.getByRole('note');
+    await expect(notice).toContainText('No person has approved the guides marked "Draft" yet');
+    await expect(notice.getByRole('link')).toHaveAttribute('href', /^https:\/\/github\.com\/.*\/issues$/);
+  }
+});
+
+test('a link in a guide to another guide works under the path of the site', async ({ page }) => {
+  await page.goto('guides/draft-guide/');
+  await page.getByRole('link', { name: 'sorting the table' }).click();
+  await expect(page.locator('#s2\\.1')).toBeVisible();
+  expect(page.url()).toMatch(/\/guides\/sample-guide\/#s2\.1$/);
+});
+
+test('a wrong address shows our page, with links that work', async ({ page }) => {
+  expect((await page.goto('guides/nothing/here')).status()).toBe(404);
+  await page.getByRole('link', { name: 'list of guides' }).click();
+  await expect(page.getByRole('heading', { name: 'Guides', level: 1 })).toBeVisible();
 });
 
 test('progress is announced, in words', async ({ page }) => {
@@ -252,7 +286,7 @@ test('long lines of code wrap with a sign, and are copied as they were written',
 }) => {
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/guides/draft-guide/');
+  await page.goto('guides/draft-guide/');
   await page.locator('summary', { hasText: 'Is 3 less than 5' }).click();
   const code = page.locator('.prose pre', { hasText: '3 < 5' });
   expect(LONG_CODE.split('\n')).toHaveLength(5);
@@ -271,7 +305,7 @@ test('long lines of code wrap with a sign, and are copied as they were written',
 });
 
 test.describe('the copy button', () => {
-  const DRAFT = '/guides/draft-guide/';
+  const DRAFT = 'guides/draft-guide/';
   const openSolution = (page) => page.locator('summary', { hasText: 'Is 3 less than 5' }).click();
   const lastButton = (page) => page.getByRole('button', { name: 'Copy the text below' });
   const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());

@@ -72,15 +72,16 @@ describe('the reader’s browser', () => {
 });
 
 describe('the addresses on a page', () => {
-  const page = 'http://localhost:1/guides/a/';
-  const html = `<nav><a href="/guides/">All guides</a></nav><main>
-    <a href="https://zenodo.org/records/1#files">Data</a> <a href="files/x.csv">Sheet</a> <a href="/guides/b/">Next</a>
+  // Also if the site has a path
+  const page = 'http://localhost:1/sub/guides/a/';
+  const html = `<nav><a href="/sub/guides/">All guides</a></nav><main>
+    <a href="https://zenodo.org/records/1#files">Data</a> <a href="files/x.csv">Sheet</a> <a href="/sub/guides/b/">Next</a>
     <pre><code>https://zenodo.org/records/1/a.txt\tone\nhttps://zenodo.org/records/1/b.txt\ttwo</code></pre></main>`;
 
   it('are links, own files and text to copy, but no other page of the site', () => {
-    expect(addressesOf(html, page, 'a').sort()).toEqual([
+    expect(addressesOf(html, page).sort()).toEqual([
       page,
-      'http://localhost:1/guides/a/files/x.csv',
+      'http://localhost:1/sub/guides/a/files/x.csv',
       'https://zenodo.org/records/1',
       'https://zenodo.org/records/1/a.txt',
       'https://zenodo.org/records/1/b.txt',

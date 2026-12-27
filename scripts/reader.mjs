@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { parse as parseYaml } from 'yaml';
 import { missingTools } from './lib/online.mjs';
 import { addressesOf, browserConfig, browserScript, instructions, readTranscript, suspicious } from './lib/reader.mjs';
+import { sitePath } from '../src/site.config.mjs';
 
 const RUNTIME = process.env.GFG_RUNTIME ?? path.join(os.homedir(), 'projects/galaxy-field-guides-runtime');
 const READERS = path.join(RUNTIME, 'readers');
@@ -148,7 +149,7 @@ async function start(slug, content) {
   const site = path.join(folder, 'site');
   const server = spawn('node', ['scripts/serve.mjs', site, String(port)], { detached: true, stdio: 'ignore' });
   server.unref();
-  const page = `http://localhost:${port}/guides/${slug}/`;
+  const page = `http://localhost:${port}${sitePath(`/guides/${slug}/`)}`;
   const state = { run, slug, commit, page, galaxy: galaxy.url, site, reader, account: accountFile, server: server.pid };
   writePrivate(path.join(folder, 'state.json'), JSON.stringify(state, null, 2));
 
@@ -224,7 +225,7 @@ function audit(run, transcript) {
   if (!transcript || !fs.existsSync(transcript)) fail('Usage: pnpm reader audit <run> <transcript.jsonl>');
   const file = path.join(state.site, 'guides', state.slug, 'index.html');
   if (!fs.existsSync(file)) fail('The page is gone. Run the audit before pnpm reader stop');
-  const addresses = addressesOf(fs.readFileSync(file, 'utf8'), state.page, state.slug);
+  const addresses = addressesOf(fs.readFileSync(file, 'utf8'), state.page);
   const { calls, unread, unknown } = readTranscript(fs.readFileSync(transcript, 'utf8').split('\n'));
   if (!calls.length) fail('No tool calls found. Is this the transcript, as JSON lines?');
   const found = suspicious(calls, { folder: state.reader, home: os.homedir(), galaxy: state.galaxy, addresses });
