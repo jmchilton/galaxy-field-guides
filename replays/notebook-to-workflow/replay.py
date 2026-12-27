@@ -137,8 +137,15 @@ class Guide(Replay):
         """What the table in the middle shows after a click on the eye icon, without the row of headers."""
         self.view(name)
         table = self.center.locator("table").locator("visible=true").first
-        table.locator("tbody tr").nth(1).wait_for()
-        found = [[" ".join(cell.split()) for cell in row.locator("td, th").all_inner_texts()] for row in table.locator("tbody tr").all()[:25]]
+        # Galaxy can draw the table again while we read. So read all of it at once, and again if a row is empty
+        for _ in range(10):
+            table.locator("tbody tr").nth(1).wait_for()
+            found = table.evaluate("t => [...t.querySelectorAll('tbody tr')].slice(0, 25).map(r => [...r.querySelectorAll('td, th')].map(c => c.innerText.trim().split(/\\s+/).join(' ')))")
+            if len(found) > 1 and all(found):
+                break
+            self.page.wait_for_timeout(500)
+        else:
+            raise AssertionError(f"the table of {name} has empty rows: {found[:3]}")
         return found[1:] if re.match(r"ENTREZID|SYMBOL|GroupBy", found[0][0]) else found
 
     def rename(self, name, new):
