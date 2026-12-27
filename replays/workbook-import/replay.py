@@ -240,6 +240,11 @@ class Guide(Replay):
                 self.history.get_by_text(library, exact=True).first.wait_for()
             self.back_to_history()
 
+    def search_box_holds(self, word):
+        """The page tells the reader to replace the word of the step before."""
+        held = self.page.get_by_placeholder("search tools").input_value()
+        assert held == word, f"the search box holds {held!r}, not {word!r}"
+
     def check_quality(self):
         def finished(pattern, count):
             item = self.galaxy.wait_until_done(re.compile(pattern))
@@ -254,6 +259,7 @@ class Guide(Replay):
             run()
             finished(r".*\(flattened\)", 14)
         with self.step("s3.2"):
+            self.search_box_holds("flatten")
             self.galaxy.open_tool("fastqc", re.compile(rf"^\s*{self.label('FastQC')}\b"))
             self.sees("Raw read data from your current history", self.center)
             self.center.get_by_text("No compatible datasets available").wait_for()
@@ -269,6 +275,7 @@ class Guide(Replay):
                 finished("FastQC on .*: RawData", 14)
                 finished("FastQC on .*: Webpage", 14)
         with self.step("s3.3"):
+            self.search_box_holds("fastqc")
             self.galaxy.open_tool("multiqc", re.compile(rf"^\s*{self.label('MultiQC')}\b"))
             self.sees("Which tool was used generate logs?", self.center)
             self.center.locator(".multiselect:visible").first.click()
@@ -282,6 +289,8 @@ class Guide(Replay):
             chooser.click()
             self.page.locator(".multiselect__content-wrapper:visible").get_by_text(re.compile("RawData")).first.click()
             self.page.keyboard.press("Escape")
+            # The page says that the orange box under Image content stays
+            self.center.get_by_text(re.compile(r"No datasets with .*\bpng\b.* elements available")).wait_for()
             top = self.center.get_by_text("Which tool was used generate logs?").first.bounding_box()["y"] - 14
             self.screenshot(box={"x": 395, "y": top, "width": 700, "height": 382})
             run()

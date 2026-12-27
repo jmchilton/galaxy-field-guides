@@ -64,7 +64,7 @@ A sequencing library is a set of short DNA pieces made from one sample. The sequ
 
 2. <a id="s1.2"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps your files and results. If it already holds files, click the plus sign (**Create new history**) at the top of the panel.
 
-3. <a id="s1.3"></a>Click the pencil icon (**Edit**) beside the words "Unnamed history". Type `Phage libraries` in the box with that name and click **Save**.
+3. <a id="s1.3"></a>Click the pencil icon (**Edit**) beside the words "Unnamed history". Replace that name in the box with `Phage libraries` and click **Save**.
 
    > **Expected result:** The history panel has the title Phage libraries, and the history is empty.
 
@@ -135,7 +135,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
-7. <a id="s2.7"></a>Below the table, type `Libraries by phage` in **Name**. Then click **Import**. This took one to four minutes on our server, and others can be slower.
+7. <a id="s2.7"></a>Below the table, type `Libraries by phage` in **Name**. Then click **Import**. This took one to four minutes on our server, and others can be slower. While you wait, it is normal that the new item says "0 dataset collections".
 
    > **Expected result:** The history has one green item, Libraries by phage, described as "a nested list with 3 fastqsanger.gz dataset collections".
 
@@ -170,11 +170,11 @@ Groups tell later tools which samples belong together, for example treated and u
 
 FastQC reads one sequencing file and reports on its quality. MultiQC puts many FastQC reports on one page. Each of your files has three names, such as RYC, B-VC and forward. FastQC uses only the last one, so 14 reports would share two names. First you join the three into one, `RYC_B-VC_forward`.
 
-1. <a id="s3.1"></a>In the bar on the left, click **Tools**. Type `flatten` in the search box and click **Flatten collection**. Under **Input Collection**, check that `Libraries by phage` is chosen. Leave the rest as it is and click **Run Tool**.
+1. <a id="s3.1"></a>In the bar on the left, click **Tools**, unless the tool panel is already open. Type `flatten` in the search box and click **Flatten collection**. Under **Input Collection**, check that `Libraries by phage` is chosen. Leave the rest as it is and click **Run Tool**.
 
    > **Expected result:** The history has a new item that ends in "(flattened)", described as "a list with 14 fastqsanger.gz datasets".
 
-2. <a id="s3.2"></a>Type `fastqc` in the search box and click **FastQC**. Under **Raw read data from your current history**, an orange box says that no datasets are available, because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**.
+2. <a id="s3.2"></a>Type `fastqc` in the search box, in place of `flatten`, and click **FastQC**. Under **Raw read data from your current history**, an orange box says that no datasets are available, because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**. The new items can take a minute or two to appear.
 
    > **Expected result:** The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After a few minutes both are done: they turn green, and their progress bars disappear.
 
@@ -182,19 +182,19 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
    >
    > **Recovery:** Wait a few minutes. Delete both FastQC items with the trash can (**Delete**) and **Collection and elements**, then do this step again. If a MultiQC item is red, delete both MultiQC items and repeat [steps 3.3](#s3.3) and [3.4](#s3.4).
 
-3. <a id="s3.3"></a>Type `multiqc` in the search box and click **MultiQC**. Under **Which tool was used generate logs?**, choose **FastQC / Falco**. Then click **Insert FastQC or Falco output**.
+3. <a id="s3.3"></a>Type `multiqc` in the search box, in place of `fastqc`, and click **MultiQC**. Under **Which tool was used generate logs?**, choose **FastQC / Falco**. Then click **Insert FastQC or Falco output**.
 
    > **Expected result:** A gray bar appears in the form, with the title "1: FastQC or Falco output".
 
-4. <a id="s3.4"></a>Under the new bar is another orange box. Click the icon with two folders (**Dataset collection**) beside it. Open the list and choose the FastQC item that ends in RawData. Click **Run Tool**.
+4. <a id="s3.4"></a>Under the new bar is another orange box. Click the icon with two folders (**Dataset collection**) beside it. Open the list and choose the FastQC item that ends in RawData. Leave the orange box under Image content, because you have no images to add. Click **Run Tool**.
 
    > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Within a minute both are done: they turn green, and the turning circle in front of their numbers disappears.
 
    ![The MultiQC form with FastQC / Falco as the tool and the FastQC RawData collection as the input](images/s3.4-multiqc-form.png "MultiQC needs the raw data, not the web pages")
 
-   > **Likely mistake:** The orange box stays, or the list has no item that ends in RawData. FastQC ran on the grouped collection, and this form doesn't offer results that are in groups.
+   > **Likely mistake:** The orange box under the new bar stays, or the list has no item that ends in RawData. FastQC ran on the grouped collection, and this form doesn't offer results that are in groups.
    >
-   > **Recovery:** Repeat [step 3.2](#s3.2) and choose the collection that ends in "(flattened)". If there is none, start at [step 3.1](#s3.1).
+   > **Recovery:** Go back to [step 3.2](#s3.2), choose the collection that ends in "(flattened)", and go on from there. If there is none, start at [step 3.1](#s3.1).
 
 5. <a id="s3.5"></a>In the history, click the eye icon (**View**) of the MultiQC item that ends in Webpage. In the report, scroll down to the table General Statistics.
 
@@ -241,7 +241,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 
    ![The GC plot with four lines. Two have one tall hump each, between 62 and 67 percent. The other two have a tall hump between 45 and 49 percent and a low one between 60 and 68 percent](images/s4.3-four-lines.png "The files of 7-LMG and 6-LMG")
 
-> **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. Under "Per sequence GC content" are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once, apart from small ups and downs in the tails.
+> **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. The file takes the place of the report, so if you can read the plot, answer the question below first. Far down in the file, under "Per sequence GC content", are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once, apart from small ups and downs in the tails.
 
 > **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? If one does, where could the extra reads come from, and what would settle it?
 >
@@ -292,7 +292,7 @@ The archive links all five RYC libraries to one sample and doesn't explain how t
 1. Click **Upload**, then **Upload from Computer**, then **Browse Files**, and choose your files.
 2. Switch on **Create a collection from these files** and type a name for the collection.
 3. For paired files, set **Collection Type** to **List of Pairs**. Galaxy takes the files two by two, in the order of the list. Check in **Pairing Preview:** that both names in each pair are from one sample, with the forward file first. If a pair is wrong, add any missing files and click **Name** above the list to sort it. Do this before **Start**, because the finished collection doesn't show the file names.
-4. Click **Start**. Go on at [step 3.1](#s3.1) with a list of pairs, or at [step 3.2](#s3.2) with a plain list.
+4. Click **Start**. With a list of pairs, go on at [step 3.1](#s3.1). With a plain list, open the tool panel with **Tools** in the bar on the left and go on at [step 3.2](#s3.2).
 
 This gives you a list without groups, and it works with a keyboard alone.
 
@@ -319,13 +319,13 @@ This gives you a list without groups, and it works with a keyboard alone.
 
 **Stop and find out more** if you expected one genome and a library has two humps, or, in the forward reads, one hump far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
-> **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`.
+> **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`. To open the import page again, repeat [steps 2.2](#s2.2) to [2.4](#s2.4) with the same choices.
 >
 > <details>
 > <summary>Check your answer</summary>
 >
 > Libraries by site has two groups. "Bise, Okinawa" holds five pairs: B-VC, D101-VC, D3rd-VC, S-VC and VC-L. "Sesoko, Okinawa" holds two: 7-LMG and 6-LMG.
 >
-> Phage can stay where it is, because Galaxy ignores that header. With three list identifiers, the upload stops with "An internal server error occurred". If you have seven groups, move Isolation site to the left of Library. If you have the three phages again, Phage is still a list identifier.
+> Phage can stay where it is, because Galaxy ignores that header. With three list identifiers, the upload stops with "An internal server error occurred". If you have seven groups, move Isolation site to the left of Library. If you have the three phages again, Phage is still a list identifier. If you already imported a wrong sheet, click the Galaxy logo at the top left to clear the import page, then start again at [step 2.2](#s2.2).
 >
 > </details>
