@@ -444,6 +444,24 @@ geneB	5	5	0
 
 **Effect on guides:** `workbook-import` tells readers to rename such columns, and MD5 as well.
 
+## 31. Compute stops at NA in a column that it doesn't need
+
+**Steps:** Take a table with gene names, numbers and a column of Entrez IDs in which some rows say NA. Run **Compute** on rows (`2.1+galaxy0`) with `c4<0`, where column 4 has only numbers.
+
+**Expected:** The tool compares column 4 and leaves the others alone.
+
+**Seen:** "Failed to convert some of the columns in line #1 to their expected types. The error was: "could not convert string to float: 'NA'"".
+
+**Why:** from the source. `set_meta` in `lib/galaxy/datatypes/tabular.py` counts NA as a number, so the column gets the type `float`. `column_maker.py` then converts all columns with Python's `float`, which doesn't know NA. **Filter** converts only the columns in its condition.
+
+**Other ways that work:** switch off **Autodetect column types** under **Error handling**, and write `float(c4)<0`.
+
+**Suggested action:** in `column_maker.py`, convert only the columns that an expression uses.
+
+**How we know:** the script ran outside Galaxy, with the types that Galaxy's code gives. A run in Galaxy is still missing. See `runs/notebook-to-workflow/reviews/2026-12-27-galaxy-6.md`.
+
+**Effect on guides:** `notebook-to-workflow` should say in "Use your own data" what to do about NA.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
