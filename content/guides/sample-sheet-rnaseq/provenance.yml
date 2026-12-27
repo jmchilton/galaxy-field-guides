@@ -269,4 +269,20 @@ reviews:
     catch_rate: null
     skill_version: 3577939a1492
     fingerprint: page-3df8dde65b180a30
+  - kind: science
+    reviewer: {model: claude-opus-5-6, tool: Claude Code}
+    date: 2026-12-27
+    result: approved
+    report: runs/sample-sheet-rnaseq/reviews/2026-12-27-science-7.md
+    catch_rate: null
+    skill_version: 3577939a1492
+    fingerprint: page-fc666e9909cba91f
+  - kind: teaching
+    reviewer: {model: claude-opus-5-6, tool: Claude Code}
+    date: 2026-12-27
+    result: approved
+    report: runs/sample-sheet-rnaseq/reviews/2026-12-27-teaching-7.md
+    catch_rate: null
+    skill_version: 3577939a1492
+    fingerprint: page-fc666e9909cba91f
 approval: null
