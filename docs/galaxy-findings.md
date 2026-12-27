@@ -139,6 +139,20 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `workbook-import` tells readers with their own files to check the preview and sort by **Name** before **Start**.
 
+## 13. In the workflow editor, Enter on "Connect output" removes a connection
+
+**Steps:** Open a workflow with two connected tools in the editor. Press Tab until the focus is on the button **Connect output … to input** of the first tool. Press Enter once.
+
+**Expected:** A list of inputs opens, and nothing changes until one is chosen.
+
+**Seen:** The list opens and the line to the next tool is gone. The undo button says "Undo disconnect steps". Escape neither closes the list nor brings the line back. Ctrl+Z does.
+
+**Why:** Pressing Enter opens the list and moves the focus to its first entry, which is the existing connection. Letting go of the key then counts as Enter on that entry, because `ConnectionMenu.vue` listens for `keyup.enter`. The button's name asks for the space bar, which we didn't try.
+
+**Also seen:** the box of a tool can't take the focus, so there is no direct way by keyboard to its settings. Pressing some of the buttons in the box opens them. The one with the eye (**Output will be visible in history**) is safe when it is pressed twice.
+
+**Effect on guides:** `notebook-to-workflow` names the button with the eye. The accessibility review of 2026-12-27 had proposed **Connect output**.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
