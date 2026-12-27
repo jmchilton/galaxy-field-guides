@@ -18,9 +18,11 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
   const before = page.getByRole('region', { name: 'Before you start' });
   await expect(before).toContainText('An agent finished this guide here');
-  await expect(before.locator('p').last()).toHaveText(
-    /click Tools on the left and History at the top right to close these panels\.\s*$/
-  );
+  const notes = before.locator('p').filter({ hasText: /^\s*If / });
+  await expect(notes).toHaveText([
+    /click its name to see why\. "Failed to fetch" with the number 504 .* do the step again\.\s*$/,
+    /click Tools on the left and History at the top right to close these panels\.\s*$/,
+  ]);
 
   await page.goto('/guides/draft-guide/');
   await expect(page.getByRole('region', { name: 'About this guide' })).not.toContainText('approved by');

@@ -1,6 +1,14 @@
 ---
 /** What the guide answers, what the reader needs, and where it works. */
-import { type Guide, ZOOM_NOTE, absolute, allGuides, guideFiles, relatedLinks, serverNotes } from '../../lib/site-data';
+import {
+  type Guide,
+  GALAXY_NOTES,
+  absolute,
+  allGuides,
+  guideFiles,
+  relatedLinks,
+  serverNotes,
+} from '../../lib/site-data';
 import LinkList from './LinkList.astro';
 
 interface Props {
@@ -64,9 +72,11 @@ const servers = serverNotes(guide);
   ) : (
     <p>We don't know a public server where it works yet.</p>
   )}
-  <p class="mt-6 text-meta">
-    {ZOOM_NOTE.split('**').map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}
-  </p>
+  <div class="mt-6 space-y-2 text-meta">
+    {GALAXY_NOTES.map((note) => <p>
+      {note.split('**').map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}
+    </p>)}
+  </div>
 </section>
 
 <style>

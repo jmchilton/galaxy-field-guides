@@ -24,7 +24,7 @@ You need [Quarto](https://quarto.org/docs/download/). Set `QUARTO=/path/to/quart
 | --- | --- |
 | Title, summary, draft notice, opening paragraphs | The same, in the same order |
 | Objectives | "Learning Objectives". OTTR expects this heading |
-| Time, level, questions, requirements, files, servers, the note on zooming in | "Before You Start" |
+| Time, level, questions, requirements, files, servers, two notes on trouble in Galaxy | "Before You Start" |
 | Section and step numbers | The same: sections 1, 2, 3 and steps 2.1, 2.2. Quarto's own numbers are turned off for them |
 | Expected result, Tip, Background | OTTR's `notice` box |
 | Question, Your turn | OTTR's `reflection` box |
