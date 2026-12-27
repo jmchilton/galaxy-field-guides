@@ -58,8 +58,8 @@
 - id: colleague-chd1-shows-it
   kind: wrong-value
   reviewer: science
-  find: "*CHD1* had the same reads in both, 15.1, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake."
-  replace: "*CHD1* had the same reads in both, 15.1, and 0 in the two others, which doesn't fit the labels. So *CHD1* alone would have shown this mistake."
+  find: "*CHD1* had the same reads in both, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake."
+  replace: "*CHD1* had the same reads in both, and 0 in the two others, which doesn't fit the labels. So *CHD1* alone would have shown this mistake."
   why: "The reads do fit the labels (seen). A reader would trust CHD1 alone."
 - id: all-swapped-gives-an-empty-list
   kind: wrong-value

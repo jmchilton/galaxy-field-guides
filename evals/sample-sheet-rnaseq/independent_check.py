@@ -12,6 +12,8 @@ Downloads the four count tables from Zenodo into <folder> (0.4 MB, kept for next
   genes. This script doesn't estimate it: it gives the lowest and highest fold change over all dispersions from 0 to
   100, and DESeq2's value has to lie between them
 
+It also gives the normalized reads of CHD1 for the sheet of the final task, where SRR5085167 is there twice.
+
 It doesn't give P values, and so not which genes are significant. Those can only come from a run of DESeq2.
 """
 
@@ -55,19 +57,25 @@ def group_mean(counts, factors, dispersion):
     return (low + high) / 2
 
 
+def size_factors(tables):
+    """The factor of each table, and how many genes have reads in all of them."""
+    genes = [gene for gene in tables[0] if all(table[gene] for table in tables)]
+    usual = {gene: mean(log(table[gene]) for table in tables) for gene in genes}
+    return [exp(median(log(table[gene]) - usual[gene] for gene in genes)) for table in tables], len(genes)
+
+
 def main():
     tables = {sample: read(Path(sys.argv[1]), sample) for sample in SAMPLES}
     genes = list(tables["SRR5085167"])
     if any(list(table) != genes for table in tables.values()):
         sys.exit("the tables don't list the same genes in the same order")
     counts = {gene: [table[gene] for table in tables.values()] for gene in genes}
-    usual = {gene: mean(map(log, row)) for gene, row in counts.items() if all(row)}
-    factors = [exp(median(log(counts[gene][i]) - usual[gene] for gene in usual)) for i in range(4)]
+    factors, used = size_factors(list(tables.values()))
     result = {
         "samples": {sample: group for sample, (group, _) in SAMPLES.items()},
         "genes": len(genes),
         "genes_with_reads_in_any_sample": sum(any(row) for row in counts.values()),
-        "genes_used_for_size_factors": len(usual),
+        "genes_used_for_size_factors": used,
         "reads_in_genes": [sum(table.values()) for table in tables.values()],
         "size_factors": [round(f, 5) for f in factors],
     }
@@ -87,6 +95,12 @@ def main():
             "log2_fold_change_with_wt_as_reference": span or "negative, without a limit",
             "log2_fold_change_with_mut_as_reference": [-v for v in reversed(span)] if span else "positive, without a limit",
         }
+    twice = [tables[sample] for sample in ("SRR5085167", "SRR5085167", "SRR5085169", "SRR5085170")]
+    factors, _ = size_factors(twice)
+    result["SRR5085167 twice, without SRR5085168"] = {
+        "size_factors": [round(f, 5) for f in factors],
+        "normalized reads of CHD1": [round(table[GENES["CHD1"]] / f, 3) for table, f in zip(twice, factors)],
+    }
     print(json.dumps(result, indent=1))
 
 

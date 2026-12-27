@@ -122,7 +122,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 2. <a id="s3.2"></a>In the first input, click **Create**. A small guide opens inside the form. Click the card **Pasted Table** (scroll down if you don't see it), then **Next**.
 
-3. <a id="s3.3"></a>Paste these four links into the box. They differ in only one digit, so copy all four at once. Then click **Next** below the box (scroll down if you don't see it).
+3. <a id="s3.3"></a>Paste these four links into the box. They differ in only one digit, so copy all four at once. Then click **Next** below the box (scroll down if you don't see it). Click only once, because the button **Import** then appears in about the same place.
 
    ```text
    https://zenodo.org/records/14056162/files/SRR5085167.tabular
@@ -131,7 +131,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
    https://zenodo.org/records/14056162/files/SRR5085170.tabular
    ```
 
-   > **Expected result:** A table with four rows. If you don't see the headers, scroll up. The Import button is now about where Next was, so don't click twice. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
+   > **Expected result:** A table with four rows. If you don't see the headers, scroll up. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
 
    > **Likely mistake:** A name is longer than the others and goes on with `.tabular_2`. Then the same link is there twice.
    >
@@ -382,7 +382,7 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says. Until the import is done, the first input holds your old sheet. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2".
+> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. Until the import is done, the first input holds your old sheet. Go on when the line below it reads "Columns: Condition: no_chd1, normal · Replicate: 1, 2". With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, bring it in as step 3.1 says, and wait for the same line.
 >
 > Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague:
 >
@@ -405,7 +405,7 @@ The final task takes about 15 minutes more.
 >
 > - **What was wrong:** culture_2 and culture_4 had the same file, so one sample was there twice. SRR5085168, a normal sample, was missing. The table in section 1 shows it.
 > - **The line you changed:** culture_2 or culture_4. Ask your colleague which of the two is SRR5085168, because the file names can't tell you which culture was which. For this result it makes no difference.
-> - **Their own report:** In the last column, culture_2 and culture_4 named each other. *CHD1* had the same reads in both, 15.1, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake.
+> - **Their own report:** In the last column, culture_2 and culture_4 named each other. *CHD1* had the same reads in both, and 0 in the two others, which fits the labels. Only the links and the last column of the table show this mistake. The number was 15.1. If you said 15.9, as in your own table, you reasoned well. DESeq2 works out its correction from all samples of a run, so the number changes a little when one sample is different.
 > - **The first table now:** "no other sample" in all four rows. *CHD1* has 15.9 and 28.0 reads in the two `normal` samples, and 0 in the two others.
 > - **Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*. With `no_chd1`, a positive change would mean lower without *CHD1*.
 > - **Higher without *CHD1*:** *BNA4* and *BAT2*. If your answer names only *BNA4*, the mistake is still there. If it names twelve genes, you chose `no_chd1`, or you took the genes with a negative sign.

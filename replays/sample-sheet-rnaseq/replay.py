@@ -333,6 +333,7 @@ class Guide(Replay):
             if self.failed_download:
                 links[3] = TOO_SLOW
             self.paste_into_builder("\n".join(links))
+            self.button("Import", self.builder).first.wait_for()
             if self.failed_download:
                 self.write(3, "list_identifiers", "SRR5085170", "Enter")
             if self.broken == "renamed-twin":

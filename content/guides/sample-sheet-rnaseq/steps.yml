@@ -55,7 +55,8 @@ steps:
   - id: s3.3
     labels:
       - Next
-    expected: A table with four rows. If you don't see the headers, scroll up. The Import button is now about where Next was, so don't click twice. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
+      - Import
+    expected: A table with four rows. If you don't see the headers, scroll up. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
     screenshot: null
   - id: s3.4
     labels: []

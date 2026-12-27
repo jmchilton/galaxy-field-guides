@@ -94,6 +94,11 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json for the right sheet, and mistakes.json (one file twice) for the wrong one, both with the names of the archive"}
+  - text: In the colleague's run CHD1 has 15.1 normalized reads in both normal samples, and not 15.9, because the correction depends on all samples of a run
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-3/findings.md, SRR5085167 used twice. 15.1, 15.1, 0 and 0. 2026-12-27-replay-11 ran the colleague's sheet with these numbers"}
+      - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json. 12 reads in the file, divided by a factor of 0.755 with the right four files and 0.795 with SRR5085167 twice"}
   - text: The workflow gives a result even if a group has a single sample
     section: Use your own data
     support:
