@@ -428,6 +428,22 @@ geneB	5	5	0
 
 **Effect on guides:** `workbook-import` warns of it under "Check your sheet before the upload".
 
+## 30. A checksum column called SHA1 or SHA256 stops a workbook import
+
+**Steps:** In a workbook with `List Identifier`, `URI` and `File type`, add a column `SHA256` with a checksum in each row. Upload it through **Rule-based Data Import** > **Collections** > **External Workbook**, name the collection and click **Import**.
+
+**Expected:** Galaxy compares each download with its checksum.
+
+**Seen:** The table says "Set column D as Hash (SHA256)". After **Import**: "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')". The server had answered with status 400 and "Input should be 'MD5', 'SHA-1', 'SHA-256' or 'SHA-512'".
+
+**Why:** from the source. `_datasetFor` in `client/src/components/RuleCollectionBuilder.vue` sends the names SHA1 and SHA256, and `HashFunctionNames` in `lib/galaxy/util/hash_util.py` has a hyphen in them. MD5 has none, so its name is accepted. For SHA512, the same place looks for `hash_sha515`, so that column is dropped without a message and nothing is compared.
+
+**Suggested action:** send the names with a hyphen, and correct `hash_sha515`.
+
+**How we know:** the Galaxy review of 2026-12-27 uploaded one sheet with SHA256 in the browser on 26.2.rc1. SHA1 was refused by the server's code for such requests, outside the server. SHA512 is only from reading the source. See `runs/workbook-import/reviews/2026-12-27-galaxy-9.md`.
+
+**Effect on guides:** `workbook-import` should tell readers to rename such columns.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
