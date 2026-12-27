@@ -215,7 +215,7 @@ Red means high for that gene and blue means low. The colors come from a z-score:
 > <details>
 > <summary>Solution</summary>
 >
-> It is highest in LE and LF, the luminal cells of lactating mice. You can't compare it with Egf. Each row has its own scale, so red says "a lot for this gene" and nothing about other genes.
+> It is highest in LE and LF, the luminal cells of lactating mice. You can't compare it with Egf. Each row has its own scale, so red says "a lot for this gene" and nothing about other genes. The numbers in the item that starts with Cut compare two genes only roughly: from equally many copies, a longer gene gives more reads.
 >
 > </details>
 
@@ -398,7 +398,7 @@ You can conclude:
 
 You can't conclude:
 
-- **From the number of genes alone, that basal cells change less.** This number also depends on how exactly the changes are measured. Over all 15,804 genes, also those that don't pass, the measured change is typically 1.3 times in basal cells and 1.5 in luminal cells (also worked out outside Galaxy). But with two mice in each group and no direct test, that is only a hint.
+- **From the number of genes alone, that basal cells change less.** This number also depends on how exactly the changes are measured. Over all 15,804 genes, also those that don't pass, the measured change is typically 1.3 times in basal cells and 1.5 in luminal cells (also worked out outside Galaxy). But with two mice in each group and no direct test, that is only a hint. So write "fewer genes pass the cutoff", not "fewer genes change".
 - **That a gene behaves differently in the two because it is in one list only.** Take Hmgcr, a gene for making cholesterol:
 
   | Cells | logFC | Adjusted P value | Passes 0.01? |
@@ -418,7 +418,7 @@ You can't conclude:
 - Import the files into that history yourself, instead of copying results from another history. Otherwise a step of the workflow can lose its input.
 - If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow. Pasted links are fine.
 
-**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with the two lists below first. A wrong setting often gives no message, only wrong results.
+**Or use this workflow,** if you have a table of changes and a table of expression values. If you have done the task at the end of this page, undo its changes to the workflow first. Then compare your files with the two lists below. A wrong setting often gives no message, only wrong results.
 
 To change a setting, click the box of the tool in the workflow editor. The settings open on the right. If they cover the next box, close them with the cross at the top right of the settings. The cross on a box deletes the tool.
 
@@ -426,11 +426,12 @@ To change a setting, click the box of the tool in the workflow editor. The setti
 
 | The workflow expects | If yours is different |
 |---|---|
+| A name for every column, in the first line of both files | Do this first, in the files on your computer, and count the columns afterwards. The gene IDs have no name, as in many tables from R: every other name can then stand one column too far to the left. Add a name, such as GeneID, at the start of the line. There is no line with names: add one. Otherwise the first gene would be read as column names |
+| Text files with a tab between the columns, often called .tsv or .txt | CSV files with commas work too. Galaxy doesn't offer an Excel file as an input: save each sheet as text with tabs, and upload that. Look at the gene names first, because Excel may have turned some, such as SEPT2, [into dates](https://doi.org/10.1186/s13059-016-1044-7) |
 | The change in column 4 of the table of changes | In Compute, put the number of your column in place of `4` in `c4<0` |
 | The P value in column 7 and the adjusted one in column 8 | Change `7` in Sort and `c8` in Filter |
 | Eight columns in the table of changes, because Compute adds its answer after your last column | In Datamash, change `9` in two places, **Group by fields** and **On column**, to one more than your number of columns: `11` for 10. If Genes by direction has other rows than False and True, this number is wrong |
 | Expression values with three columns about the gene and then 12 samples | Change `c12-c23` in Cut. Add the number of columns in your table of changes to the first and the last sample's column in the other file. Here that is 8 + 4 = 12 and 8 + 15 = 23. The heatmap must name all your samples. A name can change a little, such as `WT-1` to `WT.1` |
-| A name for every column, in the first line of both files | The gene IDs have no name, as in many tables from R: every other name then stands one column too far to the left. Add a name, such as GeneID, at the start of the line. There is no line with names: add one. Otherwise the first gene would be read as column names |
 | The same name for the column of gene IDs in both files | Choose **Yes** under **Keep the header lines** in Join two Datasets |
 | The gene name in column 2 of the table of changes | Change `c2` in Cut |
 | The same gene IDs in column 1 of both files | They are in another column: change **using column** (table of changes) and **and column** (expression values) in Join two Datasets. The files use two kinds of IDs, such as Entrez and Ensembl: stop, because the join can't match the rows |
@@ -439,7 +440,7 @@ To change a setting, click the box of the tool in the workflow editor. The setti
 
 | The workflow expects | If yours is different |
 |---|---|
-| The change as first group minus second, on a log scale | Second group minus first: write `c4>0` in Compute. A fold change that is never below 0, such as 0.5 for half: write `c4<1`. Correct the report's text about direction and logFC. Then look up a gene you know in the result of Compute: is its True or False right? |
+| The change as first group minus second, on a log scale | Second group minus first: write `c4>0` in Compute. A fold change that is never below 0, such as 0.5 for half: write `c4<1`, or `c4>1` if it is second over first. Correct the report's text about direction and logFC. Then look up a gene you know in the result of Compute: is its True or False right? |
 | P values that test for a change of more than 1.5 times | Most tables test for any change at all. Correct the words in the report |
 | Expression values on a log scale, corrected for the size of each library (the number of reads from a sample) | Counts: correct them first. limma does both, as in the GTN tutorial [RNA-seq counts to genes](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-counts-to-genes/tutorial.html#normalization-for-composition-bias). Corrected values without a log: choose **Log2(value+1) transform my data** under **Data transformation** in heatmap2 |
 | No NA in a column of numbers in the table of changes | Compute can turn red with "Failed to convert some of the columns". Switch off **Autodetect column types** under **Error handling** in Compute, and write `float(c4)` in place of `c4` |
@@ -448,6 +449,8 @@ To change a setting, click the box of the tool in the workflow editor. The setti
 With a keyboard, press Tab in the workflow editor until you reach the button **Output will be visible in history** in the tool's box, then Enter twice to open the settings. The second Enter undoes the first.
 
 Names are typed text too. The column "Higher in lactation" keeps its name even for a drug and a control, until you change **The new column name** in Compute. Before you share a report, ask of each sentence and each name: would this be true for any file, or only for the first one?
+
+If fewer than 20 genes pass your cutoff, correct the words "the 20 genes" in the report. With one gene or none, heatmap2 stops with an error, because it needs at least two. Few genes or none are a result too, so don't raise the cutoff until genes appear.
 
 **Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample.
 

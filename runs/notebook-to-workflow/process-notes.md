@@ -143,8 +143,9 @@ Collected on 2026-12-27 from the last reviews and a check of every question. Non
 8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete.""
 9. 6.1: add "The heatmap's line starts with `history_dataset_as_image`."
 10. 6.2 asks for a comparison before the question after 6.3 does. Decide which of the two should ask first.
-11. 6.4: a model sentence. 6.5: "Below "What I found", the numbers 1,610 and 941 stand only in sentences that say "luminal cells"."
+11. 6.4: a model sentence. "What you can and can't conclude" has one since then. 6.5, from the eighth teaching review: "Below 'What I found' you see your new sentences and none of the old ones. Where you give a number for luminal cells, the sentence says so."
 12. 6.7: "scroll the upper part of the bar down".
-13. 6.1: "What you typed is copied word for word" stands openly, soon after the last question of section 5, and gives its answer away. Move it into that question's solution.
+13. 6.1: "What you typed is copied word for word" stands openly, soon after the last question of section 5, and gives its answer away. Move it into that question's solution, or put the paragraph after step 6.3.
 14. The introduction to section 3: the paragraph for the keyboard is dense. It is outside the steps, but a clearer version needs a list, and somebody has to try it with the keyboard again.
-15. 1.3, 2.2 and 6.1 have sentences that a teaching reviewer found hard to read. The next teaching report should quote them.
+15. Outside the steps, from the eighth teaching review: say that MCL1 is part of every sample's name, because Mcl1 is also a gene. Shorten the point about milk proteins. Take the reason for sorting by the P value out of the introduction to section 2 when step 2.4 gives it.
+16. 1.3, 2.2 and 6.1 have sentences that a teaching reviewer found hard to read. The next teaching report should quote them.
