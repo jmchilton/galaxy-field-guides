@@ -252,9 +252,9 @@ def tools_used(state):
 
 
 def workflows_used(state):
-    """The runs of workflows in a saved state, for the run record."""
+    """The runs of workflows in a saved state, for the run record. Galaxy's API counts versions from 0 and the screen from 1."""
     runs = sorted(state.get("invocations", {}).items(), key=lambda pair: pair[1]["created"])
-    return [{"name": (used := state["workflows"][run["workflow"]])["name"], "version": str(used["version"]), "invocation": key} for key, run in runs]
+    return [{"name": (used := state["workflows"][run["workflow"]])["name"], "version": str(used["version"] + 1), "invocation": key} for key, run in runs]
 
 
 def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=(), state=None, leaves_out=()):

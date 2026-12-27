@@ -305,11 +305,11 @@ function checkRuns(guide, { error }) {
         ...tool,
         wanted: (server?.tools ?? []).concat(depends.tools).find(({ id: other }) => other === tool.id)?.version,
       })),
-      ...run.workflows.map(({ name, version }) => ({
-        id: name,
-        version,
-        wanted: depends.workflows.find((workflow) => workflow.name === name)?.version,
-      })),
+      // A workflow that depends.yml doesn't list is one that the reader makes. See docs/CONTENT.md
+      ...run.workflows.flatMap(({ name, version }) => {
+        const listed = depends.workflows.find((workflow) => workflow.name === name);
+        return listed ? [{ id: name, version, wanted: listed.version }] : [];
+      }),
     ];
     for (const { id: name, version, wanted } of used) {
       if (version !== wanted) {

@@ -755,6 +755,10 @@ test('a run records the workflow it used, with its invocation', async () => {
     'departures: []\nworkflows: [{name: Sort fruit, version: "2", invocation: abc123}]'
   );
   expect((await validate(root)).output).toContain('used Sort fruit 2, but depends.yml has 1');
+
+  // A workflow that only the reader makes isn't listed there
+  edit(root, LITERAL, 'name: Sort fruit, version: "2"', 'name: My own, version: "2"');
+  expect((await validate(root)).output).not.toContain('used My own');
 });
 
 test('nothing can be published under a placeholder ID, and a draft is told so', async () => {
