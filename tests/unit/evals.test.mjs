@@ -18,6 +18,10 @@ describe('state checks', () => {
     execFileSync('python3', ['tests/galaxy/test_github_tools.py'], { stdio: 'pipe' });
   });
 
+  it('compare a replay with the labels of its guide', () => {
+    execFileSync('python3', ['tests/galaxy/test_browser.py'], { stdio: 'pipe' });
+  });
+
   it.each(withTests)('notice wrong histories: %s', (slug) => {
     execFileSync('python3', [`evals/${slug}/test_checks.py`], { stdio: 'pipe' });
   });
