@@ -52,4 +52,4 @@ departures:
     happened: "At 1280x800 the ends of the links are then off the screen, so they can't be compared with the indicator. At 1400x1000 both are visible."
     class: guide
     resolved: true
-    resolution: "The page now says to make the browser window wider or zoom out. At 90% both are visible, with the mouse and with the keyboard"
+    resolution: "The page now says to close the history or make the browser window wider, and with a large zoom to check the sheet instead. With the history closed, both are visible at 1280x800"

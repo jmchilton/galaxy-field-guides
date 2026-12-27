@@ -125,7 +125,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
    >
    > </details>
 
-6. <a id="s2.6"></a>Click **Back**. Upload your own copy in the same way and count the rows again. Then scroll the table sideways to its last column, Paired Indicator, or go to a cell with a click or Tab and press the right arrow key. If you can't see the ends of the links beside it, make the browser window wider or zoom out.
+6. <a id="s2.6"></a>Click **Back**. Upload your own copy in the same way and count the rows again. Then scroll the table sideways to its last column, Paired Indicator, or go to a cell with a click or Tab and press the right arrow key. If you can't see the ends of the links beside it, click **History** at the top right to close that panel, or make the browser window wider. The arrow in its place brings the panel back. If you need a large zoom, check your copy of the sheet instead: the links under `URI 1` must end in `_1.fastq.gz`, and those under `URI 2` in `_2.fastq.gz`.
 
    > **Expected result:** The table has 14 rows, with the phage in column A and the library in column B. Every link that ends in `_1.fastq.gz` has the paired indicator 1, and every link that ends in `_2.fastq.gz` has 2.
 
@@ -186,7 +186,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    > **Expected result:** A gray bar appears in the form, with the title "1: FastQC or Falco output".
 
-4. <a id="s3.4"></a>Under the new bar is another orange box. Click the icon with two folders (**Dataset collection**) beside it. Open the list and choose the FastQC item that ends in RawData. Leave the orange box under Image content, because you have no images to add. Click **Run Tool**.
+4. <a id="s3.4"></a>Under the new bar is another orange box. Click the icon with two folders (**Dataset collection**) beside it. With a keyboard, go up to it with Shift+Tab, because Tab leads to the one under Image content. Open the list and choose the FastQC item that ends in RawData. Leave the orange box under Image content, because you have no images to add. Click **Run Tool**.
 
    > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Within a minute both are done: they turn green, and the turning circle in front of their numbers disappears.
 

@@ -48,6 +48,7 @@ steps:
   - id: s2.6
     labels:
       - Back
+      - History
     expected: The table has 14 rows, with the phage in column A and the library in column B. Every link that ends in _1.fastq.gz has the paired indicator 1, and every link that ends in _2.fastq.gz has 2.
     screenshot: s2.6-fourteen-rows.png
   - id: s2.7

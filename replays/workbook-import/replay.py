@@ -78,7 +78,6 @@ class Guide(Replay):
     def __init__(self, galaxy, work, broken=None, images=None, every_step=False, recovery=False):
         super().__init__(SLUG, galaxy, images, every_step)
         self.work, self.broken, self.recovery, self.center = work, broken, recovery, galaxy.center
-        self.window = galaxy.page.viewport_size
 
     # Actions that several steps share
 
@@ -124,18 +123,24 @@ class Guide(Replay):
         def both_visible():
             return all(cell["visible"] for row in rows.all() for cell in link_and_indicator(row))
 
+        close = self.page.get_by_role("button", name=self.label("History"), exact=True).locator("visible=true").first
+        close.wait_for()
         if not both_visible():
-            self.zoom_out(90)
-            self.note("The ends of the links were off the screen, so it zoomed out to 90%, as the page says.")
+            close.click()
+            self.page.get_by_placeholder("search datasets").wait_for(state="hidden")
+            self.page.wait_for_timeout(1000)
+            self.note("The ends of the links were off the screen, so it closed the history, as the page says.")
         assert both_visible(), "the ends of the links and the paired indicators aren't on the screen together"
         for row in rows.all():
             link, indicator = (cell["text"] for cell in link_and_indicator(row))
             assert link.endswith(f"_{indicator}.fastq.gz"), f"{link.rsplit('/', 1)[1]} has the paired indicator {indicator}"
 
-    def zoom_out(self, percent):
-        """A browser that zooms out to 90% lays the page out for a window 1/0.9 times as large. Playwright can't press Ctrl and minus."""
-        self.page.set_viewport_size({side: round(size * 100 / percent) for side, size in self.window.items()})
-        self.page.wait_for_timeout(1000)
+    def bring_history_back(self):
+        """Click the arrow at the top right, if the history is closed."""
+        arrow = self.page.locator(".history-expand-button")
+        if arrow.is_visible():
+            arrow.click()
+        self.page.get_by_placeholder("search datasets").wait_for()
 
     def rules_table(self):
         return self.center.locator(".rule-builder-body, .rule-collection-builder, .flex-column-container").first
@@ -253,7 +258,7 @@ class Guide(Replay):
             table, last = self.rules_table().bounding_box(), self.table_rows().last.bounding_box()
             top = self.center.get_by_text(re.compile(r"^\s*Rules\s*$")).locator("visible=true").first.bounding_box()["y"] - 16
             self.screenshot(box={**table, "y": top, "height": last["y"] + last["height"] + 12 - top})
-            self.page.set_viewport_size(self.window)  # back to 100%, so that the other steps are tried in the small window too
+            self.bring_history_back()
         with self.step("s2.7"):
             for attempt in range(3):
                 try:

@@ -30,6 +30,7 @@ Scripts did this in the account of `2026-12-27-replay-3`, on the page of f2fcba7
 - With the right arrow key, the table jumps to the same place at the far right. The link and the indicator were never both visible.
 - One zoom step out, to 90%, is enough. The last 170 pixels of each link are then visible beside the indicator. This holds after scrolling with the mouse and after the right arrow key, and the reader doesn't have to scroll again. 80% and 75% work too. So does 100% with the history panel closed.
 - A script can't press Ctrl and minus, so it made the page as large as a browser does at that zoom: 1422x889 for 90%. No reader has tried it yet.
+- The page first said to zoom out. The sixth accessibility review found that this doesn't help readers who need a large zoom, so it now says to close the history.
 - Replay-3 passed anyway, because it read the text of the table and not what was on the screen. From replay-4 on, the replay checks that both are visible.
 
 ## Other things at 1280x800

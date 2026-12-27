@@ -279,6 +279,34 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `sample-sheet-rnaseq` asks readers who paste a table of their own to give each sample a number, and says how to go on after the error.
 
+## 22. At a large zoom, the two side panels leave no room for the middle of Galaxy
+
+**Steps:** Make the browser window 1280 × 800 pixels and zoom to 200%. Leave **Tools** and the history open.
+
+**Expected:** The page in the middle stays usable, for example because a panel closes or lies on top of it.
+
+**Seen:** The middle has no width, so nothing in it can be read. It comes back after a click on **Tools** on the left and on **History** at the top right, which close the two panels.
+
+**Why:** from the source, at 200% such a window is 640 CSS pixels wide. In `Analysis.vue` the middle has `min-width: 0`, and in `FlexPanel.vue` the panels have `flex-shrink: 0`. So the panels keep their width, and the middle gives up all of its own.
+
+**How we know:** the accessibility reviews of 2026-12-27 saw it on 26.2.rc1. See `runs/workbook-import/reviews/2026-12-27-accessibility-6.md` and `runs/notebook-to-workflow/reviews/2026-12-27-accessibility-5.md`.
+
+**Effect on guides:** readers who need a large zoom have to close both panels. Both reviews wish for a sentence about it.
+
+## 23. On a narrow card, buttons such as View have a description but no name
+
+**Steps:** Open the list of reports of a workflow run in a window 1280 pixels wide, where the card shows only the icon of the eye. Ask for the button's name, as a screen reader does.
+
+**Expected:** The name is "View" or "View Invocation Report".
+
+**Seen:** The button has no name. "View Invocation Report" is only its description, which some screen readers leave out. At 1400 pixels the button shows the word View, which is then its name.
+
+**Why:** from the source, `GCard.vue` hides the words of these buttons with `display: none` when the card is narrow. The tooltip (`vGTooltip.ts`) names a button that has no text, but it looks at `textContent`, which still holds the hidden word. So it sets the description and not the name. Other cards with such buttons probably have the same problem. We checked only this one.
+
+**How we know:** `runs/notebook-to-workflow/reviews/2026-12-27-accessibility-5.md`, on 26.2.rc1. No real screen reader was used.
+
+**Effect on guides:** step 6.5 of `notebook-to-workflow` calls it "the button with the eye (**View**)", which fits both forms.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
