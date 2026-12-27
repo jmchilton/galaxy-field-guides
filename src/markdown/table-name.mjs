@@ -5,7 +5,7 @@ function titleIn(node) {
   if (node?.type !== 'paragraph' && node?.tagName !== 'p') return '';
   const parts = node.children.filter((child) => child.type !== 'text' || child.value.trim());
   const isTitle = parts.length === 1 && (parts[0].type === 'strong' || parts[0].tagName === 'strong');
-  return isTitle ? toString(parts[0]).trim() : '';
+  return isTitle ? toString(parts[0]).trim().replace(/[.:]$/, '') : '';
 }
 
 /**

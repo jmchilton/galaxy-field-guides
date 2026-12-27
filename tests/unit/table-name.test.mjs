@@ -11,7 +11,7 @@ const table = { type: 'element', tagName: 'div', children: [] };
 
 describe('names of tables for screen readers', () => {
   test('two tables with the same headers are told apart by the titles above them', () => {
-    const siblings = [title('Your files'), text('\n'), table, text('\n'), title('Your numbers'), text('\n'), table];
+    const siblings = [title('Your files'), text('\n'), table, text('\n'), title('Your numbers:'), text('\n'), table];
     const name = tableNamer();
     expect(name(['Expected', 'If not'], siblings, 2)).toBe('Table: Your files. Expected, If not');
     expect(name(['Expected', 'If not'], siblings, 6)).toBe('Table: Your numbers. Expected, If not');
