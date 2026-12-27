@@ -99,6 +99,7 @@ steps:
     screenshot: null
   - id: s6.2
     labels:
-      - Results for all genes
+      - name: View
+        icon: true
     expected: The log2(FC) is about -0.26 and P-adj about 0.02.
     screenshot: null

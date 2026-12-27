@@ -186,11 +186,12 @@ class Guide(Replay):
     def open_report(self):
         self.center.locator("a.nav-link:not(.disabled)").filter(has_text=self.only(self.label("Report"))).first.click()
         self.center.get_by_role("heading", name="Check the samples first").first.wait_for()
-        self.center.get_by_text("Loading Dataset").first.wait_for(state="detached")
+        self.page.wait_for_function("() => !/Loading (dataset|metadata)/i.test(document.querySelector('#center').innerText)")
 
     def table_below(self, heading):
-        """The rows of the first table below a heading of the report."""
-        table = self.center.get_by_role("heading", name=heading, exact=True).last.locator("xpath=following::table[1]")
+        """The rows of the table in this part of the report. While it loads, the next table on the page belongs to another heading."""
+        title = "normalize-space((preceding::h1|preceding::h2|preceding::h3|preceding::h4)[last()])"
+        table = self.center.locator(f"xpath=.//table[{title}='{heading}']").first
         table.locator("tr").nth(1).wait_for(state="attached")
         return [[" ".join(cell.split()) for cell in row.locator("td, th").all_inner_texts()] for row in table.locator("tr").all()]
 
@@ -346,16 +347,14 @@ class Guide(Replay):
             assert round(genes[checks.CHD1], 2) == -7.18, f"CHD1 has {genes[checks.CHD1]}"
             assert {gene for gene, change in genes.items() if change > 0} == checks.HIGHER, f"the page says that only BNA4 and BAT2 are higher: {genes}"
         with self.step("s6.2"):
-            with self.page.expect_popup() as opened:
-                self.center.get_by_text(self.label("Results for all genes")).first.click()
-            table = opened.value.locator("#center table, table").first
-            table.locator("tr").nth(13).wait_for()
+            self.icon("View", self.galaxy.item("Annotated DESeq2 results table")).first.click()
+            table = self.center.locator("table").filter(has_text="YHR174W").first
+            table.wait_for()
             rows = [row.locator("td, th").all_inner_texts() for row in table.locator("tr").all()[:20]]
             genes = [row for row in rows if row and re.fullmatch(r"Y[A-P][LR]\d{3}[WC](-[A-Z])?|snR\d+", row[0].strip())]
             twelfth = [x.strip() for x in genes[11]]
             assert twelfth[0] == "YHR174W" and twelfth[-1] == "ENO2", f"the twelfth gene is {twelfth}"
             assert (round(float(twelfth[2]), 2), round(float(twelfth[6]), 2)) == (-0.26, 0.02), f"ENO2 has {twelfth}"
-            opened.value.close()
 
     def final_task(self):
         """The colleague's sheet: run it as it is, then with the missing file."""

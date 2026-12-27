@@ -5,7 +5,7 @@
 # - Normalized counts, also of CHD1 (YER164W): independent_check.py, without Galaxy or DESeq2.
 # - mut as reference, and the sizes of the lists: runs/sample-sheet-rnaseq/2026-12-27-explore-1. The fold changes turn round.
 #   The p-values differ in the third digit, and the reference group comes first in the normalized counts.
-# - Sample check: the step's program, run outside Galaxy on the tables of that run. Not yet seen from Galaxy.
+# - Sample check: the step's program, run outside Galaxy on the tables of that run. For wt as reference, the same came from Galaxy later (2026-12-27-explore-3).
 #
 # Planemo can only test runs that succeed. The runs that must stop, such as a misspelled condition, are in wrong_inputs.py.
 - doc: wt is the reference, so genes that are lower without CHD1 get a negative fold change

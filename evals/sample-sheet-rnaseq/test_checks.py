@@ -163,6 +163,12 @@ class ChangedStates(unittest.TestCase):
         self.first["parameters"]["Adjusted p-value threshold"] = 0.05
         self.assertEqual(self.state.failures("run"), {"run: thresholds"})
 
+    def test_thresholds_typed_in_the_form(self):
+        self.first["parameters"].update({"Adjusted p-value threshold": "0.1", "log2 fold change threshold": "0.50"})
+        self.assertEqual(self.state.failures("run"), set())
+        self.first["parameters"]["log2 fold change threshold"] = "5"
+        self.assertEqual(self.state.failures("run"), {"run: thresholds"})
+
     def test_a_job_failed_in_the_analysis(self):
         self.state.data["jobs"][self.state.data["invocations"]["i0-inner"]["steps"][0]["jobs"][0]]["state"] = "error"
         self.assertEqual(self.state.failures("run"), {"run: all jobs finished"})

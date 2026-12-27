@@ -101,7 +101,7 @@ You make the sheet inside the form of the workflow. You paste only the links, an
 
 Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard only.
 
-1. <a id="s3.1"></a>On the card of the workflow, click the triangle (**Run workflow**).
+1. <a id="s3.1"></a>On the card of the workflow, click the blue button with the triangle, at the bottom right (**Run workflow**).
 
    > **Expected result:** A form with eight inputs. The first is called Sample sheet of count tables.
 
@@ -284,7 +284,7 @@ You need four of the columns:
 
 ***CHD1* is on the list too,** with a log2(FC) of about -7.18. Don't turn this number into a ratio. You saw 0 reads in both `mut` samples. So the ratio of `mut` to `wt` is 0, and 0 has no log2 value. DESeq2 uses a small number in place of the 0 and reports a result all the same. What you can say is that there were reads in `wt` and none in `mut`.
 
-2. <a id="s6.2"></a>Below the table, click **Results for all genes**. It opens in a new tab. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) and P-adj.
+2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) and P-adj.
 
    > **Expected result:** The log2(FC) is about -0.26 and P-adj about 0.02.
 
@@ -350,7 +350,7 @@ If you have none, leave the setting on `none`. You then still learn whether a fi
 
 **In the form, change three things:** the annotation, the reference level (your control, spelled as in your sheet) and the gene for the check. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
 
-**After the run, open Diagnostic plots from DESeq2** in the report. On the first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped.
+**After the run, click Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped.
 
 **Compare your experiment with what the workflow expects:**
 

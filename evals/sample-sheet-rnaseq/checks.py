@@ -47,6 +47,14 @@ def zenodo(item):
     return found and found[1]
 
 
+def number(value):
+    """A setting as a number. Galaxy saves one that was typed in the form as text, and one from the API as it came."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return value
+
+
 def table(item):
     return [line.split("\t") for line in (item or {}).get("text", "").splitlines()]
 
@@ -108,7 +116,7 @@ def check_a_run(c, state, label, pair, reference):
     c.true(f"{label}: the workflow was run", run, "no such run")
     run = run or {"inputs": [], "parameters": {}, "outputs": {}, "steps": [], "report": {}}
     settings = run["parameters"]
-    c.equal(f"{label}: thresholds", [settings.get(f"{x} threshold") for x in ("Adjusted p-value", "log2 fold change")], [0.1, 0.5])
+    c.equal(f"{label}: thresholds", [number(settings.get(f"{x} threshold")) for x in ("Adjusted p-value", "log2 fold change")], [0.1, 0.5])
     c.equal(f"{label}: the other settings", [settings.get("DESeq2 design formula"), settings.get("Count tables have header")], ["~ Condition", True])
     states = list(job_states(state, run))
     c.true(f"{label}: all jobs finished", states and set(states) == {"ok"}, f"{ {s: states.count(s) for s in set(states)} }")

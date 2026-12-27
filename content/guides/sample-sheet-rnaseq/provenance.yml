@@ -100,12 +100,13 @@ claims:
   - text: On the first page of the diagnostic plots each point is a sample, and alike samples lie close together
     section: Use your own data
     support:
-      - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52, deseq2.R: plotPCA comes first, with the name of each sample beside its point. Nobody has looked at the file from this workflow yet"}
+      - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52, deseq2.R: plotPCA comes first, with the name of each sample beside its point"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-3/plots-right-run.png, the first page from a run of the guide's workflow"}
   - text: The five ways to make a sheet give the same table
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
