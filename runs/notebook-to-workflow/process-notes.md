@@ -98,3 +98,19 @@ Kept by the first agent that made a guide from this repository's documentation a
 46. **A workaround in the replay hid a trap.** After a failed download, the panel with **Paste Links/URLs** is still open, and a click on **Upload** closes it. Replays 15 and 17 went through this, but the script clicked **Upload** a second time and didn't say so. The agent of `sample-sheet-rnaseq` noticed it in its own guide. **Fixed:** both boxes say where to start, and the replay does the same. In a first upload, an open panel now stops the replay. A script that gets past something the page doesn't mention should stop, or at least write a note.
 
 47. **From the preview straight to step 6.5.** The fifth teaching review wished that a replay would try this, for readers with nothing to change in 6.4. Every replay since `a757d78` does it (`from_the_preview`), but opens the panel **Tools** first, to see the narrow card. After replay 20, a script tried the whole step in the same account at 1280x800, with that panel open and closed. It isn't recorded as a run. Both times the first card in the list was the new copy, with the sentence typed a moment before. The tab **Report** had the old sentences, and **View Existing Reports** led to the same copy. With the panel closed, the button shows the word View.
+
+## Wishes for the next edit
+
+Collected on 2026-12-27 from the last reviews and a check of every question. None is a must, so the page stays as it is until something else has to change. The first five change no numbered step.
+
+1. Final solution: add "The first gene is now the one that rises most, not the one that changes most clearly."
+2. Final solution: instead of the exact phrase, "The new text has to make clear that only genes that pass the cutoff are ranked."
+3. Solution of section 5: add "The report also doesn't say which cells it is about."
+4. Solution of section 6: add "So not in the same way: most of the luminal genes that pass are higher in lactation, and most of the basal ones are lower."
+5. Introduction to section 2: add "Compare a result only when its item is green. On a busy server this can take a while."
+6. 1.3: add "Wait until both items are green." Name the pencil icon with its label: "the pencil icon (**Edit**)".
+7. 5.3: name the checkbox in the list.
+8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete.""
+9. 6.1: add "The heatmap's line starts with `history_dataset_as_image`."
+10. 6.4: a model sentence. 6.5: "Below "What I found", the numbers 1,610 and 941 stand only in sentences that say "luminal cells"."
+11. 6.7: "scroll the upper part of the bar down".
