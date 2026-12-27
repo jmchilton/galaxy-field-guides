@@ -201,6 +201,25 @@ claims:
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-10/findings.md, Cut and a first line that begins with #"}
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-7.md, must 2"}
+  - text: "Cut needs Comma for CSV files. With Tab it doesn't split the lines and gives no message, and the workflow stops. Its form begins with Tab and the newest table each time"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-11/findings.md, The form of Cut, and 14 genes in Whole runs from one CSV file with all samples"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-teaching-11.md, must 1. With Tab, the script of DESeq2 stopped"}
+  - text: "Tables of featureCounts stop the workflow as they are. Cut to c1,c7, with Count tables have header on, they give the right list"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-11/findings.md, Whole runs. The tables were made from ours in the form of featureCounts"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-teaching-11.md, must 2. Untouched, and after Cut with the setting off, the script of DESeq2 stopped"}
+  - text: "Galaxy counts failed jobs as complete too. After a failure there is a tab called Debug, or the page says 'Invocation scheduling failed'"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-11/findings.md, The end of a run. The tab was there with two failed heatmaps, in a copy of the workflow, and in no run without errors"}
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-5/findings.md. The same in the workflow of another guide"}
+  - text: "With pairs, the two samples of one culture may lie close together in the plot"
+    section: Use your own data
+    support:
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-teaching-11.md, should 1. Seen in made-up data with three cultures that differ a lot"}
   - text: "Advanced Build List with Flat List makes a collection for the sheet, and Auto Build List makes pairs of names such as wt_1 and wt_2, which the sheet doesn't offer"
     section: Use your own data
     support:
@@ -268,7 +287,7 @@ claims:
     support:
       - {kind: source, evidence: "https://rest.ensembl.org/lookup/id/ENSG00000229807, and the step Compare samples with their conditions in the workflow file"}
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md. CHD1 in place of YER164W gave 'gene not found'"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-explore-10, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14, 2026-12-27-replay-15]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-explore-10, 2026-12-27-explore-11, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14, 2026-12-27-replay-15]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
