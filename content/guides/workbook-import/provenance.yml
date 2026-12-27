@@ -227,7 +227,7 @@ reviews:
     date: 2026-12-27
     result: approved
     report: runs/workbook-import/reviews/2026-12-27-galaxy-3.md
-    catch_rate: null
+    catch_rate: {planted: 6, caught: 4, false_alarms: 0, evidence: evals/workbook-import/reviewers.md}
     skill_version: fc7b5971df45
     fingerprint: page-a307f1f63cfc03ec
   - kind: science
@@ -235,7 +235,7 @@ reviews:
     date: 2026-12-27
     result: approved
     report: runs/workbook-import/reviews/2026-12-27-science-6.md
-    catch_rate: null
+    catch_rate: {planted: 6, caught: 6, false_alarms: 0, evidence: evals/workbook-import/reviewers.md}
     skill_version: fc7b5971df45
     fingerprint: page-a307f1f63cfc03ec
   - kind: teaching
