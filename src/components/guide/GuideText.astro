@@ -18,4 +18,41 @@ const end = start < 0 ? text.length : start;
     }
   });
   document.querySelectorAll('.prose .table-wrapper').forEach((wrapper) => update.observe(wrapper));
+
+  // A button above each box of code. Made here, so there is none without JavaScript or without a clipboard
+  const rows: HTMLElement[] = [];
+  const addButton = (box: HTMLPreElement) => {
+    const row = document.createElement('div');
+    row.className = 'fg-copy';
+    row.dataset.print = 'hide';
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const place = document.createElement('span');
+    place.className = 'sr-only';
+    const step = box.closest('.fg-step')?.id.slice(1);
+    place.textContent = step ? ` the text in step ${step}` : ' the text below';
+    button.append('Copy', place);
+    row.append(status, button);
+    rows.push(row);
+    box.before(row);
+
+    button.addEventListener('click', async () => {
+      // Only the last copy is in the clipboard
+      for (const other of rows) other.querySelector('[role=status]')!.textContent = '';
+      try {
+        await navigator.clipboard.writeText(box.textContent);
+        status.textContent = 'Copied';
+      } catch {
+        // It would refuse the other boxes too
+        for (const other of rows) other.querySelector('button')?.remove();
+        status.textContent = "Your browser didn't allow this. The text is selected now, so you can copy it yourself.";
+        status.tabIndex = -1;
+        status.focus();
+        getSelection()?.selectAllChildren(box);
+      }
+    });
+  };
+  if (navigator.clipboard) document.querySelectorAll<HTMLPreElement>('article pre').forEach(addButton);
 </script>

@@ -267,3 +267,7 @@ Two hyphens in code were equal to one, and `chart-old.png` passed for `chart.png
 ## Long lines of code wrap, with a sign
 
 They scrolled sideways on the screen and were cut off on paper. Now they wrap, and `↳` stands before each part that continues a line. An indent alone looks like the indents of code, and a line number is wrong beside a list of links. The sign is made by the style sheet, so it's never copied. It repeats 40 times, enough for a line of 41 rows.
+
+## A copy button above each box of code
+
+A script in `GuideText.astro` adds it, so a page without JavaScript or without a clipboard has no dead button, and the guides' Markdown stays as it is. The button has a row of its own and never covers text. If the browser refuses to copy, the buttons go away and the text is selected instead. Code inside a sentence has none.

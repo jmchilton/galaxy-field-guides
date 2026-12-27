@@ -208,6 +208,12 @@ test('paper shows every address', async ({ page }) => {
   expect(printed.find(([name]) => name === 'fruit.tsv')[1]).toContain('/guides/sample-guide/files/fruit.tsv');
 });
 
+/** The text in the last box of the draft guide, as its author wrote it. */
+const LONG_CODE = fs
+  .readFileSync('tests/fixtures/content/guides/draft-guide/index.md', 'utf8')
+  .match(/^> ```text\n(.*?)\n> ```$/ms)[1]
+  .replace(/^> ?/gm, '');
+
 test('long lines of code wrap with a sign, and are copied as they were written', async ({
   page,
   context,
@@ -218,21 +224,110 @@ test('long lines of code wrap with a sign, and are copied as they were written',
   await page.goto('/guides/draft-guide/');
   await page.locator('summary', { hasText: 'Is 3 less than 5' }).click();
   const code = page.locator('.prose pre', { hasText: '3 < 5' });
-  const written = fs
-    .readFileSync('tests/fixtures/content/guides/draft-guide/index.md', 'utf8')
-    .match(/^> ```text\n(.*?)\n> ```$/ms)[1]
-    .replace(/^> ?/gm, '');
-  expect(written.split('\n')).toHaveLength(4);
+  expect(LONG_CODE.split('\n')).toHaveLength(5);
   await code.evaluate((node) => getSelection().selectAllChildren(node));
-  expect(await page.evaluate(() => getSelection().toString())).toBe(written);
+  expect(await page.evaluate(() => getSelection().toString())).toBe(LONG_CODE);
   if (browserName === 'chromium') {
     await page.keyboard.press('Control+c');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(written);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(LONG_CODE);
   }
   // The sign stands beside the second row and later ones, so a short or empty line has none
   const signs = await code
     .locator('.line')
     .evaluateAll((lines) => lines.map((line) => parseFloat(getComputedStyle(line, '::before').height) > 0));
-  expect(signs).toEqual([false, true, false, true]);
+  expect(signs).toEqual([false, false, true, false, true]);
   await expect(code).not.toHaveAttribute('tabindex');
+});
+
+test.describe('the copy button', () => {
+  const DRAFT = '/guides/draft-guide/';
+  const openSolution = (page) => page.locator('summary', { hasText: 'Is 3 less than 5' }).click();
+  const lastButton = (page) => page.getByRole('button', { name: 'Copy the text below' });
+  const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
+
+  test('copies the text as written, with tabs and without signs', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(DRAFT);
+    await openSolution(page);
+    expect(LONG_CODE).toContain('name\tgroup\t\t1\n');
+    const first = page.getByRole('button', { name: /^Copy the text in step 2\.\d$/ });
+    await first.click();
+    expect(await clipboard(page)).toContain('add_column_metadata');
+    await expect(page.locator('.fg-copy', { hasText: 'Copied' })).toHaveCount(1);
+
+    await lastButton(page).click();
+    await expect(page.locator('.fg-copy', { has: lastButton(page) }).getByRole('status')).toHaveText('Copied');
+    expect(await clipboard(page)).toBe(LONG_CODE);
+    // Only the box that is in the clipboard says so
+    await expect(page.locator('.fg-copy', { hasText: 'Copied' })).toHaveCount(1);
+  });
+
+  test('works with the keyboard and keeps its place', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(DRAFT);
+    await openSolution(page);
+    const button = lastButton(page);
+    for (const key of ['Enter', 'Space']) {
+      await page.evaluate(() => navigator.clipboard.writeText(''));
+      await page.locator('summary', { hasText: 'Is 3 less than 5' }).focus();
+      // The link in the solution, then the button
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await expect(button).toBeFocused();
+      await page.keyboard.press(key);
+      await expect.poll(() => clipboard(page)).toBe(LONG_CODE);
+      await expect(button).toBeFocused();
+    }
+  });
+
+  test('stands above each box and nowhere else, covers nothing, and is not on paper', async ({ page }) => {
+    await page.goto(DRAFT);
+    await openSolution(page);
+    await expect(page.locator('.fg-copy + pre')).toHaveCount(await page.locator('article pre').count());
+    await expect(page.locator('.fg-copy')).toHaveCount(await page.locator('article pre').count());
+    expect(await page.locator('.prose code:not(pre code)').count()).toBeGreaterThan(0);
+    // A phone, and a window of 1280 pixels at 200%
+    for (const width of [320, 390, 640]) {
+      await page.setViewportSize({ width, height: 800 });
+      const covered = await page.locator('.fg-copy').evaluateAll(
+        (rows) =>
+          rows.filter((row) => {
+            const { top, bottom } = row.getBoundingClientRect();
+            return (
+              bottom > row.nextElementSibling.getBoundingClientRect().top ||
+              top < (row.previousElementSibling?.getBoundingClientRect().bottom ?? 0)
+            );
+          }).length
+      );
+      expect(covered, `${width} pixels`).toBe(0);
+    }
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.fg-copy:visible')).toHaveCount(0);
+  });
+
+  test('is not there without JavaScript or without a clipboard', async ({ browser }) => {
+    const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    // As on a page without HTTPS
+    const old = await browser.newPage();
+    await old.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    for (const page of [plain, old]) {
+      await page.goto(DRAFT);
+      await openSolution(page);
+      await expect(page.locator('pre', { hasText: '3 < 5' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Copy' })).toHaveCount(0);
+    }
+  });
+
+  test('goes away and selects the text when the browser refuses', async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+    });
+    await page.goto(DRAFT);
+    await openSolution(page);
+    await lastButton(page).click();
+    await expect(page.getByRole('status').filter({ hasText: 'The text is selected now' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Copy' })).toHaveCount(0);
+    expect(await page.evaluate(() => getSelection().toString())).toBe(LONG_CODE);
+  });
 });

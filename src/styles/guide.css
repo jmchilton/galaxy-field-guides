@@ -181,6 +181,38 @@
   --box-bg: var(--gx-surface-tint);
 }
 
+/* Copy button --------------------------------------------------------------- */
+/* A row of its own, so it never covers the text. Left out when a reader selects a whole step */
+.fg-copy {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.375rem;
+  font-size: var(--gx-text-meta);
+  line-height: 1.25rem;
+  user-select: none;
+}
+
+.fg-copy + pre {
+  margin-top: 0;
+}
+
+.fg-copy button {
+  flex: none;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--gx-line-input);
+  border-radius: var(--radius-md);
+  background: var(--gx-surface);
+  color: var(--gx-link);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fg-copy button:hover {
+  background: var(--gx-surface-sunken);
+}
+
 /* Solutions and FAQs ------------------------------------------------------ */
 .prose summary {
   width: fit-content;
