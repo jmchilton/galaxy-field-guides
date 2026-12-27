@@ -1,7 +1,8 @@
 /**
  * Checks that a rendered copy of a guide still has everything the guide has. Both become one list of words, pictures
  * and step IDs in reading order. Each word knows what it is inside (step, box, table cell, solution, heading) and how
- * it is written (bold, code, link), so a part that moved or lost its meaning shows too.
+ * it is written (bold, code, link), so a part that moved or lost its meaning shows too. Code boxes are compared character
+ * by character as well, because readers copy them.
  */
 import path from 'node:path';
 import rehypeParse from 'rehype-parse';
@@ -72,7 +73,7 @@ function place(node, parent, boxNames, stepsClass) {
  */
 function read(root, { boxes = {}, skip = () => false, href = (url) => url, markers, stepsClass } = {}) {
   const boxNames = new Set(Object.values(boxes));
-  const found = { words: [], images: [], steps: [], ids: new Set(), blocks: [] };
+  const found = { words: [], images: [], steps: [], code: [], ids: new Set(), blocks: [] };
   let inside = !markers;
   let word = null;
   let rows = 0;
@@ -136,6 +137,13 @@ function read(root, { boxes = {}, skip = () => false, href = (url) => url, marke
       caption = words.join('');
     }
     if (tagName === 'figcaption') return;
+    if (tagName === 'pre' && inside) {
+      // Not a button that the copy may have beside the code
+      const code = node.children.find((child) => child.tagName === 'code') ?? node;
+      let text = '';
+      visit(code, 'text', ({ value }) => void (text += value));
+      found.code.push(text);
+    }
     if (tagName === 'img' && inside) {
       found.images.push({
         name: path.basename(decodeURI(String(properties.src))),
@@ -164,6 +172,27 @@ function sameName(wanted, copy) {
 
 const quote = (words) => `"${words.map((word) => word.text).join(' ')}"`;
 const parse = (html) => unified().use(rehypeParse, { fragment: true }).parse(html);
+
+/** The first difference in each code box. Tabs, spaces at the end of a line and line breaks count. */
+function compareCode(guide, copy) {
+  const problems = [];
+  if (guide.length !== copy.length)
+    problems.push(`the guide has ${guide.length} code box(es), the copy ${copy.length}`);
+  for (let i = 0; i < Math.min(guide.length, copy.length); i++) {
+    // A renderer may or may not write the line break that ends a box, and readers don't see it
+    const wanted = guide[i].replace(/\n$/, '');
+    if (copy[i] === wanted || copy[i] === `${wanted}\n`) continue;
+    const [a, b] = [wanted.split('\n'), copy[i].split('\n')];
+    const line = a.findIndex((text, n) => text !== b[n]);
+    const at = line < 0 ? a.length : line;
+    const show = (text) => (text === undefined ? 'nothing' : JSON.stringify(text));
+    problems.push(
+      `code box ${i + 1}, line ${at + 1} isn't the same character by character. ` +
+        `Guide: ${show(a[at])} Copy: ${show(b[at])}`
+    );
+  }
+  return problems;
+}
 
 /** Differences in where words are or how they are written, with neighbours that changed alike in one message. */
 function compareWords(guide, copy, count, describe) {
@@ -221,6 +250,7 @@ export function compareContent(markdown, html, { isBody, ...options } = {}) {
     const show = (list) => list.slice(from, from + 12).join(' ');
     problems.push(`the text differs. Guide: "...${show(texts[0])}..." Copy: "...${show(texts[1])}..."`);
   }
+  problems.push(...compareCode(guide.code, copy.code));
   problems.push(...compareWords(guide.words, copy.words, same, (word) => word.place || 'running text'));
   problems.push(
     ...compareWords(guide.words, copy.words, same, (word) =>

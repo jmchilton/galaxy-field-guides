@@ -129,7 +129,7 @@ test('a draft says so, is kept out of search engines and shows missing pictures'
 
 test('progress is announced, in words', async ({ page }) => {
   await page.goto(GUIDE);
-  const count = page.getByRole('status');
+  const count = page.getByRole('status').filter({ hasText: 'steps done' });
   await expect(count).toHaveText('0 of 4 steps done');
   await expect(page.getByRole('progressbar', { name: 'Steps done' })).toBeVisible();
   await tick(page, 's1.1').check();

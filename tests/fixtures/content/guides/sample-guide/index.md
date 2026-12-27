@@ -95,6 +95,15 @@ Mango is the heaviest fruit in this table. The table has one fruit of each kind,
 
 Any table with numbers in one column works. Stop if the column mixes units.
 
+To try it, paste these lines. Tabs stand between the columns:
+
+```text
+fruit	grams	note
+fig	50	
+
+plum	60	  ripe
+```
+
 > **Your turn:** Find the lightest fruit without changing the file.
 >
 > <details>

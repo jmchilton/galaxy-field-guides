@@ -9,7 +9,7 @@ pnpm check:hub ../galaxy-hub                   # the sample guide
 pnpm check:hub ../galaxy-hub workbook-import   # a real one
 ```
 
-This copies the guide into the checkout, runs the hub's own production build, and compares the pages with the guide, as `docs/OTTR.md` describes: every word, where it stands and how it is written, step IDs, pictures and links. It tries each guide as `.md` and as `.mdx` (`components: true`). Afterwards it removes the guide. It doesn't change the hub's code.
+This copies the guide into the checkout, runs the hub's own production build, and compares the pages with the guide, as `docs/OTTR.md` describes: every word, where it stands and how it is written, step IDs, pictures, links, and every character of code boxes. It tries each guide as `.md` and as `.mdx` (`components: true`). Afterwards it removes the guide. It doesn't change the hub's code.
 
 A full hub checkout is large. This script fetches only what the build needs, about 60 MB, and 800 MB of npm packages. The build takes about 20 seconds:
 
@@ -19,7 +19,7 @@ scripts/clone-hub.sh ../galaxy-hub
 
 CI does this for the sample guide and for all real guides together, on every change and once a week.
 
-Last run: 27 December 2026, hub commit `9c7e9fd`, the sample guide and all three real guides, no losses in the text.
+Last run: 27 December 2026, hub commit `9c7e9fd`, the sample guide and all three real guides, no losses in the text, and all tabs in code boxes kept.
 
 A passing check means that the text is whole, not that the guide can move today. Below its result, it lists what the hub would still have to do, such as copying downloads and showing the objectives.
 

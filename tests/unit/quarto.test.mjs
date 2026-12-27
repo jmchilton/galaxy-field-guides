@@ -198,7 +198,7 @@ describe('the check for lost content', () => {
     const code = (text) => compareContent('Run `tool --x`.', `<p>Run <code>${text}</code>.</p>`);
     expect(code('tool --x')).toEqual([]);
     expect(code('tool -x')).toHaveLength(1);
-    expect(compareContent('```\na -- b\n```', '<pre><code>a – b</code></pre>')).toHaveLength(1);
+    expect(compareContent('```\na -- b\n```', '<pre><code>a – b</code></pre>').join()).toContain('the text differs');
     const picture = (name) =>
       compareContent('![A plot](images/chart.png)', `<p><img alt="A plot" src="/x/${name}"></p>`);
     expect(picture('chart.png')).toEqual([]);
@@ -206,6 +206,32 @@ describe('the check for lost content', () => {
     for (const other of ['chart-old.png', 'chart.old.png', 'chart2.png']) {
       expect(picture(other)).toEqual(['the picture chart.png is missing']);
     }
+  });
+
+  test('compares code boxes character by character', () => {
+    const markdown = 'Paste:\n\n```text\nname\tgroup\n  a\t\t1 \n\nend\n```';
+    // As Quarto writes it, with a span for each line and a button
+    const box = (text, end = '') =>
+      `<p>Paste:</p><div><pre><code><span id="cb1-1">${text}</span>${end}</code><button><i></i></button></pre></div>`;
+    const written = 'name\tgroup\n  a\t\t1 \n\nend';
+    expect(compareContent(markdown, box(written))).toEqual([]);
+    expect(compareContent(markdown, box(written, '\n'))).toEqual([]);
+    expect(compareContent(markdown, box(written.replaceAll('\t', '    ')))).toEqual([
+      'code box 1, line 1 isn\'t the same character by character. Guide: "name\\tgroup" Copy: "name    group"',
+    ]);
+    for (const [change, line] of [
+      [written.replace('\t\t', '\t'), 2],
+      [written.replace('1 ', '1'), 2],
+      [written.replace('  a', 'a'), 2],
+      [written.replace('\n\n', '\n'), 3],
+      [`${written}\n\n`, 5],
+      [written.replace('\tgroup', '\u00a0group'), 1],
+    ]) {
+      const found = compareContent(markdown, box(change));
+      expect(found, JSON.stringify(change)).toHaveLength(1);
+      expect(found[0]).toContain(`code box 1, line ${line} `);
+    }
+    expect(compareContent(markdown, `<p>Paste: name group a 1 end</p>`).join()).toContain('1 code box(es), the copy 0');
   });
 
   test('accepts typographic quotes and dashes, and quotations for boxes unless told otherwise', () => {
@@ -226,6 +252,8 @@ test('the chapter has everything around the text that its check asks for', () =>
       .replace(/\*\*/g, '');
     for (const part of parts) expect(text, part.what).toContain(part.text);
     expect(parts.some(({ what }) => what === 'a notice')).toBe(guide.data.draft);
+    // Quarto reads the settings before the first heading. Without this one, tabs become spaces
+    expect(chapter.split('\n---\n')[0]).toContain('\npreserve-tabs: true');
     expect(chapter.includes('\ndate: ')).toBe(!guide.data.draft);
   }
 });

@@ -42,7 +42,7 @@ We record completion, departures, wrong results and the catch rate of reviewers.
 
 ## OTTR conversion renders in the real template (goal 29)
 
-`pnpm ottr` renders each chapter with Quarto inside OTTR's own template at a pinned commit, and compares every word and part with the guide. Boxes use OTTR's box styles. Questions stay as text with fold-out solutions, not graded quizzes. Leanpub and Coursera copies aren't covered.
+`pnpm ottr` renders each chapter with Quarto inside OTTR's own template at a pinned commit, and compares every word and part with the guide, and code boxes character by character. Boxes use OTTR's box styles. Questions stay as text with fold-out solutions, not graded quizzes. Leanpub and Coursera copies aren't covered.
 
 ## Same versions as the hub, but pnpm (goal 6)
 

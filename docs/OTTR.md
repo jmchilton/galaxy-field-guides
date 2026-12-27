@@ -36,6 +36,7 @@ You need [Quarto](https://quarto.org/docs/download/). Set `QUARTO=/path/to/quart
 | Sources, and the data with its owner and license | "Sources" |
 | Who wrote it, how it was checked, citation, license, version | "About This Chapter", with the date of the conversion and the fingerprint of the page |
 | Summary, tags and, once published, the date | The YAML header |
+| Tabs in code | The same, because the header says `preserve-tabs: true`. Without it, Pandoc writes spaces, and Galaxy can't read a pasted table |
 
 **Left out on purpose.** The chapter links to the original page for these: the list of runs, which agent did what, the maintainers, the version history and BibTeX. Tick boxes and the "Didn't work?" links don't work in a book. One link for reporting a problem takes their place.
 
@@ -48,12 +49,15 @@ The command renders the chapter with Quarto inside the real OTTR template, at a 
 - **Words:** every word of the guide's text, in the same order, with the number of each step.
 - **Where each word is:** in which section heading, step or list item (and its number), kind of box, fold-out, table row and cell, or header cell.
 - **How it is written:** bold, italic, code, and links with their full address.
+- **Code boxes:** every character, with tabs, spaces and line breaks, because readers copy them. Only a line break at the very end doesn't count.
 - **Pictures:** the file, its alt text, its caption and its place in the text.
 - **Step IDs:** each at its own step. Links within the page must lead somewhere.
 - **Around the text:** title, draft notice, summary, objectives, questions, requirements, time, files and servers with what we say of them. Key points, follow-up tutorials, sources, data with licenses, the statement that agents wrote it, how it was checked, version, license, and the links to the original and for reports.
 - **Downloads:** each file is in the rendered book.
 
-**What it doesn't cover.** Looks, such as whether a style loads. Line and paragraph breaks. Text that the chapter has around the guide's text and the guide doesn't. Which heading a part around the text stands under. The content of pictures and files. Whether links to other sites work. So read the chapter too.
+**What it doesn't cover.** Looks, such as whether a style loads. Spaces, line breaks and paragraph breaks outside code boxes. Text that the chapter has around the guide's text and the guide doesn't. Which heading a part around the text stands under. The content of pictures and files. Whether links to other sites work. So read the chapter too.
+
+The header's `preserve-tabs` also holds in a course that sets it to `false`, for the whole book or for HTML. We tried both, and the second render without a table of contents that OTTR's own workflow makes. Keep the line if you edit the chapter.
 
 ## What a course owner does by hand
 

@@ -81,6 +81,8 @@ export function buildChapter(guide, guides, today) {
     ...(data.draft ? {} : { date: updated(guide) }),
     keywords: data.tags,
     lightbox: true,
+    // Or Pandoc turns tabs into spaces, and Galaxy can't read a pasted table
+    'preserve-tabs': true,
     // The template's links beside a chapter would send readers to the course, and changes belong in the guide
     'repo-actions': false,
   };
