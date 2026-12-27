@@ -221,20 +221,24 @@ steps:
     labels:
       - Edit
       - Save
-      - Report
-      - View Existing Reports
-      - This Invocation's Reports
-      - View
-    expected: Below "What I found", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.
+    expected: null
     screenshot: null
   - id: s6.5
+    labels:
+      - This Invocation's Reports
+      - View
+      - Report
+      - View Existing Reports
+    expected: Below "What I found", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.
+    screenshot: null
+  - id: s6.6
     labels:
       - Workflows
       - Edit
       - Report
     expected: None of your typed results is left. The three lines that show results are still there.
     screenshot: null
-  - id: s6.6
+  - id: s6.7
     labels:
       - Save
       - Exit

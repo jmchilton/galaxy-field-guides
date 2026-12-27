@@ -80,3 +80,5 @@ Kept by the first agent that made a guide from this repository's documentation a
     | `inputs-as-filled` | Step 5.5, the names below the heatmap are logFC, AveExpr, t. The tab **Inputs** shows the basal table twice |
 
 38. **A browser that crashes on a busy machine.** The first try of `old-sentences` ended in step 5.4 with "Page crashed", before the mistake could show. The load had risen from 8 to 17, and the kernel's log has an abort of Chromium's compositor at that second. Nothing on the page or in Galaxy was wrong. The cause isn't proven, but `/tmp` was in memory, 79% full and used by others, and Playwright's Chromium keeps shared memory there. With `TMPDIR` set to a folder under `.cache/`, the same run got through at a load of 10. A crash like this ends the replay with a Python error in place of a FAIL line.
+
+39. **Step numbers in older notes.** Since the fourth teaching review, looking at the saved copy is step 6.5. In notes 36 and 37, it is 6.4. The old 6.5 and 6.6 are now 6.6 and 6.7.

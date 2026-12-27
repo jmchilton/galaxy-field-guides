@@ -350,7 +350,7 @@ Compare them in the report of this run.
 
    > **Expected result:** The report shows its tables again, with your new sentences below the heatmap.
 
-> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the 20 names. The luminal names are Csn1s2b, Slc25a1, Atp2b2, Slc34a2, Acacb, Egf, Slc30a2, Elovl5, Rbp1, Ceacam10, Ddah1, Cidea, Pmvk, St6gal1, Ppl, Elovl6, Ggt1, Slc39a8, Slc39a4 and Scd1.
+> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the 20 names in the second table. The luminal names, from A to Z, are Acacb, Atp2b2, Ceacam10, Cidea, Csn1s2b, Ddah1, Egf, Elovl5, Elovl6, Ggt1, Pmvk, Ppl, Rbp1, Scd1, Slc25a1, Slc30a2, Slc34a2, Slc39a4, Slc39a8 and St6gal1.
 >
 > <details>
 > <summary>Solution</summary>
@@ -365,17 +365,17 @@ Compare them in the report of this run.
 >
 > </details>
 
-4. <a id="s6.4"></a>The first point below "You can't conclude" in [the limits](#what-you-can-and-cant-conclude) is a tempting claim. If your comparison makes it, click **Edit**, change it and click **Save**.
+4. <a id="s6.4"></a>Read the first point below "You can't conclude" in [the limits](#what-you-can-and-cant-conclude). If your comparison draws that conclusion, click **Edit**, change it and click **Save**.
 
-   Your corrected report is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy. To see it now, click **This Invocation's Reports**, then **View**.
+5. <a id="s6.5"></a>Click **This Invocation's Reports**, then **View**. This is your corrected report, and it is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy.
 
    > **Expected result:** Below "What I found", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.
 
-5. <a id="s6.5"></a>Click **Workflows** in the bar on the left and then **Edit** on the card Expression change report. In the bar on the left, click **Report**. Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`
+6. <a id="s6.6"></a>Click **Workflows** in the bar on the left and then **Edit** on the card Expression change report. In the bar on the left, click **Report**. Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`
 
    > **Expected result:** None of your typed results is left. The three lines that show results are still there.
 
-6. <a id="s6.6"></a>In the bar on the left, click **Save**. When the word Unsaved at the top is gone, click **Exit**.
+7. <a id="s6.7"></a>In the bar on the left, click **Save**. When the word Unsaved at the top is gone, click **Exit**.
 
 ## What you can and can't conclude
 
@@ -432,6 +432,6 @@ Names are typed text too. The column "Higher in lactation" keeps its name even f
 >
 > If Muc4 is first, you have the genes that fall most. The order is descending.
 >
-> Did you correct the text near the top? The question "Which genes change most clearly" and the words "the 20 genes with the smallest P values" were right in both reports so far. Now they aren't. The new text has to say "among the genes that pass the cutoff". Correct it in the copy of this run's report, and for later runs in the workflow's report ([step 6.5](#s6.5)). And Csn1s2b may be first partly because of luminal cells in the samples.
+> Did you correct the text near the top? The question "Which genes change most clearly" and the words "the 20 genes with the smallest P values" were right in both reports so far. Now they aren't. The new text has to say "among the genes that pass the cutoff". Correct it in the copy of this run's report, and for later runs in the workflow's report ([step 6.6](#s6.6)). And Csn1s2b may be first partly because of luminal cells in the samples.
 >
 > </details>

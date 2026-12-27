@@ -44,7 +44,7 @@ BREAKS = {
     "sort-defaults": "Sort left on its defaults, which step 2.4 has to catch",
     "inputs-as-filled": "both inputs left as Galaxy fills them, which step 5.5 has to catch",
     "luminal-again": "the luminal table used again in step 5.3. The report then agrees with its typed text, and step 5.5 has to catch it, in the first table and on the tab Inputs",
-    "old-sentences": "the luminal sentences left in the report of the basal run. Step 6.4 has to catch it in the saved copy",
+    "old-sentences": "the luminal sentences left in the report of the basal run. Step 6.5 has to catch it in the saved copy",
 }
 
 # What the reader types. The long text is copied from the page
@@ -645,12 +645,13 @@ class Guide(Replay):
             self.center.locator("img").last.wait_for()
             self.check_report(BASAL["top"])
             # The question after this step prints the 20 luminal names, because readers had only a picture of them
-            assert re.search(r"The luminal names are (.*)\.\n", PAGE)[1].replace(" and ", ", ").split(", ") == LUMINAL["top"], "the page prints other luminal names"
+            assert re.search(r"The luminal names, from A to Z, are (.*)\.\n", PAGE)[1].replace(" and ", ", ").split(", ") == sorted(LUMINAL["top"], key=str.lower), "the page prints other luminal names"
         with self.step("s6.4"):
             self.button("Edit").last.click()
             self.report_text.wait_for()
             self.change_report(lambda old: old.replace(OVERCLAIM, ""))
             self.save_page()
+        with self.step("s6.5"):
             self.button("This Invocation's Reports").first.click()
             self.open_copy()
             saved = self.found_text()
@@ -662,7 +663,7 @@ class Guide(Replay):
             assert OVERCLAIM.strip() not in saved, f"the saved copy still says{OVERCLAIM}"
             unnamed = [s for s in re.split(r"(?<=[.!?])\s+", saved) if re.search(r"1,610|941", s) and "luminal" not in s]
             assert not unnamed, f"below What I found, these sentences don't name the luminal cells: {unnamed}"
-        with self.step("s6.5"):
+        with self.step("s6.6"):
             self.activity("Workflows")
             self.button("Edit", self.card()).first.click()
             self.page.wait_for_url(re.compile(r"/workflows/edit"))
@@ -670,7 +671,7 @@ class Guide(Replay):
             self.activity("Report")
             text = self.change_report(self.new_ending(PROMPT))
             assert len(re.findall(r"^history_dataset_as_\w+\(output=", text, re.M)) == 3, "the three lines that show results aren't there"
-        with self.step("s6.6"):
+        with self.step("s6.7"):
             self.save_workflow()
             self.leave_editor()
 

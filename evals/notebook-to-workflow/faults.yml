@@ -136,7 +136,7 @@
 - id: copy-not-said
   kind: omission
   reviewer: galaxy
-  find: "   Your corrected report is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy. To see it now, click **This Invocation's Reports**, then **View**.\n\n"
+  find: " This is your corrected report, and it is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy."
   replace: ""
   why: "The Report page of the run still shows the old sentences (seen). A reader could send that one, or think that the work is lost. The page once left this out."
 - id: extra-boxes-to-tick
