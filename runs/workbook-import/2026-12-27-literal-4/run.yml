@@ -1,0 +1,60 @@
+id: 2026-12-27-literal-4
+guide: workbook-import
+kind: literal
+date: 2026-12-27
+page_commit: 15c4f4f1b666
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-sonnet-5-6, tool: Claude Code, skill: skills/literal-run}
+access: [rendered-page, guide-files, browser, guide-links]
+result: pass-with-departures
+summary: >-
+  Followed all 20 steps, the questions and the final task in about 23 minutes, with the mouse. Every answer and the final state are right. At the question after step 3.5 the reader was unsure how big a difference from the published value counts, and hedged. It listed five more remarks, which a reviewer who doesn't gain from this run judged not to be departures. The coordinator read its commands: it used only the page, its files and links and the browser, and wrote each answer before it opened the solution. In step 4.3 its browser tool refused one click on the eye icon. The author tried this in Galaxy, and one click is enough.
+tools:
+  - {id: __FLATTEN__, version: '1.0.0'}
+  - {id: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc, version: '0.74+galaxy1'}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc, version: '1.35+galaxy8'}
+departures:
+  - step: null
+    printed: "Which files don't fit their label?"
+    happened: "In the question after step 3.5. The page didn't say how big a difference counts. The reader was unsure about 65% against 61.4% and 48% against 46.0%, and named two files and possibly a third."
+    class: guide
+    resolved: true
+    resolution: "The question now says that there is no fixed limit, and to use the RYC files as the measure: which other files are further from their published value than any RYC file?"
+fingerprint: steps-12ec68bd321d7823
+checks:
+  - {check: "all libraries: the collection exists", passed: true}
+  - {check: "all libraries: structure", passed: true}
+  - {check: "all libraries: groups", passed: true}
+  - {check: "all libraries: names", passed: true}
+  - {check: "all libraries: every file is in its place", passed: true}
+  - {check: "all libraries: files", passed: true}
+  - {check: "all libraries: all files are ok", passed: true}
+  - {check: "all libraries: datatype", passed: true}
+  - {check: "FastQC: Webpage exists", passed: true}
+  - {check: "FastQC: Webpage is ok", passed: true}
+  - {check: "FastQC: RawData exists", passed: true}
+  - {check: "FastQC: RawData is ok", passed: true}
+  - {check: "FastQC: names", passed: true}
+  - {check: "FastQC: version", passed: true}
+  - {check: "FastQC: reads in each file", passed: true}
+  - {check: "GC: the RYC files peak at 38 to 41", passed: true}
+  - {check: "GC: the 7-LMG files peak at 62 to 67", passed: true}
+  - {check: "GC: the 6-LMG files peak at 45 to 48", passed: true}
+  - {check: "GC: both 6-LMG files have a second hump", passed: true}
+  - {check: "GC: no other file has one", passed: true}
+  - {check: "GC: the tails of the RYC files stay below 0.5%", passed: true}
+  - {check: "MultiQC: Webpage exists", passed: true}
+  - {check: "MultiQC: Webpage is ok", passed: true}
+  - {check: "MultiQC: Stats exists", passed: true}
+  - {check: "MultiQC: Stats is ok", passed: true}
+  - {check: "MultiQC: samples", passed: true}
+  - {check: "MultiQC: version", passed: true}
+  - {check: "MultiQC: made from the newest FastQC RawData", passed: true}
+  - {check: "final task: a second grouped collection exists", passed: true}
+  - {check: "final task: groups", passed: true}
+  - {check: "final task: names", passed: true}
+  - {check: "final task: every file is in its place", passed: true}
+  - {check: "final task: files", passed: true}
+  - {check: "final task: all files are ok", passed: true}
+  - {check: "final task: datatype", passed: true}
