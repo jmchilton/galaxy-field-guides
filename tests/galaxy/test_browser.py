@@ -3,6 +3,7 @@
 
 import contextlib
 import io
+import json
 import sys
 import types
 import unittest
@@ -18,7 +19,11 @@ class Timeout(Exception):
 
 api = types.ModuleType("playwright.sync_api")
 api.TimeoutError, api.sync_playwright = Timeout, None
-sys.modules.update({"playwright": types.ModuleType("playwright"), "playwright.sync_api": api, "yaml": types.ModuleType("yaml")})
+sys.modules.update({"playwright": types.ModuleType("playwright"), "playwright.sync_api": api})
+try:
+    import yaml
+except ImportError:
+    yaml = sys.modules["yaml"] = types.ModuleType("yaml")
 import browser  # noqa: E402
 
 
@@ -112,6 +117,31 @@ class Labels(Quiet):
         with self.assertRaisesRegex(AssertionError, "Your turn: too slow"), self.replay.task("Your turn"):
             raise Timeout("too slow")
         self.assertEqual(self.replay.failure_picture, b"picture")
+
+
+@unittest.skipUnless(hasattr(yaml, "safe_load"), "needs PyYAML: uv run --with pyyaml tests/galaxy/test_browser.py")
+class Steps(unittest.TestCase):
+    def test_yes_and_no_are_labels(self):
+        read = browser.read_yaml("labels: [Yes, No, On, {name: Edit, icon: true}]\nscreenshot: null\ndraft: false")
+        self.assertEqual(read, {"labels": ["Yes", "No", "On", {"name": "Edit", "icon": True}], "screenshot": None, "draft": False})
+
+
+class RunRecord(unittest.TestCase):
+    """What a saved state says about the tools and workflows, whichever script wrote it."""
+
+    def test_state_with_jobs(self):
+        state = json.loads((Path(__file__).parent / "two-runs.json").read_text())
+        jobs = {job["tool"] for job in state["jobs"].values()}
+        self.assertEqual({f"{t['id']}/{t['version']}" for t in browser.tools_used(state)}, {tool for tool in jobs if "/repos/" in (tool or "")})
+        runs = browser.workflows_used(state)
+        self.assertEqual([run["invocation"] for run in runs], sorted(state["invocations"], key=lambda key: state["invocations"][key]["created"]))
+        self.assertTrue(all(isinstance(run["version"], str) for run in runs))
+
+    def test_state_of_one_history(self):
+        tool = "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy8"
+        state = {"datasets": [{"tool": tool}, {"tool": None}, {"tool": "sort1"}], "collections": [{"elements": [{"tool": tool}]}]}
+        self.assertEqual(browser.tools_used(state), [{"id": tool.rsplit("/", 1)[0], "version": "1.35+galaxy8"}])
+        self.assertEqual(browser.workflows_used(state), [])
 
 
 if __name__ == "__main__":

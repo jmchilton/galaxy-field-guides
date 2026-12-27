@@ -120,10 +120,20 @@ def signed_in(account_path, scale=1, size=SIZE):
             browser.close()
 
 
+def read_yaml(text):
+    """Like our JavaScript tools, which follow YAML 1.2. Python's reader turns a label Yes, No, On or Off into true or false."""
+    class Loader(yaml.SafeLoader):
+        yaml_implicit_resolvers = {
+            first: [(tag, pattern) for tag, pattern in found if tag != "tag:yaml.org,2002:bool"]
+            for first, found in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+    Loader.add_implicit_resolver("tag:yaml.org,2002:bool", re.compile(r"^(?:true|false)$"), list("tf"))
+    return yaml.load(text, Loader)
+
+
 class Replay:
     def __init__(self, slug, galaxy, images=None, every_step=False):
         self.slug, self.galaxy, self.page = slug, galaxy, galaxy.page
-        self.steps = {s["id"]: s for s in yaml.safe_load((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
+        self.steps = {s["id"]: s for s in read_yaml((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
         self.images, self.every_step = Path(images) if images else None, every_step
         self.failure_picture = None
         self.timings, self.off_route, self.notes, self.done, self._used, self._now = [], [], {}, [], set(), None
@@ -235,10 +245,16 @@ def committed_page(slug):
 
 
 def tools_used(state):
-    """Tool Shed tools and their versions, from the jobs that made the files in a saved state."""
-    files = [*state.get("datasets", []), *(e for c in state.get("collections", []) for e in c["elements"])]
-    found = sorted({f["tool"] for f in files if "/repos/" in (f["tool"] or "")})
+    """Tool Shed tools and their versions, from the jobs in a saved state. capture.py lists jobs, and state.py puts them with the files."""
+    made = [*state.get("jobs", {}).values(), *state.get("datasets", []), *(e for c in state.get("collections", []) for e in c["elements"])]
+    found = sorted({f["tool"] for f in made if "/repos/" in (f["tool"] or "")})
     return [dict(zip(("id", "version"), tool.rsplit("/", 1))) for tool in found]
+
+
+def workflows_used(state):
+    """The runs of workflows in a saved state, for the run record."""
+    runs = sorted(state.get("invocations", {}).items(), key=lambda pair: pair[1]["created"])
+    return [{"name": (used := state["workflows"][run["workflow"]])["name"], "version": str(used["version"]), "invocation": key} for key, run in runs]
 
 
 def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, graded_with=(), state=None, leaves_out=()):
@@ -263,6 +279,7 @@ def write_run(folder, slug, facts, commit, checks, replay=None, failure=None, gr
         **({"graded_with": list(graded_with)} if checks and graded_with else {}),
         "departures": [],
         "tools": tools_used(state or {}),
+        **({"workflows": runs} if (runs := workflows_used(state or {})) else {}),
         "timings": [{**t, **({"note": notes[t["step"]]} if t["step"] in notes else {})} for t in replay.timings] if replay else [],
     }
     (folder / "run.yml").write_text(yaml.safe_dump(record, sort_keys=False, allow_unicode=True, width=110))
