@@ -458,9 +458,9 @@ geneB	5	5	0
 
 **Suggested action:** in `column_maker.py`, convert only the columns that an expression uses.
 
-**How we know:** the script ran outside Galaxy, with the types that Galaxy's code gives. A run in Galaxy is still missing. See `runs/notebook-to-workflow/reviews/2026-12-27-galaxy-6.md`.
+**How we know:** a run in Galaxy, with the message and with the other way. See `runs/notebook-to-workflow/2026-12-27-explore-4/findings.md`. The reason is from the source and from the tool's script, in `runs/notebook-to-workflow/reviews/2026-12-27-galaxy-6.md`.
 
-**Effect on guides:** `notebook-to-workflow` should say in "Use your own data" what to do about NA.
+**Effect on guides:** `notebook-to-workflow` says in "Use your own data" what to do about NA.
 
 ## 32. A file with the wrong checksum becomes an empty, green file in a collection
 

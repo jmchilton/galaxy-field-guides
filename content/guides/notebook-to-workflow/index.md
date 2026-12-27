@@ -50,7 +50,7 @@ You will find the genes that change most clearly in luminal cells and write down
 
 ## 1. Meet the data
 
-The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both.
+The comparison of pregnant with lactating mice is already done, once for each kind of cell. Each result is a table with a row for each gene. A third file holds the expression values behind both. You need Galaxy 26.2 or later: a click on the question mark at the top shows the server's version.
 
 1. <a id="s1.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. With a new account you see no change, because your history is still empty. Then click the pencil icon (**Edit**) beside the words "Unnamed history", type `Mammary gland: pregnancy to lactation` and click **Save**.
 
@@ -82,7 +82,7 @@ You need four of the eight columns. Galaxy's tools call them by number: `c2` is 
 | Column | Header | What it holds |
 |---|---|---|
 | 2 | SYMBOL | The short name of the gene |
-| 4 | logFC | The change, pregnant minus lactating, on a log2 scale. Each step of 1 doubles the difference |
+| 4 | logFC | The change (log fold change), pregnant minus lactating, on a log2 scale. Each step of 1 doubles the difference |
 | 7 | P.Value | How surprising the data would be if the gene really changed by 1.5 times or less. Small is surprising |
 | 8 | adj.P.Val | The P value, adjusted because thousands of genes were tested at once |
 
@@ -99,7 +99,7 @@ You need four of the eight columns. Galaxy's tools call them by number: `c2` is 
 
 ## 2. Find the genes that change most clearly
 
-Eight small tools lead from the two files to two short tables and a heatmap. Steps 2.1 to 2.3 count the genes in each direction, steps 2.4 and 2.5 choose 20, and steps 2.6 to 2.8 draw them. You do this by hand once. In section 5, Galaxy does it. The GTN tutorial [Visualization of RNA-Seq results with heatmap2](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-viz-with-heatmap2/tutorial.html) explains nearly the same steps in more depth.
+Eight small tools lead from the two files to two short tables and a heatmap. Steps 2.1 to 2.3 count the genes in each direction, steps 2.4 and 2.5 choose 20, and steps 2.6 to 2.8 draw them. Step 2.4 sorts by the P value itself, because many genes share the same adjusted one. You do all this by hand once. In section 5, Galaxy does it. The GTN tutorial [Visualization of RNA-Seq results with heatmap2](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-viz-with-heatmap2/tutorial.html) explains nearly the same steps in more depth.
 
 For each tool, click **Tools** in the bar on the left and type its name in the search box. Some servers have several tools with one name, so compare the version beside the name in the form. If yours is different, the icon with three cubes (**Select Versions**) at the top of the form lists other versions. Leave settings that a step doesn't mention as they are. Compare a result with the page only when its item is green. On a busy server this can take a while.
 
@@ -292,6 +292,8 @@ A workflow is a list of steps that Galaxy can run on other files.
 
 ## 5. Ask the same question of basal cells
 
+Now the workflow repeats section 2 for you. Galaxy calls such a run an invocation. It needs one new file, the table of the basal cells. The expression values already hold the samples of both kinds of cells.
+
 1. <a id="s5.1"></a>Click **Upload**, then **Paste Links/URLs**. Paste this link and click **Add URLs**. Name the file `Basal differential expression table`, click **Start** and wait until it is green.
 
    ```text
@@ -416,22 +418,36 @@ You can't conclude:
 - Import the files into that history yourself, instead of copying results from another history. Otherwise a step of the workflow can lose its input.
 - If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow. Pasted links are fine.
 
-**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column often gives no message, only wrong results. To change a setting, click the box of the tool in the workflow editor. The settings open on the right. If they cover the next box, close them with the cross. With a keyboard, press Tab until you reach the button **Output will be visible in history** in that box, then Enter twice. The second Enter undoes the first.
+**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with the two lists below first. A wrong setting often gives no message, only wrong results.
+
+To change a setting, click the box of the tool in the workflow editor. The settings open on the right. If they cover the next box, close them with the cross at the top right of the settings. The cross on a box deletes the tool.
+
+**Where things are in your files**
 
 | The workflow expects | If yours is different |
 |---|---|
-| The same gene IDs in column 1 of both files | They are in another column: change **using column** (table of changes) and **and column** (expression values) in Join two Datasets. The files use two kinds of IDs, such as Entrez and Ensembl: stop, because the join can't match the rows |
-| A header line in both files, with the same name for the column of gene IDs | Only this name differs: choose **Yes** under **Keep the header lines** in Join two Datasets. A header line is missing: add it to the file first. Otherwise the first gene would be read as column names |
-| The change in column 4, first group minus second | Change `c4<0` in Compute, and the text about direction |
+| The change in column 4 of the table of changes | In Compute, put the number of your column in place of `4` in `c4<0` |
 | The P value in column 7 and the adjusted one in column 8 | Change `7` in Sort and `c8` in Filter |
-| P values that test for a change of more than 1.5 times | Most tables test for any change at all. Correct the words in the report |
-| Eight columns in the table of changes | Compute adds its answer behind your last column, so here it is column 9. In Datamash, change `9` in two places, **Group by fields** and **On column**. With 10 columns, it is `11`. If Genes by direction has other rows than False and True, this number is wrong |
+| Eight columns in the table of changes, because Compute adds its answer after your last column | In Datamash, change `9` in two places, **Group by fields** and **On column**, to one more than your number of columns: `11` for 10. If Genes by direction has other rows than False and True, this number is wrong |
+| Expression values with three columns about the gene and then 12 samples | Change `c12-c23` in Cut. Add the number of columns in your table of changes to the first and the last sample's column in the other file. Here that is 8 + 4 = 12 and 8 + 15 = 23. The heatmap must name all your samples. A name can change a little, such as `WT-1` to `WT.1` |
+| A name for every column, in the first line of both files | The gene IDs have no name, as in many tables from R: every other name then stands one column too far to the left. Add a name, such as GeneID, at the start of the line. There is no line with names: add one. Otherwise the first gene would be read as column names |
+| The same name for the column of gene IDs in both files | Choose **Yes** under **Keep the header lines** in Join two Datasets |
 | The gene name in column 2 of the table of changes | Change `c2` in Cut |
-| Expression values with three columns about the gene and then 12 samples, next to a table of changes with eight columns | Change `c12-c23` in Cut. The join puts the expression values behind your table. So add the number of columns of your table to the first and the last sample's column. Here that is 8 + 4 = 12 and 8 + 15 = 23. The heatmap must name all your samples |
-| Expression values on a log scale | Correct counts for the size of each library first. Then choose **Log2(value+1) transform my data** under **Data transformation** in heatmap2 |
+| The same gene IDs in column 1 of both files | They are in another column: change **using column** (table of changes) and **and column** (expression values) in Join two Datasets. The files use two kinds of IDs, such as Entrez and Ensembl: stop, because the join can't match the rows |
+
+**What your numbers and words mean**
+
+| The workflow expects | If yours is different |
+|---|---|
+| The change as first group minus second, on a log scale | Second group minus first: write `c4>0` in Compute. A fold change that is never below 0, such as 0.5 for half: write `c4<1`. Correct the report's text about direction and logFC. Then look up a gene you know in the result of Compute: is its True or False right? |
+| P values that test for a change of more than 1.5 times | Most tables test for any change at all. Correct the words in the report |
+| Expression values on a log scale, corrected for the size of each library (the number of reads from a sample) | Counts: correct them first. limma does both, as in the GTN tutorial [RNA-seq counts to genes](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-counts-to-genes/tutorial.html#normalization-for-composition-bias). Corrected values without a log: choose **Log2(value+1) transform my data** under **Data transformation** in heatmap2 |
+| No NA in a column of numbers in the table of changes | Compute can turn red with "Failed to convert some of the columns". Switch off **Autodetect column types** under **Error handling** in Compute, and write `float(c4)` in place of `c4` |
 | The question, the data and the samples that you typed in section 3 | Change them in the workflow's report, as in [step 6.6](#s6.6) |
 
-Names are typed text too. The column "Higher in lactation" keeps its name even for a drug and a control. Before you share a report, ask of each sentence and each name: would this be true for any file, or only for the first one?
+With a keyboard, press Tab in the workflow editor until you reach the button **Output will be visible in history** in the tool's box, then Enter twice to open the settings. The second Enter undoes the first.
+
+Names are typed text too. The column "Higher in lactation" keeps its name even for a drug and a control, until you change **The new column name** in Compute. Before you share a report, ask of each sentence and each name: would this be true for any file, or only for the first one?
 
 **Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample.
 

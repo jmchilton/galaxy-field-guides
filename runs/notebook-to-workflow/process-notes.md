@@ -127,6 +127,8 @@ Kept by the first agent that made a guide from this repository's documentation a
 
     **Then in Galaxy**, with heatmap2 (`2026-12-27-explore-3`): the same results. With 10 columns and nothing changed, all 8 jobs are green. The page was right, but it didn't say that the settings in the workflow editor can cover the next box. It does now. Not tried: **Data transformation** and a file without a header line.
 
+    **Two reviews then found more** that a list of settings doesn't show, because it depends on what the numbers and names mean: second group minus first, a ratio, NA, and gene IDs without a column name. Each was tried in Galaxy before and after the change (`2026-12-27-explore-4`). The list is now two tables, one for columns and one for meanings.
+
 ## Wishes for the next edit
 
 Collected on 2026-12-27 from the last reviews and a check of every question. None is a must. All of them change a step or the final task, so they wait until something else there has to change. Three others, which didn't, are on the page since then.
@@ -134,7 +136,7 @@ Collected on 2026-12-27 from the last reviews and a check of every question. Non
 1. Final solution: add "The first gene is now the one that rises most, not the one that changes most clearly."
 2. Final solution: instead of the exact phrase, "The new text has to make clear that only genes that pass the cutoff are ranked."
 3. 1.3: add "Wait until both items are green." Name the pencil icon with its label: "the pencil icon (**Edit**)".
-4. 2.1 and 2.4: say why 2.1 uses the adjusted P value and 2.4 sorts by the one that isn't adjusted.
+4. 2.4: say in the step too why it sorts by the P value that isn't adjusted. The introduction to section 2 says it since then.
 5. 3.1: "The arrow in its place" is a button called **History**. Give that name.
 6. 3.4: the example stands open below "two or three sentences of your own". Put it into a closed solution.
 7. 5.3: name the checkbox in the list.
@@ -143,3 +145,6 @@ Collected on 2026-12-27 from the last reviews and a check of every question. Non
 10. 6.2 asks for a comparison before the question after 6.3 does. Decide which of the two should ask first.
 11. 6.4: a model sentence. 6.5: "Below "What I found", the numbers 1,610 and 941 stand only in sentences that say "luminal cells"."
 12. 6.7: "scroll the upper part of the bar down".
+13. 6.1: "What you typed is copied word for word" stands openly, soon after the last question of section 5, and gives its answer away. Move it into that question's solution.
+14. The introduction to section 3: the paragraph for the keyboard is dense. It is outside the steps, but a clearer version needs a list, and somebody has to try it with the keyboard again.
+15. 1.3, 2.2 and 6.1 have sentences that a teaching reviewer found hard to read. The next teaching report should quote them.
