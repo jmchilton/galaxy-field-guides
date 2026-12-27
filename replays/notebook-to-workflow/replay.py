@@ -27,6 +27,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from playwright.sync_api import expect
+
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/notebook-to-workflow")]
 import checks  # noqa: E402
@@ -556,6 +558,11 @@ class Guide(Replay):
             assert self.page.locator(".workflow-node").count() == 10, "the editor doesn't show ten boxes"
             self.leave_editor()
 
+    def sees_save_icon(self):
+        """At 1280x800 the bar cuts off the word Save, and Playwright scrolls to it by itself. A reader needs the icon."""
+        icon = self.page.locator(".activity-item").filter(has_text=self.only(self.label("Save"))).locator("visible=true").first.locator("svg").first
+        expect(icon, "the disk icon of Save is out of sight in the bar on the left").to_be_in_viewport(ratio=0.75)
+
     def save_workflow(self):
         unsaved = self.page.get_by_text("Unsaved", exact=True).locator("visible=true")
         unsaved.first.wait_for()
@@ -673,6 +680,7 @@ class Guide(Replay):
             text = self.change_report(self.new_ending(PROMPT))
             assert len(re.findall(r"^history_dataset_as_\w+\(output=", text, re.M)) == 3, "the three lines that show results aren't there"
         with self.step("s6.7"):
+            self.sees_save_icon()
             self.save_workflow()
             self.leave_editor()
 

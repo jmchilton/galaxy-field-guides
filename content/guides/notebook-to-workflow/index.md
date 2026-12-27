@@ -375,7 +375,7 @@ Compare them in the report of this run.
 
    > **Expected result:** None of your typed results is left. The three lines that show results are still there.
 
-7. <a id="s6.7"></a>In the bar on the left, click **Save**. When the word Unsaved at the top is gone, click **Exit**.
+7. <a id="s6.7"></a>In the bar on the left, click the disk icon (**Save**). In a small window, scroll the bar down to see it. When the word Unsaved at the top is gone, click **Exit**.
 
 ## What you can and can't conclude
 
