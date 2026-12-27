@@ -1,0 +1,257 @@
+# Planemo tests for files/rnaseq_sample_sheet.ga. Run them with: pnpm test:workflow sample-sheet-rnaseq
+#
+# Where the values come from:
+# - PHO84 (YML123C) and TEF4 (YKL081W), wt as reference: the tests of the IWC workflow inside this one (iwc#1583 at a80c138).
+# - Normalized counts, also of CHD1 (YER164W): independent_check.py, without Galaxy or DESeq2.
+# - mut as reference: the same numbers with the other sign, which follows from the definition of a fold change.
+# - At most 15 significant genes: the log of the IWC test counts 2 up and 13 down before the fold change threshold.
+#
+# Planemo can only test runs that succeed. The runs that must stop, such as a misspelled condition, are in wrong_inputs.py.
+- doc: wt is the reference, so genes that are lower without CHD1 get a negative fold change
+  job:
+    Sample sheet of count tables:
+      class: Collection
+      collection_type: sample_sheet
+      rows:
+        SRR5085167: [wt, 1]
+        SRR5085168: [wt, 2]
+        SRR5085169: [mut, 1]
+        SRR5085170: [mut, 2]
+      elements:
+      - class: File
+        identifier: SRR5085167
+        location: https://zenodo.org/records/14056162/files/SRR5085167.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: d1bdf76901115d5b22b1fd7d9329a4b467ebe2f7
+      - class: File
+        identifier: SRR5085168
+        location: https://zenodo.org/records/14056162/files/SRR5085168.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 8ae20bfddfa690aaeaf32dbd0cef9f21d248588a
+      - class: File
+        identifier: SRR5085169
+        location: https://zenodo.org/records/14056162/files/SRR5085169.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 7dea8dc05982baf0e66d65aff1a0039174d6123a
+      - class: File
+        identifier: SRR5085170
+        location: https://zenodo.org/records/14056162/files/SRR5085170.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 52c07116cc74d32414bf22b7332939d1206cf0e6
+    Gene annotation:
+      class: File
+      location: https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+      filetype: gtf
+      hashes:
+      - hash_function: SHA-1
+        hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
+    DESeq2 design formula: "~ Condition"
+    Reference level: wt
+    Adjusted p-value threshold: 0.1
+    log2 fold change threshold: 0.5
+    Count tables have header: true
+  outputs:
+    Sample sheet table:
+      asserts:
+      - that: has_n_lines
+        n: 5
+      - that: has_line
+        line: "sample\tCondition\tReplicate"
+      - that: has_line
+        line: "SRR5085167\twt\t1"
+      - that: has_line
+        line: "SRR5085170\tmut\t2"
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122\\.984[0-9]*\t-1\\.9538[0-9]*\t0\\.2569[0-9]*\t-7\\.604[0-9]*\t2\\.85[0-9]*e-14\t7\\.90[0-9]*e-11\tchrXIII\t24036\t25800\t-\tprotein_coding\tPHO84"
+      - that: has_text_matching
+        expression: "YKL081W\t264\\.717[0-9]*\t-0\\.584[0-9]*\t0\\.168[0-9]*\t-3\\.466[0-9]*\t0\\.000527[0-9]*\t0\\.0973[0-9]*\tchrXI\t282890\t284455\t\\+\tprotein_coding\tTEF4"
+      - that: has_text_matching
+        expression: "YER164W\t10\\.96[0-9]*\t-[0-9]"
+    Significantly differentially expressed genes:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122\\.98[0-9]*\t-1\\.95"
+      - that: has_text_matching
+        expression: "YKL081W\t264\\.71[0-9]*\t-0\\.58"
+      - that: has_n_lines
+        min: 3
+        max: 16
+    DESeq2 Normalized Counts:
+      asserts:
+      # CHD1, the deleted gene: no reads in mut. This is how a mix-up of the labels would show
+      - that: has_text_matching
+        expression: "YER164W\t15\\.88[0-9]*\t27\\.98[0-9]*\t0\t0\n"
+      - that: has_text_matching
+        expression: "YML123C\t210\\.50[0-9]*\t180\\.36[0-9]*\t48\\.64[0-9]*\t52\\.43[0-9]*\n"
+      - that: has_text_matching
+        expression: "YKL081W\t313\\.76[0-9]*\t322\\.37[0-9]*\t223\\.48[0-9]*\t199\\.24[0-9]*\n"
+    Volcano Plot of DE genes:
+      asserts:
+      - that: has_size
+        value: 301346
+        delta: 30000
+    Heatmap of Z-scores:
+      asserts:
+      - that: has_size
+        value: 19510
+        delta: 2000
+- doc: mut is the reference, so every sign turns round and nothing else changes
+  job:
+    Sample sheet of count tables:
+      class: Collection
+      collection_type: sample_sheet
+      rows:
+        SRR5085167: [wt, 1]
+        SRR5085168: [wt, 2]
+        SRR5085169: [mut, 1]
+        SRR5085170: [mut, 2]
+      elements:
+      - class: File
+        identifier: SRR5085167
+        location: https://zenodo.org/records/14056162/files/SRR5085167.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: d1bdf76901115d5b22b1fd7d9329a4b467ebe2f7
+      - class: File
+        identifier: SRR5085168
+        location: https://zenodo.org/records/14056162/files/SRR5085168.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 8ae20bfddfa690aaeaf32dbd0cef9f21d248588a
+      - class: File
+        identifier: SRR5085169
+        location: https://zenodo.org/records/14056162/files/SRR5085169.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 7dea8dc05982baf0e66d65aff1a0039174d6123a
+      - class: File
+        identifier: SRR5085170
+        location: https://zenodo.org/records/14056162/files/SRR5085170.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 52c07116cc74d32414bf22b7332939d1206cf0e6
+    Gene annotation:
+      class: File
+      location: https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+      filetype: gtf
+      hashes:
+      - hash_function: SHA-1
+        hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
+    DESeq2 design formula: "~ Condition"
+    Reference level: mut
+    Adjusted p-value threshold: 0.1
+    log2 fold change threshold: 0.5
+    Count tables have header: true
+  outputs:
+    Sample sheet table:
+      asserts:
+      - that: has_n_lines
+        n: 5
+      - that: has_line
+        line: "sample\tCondition\tReplicate"
+      - that: has_line
+        line: "SRR5085167\twt\t1"
+      - that: has_line
+        line: "SRR5085170\tmut\t2"
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122\\.984[0-9]*\t1\\.9538[0-9]*\t0\\.2569[0-9]*\t7\\.604[0-9]*\t2\\.85[0-9]*e-14\t7\\.90[0-9]*e-11\tchrXIII\t"
+      - that: has_text_matching
+        expression: "YKL081W\t264\\.717[0-9]*\t0\\.584[0-9]*\t0\\.168[0-9]*\t3\\.466[0-9]*\t0\\.000527[0-9]*\t0\\.0973[0-9]*\tchrXI\t"
+      - that: has_text_matching
+        expression: "YER164W\t10\\.96[0-9]*\t[0-9]"
+    Significantly differentially expressed genes:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122\\.98[0-9]*\t1\\.95"
+      - that: has_text_matching
+        expression: "YKL081W\t264\\.71[0-9]*\t0\\.58"
+      - that: has_n_lines
+        min: 3
+        max: 16
+    DESeq2 Normalized Counts:
+      asserts:
+      # CHD1, the deleted gene: no reads in mut. This is how a mix-up of the labels would show
+      - that: has_text_matching
+        expression: "YER164W\t15\\.88[0-9]*\t27\\.98[0-9]*\t0\t0\n"
+      - that: has_text_matching
+        expression: "YML123C\t210\\.50[0-9]*\t180\\.36[0-9]*\t48\\.64[0-9]*\t52\\.43[0-9]*\n"
+      - that: has_text_matching
+        expression: "YKL081W\t313\\.76[0-9]*\t322\\.37[0-9]*\t223\\.48[0-9]*\t199\\.24[0-9]*\n"
+- doc: With a stricter threshold TEF4 leaves the list, although its row in the full table is the same
+  job:
+    Sample sheet of count tables:
+      class: Collection
+      collection_type: sample_sheet
+      rows:
+        SRR5085167: [wt, 1]
+        SRR5085168: [wt, 2]
+        SRR5085169: [mut, 1]
+        SRR5085170: [mut, 2]
+      elements:
+      - class: File
+        identifier: SRR5085167
+        location: https://zenodo.org/records/14056162/files/SRR5085167.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: d1bdf76901115d5b22b1fd7d9329a4b467ebe2f7
+      - class: File
+        identifier: SRR5085168
+        location: https://zenodo.org/records/14056162/files/SRR5085168.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 8ae20bfddfa690aaeaf32dbd0cef9f21d248588a
+      - class: File
+        identifier: SRR5085169
+        location: https://zenodo.org/records/14056162/files/SRR5085169.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 7dea8dc05982baf0e66d65aff1a0039174d6123a
+      - class: File
+        identifier: SRR5085170
+        location: https://zenodo.org/records/14056162/files/SRR5085170.tabular
+        filetype: tabular
+        hashes:
+        - hash_function: SHA-1
+          hash_value: 52c07116cc74d32414bf22b7332939d1206cf0e6
+    Gene annotation:
+      class: File
+      location: https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+      filetype: gtf
+      hashes:
+      - hash_function: SHA-1
+        hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
+    DESeq2 design formula: "~ Condition"
+    Reference level: wt
+    Adjusted p-value threshold: 0.05
+    log2 fold change threshold: 0.5
+    Count tables have header: true
+  outputs:
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: "YKL081W\t264\\.717[0-9]*\t-0\\.584[0-9]*\t0\\.168[0-9]*\t-3\\.466[0-9]*\t0\\.000527[0-9]*\t0\\.0973[0-9]*\t"
+    Significantly differentially expressed genes:
+      asserts:
+      - that: has_text_matching
+        expression: "YML123C\t122\\.98[0-9]*\t-1\\.95"
+      - that: not_has_text
+        text: TEF4

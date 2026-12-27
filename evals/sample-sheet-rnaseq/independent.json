@@ -1,0 +1,89 @@
+{
+ "samples": {
+  "SRR5085167": "wt",
+  "SRR5085168": "wt",
+  "SRR5085169": "mut",
+  "SRR5085170": "mut"
+ },
+ "genes": 7127,
+ "genes_with_reads_in_any_sample": 5734,
+ "genes_used_for_size_factors": 4553,
+ "reads_in_genes": [
+  101987,
+  130707,
+  193065,
+  120275
+ ],
+ "size_factors": [
+  0.75534,
+  0.96472,
+  1.52136,
+  0.9536
+ ],
+ "CHD1": {
+  "id": "YER164W",
+  "reads": [
+   12,
+   27,
+   0,
+   0
+  ],
+  "normalized": [
+   15.887,
+   27.987,
+   0.0,
+   0.0
+  ],
+  "mean_of_normalized": 10.9686,
+  "log2_fold_change_with_wt_as_reference": "negative, without a limit",
+  "log2_fold_change_with_mut_as_reference": "positive, without a limit"
+ },
+ "PHO84": {
+  "id": "YML123C",
+  "reads": [
+   159,
+   174,
+   74,
+   50
+  ],
+  "normalized": [
+   210.5,
+   180.364,
+   48.641,
+   52.433
+  ],
+  "mean_of_normalized": 122.9844,
+  "log2_fold_change_with_wt_as_reference": [
+   -1.954,
+   -1.9501
+  ],
+  "log2_fold_change_with_mut_as_reference": [
+   1.9501,
+   1.954
+  ]
+ },
+ "TEF4": {
+  "id": "YKL081W",
+  "reads": [
+   237,
+   311,
+   340,
+   190
+  ],
+  "normalized": [
+   313.764,
+   322.374,
+   223.484,
+   199.246
+  ],
+  "mean_of_normalized": 264.717,
+  "log2_fold_change_with_wt_as_reference": [
+   -0.5896,
+   -0.5731
+  ],
+  "log2_fold_change_with_mut_as_reference": [
+   0.5731,
+   0.5896
+  ]
+ }
+}
