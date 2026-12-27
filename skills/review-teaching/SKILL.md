@@ -16,6 +16,7 @@ Read as a specific person: a biologist with one spreadsheet of samples, no progr
 3. **Words.** List every term a biologist might not know, and every Galaxy term. Is each explained when it first matters?
 4. **Clicks and reasons.** Mark stretches of more than about five steps with no reason in the main text, and stretches of more than about three paragraphs with nothing to do.
 5. **Questions.** Can the reader answer them by copying a number? Would a wrong idea lead to a wrong answer? Does the solution give the reason? Does a caption or an expected result give the answer away?
+   With every solution closed, read what is visible around each question, up to the next question: the text below it, the next heading and the next steps.
 6. **Your own data.** Take a different, realistic dataset. Does the section tell you what to change and when to stop? Can the final task be done from what was taught?
 7. **Length.** What could go without loss? Name it.
 8. **Sentences.** Quote the ones that need a second reading.

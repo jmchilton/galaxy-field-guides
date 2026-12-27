@@ -33,6 +33,7 @@ Reviewers found these in our first guide.
 **Teaching**
 
 - **Giving the finding away.** An expected result or a caption tells readers that the step worked. Leave what it means to a question. "The table has 14 rows" is fine, "Library 6 is the odd one" isn't.
+- **The answer right below the question.** Close every solution and read the text, the heading and the step that follow. In our second guide they gave the answer through three reviews.
 - **Reasons only in solutions.** Someone who opens no solution must still understand why each section is there.
 - **Objectives that are only read about.** If readers should learn to find mistakes, give them a file with a mistake in it.
 - **Showing the odd case first.** Let readers see what normal looks like, then the exception.

@@ -35,7 +35,7 @@ Scores from agents are advice. Nobody has compared them with people's scores yet
 | T1 | The question is clear in the first paragraph, and each section says why it comes next |
 | T2 | The reader can do what the objectives say, and each objective is practised, not only read about |
 | T3 | New ideas come when they are needed, a few at a time, in words the reader knows |
-| T4 | Questions make the reader use the result, not copy it. Solutions give the reason. No caption or expected result gives the answer away |
+| T4 | Questions make the reader use the result, not copy it. Solutions give the reason. No caption or expected result gives the answer away, and neither does the text that is visible around the closed solution |
 | T5 | "Use your own data" says what to change, what is assumed and when to stop. The final task can be done with what was taught |
 | T6 | The time and level are honest, and nothing needed is missing from the requirements |
 | T7 | The writing follows `writing.md` |
