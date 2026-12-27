@@ -18,7 +18,7 @@ import checks
 SEEN = json.loads((checks.REPO / "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json").read_text())["right_run_and_other_mistakes"]
 NAMES = list(checks.SAMPLES)
 RIGHT = [(name, name, condition, replicate) for (name, condition), replicate in zip(checks.SAMPLES.items(), (1, 2, 1, 2))]  # name, file, condition, replicate
-WORDS = {"wt": "control", "mut": "no_chd1"}
+WORDS = {"wt": "normal", "mut": "no_chd1"}
 COLLEAGUE = [(f"culture_{n}", file, WORDS[checks.SAMPLES[file]], r) for n, (file, r) in enumerate(zip([NAMES[i] for i in (3, 0, 2, 1)], (1, 1, 2, 2)), 1)]
 
 
@@ -94,7 +94,7 @@ class State:
 def finished():
     state = State()
     state.run(RIGHT, "Trial run1")
-    state.run(COLLEAGUE, "Trial run1", "control")
+    state.run(COLLEAGUE, "Trial run1", "normal")
     return state
 
 
@@ -185,8 +185,24 @@ class ChangedStates(unittest.TestCase):
         self.assertEqual(state.failures("sheet", "run"), set())
 
 
+class FailedDownload(unittest.TestCase):
+    """If one link fails, Galaxy keeps a red sheet without files (2026-12-27-explore-7)."""
+
+    def setUp(self):
+        self.state = finished()
+        self.sheets = self.state.data["histories"][0]["collections"]
+
+    def test_the_red_sheet_alone(self):
+        self.sheets[:] = [{**self.sheets[0], "elements": [], "rows": {}}]
+        self.assertIn("sheet: it exists", self.state.failures("sheet"))
+
+    def test_made_again(self):
+        self.sheets.insert(0, {**self.sheets[0], "id": "red", "number": 2, "elements": [], "rows": {}})
+        self.assertEqual(self.state.failures(), set())
+
+
 class FinalTask(unittest.TestCase):
-    def colleague(self, rows, seen, reference="control"):
+    def colleague(self, rows, seen, reference="normal"):
         state = State()
         state.run(rows, seen, reference)
         return state.failures("final")
@@ -208,6 +224,9 @@ class FinalTask(unittest.TestCase):
         state = State()
         state.run(RIGHT, "Trial run1")
         self.assertIn("final: the workflow was run", state.failures("final"))
+
+    def test_reference_copied_from_section_4(self):
+        self.assertIn("final: reference", self.colleague(COLLEAGUE, "Trial run1", "wt"))
 
     def test_checks_leave_the_state_alone(self):
         state = finished()

@@ -55,18 +55,11 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 28. **A lost file dialog looked like a Galaxy bug.** The first keyboard replay (`2026-12-27-replay-5`) stopped at the third upload, because no file dialog seemed to open. In ten tries without a workflow run, Chromium reported the dialog ten times and Playwright nine times. So the replay now listens to the browser itself. Before you blame the page or Galaxy, ask the layer below your tool.
 29. **Wait for something that wasn't there before.** The colleague's corrected sheet has the name and the conditions of the first one, and a new form holds the older sheet already. The replay waited for the name and the conditions, so it could have run the old sheet. The numbers in the report show that it didn't in replays 3 and 4. It now waits for a sheet with a higher number in the history.
 
-## For the next change of the final task
+## The last round
 
-30. **Let the reader choose the reference level.** The task now names `control`, because the first literal reader had to infer it. The fourth teaching review suggests a better way, for when the task changes anyway: ask the reader to choose the reference level so that a positive change means higher without *CHD1*. Then the choice is practised again, and nothing has to be guessed.
+30. **The final task practises a choice, so look for what gives it away.** The reader now chooses the reference level. The help text in Galaxy's form says "such as wt or control", and "Use your own data" said "your control", while the colleague's label was `control`. The label is now `normal`, and the sentence names no group.
+31. **A wish of a reviewer can rest on a half-true fact.** "Fill in every replicate, because an empty cell stops the import" is true for a `.tsv` file and not for an Excel file. The second Galaxy review had tried both. Go back to the evidence before you copy a reason.
+32. **Cause the failure before you write its recovery.** We knew from the source that a failed link makes the whole sheet red. Only the try showed that the form still says "successfully created!", and that repeating "click **Upload**" closes the panel that the reader needs.
+33. **Look at the page in a small window, with your eyes.** Two replays at 1280x800 had passed, because a script reads a column that is outside the window. A person has to be told to scroll in 6.2.
 
-## For the next change of the page
-
-The last reviews approved the page at `36fbc95` and left these wishes. None is needed now, and any change ends the approvals. So make them together, when the page changes for another reason.
-
-31. **Say what the first table shows without a gene for the check.** All three reviews have a wish for the sentence after "Diagnostic plots from DESeq2", because with `none` the table can't check the labels. Science suggests "If you chose none, the labels stay unchecked". Galaxy suggests "With `none`, it only shows whether a file is there twice". Teaching suggests "where you check the labels with the gene you chose", because the reader judges, not the table. One sentence can cover all three.
-32. **"Use your own data", first row:** add "Fill in every replicate". A file with empty cells under Replicate stops the import, as a pasted table does (teaching). The keyboard way after step 3.1 uses such a file too.
-33. **The workflow names only an organization as its creator, no person** (Galaxy). Add a person only if that person agrees. It changes the workflow file, so its hash and its checks need a new look.
-34. **The reference level in the final task:** see 30. The fifth teaching review repeats the wish.
-35. **Step 6.2 in a small window.** At 1280x800 the seventh column (P-adj) lies wholly outside the window, and nothing in 6.2 says to scroll. The step can be done: the column numbers move along, and the row stays in place. Wording for later: "Then look at its P-adj in column 7. If you don't see column 7, scroll to the right inside the table. The gene stays in the twelfth row."
-36. **A failed download in 3.6.** The general advice stands in "Before you start". From the source of Galaxy: if one of the four links fails, the whole sheet is red and empty. Before the page says more, try it once with a wrong link, and write down what the form shows. The way back is then the one from [step 3.1](../../content/guides/sample-sheet-rnaseq/index.md#s3.1), as for a wrong spelling.
-37. **At 1280x800 we looked at 3.1 to 6.2, except at a run in progress.** Nothing stops a reader. With the **Tools** panel open, the four names in the table of 3.3 look the same ("SRR508…"). Pulling the column's line, as the page says, makes them readable, and so does closing the panel.
+Left out: a person as creator of the workflow, because nobody has agreed to it. With the **Tools** panel open at 1280x800, the four names in 3.3 look the same until the reader pulls the column's line, as the page says.

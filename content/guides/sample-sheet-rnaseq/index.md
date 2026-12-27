@@ -87,6 +87,10 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
    > **Expected result:** The history has a green item with this name. Click the name to see its size: 41,879 lines.
 
+   > **Likely mistake:** The item is red, because its download failed. Click its name to see why. "Failed to fetch url" with the number 504 means that the server with the file was too slow.
+   >
+   > **Recovery:** On the red item, click the trash can (**Delete**). Wait a few minutes. Then repeat [steps 2.3](#s2.3) and [2.4](#s2.4). If you still see **Paste Links/URLs**, start there, because clicking **Upload** would close this panel. If it fails again, wait longer.
+
    Don't upload the count tables here. The sample sheet will fetch them.
 
 5. <a id="s2.5"></a>Download the workflow, [rnaseq_sample_sheet.ga](files/rnaseq_sample_sheet.ga). In the bar on the left, click **Workflows**, then **Import** at the top.
@@ -110,13 +114,13 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
    <details>
    <summary>With a keyboard only: do this instead of steps 3.2 to 3.6</summary>
 
-   Make the sheet in a text editor or a spreadsheet program. The first row holds `URI`, `Element identifier`, `Condition` and `Replicate`. Don't leave it out: Galaxy would take your first sample for it, without a message. Then comes one row for each sample, with its link from [step 3.3](#s3.3), its name, and the values from section 1. Compare each row with section 1, and save the file as tab-separated text (`.tsv`).
+   Make the sheet in a text editor or a spreadsheet program. The first row holds `URI`, `Element identifier`, `Condition` and `Replicate`. Don't leave it out: Galaxy would take your first sample for it, without a message. Then comes one row for each sample, with its link from [step 3.3](#s3.3), its name, and the values from section 1. Fill in every replicate, because an empty cell stops the import. Compare each row with section 1, and save the file as tab-separated text (`.tsv`).
 
    In the form, go to Create and press Enter. Press Tab until you reach "Already have a completed workbook? Upload it here." and press Enter. Choose your file. The table then shows your four samples. If it says "No Rows To Show", the file has spaces instead of tabs. Press Tab until you reach Import, and press Enter. Go on at the expected result of [step 3.6](#s3.6). Your sheet is then called Sample Sheet for Workflow Input.
 
    </details>
 
-2. <a id="s3.2"></a>In the first input, click **Create**. A small guide opens inside the form. Click the card **Pasted Table**, then **Next**.
+2. <a id="s3.2"></a>In the first input, click **Create**. A small guide opens inside the form. Click the card **Pasted Table** (scroll down if you don't see it), then **Next**.
 
 3. <a id="s3.3"></a>Paste these four links into the box and click **Next**. They differ in only one digit, so copy all four at once.
 
@@ -150,6 +154,10 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
    > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or no conditions at all. A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
    >
    > **Recovery:** Make the sheet again from [step 3.1](#s3.1). The newest sheet is then chosen in the form.
+
+   > **Likely mistake:** The new sheet is red in the history, because a download failed. The form holds it all the same and says "Sample sheet collection successfully created!". Click the name of the red item to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
+   >
+   > **Recovery:** Wait a few minutes. Then make the sheet again from [step 3.1](#s3.1). The new form leaves out the red sheet. If it fails again, wait longer.
 
 ## 4. Choose the comparison and run
 
@@ -296,7 +304,7 @@ The headings scroll away with the rows. log2(FC) is the third column, and Gene n
 
 Below the list in the report are two pictures of the same results, which this guide doesn't use.
 
-2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes and opens in place of the report. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) in column 3 and its P-adj in column 7.
+2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes and opens in place of the report. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) in column 3. Then look at its P-adj in column 7. If you don't see column 7, scroll to the right inside the table. The gene stays in the twelfth row.
 
    > **Expected result:** The log2(FC) is about -0.26 and P-adj about 0.02.
 
@@ -344,7 +352,7 @@ You need a count table for each sample, with gene names in the first column and 
 
 | Your files | Do this |
 |---|---|
-| Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, and bring it back with "Already have a completed workbook? Upload it here." |
+| Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, and bring it back with "Already have a completed workbook? Upload it here." Fill in every replicate. If you save the table as text (`.tsv`), an empty cell stops the import |
 | Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. Give each sample a number under `Replicate`. If a cell there is empty, the import stops with "Unknown error". The table stays, so type the missing numbers and click **Import** again. The names come from your table, so compare them with the links |
 | In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
 | On your computer | Upload them as a collection first. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
@@ -357,9 +365,9 @@ You need a count table for each sample, with gene names in the first column and 
 
 If you have none, leave the setting on `none`. You then still learn whether a file is there twice, but not whether the labels are right.
 
-**In the form, change three things:** the annotation, the reference level (your control, spelled as in your sheet) and the gene for the check. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
+**In the form, change three things:** the annotation, the reference level (the condition you compare against, spelled as in your sheet) and the gene for the check. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
 
-**After the run, click Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. The picture is an extra hint. If you can't see it, go by the first table of the report, which checks the labels with the gene you chose.
+**After the run, click Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. The picture is an extra hint. If you can't see it, go by the first table of the report, where you check the labels with the gene you chose. With `none`, this table only shows whether a file is there twice, and the labels stay unchecked.
 
 **Compare your experiment with what the workflow expects:**
 
@@ -376,14 +384,14 @@ The final task takes about 15 minutes more.
 >
 > Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says.
 >
-> Set **Reference level** to `control`. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, and which genes are higher without *CHD1*.
+> Choose the **Reference level** so that a positive change means higher without *CHD1*. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, which reference level you chose and why, and which genes are higher without *CHD1*.
 >
 > ```text
 > URI	Element identifier	Condition	Replicate
 > https://zenodo.org/records/14056162/files/SRR5085170.tabular	culture_1	no_chd1	1
-> https://zenodo.org/records/14056162/files/SRR5085167.tabular	culture_2	control	1
+> https://zenodo.org/records/14056162/files/SRR5085167.tabular	culture_2	normal	1
 > https://zenodo.org/records/14056162/files/SRR5085169.tabular	culture_3	no_chd1	2
-> https://zenodo.org/records/14056162/files/SRR5085167.tabular	culture_4	control	2
+> https://zenodo.org/records/14056162/files/SRR5085167.tabular	culture_4	normal	2
 > ```
 >
 > <details>
@@ -391,11 +399,12 @@ The final task takes about 15 minutes more.
 >
 > - **One sample twice:** culture_2 and culture_4 had the same file.
 > - **Missing:** SRR5085168, a normal sample. The table in section 1 shows it.
-> - **The first table now:** "no other sample" in all four rows. *CHD1* has 15.9 and 28.0 reads in the two `control` samples, and 0 in the two others.
-> - **Higher without *CHD1*:** *BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there. If you have twelve genes, the reference is `no_chd1` instead of `control`.
+> - **The first table now:** "no other sample" in all four rows. *CHD1* has 15.9 and 28.0 reads in the two `normal` samples, and 0 in the two others.
+> - **Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*.
+> - **Higher without *CHD1*:** *BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there. If you have twelve genes, you chose `no_chd1`. A positive change then means lower without *CHD1*.
 >
 > Before the correction, *CHD1* had 15.1, 15.1, 0 and 0 reads, which fits the labels. Only the links and the last column of the table show this mistake.
 >
-> The link of one of the two control cultures has to change. Ask your colleague which one, because the file names can't tell you which culture was which. For this result it makes no difference.
+> The link of one of the two normal cultures has to change. Ask your colleague which one, because the file names can't tell you which culture was which. For this result it makes no difference.
 >
 > </details>

@@ -307,6 +307,20 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** step 6.5 of `notebook-to-workflow` calls it "the button with the eye (**View**)", which fits both forms.
 
+## 24. The form for a sample sheet says "successfully created" after a failed download
+
+**Steps:** Open the form of a workflow with a sample sheet as input. Click **Create**, choose **Pasted Table**, and paste a few links, one of them `https://httpbin.org/status/504`. Fill in the table and click **Import**.
+
+**Expected:** A message in the form that the import failed, with the reason, and an input that stays empty.
+
+**Seen:** The form says "Sample sheet collection successfully created!", and the input holds the new sheet with a green tick. In the history the sheet is red and has 0 datasets. Its name leads to the reason, "Failed to fetch url: 504 Server Error". A form that is opened anew leaves the red sheet out.
+
+**Why:** from the source. The job of the import ends with the state "ok", also if a file couldn't be fetched, and only the collection is marked as failed. `client/src/composables/fetch.ts` looks at the state of the job. Finding 4 is the same problem in another form.
+
+**How we know:** `runs/sample-sheet-rnaseq/2026-12-27-explore-7/findings.md`, on 26.2.rc1.
+
+**Effect on guides:** step 3.6 of `sample-sheet-rnaseq` tells readers to trust the history, and how to make the sheet again.
+
 ## 25. A failed download that was deleted takes the name of a workflow input
 
 **Steps:** Upload a file from `https://httpbin.org/status/504` and name it "Table". It turns red. Delete it, upload the right file and name it "Table" too. Run a tool on it, show the result in a notebook and click **Extract Workflow**.

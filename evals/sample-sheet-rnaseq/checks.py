@@ -37,7 +37,7 @@ GENES = {  # log2(FC) with wt as reference, in the order of the list
     "YML123C": -1.95, "snR54": -1.44, "YLR249W": -0.54, "YPL019C": -1.42, "YDL229W": -0.96, "YJL012C": -1.37, "YGL009C": -0.88,
     "YJR009C": -0.64, "YER164W": -7.18, "YOR375C": -1.32, "YBL098W": 1.96, "YBR093C": -2.15, "YJR148W": 1.62, "YKL081W": -0.58}  # fmt: skip
 HIGHER = {gene for gene, change in GENES.items() if change > 0}  # BNA4 and BAT2
-LABELS = {"control": "wt", "no_chd1": "mut"}  # the colleague's words
+LABELS = {"normal": "wt", "no_chd1": "mut"}  # the colleague's words
 STAGES = ["sheet", "run", "final"]
 
 
@@ -147,7 +147,7 @@ def check_run(c, state):
 
 def check_final(c, state):
     # The last run with the colleague's labels. The mistake may still be in earlier ones
-    genes = check_a_run(c, state, "final", newest([p for p in runs(state) if {row[2] for row in rows(state, p[1])} == set(LABELS)]), "control")
+    genes = check_a_run(c, state, "final", newest([p for p in runs(state) if {row[2] for row in rows(state, p[1])} == set(LABELS)]), "normal")
     c.equal("final: genes that are higher without CHD1", sorted(g for g, change in genes.items() if change > 0), sorted(HIGHER))
 
 

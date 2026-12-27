@@ -10,6 +10,7 @@
     uv run replays/sample-sheet-rnaseq/replay.py --record 2026-12-28-replay-1   # also write runs/sample-sheet-rnaseq/<id>/
     uv run replays/sample-sheet-rnaseq/replay.py --window 1280x800    # does it work on a small laptop?
     uv run replays/sample-sheet-rnaseq/replay.py --keyboard           # make each sheet with the keyboard only, where the page gives a way
+    uv run replays/sample-sheet-rnaseq/replay.py --failed-download    # the first downloads fail, then follow the page's recovery
     uv run replays/sample-sheet-rnaseq/replay.py --stop-before s4.3   # the first half, without running the workflow
     uv run replays/sample-sheet-rnaseq/replay.py --break tab-on       # must fail: tests the replay itself
 
@@ -32,6 +33,7 @@ sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/sample-sheet-rna
 import checks  # noqa: E402
 from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
 from capture import Capture  # noqa: E402
+from playwright.sync_api import TimeoutError as PlaywrightTimeout  # noqa: E402
 from state import Galaxy  # noqa: E402
 
 SLUG = "sample-sheet-rnaseq"
@@ -49,6 +51,13 @@ BREAKS = {
     "renamed-twin": "the first link pasted twice and its name corrected by hand, which step 5.1 has to catch",
     "colleague-believed": "the colleague's sheet left as it is, which the checks have to catch",
 }
+
+
+TOO_SLOW = "https://httpbin.org/status/504"  # answers like a server that is too slow
+
+
+class DownloadFailed(AssertionError):
+    """A red item in the history whose text says that a file couldn't be fetched."""
 
 
 class Stop(Exception):
@@ -71,9 +80,10 @@ def server(*args):
 class Guide(Replay):
     """The steps of the guide. Each method is one section."""
 
-    def __init__(self, galaxy, work, broken=None, images=None, every_step=False, keyboard=False, stop=None):
+    def __init__(self, galaxy, work, broken=None, images=None, every_step=False, keyboard=False, stop=None, failed_download=False):
         super().__init__(SLUG, galaxy, images, every_step)
         self.work, self.broken, self.keyboard, self.stop, self.center = Path(work), broken, keyboard, stop, galaxy.center
+        self.failed_download = failed_download
         self.page.set_default_timeout(120_000)  # Galaxy sometimes answers nothing for a minute: see docs/GALAXY_SERVER.md
 
     def step(self, step_id):
@@ -161,6 +171,31 @@ class Guide(Replay):
         """The number of the newest item in the history."""
         return int(re.match(r"\s*(\d+):", self.page.locator("#current-history-panel .content-item, .history-index .content-item").first.inner_text())[1])
 
+    def why_red(self, item, name):
+        """Click a red item as the page says, and read the reason. Anything but a failed download is a failure of the replay."""
+        item.locator(".content-title").first.click()
+        found = self.page.get_by_text(re.compile(r"Failed to fetch url")).locator("visible=true").first
+        try:
+            found.wait_for(timeout=20_000)
+        except PlaywrightTimeout:
+            raise AssertionError(f"{name} turned red, and not because of its download") from None
+        return re.search(r"Failed to fetch url.{0,60}", " ".join(found.inner_text().split()))[0]
+
+    def once_more(self, first, again):
+        """If a download fails, wait and do once what the page says. A second failure says nothing about the page."""
+        try:
+            return first()
+        except DownloadFailed as problem:
+            wait = 20 if self.failed_download else 180
+            self.note(f"A download failed{' on purpose' if self.failed_download else ''} ({problem}). Waited {wait} s and followed the recovery of the page.")
+            self.page.wait_for_timeout(wait * 1000)
+        with self.aside():
+            try:
+                return again()
+            except DownloadFailed as problem:
+                self.blocked = True
+                raise AssertionError(f"a download failed twice, which says nothing about the page: {problem}") from problem
+
     def import_sheet(self, name, conditions):
         """Click Import and wait for the sheet to be chosen in the form."""
         newest = self.newest()
@@ -169,9 +204,17 @@ class Guide(Replay):
 
     def sheet_is_chosen(self, name, conditions, newest):
         # An older sheet can have the same name and the same conditions, and a new form holds it already
-        shown, end = self.input(INPUTS[0]).locator(".multiselect__single"), time.time() + 120
+        shown, end = self.input(INPUTS[0]).locator(".multiselect__single"), time.time() + 300
         while not (number := re.search(r"(\d+): ", " ".join(shown.all_inner_texts()))) or int(number[1]) <= newest:
             assert time.time() < end, "the first input doesn't hold the new sheet"
+            item = self.galaxy.item(name)
+            if item.count() and "alert-danger" in item.get_attribute("class") and self.newest() > newest:
+                reason = self.why_red(item, name)
+                self.shows("Sample sheet collection successfully created!")  # the page says so
+                assert name in " ".join(shown.all_inner_texts()), "the form doesn't hold the red sheet, and the page says that it does"
+                self.page.get_by_text(re.compile(r"^\s*History: ")).locator("visible=true").first.click()  # back from the sheet to the history
+                item.wait_for()
+                raise DownloadFailed(reason)
             self.page.wait_for_timeout(200)
         self.shows(f"Columns: Condition: {conditions} · Replicate: 1, 2")
         assert self.chosen(INPUTS[0]) == name, f"the first input holds {self.chosen(INPUTS[0])}"
@@ -219,6 +262,34 @@ class Guide(Replay):
 
     # The guide
 
+    def paste_link(self, link):
+        self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first.click()
+        self.page.get_by_label("Paste URLs").fill(link)
+        self.page.get_by_role("button", name=self.label("Add URLs"), exact=True).click()
+
+    def fetch_annotation(self):
+        row = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']").first
+        row.wait_for()
+        self.sees("Name")
+        box = row if row.evaluate("e => e.tagName") == "INPUT" else row.locator("input").first
+        box.fill(checks.ANNOTATION)
+        box.press("Tab")
+        self.page.get_by_role("button", name=self.label("Start"), exact=True).click()
+        try:
+            return self.galaxy.wait_until_done(checks.ANNOTATION)
+        except AssertionError as problem:
+            if "turned red" not in str(problem):
+                raise
+            raise DownloadFailed(self.why_red(self.galaxy.item(checks.ANNOTATION), checks.ANNOTATION)) from problem
+
+    def fetch_annotation_again(self):
+        """The recovery of step 2.4: delete the red item, and start at Paste Links/URLs."""
+        item = self.galaxy.item(checks.ANNOTATION)
+        self.icon("Delete", item).first.click()
+        item.wait_for(state="hidden")
+        self.paste_link(block('id="s2.3"'))
+        return self.fetch_annotation()
+
     def get_ready(self):
         with self.step("s2.1"):
             self.icon("Create new history").first.click()
@@ -228,18 +299,9 @@ class Guide(Replay):
             self.galaxy.name_history("CHD1 RNA-seq")
         with self.step("s2.3"):
             self.activity("Upload")
-            self.page.get_by_text(self.label("Paste Links/URLs"), exact=True).locator("visible=true").first.click()
-            self.page.get_by_label("Paste URLs").fill(block('id="s2.3"'))
-            self.page.get_by_role("button", name=self.label("Add URLs"), exact=True).click()
+            self.paste_link(TOO_SLOW if self.failed_download else block('id="s2.3"'))
         with self.step("s2.4"):
-            row = self.page.locator("[data-test-id^='upload-row-'][data-test-id$='-name']").first
-            row.wait_for()
-            self.sees("Name")
-            box = row if row.evaluate("e => e.tagName") == "INPUT" else row.locator("input").first
-            box.fill(checks.ANNOTATION)
-            box.press("Tab")
-            self.page.get_by_role("button", name=self.label("Start"), exact=True).click()
-            item = self.galaxy.wait_until_done(checks.ANNOTATION)
+            item = self.once_more(self.fetch_annotation, self.fetch_annotation_again)
             item.locator(".content-title").click()
             item.get_by_text(re.compile(r"41,879 lines")).first.wait_for()
             item.locator(".content-title").click()
@@ -266,11 +328,13 @@ class Guide(Replay):
         if self.broken in ("file-twice", "renamed-twin"):
             links[1] = links[0]
         with self.step("s3.2"):
-            self.button("Create", self.input(INPUTS[0])).first.click()
-            self.builder.get_by_text(self.label("Pasted Table"), exact=True).click()
-            self.button("Next", self.builder).first.click()
+            self.choose_pasted_table()
         with self.step("s3.3"):
+            if self.failed_download:
+                links[3] = TOO_SLOW
             self.paste_into_builder("\n".join(links))
+            if self.failed_download:
+                self.write(3, "list_identifiers", "SRR5085170", "Enter")
             if self.broken == "renamed-twin":
                 self.write(1, "list_identifiers", "SRR5085168", "Enter")
             found = self.names()
@@ -284,13 +348,7 @@ class Guide(Replay):
                     self.page.keyboard.press("Tab")
                     self.page.wait_for_timeout(200)
             else:
-                for number, (condition, replicate) in enumerate(rows):
-                    self.cell(number, "Condition").click()
-                    self.page.keyboard.type(condition)
-                    self.page.keyboard.press("Tab")
-                    self.page.keyboard.type(replicate)
-                    self.page.keyboard.press("Enter")
-                    self.page.wait_for_timeout(200)
+                self.fill_rows(rows)
             found = self.sheet()
             assert found == [(name, *row) for name, row in zip(checks.SAMPLES, rows)], f"the table holds {found}"
             head, last = self.builder.locator(".ag-header").first, self.builder.locator('.ag-center-cols-container [row-index="3"]').first
@@ -301,10 +359,36 @@ class Guide(Replay):
                 wanted = [(file, condition, replicate) for file, _, condition, replicate in SECTION_1]
                 assert self.sheet() == wanted, f"the table differs from section 1: {self.sheet()}"
         with self.step("s3.6"):
-            name = self.builder.get_by_label(self.label("Collection Name")).or_(self.builder.locator("input.collection-name, input[placeholder*='name' i]")).last
-            assert name.input_value(), "the page says that this box holds a name already"
-            name.fill(checks.SHEET)
-            self.import_sheet(checks.SHEET, "wt, mut")
+            self.once_more(self.name_and_import, self.sheet_again)
+
+    def choose_pasted_table(self):
+        self.button("Create", self.input(INPUTS[0])).first.click()
+        self.builder.get_by_text(self.label("Pasted Table"), exact=True).click()
+        self.button("Next", self.builder).first.click()
+
+    def fill_rows(self, rows):
+        for number, (condition, replicate) in enumerate(rows):
+            self.cell(number, "Condition").click()
+            self.page.keyboard.type(condition)
+            self.page.keyboard.press("Tab")
+            self.page.keyboard.type(replicate)
+            self.page.keyboard.press("Enter")
+            self.page.wait_for_timeout(200)
+
+    def name_and_import(self):
+        name = self.builder.get_by_label(self.label("Collection Name")).or_(self.builder.locator("input.collection-name, input[placeholder*='name' i]")).last
+        assert name.input_value(), "the page says that this box holds a name already"
+        name.fill(checks.SHEET)
+        self.import_sheet(checks.SHEET, "wt, mut")
+
+    def sheet_again(self):
+        """The recovery of step 3.6: all of section 3 once more."""
+        self.open_run_form()
+        assert not self.input(INPUTS[0]).locator(".multiselect__single").filter(has_text=checks.SHEET).count(), "the new form holds the red sheet, and the page says that it leaves it out"
+        self.choose_pasted_table()
+        self.paste_into_builder(block('id="s3.3"'))
+        self.fill_rows(ROWS)
+        self.name_and_import()
 
     def upload_by_keyboard(self, table, conditions):
         """Save this table as a file and bring it in from the run form, without the mouse. Returns what the form showed."""
@@ -347,7 +431,8 @@ class Guide(Replay):
         links = dict(zip(checks.SAMPLES, block('id="s3.3"').split()))
         lines = [("URI", "Element identifier", "Condition", "Replicate"), *((links[name], name, *row) for name, row in zip(checks.SAMPLES, ROWS))]
         with self.task("With a keyboard only"):
-            found = self.upload_by_keyboard("\n".join("\t".join(line) for line in lines), "wt, mut")
+            table = "\n".join("\t".join(line) for line in lines)
+            found = self.once_more(lambda: self.upload_by_keyboard(table, "wt, mut"), lambda: self.open_run_form() or self.upload_by_keyboard(table, "wt, mut"))
             assert found == [(name, *row) for name, row in zip(checks.SAMPLES, ROWS)], f"the table held {found}"
         self.done += ["s3.2", "s3.3", "s3.4", "s3.5", "s3.6"]
 
@@ -404,17 +489,18 @@ class Guide(Replay):
             higher = {gene for gene, change in self.genes().items() if change > 0}
             assert higher == checks.HIGHER, f"higher are {higher}"
 
-    def colleague(self, table):
+    def colleagues_sheet(self, table):
         self.open_run_form()
         if self.keyboard:
-            self.upload_by_keyboard(table, "no_chd1, control")
+            self.upload_by_keyboard(table, "no_chd1, normal")
         else:
-            self.button("Create", self.input(INPUTS[0])).first.click()
-            self.builder.get_by_text("Pasted Table", exact=True).click()
-            self.button("Next", self.builder).first.click()
+            self.choose_pasted_table()
             self.paste_into_builder(table)
-            self.import_sheet("Sample Sheet for Workflow Input", "no_chd1, control")
-        self.settings("control", checks.CHD1)
+            self.import_sheet("Sample Sheet for Workflow Input", "no_chd1, normal")
+
+    def colleague(self, table):
+        self.once_more(lambda: self.colleagues_sheet(table), lambda: self.colleagues_sheet(table))
+        self.settings("normal", checks.CHD1)
         self.button("Run Workflow").first.click()
         self.wait_for_run()
         self.open_report()
@@ -434,13 +520,16 @@ def main():
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--record", metavar="RUN_ID")
     parser.add_argument("--keyboard", action="store_true", help="make the sheet of section 3 and those of the final task with the keyboard only")
+    parser.add_argument("--failed-download", action="store_true", help="give steps 2.3 and 3.3 an address that answers 504, then follow the page's recovery")
     parser.add_argument("--stop-before", metavar="STEP", help="stop there, without checking Galaxy's state")
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
     parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
     args = parser.parse_args()
     width, height = map(int, args.window.split("x"))
-    if args.screenshots and (args.keyboard or args.window != parser.get_default("window")):
+    if args.failed_download and (args.keyboard or args.broken):
+        parser.error("--failed-download goes with the mouse and without --break")
+    if args.screenshots and (args.keyboard or args.failed_download or args.window != parser.get_default("window")):
         parser.error("the guide's screenshot is taken at the default size and with the mouse")
     if args.record and (REPO / "runs" / SLUG / args.record).exists():
         parser.error(f"there is already a run {args.record}")
@@ -455,7 +544,7 @@ def main():
         images.mkdir(parents=True, exist_ok=True)
         try:
             with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
-                guide = Guide(galaxy, work, args.broken, images, bool(args.keep), args.keyboard, args.stop_before)
+                guide = Guide(galaxy, work, args.broken, images, bool(args.keep), args.keyboard, args.stop_before, args.failed_download)
                 guide.follow()
         except Stop:
             stopped = True
@@ -478,7 +567,8 @@ def main():
         folder = REPO / "runs" / SLUG / args.record
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
-                              *(["The keyboard was used alone only from Create to Import, for the sheet of section 3 and both sheets of the final task. The script put the focus on Create and chose the file. All other steps used the mouse."] if args.keyboard else [])],
+                              *(["The keyboard was used alone only from Create to Import, for the sheet of section 3 and both sheets of the final task. The script put the focus on Create and chose the file. All other steps used the mouse."] if args.keyboard else []),
+                              *(["In steps 2.3 and 3.3 it first gave an address that answers 504, on purpose, and followed the page's recovery."] if args.failed_download else [])],
                   graded_with=[x for stage in checks.STAGES for x in ("--stage", stage)])  # fmt: skip
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)

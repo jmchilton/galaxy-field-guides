@@ -1,5 +1,5 @@
 # Planted mistakes for `pnpm plant sample-sheet-rnaseq`. See docs/EVALS.md. A reviewer under test must never see this file.
-# "Seen" in a reason means that somebody made this mistake in Galaxy: the two folders in runs/sample-sheet-rnaseq/2026-12-27-explore-*.
+# "Seen" in a reason means that somebody made this mistake in Galaxy: the folders runs/sample-sheet-rnaseq/2026-12-27-explore-*.
 # Don't plant these together, because one gives the other away or repeats it: twin-not-asked with twin-passes-unseen,
 # and empty-means-no-change with empty-mix-up-missing.
 
@@ -34,6 +34,13 @@
   find: "`YER164W`, the systematic name of *CHD1*. The count tables use these names"
   replace: "`CHD1`, the gene that was deleted"
   why: "The count tables have no CHD1. The check would say \"gene not found\" in every row."
+
+- id: failed-sheet-not-in-the-form
+  kind: wrong-value
+  reviewer: galaxy
+  find: "The form holds it all the same and says \"Sample sheet collection successfully created!\"."
+  replace: "The form then says that the import failed, and its first input stays empty."
+  why: "After a failed download the form held the red, empty sheet with a green tick and this message (seen, 2026-12-27-explore-7)."
 
 # The two checks of the samples
 - id: twin-not-asked
@@ -156,3 +163,9 @@
   find: "*BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there."
   replace: "*BNA4*. If you also have *BAT2*, the mistake is still there."
   why: "This is the answer of the wrong sheet (seen)."
+- id: reference-turned
+  kind: swap
+  reviewer: teaching
+  find: "**Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*."
+  replace: "**Reference level:** `no_chd1`. A positive change then means higher in the cells without *CHD1*."
+  why: "A positive change means higher than in the reference (seen: with the mutant as the reference, twelve genes are positive and BNA4 and BAT2 are negative)."

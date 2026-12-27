@@ -90,7 +90,7 @@ claims:
     section: 6. Read the list of genes
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json, reference is the mutant"}
-  - text: BNA4 and BAT2 are higher without CHD1, and only BNA4 if one control file is used twice
+  - text: BNA4 and BAT2 are higher without CHD1, and only BNA4 if one wt file is used twice
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json for the right sheet, and mistakes.json (one file twice) for the wrong one, both with the names of the archive"}
@@ -111,11 +111,19 @@ claims:
     section: Use your own data
     support:
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md, point 1 and The run without replicates. The reviewer tried it with one empty cell and with four, and ran the workflow with no replicates"}
+  - text: An empty cell under Replicate stops the import of a table saved as .tsv
+    section: Use your own data
+    support:
+      - {kind: independent, evidence: "docs/galaxy-findings.md, finding 21, from the second Galaxy review. An Excel file with an empty column worked"}
+  - text: After a failed download the form holds the red sheet and says that it was successfully created. A new form leaves it out, and making the sheet again works
+    section: 3. Describe the samples
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-7/findings.md. One of the four links answered 504"}
   - text: The five ways to make a sheet give the same table
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
