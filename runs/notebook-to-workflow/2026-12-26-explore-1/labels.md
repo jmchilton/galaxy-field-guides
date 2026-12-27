@@ -61,7 +61,7 @@ The bar on the left has Attributes, Inputs, Tools, **Report**, Changes, **Save**
 |---|---|
 | **Workflows** in the bar on the left | A card for each workflow, with **Edit** and a triangle (*Hover* Run workflow) |
 | Top of the run form | "Workflow: Expression change report (Version: 1)", a cog (*Hover* Workflow Run Settings), **Run Workflow** |
-| Behind the cog | **Send results to a new history**, which can be open from the start, "Re-use jobs with identical parameters" |
+| Behind the cog | **Send results to a new history**, visible from the start after the first run, "Re-use jobs with identical parameters" |
 | Each input | Its name, a green tick (*Source:* "Step is populated"), the dataset, an eye (*Hover* View currently selected), Upload |
 | While it runs | "10 of 10 steps successfully scheduled." and "8 of 8 jobs complete." |
 | Tabs | Overview, Steps, Inputs, Outputs, **Report**, Export, Metrics. Run and **Rerun** at the top (*Hover* Rerun Workflow with same inputs) |

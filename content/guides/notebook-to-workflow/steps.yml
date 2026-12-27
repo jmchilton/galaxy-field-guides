@@ -50,7 +50,7 @@ steps:
       - Insert Expressions
       - The new column name
       - Run Tool
-    expected: The new item has a ninth column. For Csn1s2b, in the first row, it says True.
+    expected: The new item has a ninth column. Scroll the table to the right to see it. For Csn1s2b, in the first row, it says True.
     screenshot: null
   - id: s2.3
     labels:
@@ -188,9 +188,9 @@ steps:
     screenshot: s5.3-inputs.png
   - id: s5.4
     labels:
-      - Send results to a new history
       - name: Workflow Run Settings
         icon: true
+      - Send results to a new history
       - Run Workflow
     expected: After a few minutes the page says "8 of 8 jobs complete."
     screenshot: null

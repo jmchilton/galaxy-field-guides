@@ -1,0 +1,262 @@
+id: 2026-12-27-replay-2
+guide: notebook-to-workflow
+kind: replay
+date: '2026-12-27'
+page_commit: ac4b83b142aa
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65
+  server: local
+account: fresh
+agent: null
+access:
+  - guide-files
+  - browser
+  - galaxy-api
+result: pass
+summary: Repeated 27 steps and passed 78 checks of Galaxy's state. In s5.5 it reads the names below the heatmap from the table that was drawn, because they are part of a picture.
+checks:
+  - check: 'analysis: the history exists'
+    passed: true
+  - check: 'analysis: Differential expression table is the right file'
+    passed: true
+  - check: 'analysis: Normalised counts is the right file'
+    passed: true
+  - check: 'analysis: Genes by direction is ok'
+    passed: true
+  - check: 'analysis: Top 20 genes is ok'
+    passed: true
+  - check: 'analysis: Heatmap of top genes is ok'
+    passed: true
+  - check: 'analysis: genes in each direction'
+    passed: true
+  - check: 'analysis: the 20 genes, in order'
+    passed: true
+  - check: 'analysis: the heatmap was made from Top 20 genes'
+    passed: true
+  - check: 'analysis: the heatmap was made from the expression values'
+    passed: true
+  - check: 'analysis: Genes by direction and Top 20 genes share one filtered table'
+    passed: true
+  - check: 'analysis: the results start from the luminal table'
+    passed: true
+  - check: 'analysis: columns of the heatmap'
+    passed: true
+  - check: 'analysis: values of the heatmap'
+    passed: true
+  - check: 'analysis: scaled within each gene'
+    passed: true
+  - check: 'analysis: samples stay in the order of the file'
+    passed: true
+  - check: 'analysis: the heatmap is a PNG'
+    passed: true
+  - check: 'analysis: the heatmap isn''t empty'
+    passed: true
+  - check: 'notebook: it exists'
+    passed: true
+  - check: 'notebook: shows two tables and the heatmap'
+    passed: true
+  - check: 'notebook: each is the newest result of that name'
+    passed: true
+  - check: 'notebook: holds the reader''s own finding'
+    passed: true
+  - check: 'workflow: it exists'
+    passed: true
+  - check: 'workflow: inputs'
+    passed: true
+  - check: 'workflow: tools'
+    passed: true
+  - check: 'workflow: every step is connected'
+    passed: true
+  - check: 'workflow: labelled outputs'
+    passed: true
+  - check: 'report template: shows the three results by name'
+    passed: true
+  - check: 'report template: has no fixed dataset'
+    passed: true
+  - check: 'report template: has no luminal finding'
+    passed: true
+  - check: 'run: the workflow was run'
+    passed: true
+  - check: 'run: its results are in a history of their own'
+    passed: true
+  - check: 'run: jobs'
+    passed: true
+  - check: 'run: input Differential expression table'
+    passed: true
+  - check: 'run: input Normalised counts'
+    passed: true
+  - check: 'run: Genes by direction is ok'
+    passed: true
+  - check: 'run: Top 20 genes is ok'
+    passed: true
+  - check: 'run: Heatmap of top genes is ok'
+    passed: true
+  - check: 'run: genes in each direction'
+    passed: true
+  - check: 'run: the 20 genes, in order'
+    passed: true
+  - check: 'run: the heatmap was made from Top 20 genes'
+    passed: true
+  - check: 'run: the heatmap was made from the expression values'
+    passed: true
+  - check: 'run: Genes by direction and Top 20 genes share one filtered table'
+    passed: true
+  - check: 'run: the results start from the basal table'
+    passed: true
+  - check: 'run: columns of the heatmap'
+    passed: true
+  - check: 'run: values of the heatmap'
+    passed: true
+  - check: 'run: scaled within each gene'
+    passed: true
+  - check: 'run: samples stay in the order of the file'
+    passed: true
+  - check: 'run: the heatmap is a PNG'
+    passed: true
+  - check: 'run: the heatmap isn''t empty'
+    passed: true
+  - check: 'run: the report shows the three results of this run'
+    passed: true
+  - check: 'write-up: the run has an edited report'
+    passed: true
+  - check: 'write-up: it shows the three results of this run'
+    passed: true
+  - check: 'write-up: gives a basal number'
+    passed: true
+  - check: 'write-up: the old sentences are gone'
+    passed: true
+  - check: 'write-up: luminal numbers are called luminal'
+    passed: true
+  - check: 'final: a workflow that sorts by the change was run'
+    passed: true
+  - check: 'final: Genes by direction is ok'
+    passed: true
+  - check: 'final: Top 20 genes is ok'
+    passed: true
+  - check: 'final: Heatmap of top genes is ok'
+    passed: true
+  - check: 'final: genes in each direction'
+    passed: true
+  - check: 'final: the 20 genes, in order'
+    passed: true
+  - check: 'final: the heatmap was made from Top 20 genes'
+    passed: true
+  - check: 'final: the heatmap was made from the expression values'
+    passed: true
+  - check: 'final: Genes by direction and Top 20 genes share one filtered table'
+    passed: true
+  - check: 'final: the results start from the basal table'
+    passed: true
+  - check: 'final: columns of the heatmap'
+    passed: true
+  - check: 'final: values of the heatmap'
+    passed: true
+  - check: 'final: scaled within each gene'
+    passed: true
+  - check: 'final: samples stay in the order of the file'
+    passed: true
+  - check: 'final: the heatmap is a PNG'
+    passed: true
+  - check: 'final: the heatmap isn''t empty'
+    passed: true
+  - check: 'final report: the run has an edited report'
+    passed: true
+  - check: 'final report: it shows the three results of this run'
+    passed: true
+  - check: 'final report: gives a basal number'
+    passed: true
+  - check: 'final report: the old sentences are gone'
+    passed: true
+  - check: 'final report: luminal numbers are called luminal'
+    passed: true
+  - check: 'final report: doesn''t say that the genes have the smallest P values'
+    passed: true
+graded_with:
+  - --stage
+  - analysis
+  - --stage
+  - notebook
+  - --stage
+  - workflow
+  - --stage
+  - run
+  - --stage
+  - writeup
+  - --stage
+  - final
+departures: []
+tools:
+  - id: toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1
+    version: 2.1+galaxy0
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops
+    version: 1.9+galaxy1
+  - id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2
+    version: 3.3.0+galaxy0
+workflows:
+  - name: Expression change report
+    version: '1'
+    invocation: 23d5fb44af52ec04
+  - name: Expression change report
+    version: '3'
+    invocation: 746b1b97c857608a
+timings:
+  - step: s1.1
+    seconds: 2
+  - step: s1.2
+    seconds: 1
+  - step: s1.3
+    seconds: 15
+  - step: s1.4
+    seconds: 2
+  - step: s2.1
+    seconds: 12
+  - step: s2.2
+    seconds: 16
+  - step: s2.3
+    seconds: 21
+  - step: s2.4
+    seconds: 20
+  - step: s2.5
+    seconds: 18
+  - step: s2.6
+    seconds: 17
+  - step: s2.7
+    seconds: 16
+  - step: s2.8
+    seconds: 22
+  - step: s3.1
+    seconds: 1
+  - step: s3.2
+    seconds: 1
+  - step: s3.3
+    seconds: 9
+  - step: s3.4
+    seconds: 1
+  - step: s4.1
+    seconds: 2
+  - step: s4.2
+    seconds: 3
+  - step: s5.1
+    seconds: 19
+  - step: s5.2
+    seconds: 3
+  - step: s5.3
+    seconds: 1
+  - step: s5.4
+    seconds: 59
+  - step: s5.5
+    seconds: 6
+    note: 'Not the reader''s route: reads the names below the heatmap from the table that was drawn, because they are part of a picture'
+  - step: s6.1
+    seconds: 0
+  - step: s6.2
+    seconds: 1
+  - step: s6.3
+    seconds: 4
+  - step: s6.4
+    seconds: 2
+  - step: null
+    seconds: 61
+    note: Your turn
+fingerprint: steps-1993a34a718fd09b

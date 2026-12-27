@@ -9,7 +9,7 @@ Galaxy `release_26.2` at `fe84c387a65`, local server, window 1400 by 1000, fresh
 | **Upload** while its panel is open | The click closes the panel. A second click opens it again |
 | A second upload with **Paste Links/URLs** | The box for links is empty. The last upload isn't listed |
 | **Exit** straight after the extraction | Goes to the list of workflows, with no question |
-| Run form | **Send results to a new history** was visible without a click on the cog. The first input is Normalised counts, the second Differential expression table |
+| Run form | **Send results to a new history** is behind the cog the first time. After that, the form opens with it visible, and a click on the cog would hide it. The first input is Normalised counts, the second Differential expression table |
 | **Exit** in the workflow editor right after **Save** | If "Unsaved" is still at the top, Galaxy asks whether to save. The page now says to wait |
 | **on column** of Sort, in the workflow editor | A text box with `7` in it, not a list of columns |
 | **Preview** in a run's report | Shows the three results and the typed text. The buttons above stay |

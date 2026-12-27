@@ -118,7 +118,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    Click **Run Tool**.
 
-   > **Expected result:** The new item has a ninth column. For Csn1s2b, in the first row, it says True.
+   > **Expected result:** The new item has a ninth column. Scroll the table to the right to see it. For Csn1s2b, in the first row, it says True.
 
 3. <a id="s2.3"></a>Count each direction. Open **Datamash** (version 1.9+galaxy1).
 
@@ -312,7 +312,7 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
    The green tick beside an input means only that something is chosen. So check it yourself, here and before every run of a workflow. For each input, read its name and then the name of the dataset in it. Is this the kind of file that the input asks for? Is any dataset there twice? If you aren't sure, click the eye icon beside the dataset (**View currently selected**) to look inside.
 
-4. <a id="s5.4"></a>At the top of the form, switch on **Send results to a new history**. If you don't see it, click the cog (**Workflow Run Settings**) first. This keeps the basal results apart from the luminal ones. Then click **Run Workflow**.
+4. <a id="s5.4"></a>At the top of the form, click the cog (**Workflow Run Settings**) and switch on **Send results to a new history**. From the second run on, the cog's settings may already be open. This keeps the basal results apart from the luminal ones. Then click **Run Workflow**.
 
    > **Expected result:** After a few minutes the page says "8 of 8 jobs complete."
 
