@@ -429,7 +429,8 @@ With a keyboard, press Tab in the workflow editor until you reach the button **O
 | The workflow expects | If yours is different |
 |---|---|
 | A name for every column, in the first line of both files | Do this first, in the files on your computer, and count the columns afterwards. The gene IDs have no name, as in many tables from R: the other names can then stand one column too far to the left, or get lost. Add a name, such as GeneID, at the start of the line. There is no line with names: add one. Otherwise the first gene would be read as column names |
-| Text files with a tab between the columns, often called .tsv or .txt, and numbers with a point, as in 0.01 | Numbers with a comma, as in 0,01: change it to a point in both files. Otherwise the heatmap gets wrong colors with no message, or no gene passes. CSV files with commas between the columns work too. Galaxy doesn't offer CSV files with semicolons or Excel files as an input: save each sheet as text with tabs, and upload that. Look at the gene names first, because Excel may have turned some, such as SEPT2, [into dates](https://doi.org/10.1186/s13059-016-1044-7) |
+| Text files with a tab between the columns, often called .tsv or .txt | CSV files with commas between the columns work too. Galaxy doesn't offer CSV files with semicolons or Excel files as an input: save each sheet as text with tabs, and upload that. Excel saves what the sheet shows, so first show enough decimals and no separator for thousands. Look at the gene names too, because Excel may have turned some, such as SEPT2, [into dates](https://doi.org/10.1186/s13059-016-1044-7) |
+| Numbers with a point, as in 0.01 | Numbers with a comma, as in 0,01: save each sheet as text with tabs. Then open that file in a text editor, such as Notepad, and replace every comma with a point. Don't do this in Excel, which can turn 9.07 into a date. If commas are left, the heatmap gets wrong colors with no message, or no gene passes |
 | The change in column 4 of the table of changes | In Compute, put the number of your column in place of `4` in `c4<0` |
 | The P value in column 7 and the adjusted one in column 8 | Change `7` in Sort and `c8` in Filter |
 | Eight columns in the table of changes, because Compute adds its answer after your last column | In Datamash, change `9` in two places, **Group by fields** and **On column**, to one more than your number of columns: `11` for 10. If Genes by direction has other rows than False and True, this number is wrong |
@@ -452,7 +453,7 @@ Names are typed text too. The column "Higher in lactation" keeps its name even f
 
 If fewer than 20 genes pass your cutoff, correct the words "the 20 genes" in the report. With one gene or none, heatmap2 stops with an error, because it needs at least two. Galaxy counts failed jobs as complete too, so the page of the run can still say "8 of 8 jobs complete." If the number stays below 8, or there is a tab called **Debug**, look for a red item in the history of the run.
 
-Before you believe such a result, check the columns and the decimal points. If they are right, few genes or none are a result too. It doesn't show that nothing changes. Don't raise the cutoff until genes appear.
+Before you believe that few genes pass, or none, check the columns and the decimal points. If they are right, that is a result too, but it doesn't show that nothing changes. Don't raise the cutoff until genes appear.
 
 **Stop** if nobody can tell you which group was subtracted from which, and no gene that you know shows it. Stop also if a group has only one sample.
 

@@ -15,6 +15,13 @@ Galaxy `release_26.2` at `fe84c387a65`, local server, window 1280 by 800, fresh 
 
 The CSV files of `2026-12-27-explore-5` test this too: 138 of the 500 genes have a comma in GENENAME, such as "solute carrier family 34 (sodium phosphate), member 2", and so have 11 of the first 20. All values were in quotation marks. Top 20 genes was the same as from the text with tabs, line by line. Galaxy's converter, `tabular_csv.py`, reads the file with Python's `csv` module, which respects quotation marks.
 
+## Changing the commas in a text file
+
+Tried later on the same day, outside Galaxy. A script replaced every comma with a point in both files with decimal commas. All numbers, IDs, gene names and sample names were then the same as in the files with points. Only commas in the long names of 138 genes had become points too, and the workflow doesn't use these.
+
+A separator for thousands does harm: R reads `1.234.5` as text, and `1.234,5` too, so heatmap2 would draw wrong colors again. The guide's own values have none, because the largest is 17.8 on the log2 scale. Without a log, 1,065 of all the values in the full file would be above 1,000.
+
 ## Not tried
 
-A CSV file with semicolons and the type set to csv by hand.
+- A CSV file with semicolons and the type set to csv by hand.
+- Excel and Notepad. We don't have them. That Excel can turn `9,07` into a date, and that it saves numbers as the sheet shows them, is from Microsoft's pages.

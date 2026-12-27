@@ -43,6 +43,16 @@ sources:
     version: null
     read: partial
     used_for: That the length of a gene changes how many reads it gives
+  - title: how to replace comma with dot without date format error (Microsoft Q&A)
+    url: https://learn.microsoft.com/en-us/answers/questions/5230417/how-to-replace-comma-with-dot-without-date-format
+    version: null
+    read: partial
+    used_for: That Excel can turn a number into a date when a comma is replaced. A user's question, with 9,07 as the example
+  - title: Excel formatting and features that are not transferred to other file formats (Microsoft Support)
+    url: https://support.microsoft.com/excel/excel-formatting-and-features-that-are-not-transferred-to-other-file-formats
+    version: null
+    read: partial
+    used_for: That a text file from Excel holds what the sheet shows
 existing_material:
   searched: [GTN at 862a5e7, galaxyproject.org at 9c7e9fd, docs.galaxyproject.org, help.galaxyproject.org]
   date: 2026-12-26
@@ -146,6 +156,15 @@ claims:
     section: "2. Find the genes that change most clearly"
     support:
       - {kind: source, evidence: "https://doi.org/10.1186/s13059-016-0881-8. The number of reads depends on the length of the transcript"}
+  - text: Replacing the commas in a text file with points gives back the right numbers. In Excel, it can turn a number into a date
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-6/findings.md, Changing the commas in a text file. Tried with a script on both files, not in Excel or Notepad"}
+      - {kind: source, evidence: "https://learn.microsoft.com/en-us/answers/questions/5230417/how-to-replace-comma-with-dot-without-date-format. A user saw 9,07 become a date"}
+  - text: A text file that Excel saves holds the numbers as the sheet shows them, with the separators for thousands
+    section: Use your own data
+    support:
+      - {kind: source, evidence: "https://support.microsoft.com/excel/excel-formatting-and-features-that-are-not-transferred-to-other-file-formats. It saves the text and values as they are displayed in cells"}
   - text: Excel can turn the names of some genes, such as SEPT2, into dates
     section: Use your own data
     support:
