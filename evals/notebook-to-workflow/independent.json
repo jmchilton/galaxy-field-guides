@@ -639,6 +639,8 @@
   },
   "rises_least": "2310007B03Rik",
   "tests_for_more_than_1.5_times": true,
+  "median_change_in_times": 1.48,
+  "false_alarms_at_most": 16,
   "named": {
    "Csn1s2b": {
     "logFC": -8.6,
@@ -658,10 +660,10 @@
     "adj.P.Val": 2.1e-05,
     "passes": true
    },
-   "Lalba": {
-    "logFC": -3.72,
-    "times": 13.2,
-    "adj.P.Val": 3.4e-05,
+   "Hmgcr": {
+    "logFC": -1.68,
+    "times": 3.2,
+    "adj.P.Val": 5.3e-05,
     "passes": true
    },
    "Pcp4": {
@@ -1324,6 +1326,8 @@
   },
   "rises_least": "Muc4",
   "tests_for_more_than_1.5_times": true,
+  "median_change_in_times": 1.29,
+  "false_alarms_at_most": 3,
   "named": {
    "Igfbp6": {
     "logFC": -2.9,
@@ -1337,16 +1341,16 @@
     "adj.P.Val": 1.2e-05,
     "passes": true
    },
+   "Hmgcr": {
+    "logFC": -1.19,
+    "times": 2.3,
+    "adj.P.Val": 0.012,
+    "passes": false
+   },
    "Wap": {
     "logFC": -1.73,
     "times": 3.3,
     "adj.P.Val": 0.027,
-    "passes": false
-   },
-   "Lalba": {
-    "logFC": -1.59,
-    "times": 3.0,
-    "adj.P.Val": 0.13,
     "passes": false
    },
    "Egf": {
@@ -1390,5 +1394,27 @@
    "Csn1s2b"
   ],
   "same_genes_in_all_files": true
+ },
+ "milk_genes_basal_in_percent_of_luminal": {
+  "pregnant": {
+   "Csn1s1": 2.43,
+   "Csn2": 2.44,
+   "Csn1s2a": 2.5,
+   "Csn3": 2.8,
+   "Wap": 2.71,
+   "Lalba": 2.61,
+   "Glycam1": 2.59,
+   "Csn1s2b": 5.01
+  },
+  "lactate": {
+   "Csn1s1": 0.53,
+   "Csn2": 0.52,
+   "Csn1s2a": 0.55,
+   "Csn3": 0.68,
+   "Wap": 0.63,
+   "Lalba": 0.6,
+   "Glycam1": 0.58,
+   "Csn1s2b": 0.87
+  }
  }
 }

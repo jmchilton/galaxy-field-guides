@@ -11,9 +11,13 @@ next time). Shares no code with Galaxy's tools or with checks.py. For each table
 - the row of expression values that the heatmap should show for each of them, as z-scores
 - the same genes by size of change, highest in lactation first, for the final task
 - whether P values test for a change of more than 1.5 times: t is 0 for every smaller change, and for no larger one
+- how large the measured changes are: the median, as "times", over all genes
+- how large the share of false alarms can be: at most the cutoff, times the genes that pass
 - whether the direction in the table agrees with the expression values, which tests the sample key too
 
-And between the tables: genes that pass in both, and genes that the guide's text names.
+And between the tables: genes that pass in both, genes that the guide's text names, and the level of milk genes in the
+basal samples as a share of their level in the luminal ones. If all have the same share, some luminal cells may be in
+the basal samples.
 """
 
 import csv
@@ -22,7 +26,7 @@ import sys
 import urllib.request
 from decimal import Decimal
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 
 FILES = {
     "luminal": ("2491305", "limma-voom_luminalpregnant-luminallactate"),
@@ -32,7 +36,8 @@ FILES = {
 }
 CUTOFF = Decimal("0.01")
 LIMIT = Decimal("0.58")  # log2 of 1.5, as in the GTN tutorial that makes these tables
-NAMED = ["Pcp4", "Csn1s2b", "Wap", "Lalba", "Egf", "Mcl1", "Igfbp6"]
+NAMED = ["Pcp4", "Csn1s2b", "Wap", "Hmgcr", "Egf", "Mcl1", "Igfbp6"]
+MILK = ["Csn1s1", "Csn2", "Csn1s2a", "Csn3", "Wap", "Lalba", "Glycam1", "Csn1s2b"]
 
 
 def read(folder, name):
@@ -77,10 +82,19 @@ def table(rows, values, groups, cells):
         "rise_most_heatmap": {r["SYMBOL"]: scores(values[r["ENTREZID"]], groups) for r in by_change[:20]},
         "rises_least": by_change[-1]["SYMBOL"],
         "tests_for_more_than_1.5_times": all((abs(Decimal(r["logFC"])) < LIMIT) == (Decimal(r["t"]) == 0) for r in rows),
+        "median_change_in_times": round(2 ** median(abs(float(r["logFC"])) for r in rows), 2),
+        "false_alarms_at_most": round(len(passing) * float(CUTOFF)),
         "named": {r["SYMBOL"]: {"logFC": round(float(r["logFC"]), 2), "times": round(2 ** abs(float(r["logFC"])), 1),
                                 "adj.P.Val": float(f"{float(r['adj.P.Val']):.2g}"), "passes": Decimal(r["adj.P.Val"]) < CUTOFF}
                   for r in rows if r["SYMBOL"] in NAMED},
     }
+
+
+def shares(values, groups, stage):
+    """Milk genes: the basal level in percent of the luminal one. The values are on a log2 scale."""
+    level = {(r["SYMBOL"], cells): mean(float(r[s]) for s in groups if groups[s] == cells + stage)
+             for r in values.values() if r["SYMBOL"] in MILK for cells in ("basal", "luminal")}
+    return {gene: round(100 * 2 ** (level[gene, "basal"] - level[gene, "luminal"]), 2) for gene in MILK}
 
 
 def main():
@@ -99,6 +113,7 @@ def main():
         "in_both_top_20": sorted(set(result["luminal"]["top"]) & set(result["basal"]["top"])),
         "same_genes_in_all_files": {r["ENTREZID"] for r in rows["luminal"]} == {r["ENTREZID"] for r in rows["basal"]} == set(values),
     }
+    result["milk_genes_basal_in_percent_of_luminal"] = {stage: shares(values, groups, stage) for stage in ("pregnant", "lactate")}
     print(json.dumps(result, indent=1))
 
 
