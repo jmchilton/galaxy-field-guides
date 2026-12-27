@@ -249,6 +249,20 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `workbook-import` names the likely causes under "Check your headers before the import" and in the answer to the final task.
 
+## 20. In the diagram of a finished run, a workflow inside the workflow stays gray with a clock
+
+**Steps:** Run a workflow that contains another workflow. Wait until the page of the run says that all jobs are complete, and look at the diagram.
+
+**Expected:** The box of the inner workflow turns green, like the others.
+
+**Seen:** It stays gray with a clock, as if it were waiting. It was still so after three minutes, after a reload, and in runs that had ended six to ten minutes before.
+
+**Why:** The state of such a step stays "scheduled", and the diagram draws "scheduled" as "queued". A comment in `useInvocationGraph.ts` names the limit and proposes the state of the inner workflow's output instead.
+
+**How we know:** from the screen (`runs/sample-sheet-rnaseq/2026-12-27-explore-6`) and from the source.
+
+**Effect on guides:** step 4.3 of `sample-sheet-rnaseq` tells readers to go by the count of the jobs.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
