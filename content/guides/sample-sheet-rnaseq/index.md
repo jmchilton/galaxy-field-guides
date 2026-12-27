@@ -71,7 +71,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 ## 2. Get the annotation and the workflow
 
-1. <a id="s2.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top.
+1. <a id="s2.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. With a new account you see no change, because your history is still empty.
 
 2. <a id="s2.2"></a>Click the pencil icon (**Edit**) beside the words "Unnamed history", replace these words in the box with `CHD1 RNA-seq` and click **Save**.
 
@@ -155,7 +155,7 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
    >
    > **Recovery:** Make the sheet again from [step 3.1](#s3.1). The newest sheet is then chosen in the form.
 
-   > **Likely mistake:** The new sheet is red in the history, because a download failed. The form holds it all the same and says "Sample sheet collection successfully created!". Click the name of the red item to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
+   > **Likely mistake:** The line is missing, and the new sheet is red in the history, because a download failed. The form holds it all the same and says "Sample sheet collection successfully created!". Click the name of the red item to see why. "Failed to fetch url" with the number 504 means that the server with the files was too slow.
    >
    > **Recovery:** Wait a few minutes. Then make the sheet again from [step 3.1](#s3.1). The new form leaves out the red sheet. If it fails again, wait longer.
 
@@ -401,7 +401,7 @@ The final task takes about 15 minutes more.
 > - **Missing:** SRR5085168, a normal sample. The table in section 1 shows it.
 > - **The first table now:** "no other sample" in all four rows. *CHD1* has 15.9 and 28.0 reads in the two `normal` samples, and 0 in the two others.
 > - **Reference level:** `normal`. A positive change means higher than in the reference, so the reference must be the cells that still have *CHD1*.
-> - **Higher without *CHD1*:** *BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there. If you have twelve genes, you chose `no_chd1`. A positive change then means lower without *CHD1*.
+> - **Higher without *CHD1*:** *BNA4* and *BAT2*. If your answer names only *BNA4*, the mistake is still there. If it names twelve genes, you chose `no_chd1`. A positive change then means lower without *CHD1*.
 >
 > Before the correction, *CHD1* had 15.1, 15.1, 0 and 0 reads, which fits the labels. Only the links and the last column of the table show this mistake.
 >

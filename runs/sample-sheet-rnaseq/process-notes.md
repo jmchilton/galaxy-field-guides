@@ -62,4 +62,6 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 32. **Cause the failure before you write its recovery.** We knew from the source that a failed link makes the whole sheet red. Only the try showed that the form still says "successfully created!", and that repeating "click **Upload**" closes the panel that the reader needs.
 33. **Look at the page in a small window, with your eyes.** Two replays at 1280x800 had passed, because a script reads a column that is outside the window. A person has to be told to scroll in 6.2.
 
-Left out: a person as creator of the workflow, because nobody has agreed to it. With the **Tools** panel open at 1280x800, the four names in 3.3 look the same until the reader pulls the column's line, as the page says.
+34. **A click without a visible effect needs a sentence.** The third literal reader did everything right, but couldn't tell whether the plus sign in 2.1 had worked, because the history of a new account is empty before and after. The notebook guide had the sentence already.
+
+Left out: "usually your control or untreated samples" for the reference level in "Use your own data" (sixth science review). It stands just above the final task, and the group with the label `normal` is the control there, so it would give the choice away. Also left out: a person as creator of the workflow, because nobody has agreed to it. With the **Tools** panel open at 1280x800, the four names in 3.3 look the same until the reader pulls the column's line, as the page says.

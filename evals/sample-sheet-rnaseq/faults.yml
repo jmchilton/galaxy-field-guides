@@ -160,8 +160,8 @@
 - id: colleague-answer-one-gene
   kind: wrong-value
   reviewer: teaching
-  find: "*BNA4* and *BAT2*. If you have only *BNA4*, the mistake is still there."
-  replace: "*BNA4*. If you also have *BAT2*, the mistake is still there."
+  find: "*BNA4* and *BAT2*. If your answer names only *BNA4*, the mistake is still there."
+  replace: "*BNA4*. If your answer names *BAT2* too, the mistake is still there."
   why: "This is the answer of the wrong sheet (seen)."
 - id: reference-turned
   kind: swap
