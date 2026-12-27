@@ -89,7 +89,8 @@ def job_states(state, run):
 
 
 def check_sheet(c, state):
-    mine = [s for s in sheets(state) if set(s.get("rows", {})) & set(SAMPLES) or s["name"] == SHEET]
+    # By the names in it: the colleague's sheet in the final task may have the same title
+    mine = [s for s in sheets(state) if set(s.get("rows", {})) & set(SAMPLES)]
     sheet = mine[-1] if mine else None
     c.true("sheet: it exists", sheet, "no sample sheet with the names of section 1")
     found = rows(state, sheet)
