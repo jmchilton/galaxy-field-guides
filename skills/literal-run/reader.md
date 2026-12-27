@@ -27,6 +27,8 @@ Follow the guide at {{page}} in Galaxy at {{galaxy}}. Your username and password
 3. If a label is missing, a result differs, or you had to guess, **write it in `departures.md` before you do anything else**: the step ID, the exact words on the page, what happened, and what you were unsure of.
 4. Then try the page's own advice, or one reasonable attempt. Say which. If that fails, stop. Being stopped is a useful result.
 
+Work through the page from the top. Read a section only when you get to it, not the conclusions or the final task in advance, because a question tests the page only if you don't know the answer yet. A snapshot can show more than that: save it to a file and read only the part you need.
+
 Answer each question on the page in `answers.md` before you open its solution. Don't change an answer afterwards. Do the final task.
 
 **At the end** write `report.md`: the last step you reached, how long each section took, the steps you had to read twice, what you now believe the result shows, and what you would tell the author. A list of problems is worth more to us than a finished analysis. Leave the browser open. Then send a short summary: the last step, every departure, and what the result shows.
