@@ -337,6 +337,24 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** step 1.3 of `notebook-to-workflow` starts again in a new history after a failed download.
 
+## 26. In a workbook, a column called Urine is taken for a link
+
+**Steps:** In a workbook with `List Identifier`, `URI` and `File type`, add a column `Urine` with the word yes in each row. Upload it through **Rule-based Data Import** > **Collections** > **External Workbook**.
+
+**Expected:** Galaxy ignores the column, as it does with other headers it doesn't know.
+
+**Seen:** No message. Each sample has two rows in the table, one with its link and one with the word yes as its link. A new column, Paired Indicator, makes them a pair. If the Urine column stands before the links, the word becomes the forward file. An empty Urine column does the same with an empty link. With numbers in a column called `Uric acid`, the upload stops with "An internal server error occurred (500)".
+
+With `URI 1` and `URI 2`, the upload stops with "Too many URI/URL columns in the supplied workbook", and the message names Urine. That is clear enough.
+
+**Why:** from the source. `column_title_to_target_type` in `lib/galaxy/model/dataset_collections/rule_target_columns.py` compares the beginning and the end of a header with a list of words, letter by letter, and "uri" is one of them. Uridine is taken for a link too. Finding 3 has the same cause.
+
+**Suggested action:** after "uri" and "url", accept only a number or the end of a word.
+
+**How we know:** the Galaxy review of 2026-12-27 found it in the code. We then uploaded six sheets in the browser on 26.2.rc1, as far as the table. We imported none, so we don't know how an import would end. See `runs/workbook-import/2026-12-27-explore-7/findings.md`.
+
+**Effect on guides:** `workbook-import` names Urine under "Check your headers before the import".
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

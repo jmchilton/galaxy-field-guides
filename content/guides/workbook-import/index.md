@@ -313,7 +313,7 @@ This gives you a list without groups, and it works with a keyboard alone.
 - Galaxy reads only the sheet that was in front when the file was saved.
 - Galaxy ignores a column if it doesn't know the words in its header, whatever the column holds. So a column such as Phage can stay in the sheet as it is.
 - Don't leave a header empty. Galaxy ignores all columns to the right of it.
-- Galaxy knows a header by how it begins or ends, so it can also take one of yours for its own. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
+- Galaxy knows a header by how it begins or ends, so it can also take one of yours for its own. It takes Genotype for the file format, because it ends in "type", Genome size for the reference genome, and Urine for a link, because it begins with "uri". If each sample has one link, a Urine column gives no message, only a second row for each sample in the table. Rename such columns, for example to Variant, Bases or Volume of urine.
 - In Galaxy 26.2, "An internal server error occurred" usually means one of three things: paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date. Put a letter in front of it, as in S1. Numbers in another column that Galaxy reads, such as Genome size, cause it too, so rename that column.
 
 **Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). If there are too many rows to count, check that your last sample is at the end of the table.

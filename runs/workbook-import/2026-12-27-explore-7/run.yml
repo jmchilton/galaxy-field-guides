@@ -1,0 +1,17 @@
+id: 2026-12-27-explore-7
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: 5dcc2fd7b553
+galaxy: { version: 26.2.rc1, commit: "fe84c387a65", server: local }
+account: existing
+agent: { model: claude-opus-5-6, tool: Claude Code, skill: null }
+access: [guide-files, browser, galaxy-source]
+result: pass
+summary: >-
+  What Galaxy does with a column called Urine or Uric acid, which begin with "uri". Six sheets and one for comparison
+  were uploaded in the browser in the account of replay-8, as far as the table. Nothing was imported or run.
+checks:
+  - { check: "paired links and a Urine column: Galaxy stops with a message that names the column", passed: true }
+  - { check: "single links and a Urine column with words: no message, and two rows for each sample", passed: true }
+departures: []

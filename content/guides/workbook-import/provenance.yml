@@ -93,7 +93,7 @@ claims:
     section: 3. Check every library at once
     support:
       - kind: independent
-        evidence: "evals/workbook-import/independent.json, files, mean_gc, for all 14 files: 39.0 to 40.5 (RYC), 61.5 and 65.2 (7-LMG), 48.7 and 50.3 (6-LMG)"
+        evidence: "evals/workbook-import/independent.json, files, mean_gc, for all 14 files: 39.0 to 40.5 (RYC), 61.5 and 65.2 (7-LMG), 48.7 and 50.3 (6-LMG). The forward reads of B-VC have 39.96, which is 40.0 in this file and 39 in the table"
       - kind: output
         evidence: "runs/workbook-import/2026-12-27-replay-7/run.yml, step s3.5. The replay reads the table in the browser and passes only with these numbers. They aren't in its state.json"
       - kind: independent
@@ -132,6 +132,13 @@ claims:
     support:
       - kind: output
         evidence: runs/workbook-import/2026-12-27-explore-6/findings.md. Words, numbers, dates and empty cells, in the browser and in Galaxy's code
+  - text: Galaxy takes a Urine column for a link. If each sample has one link, it gives no message and the table has a second row for each sample
+    section: Use your own data
+    support:
+      - kind: output
+        evidence: runs/workbook-import/2026-12-27-explore-7/findings.md. Uploaded in the browser, as far as the table
+      - kind: independent
+        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-7.md. The reviewer found it in Galaxy's code
   - text: Apart from two choices in steps 2.3 and 2.4, nothing on the page needs a mouse
     section: 2. Import the spreadsheet
     support:
@@ -147,7 +154,7 @@ claims:
     support:
       - kind: source
         evidence: https://www.ebi.ac.uk/ena/browser/view/PRJDB3920 lists experiments DRX036147 to DRX036151 under SAMD00034150
-runs: [2026-12-26-explore-1, 2026-12-26-explore-2, 2026-12-26-replay-1, 2026-12-26-replay-2, 2026-12-26-replay-3, 2026-12-26-replay-4, 2026-12-26-literal-1, 2026-12-26-replay-5, 2026-12-26-replay-6, 2026-12-26-replay-7, 2026-12-26-replay-8, 2026-12-26-replay-9, 2026-12-26-replay-10, 2026-12-26-replay-11, 2026-12-26-replay-12, 2026-12-26-replay-13, 2026-12-26-replay-14, 2026-12-26-replay-15, 2026-12-27-literal-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-explore-3, 2026-12-27-replay-3, 2026-12-27-explore-4, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-explore-5, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-explore-6, 2026-12-27-replay-9]
+runs: [2026-12-26-explore-1, 2026-12-26-explore-2, 2026-12-26-replay-1, 2026-12-26-replay-2, 2026-12-26-replay-3, 2026-12-26-replay-4, 2026-12-26-literal-1, 2026-12-26-replay-5, 2026-12-26-replay-6, 2026-12-26-replay-7, 2026-12-26-replay-8, 2026-12-26-replay-9, 2026-12-26-replay-10, 2026-12-26-replay-11, 2026-12-26-replay-12, 2026-12-26-replay-13, 2026-12-26-replay-14, 2026-12-26-replay-15, 2026-12-27-literal-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-explore-3, 2026-12-27-replay-3, 2026-12-27-explore-4, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-explore-5, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-explore-6, 2026-12-27-replay-9, 2026-12-27-explore-7]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
