@@ -310,7 +310,7 @@ This gives you a list without groups, and it works with a keyboard alone.
 | Groups and names | `Outer List Identifier` and `Inner List Identifier` | Put the group column first |
 | File format | `File type` | Galaxy's own name for the format: `fastqsanger.gz` for most files that end in `.fastq.gz`, and `fastqsanger` if they aren't compressed. Without this column, Galaxy works it out |
 
-**Check your sheet before the upload.** Galaxy gives no message about these three mistakes:
+**Check your sheet before the upload.** Galaxy often gives no message about these three mistakes:
 
 | In your sheet | What Galaxy does | What to do |
 |---|---|---|
@@ -318,9 +318,9 @@ This gives you a list without groups, and it works with a keyboard alone.
 | A group has two spellings, such as treated and Treated, or a space at the end | It makes two groups | Use one spelling |
 | A header is empty | It ignores all columns to the right of it | Write a header |
 
-Your other columns can stay. Galaxy ignores a column if it doesn't know the words in its header, whatever the column holds. But rename any other header that begins or ends with name, info, tag, type, extension, genome, build, url or uri, because Galaxy takes such a column for its own. Examples are Strain name, Genotype, Genome size and even Urine.
+Your other columns can stay, because Galaxy ignores headers that it doesn't know. But rename any that begin or end with name, info, tag, type, extension, genome, build, url or uri, such as Strain name, Genotype, Genome size and even Urine. Do the same with MD5, SHA1 and SHA256. Sequencing centers often add such columns, and Checksum is a safe name for them. Galaxy takes all of these for its own.
 
-**Check the table after the upload,** because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). No cell should be empty. The words in brackets above the columns say what Galaxy made of your headers. With one link for each sample, expect one row for each sample and no column called Paired Indicator. If there are too many rows to count, check that your last sample is at the end of the table.
+**Check the table after the upload.** Repeat the checks of [step 2.6](#s2.6), because Galaxy won't notice swapped links, a name beside the wrong link or a wrong file type. No cell should be empty. Samples with only one file need a sheet of their own. The words in brackets above the columns say what Galaxy made of your headers. With single links, expect one row for each sample and no Paired Indicator. In a long table, check that your last sample is at the end.
 
 **Check the groups after the import,** as in [step 2.8](#s2.8). Count them, and the samples in each. One group too many often means two spellings.
 
@@ -328,10 +328,9 @@ Your other columns can stay. Galaxy ignores a column if it doesn't know the word
 
 | Message | Usual cause | What to do |
 |---|---|---|
-| "Failed to find any URI" | The headers aren't in the first row, or the links have another header | Delete titles and empty rows above the headers, or correct the header |
-| "An internal server error occurred" | Paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date | Correct the headers, or put a letter in front of the number, as in S1 |
-| "An internal server error occurred" | Numbers in another column that Galaxy reads, such as Genome size | Rename that column |
-| "Cannot read properties of undefined" | Galaxy doesn't know a file type, such as `fq.gz`, or a cell shows a text and hides the link behind it | Use Galaxy's own name for the file type, and write the link itself in the cell |
+| "Failed to find any URI" | The headers aren't in the first row, a header to the left of the links is empty, or the links have another header | Delete titles and empty rows above the headers, write the missing header, or correct the wrong one |
+| "An internal server error occurred" | Paired links have no list identifier, there are more than two list identifiers, or a name, a group, a header or a value that Galaxy reads is only a number or a date | Correct the headers, put a letter in front of the number, as in S1, or rename the column |
+| "Cannot read properties of undefined" | Galaxy doesn't know a file type, such as `fq.gz`, a column such as Genotype or SHA256 wasn't renamed, a link is missing, or a cell shows a text and hides the link behind it | Use Galaxy's own name for the file type, rename the column, or write the link itself in the cell |
 
 **Flatten before FastQC** if your files are in pairs or groups.
 

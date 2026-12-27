@@ -442,7 +442,7 @@ geneB	5	5	0
 
 **How we know:** the Galaxy review of 2026-12-27 uploaded one sheet with SHA256 in the browser on 26.2.rc1. SHA1 was refused by the server's code for such requests, outside the server. SHA512 is only from reading the source. See `runs/workbook-import/reviews/2026-12-27-galaxy-9.md`.
 
-**Effect on guides:** `workbook-import` should tell readers to rename such columns.
+**Effect on guides:** `workbook-import` tells readers to rename such columns, and MD5 as well.
 
 ## Already reported
 

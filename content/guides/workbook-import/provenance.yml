@@ -132,13 +132,15 @@ claims:
     support:
       - kind: output
         evidence: runs/workbook-import/2026-12-27-explore-6/findings.md. Words, numbers, dates and empty cells, in the browser and in Galaxy's code
-  - text: Galaxy takes a column for its own if the header begins or ends with a word that it knows, as in Strain name, Genotype, Genome size and Urine
+  - text: Galaxy takes a column for its own if the header begins or ends with a word that it knows, as in Strain name, Genotype, Genome size, Urine, MD5, SHA1 and SHA256
     section: Use your own data
     support:
       - kind: output
         evidence: runs/workbook-import/2026-12-27-explore-7/findings.md. A Urine column, uploaded in the browser, as far as the table. With one link for each sample it gives no message, only a second row for each sample and a paired indicator
       - kind: independent
-        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-7.md. The reviewer found it in Galaxy's code
+        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-7.md. The reviewer found Urine in Galaxy's code
+      - kind: independent
+        evidence: runs/workbook-import/reviews/2026-12-27-galaxy-9.md. The reviewer saw a SHA256 column stop the import. MD5 and SHA1 are from Galaxy's code
   - text: Galaxy puts samples without a group, as from a merged cell, together in one group called None, and makes two groups from two spellings, without a message
     section: Use your own data
     support:
@@ -154,6 +156,11 @@ claims:
     support:
       - kind: output
         evidence: runs/workbook-import/2026-12-27-explore-8/findings.md. Tried with one file each
+  - text: With paired links, a sample without a reverse link stops the whole import, so samples with one file need a sheet of their own
+    section: Use your own data
+    support:
+      - kind: independent
+        evidence: "Galaxy's code at fe84c387a65, on 2026-12-27. The import page sends http:// for the empty link (_datasetFor in RuleCollectionBuilder.vue), and validate_non_local in lib/galaxy/files/uris.py refused it with 'Could not verify url'. A text in the place of a link is refused at the same place, and 2026-12-27-explore-8 saw that in the browser. No sheet with an empty link was imported"
   - text: Apart from two choices in steps 2.3 and 2.4, nothing on the page needs a mouse
     section: 2. Import the spreadsheet
     support:
