@@ -9,7 +9,7 @@
     uv run replays/sample-sheet-rnaseq/replay.py --screenshots    # also replace the guide's screenshot
     uv run replays/sample-sheet-rnaseq/replay.py --record 2026-12-28-replay-1   # also write runs/sample-sheet-rnaseq/<id>/
     uv run replays/sample-sheet-rnaseq/replay.py --window 1280x800    # does it work on a small laptop?
-    uv run replays/sample-sheet-rnaseq/replay.py --keyboard           # make the sheet with the keyboard only, as section 3 says
+    uv run replays/sample-sheet-rnaseq/replay.py --keyboard           # make each sheet with the keyboard only, where the page gives a way
     uv run replays/sample-sheet-rnaseq/replay.py --stop-before s4.3   # the first half, without running the workflow
     uv run replays/sample-sheet-rnaseq/replay.py --break tab-on       # must fail: tests the replay itself
 
@@ -293,9 +293,10 @@ class Guide(Replay):
             name.fill(checks.SHEET)
             self.import_sheet(checks.SHEET, "wt, mut")
 
-    def describe_by_keyboard(self):
-        """The fold-out "With a keyboard only" in step 3.1. The mouse isn't used."""
-        press = self.page.keyboard.press
+    def upload_by_keyboard(self, table, conditions):
+        """Save this table as a file and bring it in from the run form, without the mouse. Returns what the form showed."""
+        press, file = self.page.keyboard.press, self.work / "my_samples.tsv"
+        file.write_text(table.rstrip() + "\n")
 
         def tab_to(text):
             for _ in range(40):
@@ -304,23 +305,26 @@ class Guide(Replay):
                     return
             raise AssertionError(f"Tab doesn't lead to {text!r}")
 
-        file = self.work / "my_samples.tsv"
+        self.button("Create", self.input(INPUTS[0])).first.focus()
+        press("Enter")
+        self.page.wait_for_timeout(800)
+        tab_to("Already have a completed workbook? Upload it here.")
+        with self.page.expect_file_chooser(timeout=15_000) as chooser:
+            press("Enter")
+        chooser.value.set_files(file)
+        found = self.sheet()
+        tab_to("Import")
+        press("Enter")
+        self.sheet_is_chosen("Sample Sheet for Workflow Input", conditions)
+        return found
+
+    def describe_by_keyboard(self):
+        """The fold-out "With a keyboard only" in step 3.1."""
         links = dict(zip(checks.SAMPLES, block('id="s3.3"').split()))
         lines = [("URI", "Element identifier", "Condition", "Replicate"), *((links[name], name, *row) for name, row in zip(checks.SAMPLES, ROWS))]
-        file.write_text("\n".join("\t".join(line) for line in lines) + "\n")
         with self.task("With a keyboard only"):
-            self.button("Create", self.input(INPUTS[0])).first.focus()
-            press("Enter")
-            self.page.wait_for_timeout(800)
-            tab_to("Already have a completed workbook? Upload it here.")
-            with self.page.expect_file_chooser(timeout=15_000) as chooser:
-                press("Enter")
-            chooser.value.set_files(file)
-            found = self.sheet()
-            assert found == [(name, *row) for name, row in zip(checks.SAMPLES, ROWS)], f"the table holds {found}"
-            tab_to("Import")
-            press("Enter")
-            self.sheet_is_chosen("Sample Sheet for Workflow Input", "wt, mut")
+            found = self.upload_by_keyboard("\n".join("\t".join(line) for line in lines), "wt, mut")
+            assert found == [(name, *row) for name, row in zip(checks.SAMPLES, ROWS)], f"the table held {found}"
         self.done += ["s3.2", "s3.3", "s3.4", "s3.5", "s3.6"]
 
     def run_it(self):
@@ -378,11 +382,14 @@ class Guide(Replay):
 
     def colleague(self, table):
         self.open_run_form()
-        self.button("Create", self.input(INPUTS[0])).first.click()
-        self.builder.get_by_text("Pasted Table", exact=True).click()
-        self.button("Next", self.builder).first.click()
-        self.paste_into_builder(table)
-        self.import_sheet("Sample Sheet for Workflow Input", "no_chd1, control")
+        if self.keyboard:
+            self.upload_by_keyboard(table, "no_chd1, control")
+        else:
+            self.button("Create", self.input(INPUTS[0])).first.click()
+            self.builder.get_by_text("Pasted Table", exact=True).click()
+            self.button("Next", self.builder).first.click()
+            self.paste_into_builder(table)
+            self.import_sheet("Sample Sheet for Workflow Input", "no_chd1, control")
         self.settings("control", checks.CHD1)
         self.button("Run Workflow").first.click()
         self.wait_for_run()
@@ -402,7 +409,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--record", metavar="RUN_ID")
-    parser.add_argument("--keyboard", action="store_true", help="make the sheet with the keyboard only")
+    parser.add_argument("--keyboard", action="store_true", help="make the sheet of section 3 and those of the final task with the keyboard only")
     parser.add_argument("--stop-before", metavar="STEP", help="stop there, without checking Galaxy's state")
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
@@ -447,7 +454,7 @@ def main():
         folder = REPO / "runs" / SLUG / args.record
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
-                              *(["It made the first sheet with the keyboard only."] if args.keyboard else [])],
+                              *(["The keyboard was used alone only from Create to Import, for the sheet of section 3 and both sheets of the final task. The script put the focus on Create and chose the file. All other steps used the mouse."] if args.keyboard else [])],
                   graded_with=[x for stage in checks.STAGES for x in ("--stage", stage)])  # fmt: skip
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
