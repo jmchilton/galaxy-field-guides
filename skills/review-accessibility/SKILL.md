@@ -27,3 +27,5 @@ The test names the page and the four modes it ran in. Copy those lines into your
 7. **Paper.** Print to PDF. Are the solutions there, and is nothing cut off?
 
 Galaxy's own barriers matter too. Compare the page with the keyboard notes in the exploratory run's `findings.md`, and try the steps yourself on the local server, which agents share (`docs/GALAXY_SERVER.md`). If a step needs a mouse, the page must say so before the reader starts, and offer another way if there is one.
+
+Before you propose a way by keyboard, compare Galaxy's state before and after it: connections, settings, items in the history, the undo button. A key can open the right panel and break something else. In the workflow editor, Enter on **Connect output** opened the settings and removed a connection, and a review had recommended it.
