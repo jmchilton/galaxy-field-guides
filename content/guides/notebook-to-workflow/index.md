@@ -271,7 +271,7 @@ A workflow is a list of steps that Galaxy can run on other files. You need one t
 
    > **Expected result:** Ten boxes, all ticked. Two are called Input Dataset and eight are called Workflow Step.
 
-   ![The top of the list, with a tick on every box: the two input datasets, then Filter, Compute, Datamash and the other tools](images/s4.1-extract.png "Galaxy has chosen the steps")
+   ![The top of the list: the two input datasets, then Filter, Compute and Datamash. Every box has a tick](images/s4.1-extract.png "Galaxy has chosen the steps")
 
    You didn't tell Galaxy which steps to take. It started at the three results in your notebook and followed them back to the two files.
 

@@ -71,6 +71,6 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-2/findings.md and its pictures two-files-at-once.webp and one-at-a-time.webp"}
-runs: [2026-12-26-explore-1, 2026-12-27-explore-2]
+runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1]
 reviews: []
 approval: null
