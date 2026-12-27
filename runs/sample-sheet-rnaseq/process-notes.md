@@ -84,6 +84,10 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 - 4.3: after the expected result, "Galaxy counts failed jobs as complete too. If one failed, there is a tab called **Debug**, and the item is red in the history." The words are from the eighth Galaxy review of the notebook guide. The tab isn't there if the run stopped earlier. The page then says "Invocation scheduling failed". The twelfth teaching review asks for both signs here.
 - (Not a step.) "Use your own data", the diagnostic plot: move the two sentences on pairs directly behind "look up that sample in your notes", where the worry arises. The planted mistake `labels-to-fit-the-plot` needs these sentences together, so change its text in `faults.yml` too (twelfth teaching review).
 - (Not a step.) "Compare the genes": in a table of featureCounts a line with `#` stands above the column names, so two lines have to go. This matters only for such tables from different sources (twelfth teaching review).
+- (Not a step.) The box on changing tables, from the reviews of 6586dcf:
+  - "Take one table apart" begins with "If it is a CSV file, change it first, as above."
+  - "Otherwise **Cut** can take counts from the wrong column" instead of "Otherwise it can take".
+  - The first item, on CSV files, becomes two short items: one for a file and one for a collection.
 - (Not a step.) How to add up the counts of two sequencing runs in Galaxy. **Group** with a sum writes only six digits unless rounding is on (from the source), and the new table has another order. So this needs a try and more than a few words.
 
 Left out: "usually your control or untreated samples" for the reference level in "Use your own data" (sixth science review). It stands just above the final task, and the group with the label `normal` is the control there, so it would give the choice away. Also left out: a person as creator of the workflow, because nobody has agreed to it. With the **Tools** panel open at 1280x800, the four names in 3.3 look the same until the reader pulls the column's line, as the page says.
