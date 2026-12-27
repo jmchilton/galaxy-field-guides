@@ -19,7 +19,7 @@ description: Write or rewrite a Galaxy guide page and its records from an outlin
 4. Open with the question and why it matters. The page puts your opening paragraphs above "Before you start", so they are the first thing a reader sees.
 5. If the run found something in Galaxy that needs a mouse, say so before the first step it affects, with another way if there is one.
 6. Put the most likely mistakes in boxes. Three good ones beat ten.
-7. Write "What you can and can't conclude" and "Use your own data" with care. They are the parts readers can't get from Galaxy itself.
+7. Write "What you can and can't conclude" and "Use your own data" with care. They are the parts readers can't get from Galaxy itself. For a workflow, list every setting that depends on the shape of the files, tool by tool, and name each one.
 8. Run `pnpm steps <slug> --write`. Then mark labels that are only an icon's hidden name with `icon: true`.
 9. Fill in `depends.yml` and `provenance.yml`. Add one claim for each conclusion, with every kind of support it has. A value that carries a biological conclusion needs one that isn't the run itself.
 10. Set `time_estimation` from the timings in the run, plus reading time. Don't guess low.

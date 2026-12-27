@@ -10,6 +10,7 @@ All reviewers follow this. Your own skill says what to look at.
 - Check numbers and labels against the evidence, not against the rest of the page. The page may be wrong the same way twice.
 - Don't rewrite the guide. Report what is wrong, where, and why it matters to the reader.
 - If you can't check something, say "can't tell" and what you would need. Don't guess.
+- Reviewers who know a page stop seeing what is missing. After several rounds of short reviews, a new agent who has never seen the guide reads all of it once more before it is published. In one guide that found a gap that seven earlier reviews had missed.
 - A page with no problems is a possible result. Don't invent findings.
 
 ## Report
