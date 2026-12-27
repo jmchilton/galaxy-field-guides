@@ -37,7 +37,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "ad212c38-2ec5-590e-bc05-dfb9dc01a5a1",
+            "uuid": "e69312ba-115b-43de-8721-3fdb28fba1c6",
             "when": null,
             "workflow_outputs": [],
             "name": "Input dataset collection",
@@ -64,7 +64,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "980d7dd7-793e-59b4-8982-ca2524ad60f8",
+            "uuid": "af2eadb9-73fc-4b3b-87e7-8a9a55777511",
             "when": null,
             "workflow_outputs": [],
             "name": "Input dataset",
@@ -91,7 +91,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "f622064c-3bb4-5e2c-b480-2891930fc68a",
+            "uuid": "509e18cc-11de-4884-9f99-c8e31c896061",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
@@ -118,7 +118,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "a0b639e6-7953-5ff8-9c3c-cd7e67c3ba35",
+            "uuid": "a9617f85-33ab-46f7-8161-679c29dc8e24",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
@@ -145,7 +145,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "ac3deda9-6652-5d1c-8dc5-0bf8e436f02c",
+            "uuid": "0d50fa5c-4db6-4165-a886-d32375edcad2",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
@@ -172,7 +172,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "ca0975b6-b4e7-5da3-a14f-af205dd2b6de",
+            "uuid": "963a7b22-9fef-4239-926f-901a8ed77f0c",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
@@ -199,7 +199,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "4646a67e-2add-5a94-b751-0fb9c68fae62",
+            "uuid": "9df8d7c1-13e3-4d1b-bb5c-e8f2964cccb0",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
@@ -231,7 +231,7 @@
             },
             "tool_id": "__CONVERT_SAMPLE_SHEET__",
             "tool_version": "1.0.0",
-            "uuid": "a84521f8-7313-5205-8866-79e0809db47e",
+            "uuid": "2af5af4c-2b46-41c7-9c83-6bbb244495e0",
             "when": null,
             "workflow_outputs": [],
             "name": "Convert sample sheet",
@@ -270,7 +270,7 @@
             },
             "tool_id": "__SAMPLE_SHEET_TO_TABULAR__",
             "tool_version": "1.0.0",
-            "uuid": "5996d934-b0ee-59f0-9ded-0a13d0804c5f",
+            "uuid": "1c7cbe67-a8fc-4278-8d5c-a89cc531dee7",
             "when": null,
             "workflow_outputs": [],
             "name": "Sample sheet to tabular",
@@ -309,13 +309,13 @@
             },
             "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
             "tool_version": "9.12+galaxy0",
-            "uuid": "3436a4eb-5e96-536c-8b52-313386de2def",
+            "uuid": "f72e4ddf-0130-4da7-94f7-c8a1c34d5e1e",
             "when": null,
             "workflow_outputs": [
                 {
                     "label": "Sample sheet table",
                     "output_name": "outfile",
-                    "uuid": "a53869f0-60e8-5165-a9e6-7a6904acc9a5"
+                    "uuid": "cee64df8-14aa-4fde-bd26-c1d76f400ea0"
                 }
             ],
             "name": "Text reformatting",
@@ -393,43 +393,43 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "0fcf5233-72c8-5c56-8563-d8d31c2923df",
+            "uuid": "1e76112f-48da-45f4-ab16-36addaebeb73",
             "when": null,
             "workflow_outputs": [
                 {
                     "label": "Annotated DESeq2 results table",
                     "output_name": "Annotated DESeq2 results table",
-                    "uuid": "329fe396-0e6b-5a63-b1b3-48acb82969be"
+                    "uuid": "f4251776-c2b7-45f6-952f-7a5dd448fd90"
                 },
                 {
                     "label": "Significantly differentially expressed genes",
                     "output_name": "Significantly differentially expressed genes",
-                    "uuid": "285bfdd3-e503-54ab-9fe2-c3717813672c"
+                    "uuid": "cf376bc0-01f6-49fd-a246-f4053d6676c7"
                 },
                 {
                     "label": "DESeq2 Normalized Counts",
                     "output_name": "DESeq2 Normalized Counts",
-                    "uuid": "2504394c-71b8-5da7-8f95-8d8acb202137"
+                    "uuid": "c2ae04a5-2811-4fad-9722-50ccc638f19d"
                 },
                 {
                     "label": "DESeq2 Plots",
                     "output_name": "DESeq2 Plots",
-                    "uuid": "15fbb02d-3870-50fe-8f5a-2bad4a9e5021"
+                    "uuid": "ebb6f8a3-6279-45d0-81d5-70ec34d0660d"
                 },
                 {
                     "label": "Volcano Plot of DE genes",
                     "output_name": "Volcano Plot of DE genes",
-                    "uuid": "3703b5b3-f955-5fe0-99e4-24d2d703a827"
+                    "uuid": "37fecc57-c86d-4e7c-bd37-f7f82e6a4959"
                 },
                 {
                     "label": "Heatmap of Z-scores",
                     "output_name": "Heatmap of Z-scores",
-                    "uuid": "80e3f589-ad3a-5a64-bd3c-51bd35b5230e"
+                    "uuid": "06f14201-c8ad-4c96-b5fa-2260945d5cb9"
                 },
                 {
                     "label": "Heatmap of log transformed normalized counts",
                     "output_name": "Heatmap of log transformed normalized counts",
-                    "uuid": "c726835d-f130-5462-9bc9-8f8fa1a21ffb"
+                    "uuid": "9f0cedd6-fde0-4ef8-a59e-d8841ba28f41"
                 }
             ],
             "name": "RNA-Seq Differential Expression Analysis from a Sample Sheet with Visualization",
@@ -1758,7 +1758,7 @@
                     "transcriptomics",
                     "RNAseq"
                 ],
-                "uuid": "c835ea2d-382c-52fd-8c3b-c1c7c771e95f",
+                "uuid": "3cffee14-6b81-4a7c-bdc6-2ec2203d5e72",
                 "version": 1,
                 "release": "0.1"
             }
@@ -1769,6 +1769,6 @@
         "rna-seq",
         "sample-sheet"
     ],
-    "uuid": "c6bb73f7-fded-5cf6-a31d-b113ed50f4cc",
+    "uuid": "a72c01fa-4e76-4e21-87f4-fda33e8850d7",
     "version": 1
 }

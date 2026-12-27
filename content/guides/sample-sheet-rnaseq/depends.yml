@@ -1,7 +1,7 @@
 guide: sample-sheet-rnaseq
 galaxy:
   minimum: "26.2"
-  features: ["A sample sheet pasted as a table with a header row", "Its columns and values, shown in the workflow run form"]
+  features: [ "A sample sheet pasted as a table with a header row", "Its columns and values, shown in the workflow run form" ]
 servers:
   - name: usegalaxy.org
     url: https://usegalaxy.org
@@ -59,7 +59,7 @@ files:
     description: The workflow that this guide runs
     version: "2"
     owner: Galaxy Field Guides
-    sha256: f69b97200b9de23c042baf2f0f989aa11815ba76d62fd8b4119ba6d32280a87c
+    sha256: bb08d92dbed424fd5d6ec49d859637779b5d5819c22e2d1bde11303a03c03ec9
 workflows:
   - name: RNA-seq differential expression from a sample sheet of count tables
     path: files/rnaseq_sample_sheet.ga

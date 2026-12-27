@@ -115,8 +115,9 @@ OUTPUTS = [
 
 
 def new_id(name):
-    """The same name always gets the same ID, so building twice gives the same file."""
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"galaxy-field-guides/sample-sheet-rnaseq/{name}"))
+    """The same name always gets the same ID, so building twice gives the same file. Galaxy takes only version 4."""
+    digest = hashlib.sha256(f"galaxy-field-guides/sample-sheet-rnaseq/{name}".encode()).digest()
+    return str(uuid.UUID(bytes=digest[:16], version=4))
 
 
 def step(number, kind, label, annotation, left, top, **more):
