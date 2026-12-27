@@ -647,6 +647,7 @@ class Guide(Replay):
             # The question after this step prints the 20 luminal names, because readers had only a picture of them
             assert re.search(r"The luminal names, from A to Z, are (.*)\.\n", PAGE)[1].replace(" and ", ", ").split(", ") == sorted(LUMINAL["top"], key=str.lower), "the page prints other luminal names"
         with self.step("s6.4"):
+            self.from_the_preview()
             self.button("Edit").last.click()
             self.report_text.wait_for()
             self.change_report(lambda old: old.replace(OVERCLAIM, ""))
@@ -675,11 +676,28 @@ class Guide(Replay):
             self.save_workflow()
             self.leave_editor()
 
+    def from_the_preview(self):
+        """Step 6.5 for a reader who has nothing to change in 6.4, with the Tools panel open. That makes the card narrow in a small window."""
+        with self.aside():
+            closed = not self.page.get_by_placeholder("search tools").is_visible()
+            if closed:
+                self.activity("Tools")
+            self.page.get_by_placeholder("search tools").wait_for()
+            self.button("This Invocation's Reports").first.click()
+            self.open_copy()
+            assert BASAL_TEXT in self.found_text(), "the way from the preview doesn't lead to the corrected report"
+            if closed:
+                self.activity("Tools")
+
     def open_copy(self):
-        """The corrected report, from the list of edited reports."""
+        """The corrected report, from the list of edited reports. On a narrow card Galaxy shows the eye without its word."""
         self.center.get_by_text("Edited Invocation Reports").first.wait_for()
         name = self.label("View")
-        self.center.get_by_role("button", name=name, exact=True).or_(self.center.get_by_role("link", name=name, exact=True)).locator("visible=true").first.click()
+        eye = self.center.locator("button, a").filter(has=self.page.locator('svg[data-icon="eye"]')).locator("visible=true").first
+        eye.wait_for()
+        if not eye.get_by_text(name, exact=True).locator("visible=true").count():  # its pointer text is longer
+            self.note(f"The button {name} showed only its eye.")
+        eye.click()
         self.center.locator("img").last.wait_for()
 
     def found_text(self):

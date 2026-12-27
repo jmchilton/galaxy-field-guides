@@ -340,7 +340,7 @@ Compare them in the report of this run.
 
    > **Expected result:** The report opens as plain text. In place of each table is a line that starts with `history_dataset_as_table`.
 
-   Leave those lines as they are. They only say "show the result called Top 20 genes here", so a new run refreshes the tables and the figure. What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and doesn't warn you.
+   Leave those lines as they are. They only say "show the result called Top 20 genes here". The report of a new run shows the results of that run in these places. What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and doesn't warn you.
 
    Correct this report first, then the workflow, or the next report will have the same sentences.
 
@@ -367,7 +367,7 @@ Compare them in the report of this run.
 
 4. <a id="s6.4"></a>Read the first point below "You can't conclude" in [the limits](#what-you-can-and-cant-conclude). If your comparison draws that conclusion, click **Edit**, change it and click **Save**.
 
-5. <a id="s6.5"></a>Click **This Invocation's Reports**, then **View**. This is your corrected report, and it is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy.
+5. <a id="s6.5"></a>Click **This Invocation's Reports**, then the button with the eye (**View**). This is your corrected report, and it is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy.
 
    > **Expected result:** Below "What I found", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.
 

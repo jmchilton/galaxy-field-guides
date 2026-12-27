@@ -170,7 +170,7 @@
 - id: why-text-stays
   kind: omission
   reviewer: teaching
-  find: " They only say \"show the result called Top 20 genes here\", so a new run refreshes the tables and the figure. What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and doesn't warn you."
+  find: " They only say \"show the result called Top 20 genes here\". The report of a new run shows the results of that run in these places. What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and doesn't warn you."
   replace: ""
   why: "This is the main lesson of the guide. The question in section 5 asks only whether the report is right."
 - id: answer-below-the-question
