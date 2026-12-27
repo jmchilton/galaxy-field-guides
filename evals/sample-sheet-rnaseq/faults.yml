@@ -133,8 +133,8 @@
 - id: rest-unchanged
   kind: overclaim
   reviewer: science
-  find: "- **That the genes that aren't on the list don't change.** Of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them.\n"
-  replace: ""
+  find: "And of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them."
+  replace: "All other genes were tested too, and they stayed the same."
   why: "More than half of the genes with reads were never judged."
 - id: labels-to-fit-the-plot
   kind: overclaim
