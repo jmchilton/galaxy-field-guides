@@ -59,7 +59,7 @@ claims:
     support:
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json. First in rise_most_in_lactation with -9.31. The largest change the other way is 7.4"}
   - text: The P values test for a change of more than 1.5 times
-    section: 2. Find the genes that change most clearly
+    section: What you can and can't conclude
     support:
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, tests_for_more_than_1.5_times. In both tables t is 0 for every gene with a log2 change under 0.58, and for no other gene"}
       - {kind: source, evidence: "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-counts-to-genes/tutorial.html describes this test (TREAT, 0.58), with the same mice. The record of the tables doesn't name the setting"}

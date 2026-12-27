@@ -46,8 +46,8 @@ steps:
       - Input file
       - Input has a header line with column names?
       - Yes
-      - Insert Expressions
       - Add expression
+      - Insert Expressions
       - The new column name
       - Run Tool
     expected: The new item has a ninth column. For Csn1s2b, in the first row, it says True.
@@ -210,8 +210,8 @@ steps:
   - id: s6.2
     labels:
       - Save
-      - Notebooks
-    expected: The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
+      - Preview
+    expected: The report shows its tables again, with your new sentences below the heatmap. The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
     screenshot: null
   - id: s6.3
     labels:

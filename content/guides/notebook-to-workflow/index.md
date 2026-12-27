@@ -95,7 +95,7 @@ You need four of the eight columns. Galaxy's tools call them by number: `c2` is 
 
 Eight small tools lead from the two files to two short tables and a heatmap. The GTN tutorial [Visualization of RNA-Seq results with heatmap2](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/rna-seq-viz-with-heatmap2/tutorial.html) takes nearly the same steps with the same data and explains them in more depth. It ends with heatmaps. This guide goes on to repeat the work on other cells.
 
-For each tool, click **Tools** in the bar on the left and type its name in the search box. Some servers have several tools with one name, so compare the version beside the name in the form. Leave settings that a step doesn't mention as they are.
+For each tool, click **Tools** in the bar on the left and type its name in the search box. Some servers have several tools with one name, so compare the version beside the name in the form. If yours is different, the icon with three cubes at the top of the form lists other versions. Leave settings that a step doesn't mention as they are.
 
 1. <a id="s2.1"></a>Keep the genes that pass a cutoff. Open **Filter** data on any column using simple expressions (version 1.1.1).
 
@@ -107,12 +107,12 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    > **Expected result:** Significant genes has 1,611 lines: a header and 1,610 genes.
 
-   With this cutoff, about 1 in 100 genes on the list, or fewer, should be there by chance. In these tables, a real change means one of more than 1.5 times.
+   Among thousands of genes, some look different only by chance. The adjusted P value allows for that. Of the genes you keep with this cutoff, expect about 1 in 100 to be false alarms, or fewer. Here that is about 16 genes, and you can't tell which.
 
 2. <a id="s2.2"></a>Mark the direction. Open **Compute** on rows (version 2.1+galaxy0).
 
    - **Input file**: Significant genes
-   - **Input has a header line with column names?**: **Yes**. The field for the expression disappears, so click **Insert Expressions** to get it back.
+   - **Input has a header line with column names?**: **Yes**. The field **Add expression** disappears. To get it back, click **Insert Expressions** just below, once. If the field is still there, leave that button alone.
    - **Add expression**: `c4<0`, which is true for genes that are higher in lactation
    - **The new column name**: `Higher in lactation`
 
@@ -132,7 +132,7 @@ For each tool, click **Tools** in the bar on the left and type its name in the s
 
    > **Expected result:** Genes by direction has a header and two rows: False with 669 and True with 941.
 
-> **Question:** Next you put the genes in order of their P values. Two of them are `3.8e-15` for Csn1s2b and `0.0001` for Phc3. The tool Sort offers two ways to read numbers. "Numerical sort" reads only the plain number at the start, up to the letter `e`. "General numeric sort" also understands `e-15`, which makes a number very small. Which gene would come first with each, if the smallest is at the top?
+> **Question:** Next you put the genes in order of their P values. Two of them, rounded, are `3.8e-15` for Csn1s2b and `0.0001` for Phc3. The tool Sort offers two ways to read numbers. "Numerical sort" reads only the plain number at the start, up to the letter `e`. "General numeric sort" also understands `e-15`, which makes a number very small. Which gene would come first with each, if the smallest is at the top?
 >
 > <details>
 > <summary>Solution</summary>
@@ -349,19 +349,11 @@ First correct the report of this run. Then correct the workflow, or the next rep
 
    Leave those lines as they are. Galaxy puts the results there.
 
-2. <a id="s6.2"></a>Find `## What I found` and replace the sentences below it. Say what the tables of this report show for the basal cells: how many genes pass, how many are higher in lactation, and which gene changes most clearly. Add one sentence that compares this with the luminal cells. Click **Save**.
+2. <a id="s6.2"></a>Find `## What I found`. The sentences below it hold your luminal numbers, so don't delete them yet. Write what the tables of this report show for the basal cells: how many genes pass (add up the two rows of the first table), how many of them are higher in lactation, and which gene changes most clearly. Add one sentence that compares this with the luminal cells. Now delete the old sentences. Click **Save**, then **Preview**.
 
-   > **Expected result:** The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
+   > **Expected result:** The report shows its tables again, with your new sentences below the heatmap. The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
 
-   Your luminal numbers are in your notebook. To see it, open Galaxy in a second browser tab, click **Notebooks** in the bar on the left and then the notebook.
-
-3. <a id="s6.3"></a>Now the workflow. Click **Workflows** in the bar on the left and then **Edit** on the card Expression change report. In the bar on the left, click **Report**. Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`
-
-   > **Expected result:** The text has no result in it that you typed. The three lines that show results are still there.
-
-4. <a id="s6.4"></a>In the bar on the left, click **Save**, then **Exit**.
-
-> **Question:** Back to where you started. Do basal cells change like luminal cells? Compare the number of genes, their direction and the names in Top 20 genes.
+> **Question:** Back to where you started. Do basal cells change like luminal cells? Compare the number of genes, their direction and the names in the two tables of 20 genes. The basal table is in this report. The luminal one is Top 20 genes in the history on the right.
 >
 > <details>
 > <summary>Solution</summary>
@@ -372,9 +364,15 @@ First correct the report of this run. Then correct the workflow, or the next rep
 > | Higher in lactation | 941 (58%) | 115 (42%) |
 > | First gene | Csn1s2b | Igfbp6 |
 >
-> Only Csn1s2b is in both lists of 20. So the clearest changes are mostly in other genes. More than half of the luminal genes that pass are higher in lactation, and fewer than half of the basal ones. The next section says what this does and doesn't show.
+> Only Csn1s2b is in both lists of 20. So the clearest changes are mostly in other genes. More than half of the luminal genes that pass are higher in lactation, and fewer than half of the basal ones. After the next two steps you will read what this does and doesn't show.
 >
 > </details>
+
+3. <a id="s6.3"></a>Now the workflow. Click **Workflows** in the bar on the left and then **Edit** on the card Expression change report. In the bar on the left, click **Report**. Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`
+
+   > **Expected result:** The text has no result in it that you typed. The three lines that show results are still there.
+
+4. <a id="s6.4"></a>In the bar on the left, click **Save**, then **Exit**.
 
 ## What you can and can't conclude
 
@@ -394,7 +392,8 @@ You can't conclude:
   | Luminal cells | -3.8 | 0.00002 | Yes |
   | Basal cells | -1.7 | 0.027 | No |
 
-  It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly. These tables don't hold one. And a gene that passes in neither may still change.
+  It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly. These tables don't hold one.
+- **That a gene in neither list stays the same.** The P values in these tables ask whether a gene changes by more than 1.5 times. A smaller change can't pass, even if it is real.
 - **That the first 20 genes change the most.** They have the smallest P values. In luminal cells, Pcp4 has the largest change of all genes that pass, and it isn't among them.
 - **Why Csn1s2b is higher in basal samples from lactating mice.** Basal cells may make it, or some luminal material may be in the samples. These tables can't tell.
 
