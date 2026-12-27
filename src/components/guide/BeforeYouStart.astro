@@ -72,7 +72,8 @@ const servers = serverNotes(guide);
   ) : (
     <p>We don't know a public server where it works yet.</p>
   )}
-  <div class="mt-6 space-y-2 text-meta">
+  <h3 class="mt-6">If something goes wrong in Galaxy</h3>
+  <div class="space-y-2 text-meta">
     {GALAXY_NOTES.map((note) => <p>
       {note.split('**').map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}
     </p>)}

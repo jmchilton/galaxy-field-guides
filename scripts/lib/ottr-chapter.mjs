@@ -127,7 +127,8 @@ ${section(
       (server) => `[${escape(server.name)}](${server.url}): ${server.status}. ${escape(server.details)}`
     )
   ),
-  ...GALAXY_NOTES
+  'If something goes wrong in Galaxy:',
+  bullets(GALAXY_NOTES)
 )}
 ${START}
 
