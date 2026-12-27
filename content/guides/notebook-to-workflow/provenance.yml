@@ -53,6 +53,16 @@ claims:
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-26-explore-1/state.json. Top 20 genes of both analyses"}
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, both.in_both_top_20"}
+  - text: The logFC of -8.6 of Csn1s2b in luminal cells is a difference of about 390 times
+    section: "1. Meet the data"
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-19/state.json, first gene of Top 20 genes in the first analysis, logFC -8.6036"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, luminal.named.Csn1s2b, times: 389"}
+  - text: The 20 luminal genes with the smallest P values are the names in the question after step 6.3
+    section: "6. Compare basal and luminal cells"
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-19/state.json, Top 20 genes of the first analysis, compared with the names on the page"}
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, luminal.top"}
   - text: The mice were on day 18.5 of pregnancy or day 2 of lactation, and the letters stand for these cells and stages
     section: "2. Find the genes that change most clearly"
     support:

@@ -302,7 +302,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
    > **Likely mistake:** The item is red, because its download failed.
    >
-   > **Recovery:** Click the trash can (**Delete**) on the red item, wait a few minutes and repeat this step. If you still see **Paste Links/URLs**, start there, because clicking **Upload** would close this panel.
+   > **Recovery:** Click the trash can (**Delete**) on the red item, wait a few minutes and repeat this step. If you still see **Paste Links/URLs**, start there, because clicking **Upload** would close this panel. If the download fails again, wait longer. Galaxy keeps your work.
 
 2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the blue button with the triangle, at the bottom right (**Run workflow**).
 
@@ -345,7 +345,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
 Compare them in the report of this run.
 
-1. <a id="s6.1"></a>On the **Report** page, write down three things for step 6.2, because the tables disappear when you edit: how many genes pass the cutoff (add up False and True in the first table), how many of them are higher in lactation, and the first gene of the second table. Then click **Edit** and **Create Report**.
+1. <a id="s6.1"></a>The tables disappear when you edit. So first write down three things from the **Report** page: how many genes pass the cutoff (add up False and True in the first table), how many of them are higher in lactation, and the first gene of the second table. Then click **Edit** and **Create Report**.
 
    > **Expected result:** The report opens as plain text. In place of each table is a line that starts with `history_dataset_as_table`.
 
@@ -406,7 +406,7 @@ You can't conclude:
 
   It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly.
 - **That a gene in neither list stays the same.** The P values test for a change of more than 1.5 times. A gene that measures less can't pass, even if its change is real.
-- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured outside Galaxy, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
+- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Calculated outside Galaxy, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
 - **That the first 20 genes change the most.** They have the smallest P values. In luminal cells, Pcp4 has the largest change of all genes that pass, and it isn't among them.
 
 ## Use your own data
@@ -421,7 +421,7 @@ You can't conclude:
 | The workflow expects | If yours is different |
 |---|---|
 | The same gene IDs in column 1 of both files | Stop. The join can't match the rows |
-| A header line in both files, with the same name for column 1 | Stop. The first gene would be read as column names |
+| A header line in both files, with the same name for column 1 | Correct the files first. Otherwise the first gene would be read as column names |
 | The change in column 4, first group minus second | Change `c4<0` in Compute, and the text about direction |
 | The P value in column 7 and the adjusted one in column 8 | Change Sort and Filter |
 | P values that test for a change of more than 1.5 times | Most tables test for any change at all. Correct the words in the report |

@@ -32,7 +32,7 @@
 - id: luminal-material-missing
   kind: omission
   reviewer: science
-  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured outside Galaxy, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
+  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Calculated outside Galaxy, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
   replace: ""
   why: "Csn1s2b is in both lists of 20. Nothing would warn readers that it may come from luminal cells in the basal samples."
 - id: basal-cells-change-less
