@@ -62,7 +62,7 @@ claims:
   - text: Of the genes that pass, 669 and 941 are higher in pregnancy and in lactation in luminal cells, and 159 and 115 in basal cells
     section: "5. Ask the same question of basal cells"
     support:
-      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-5/state.json, Genes by direction in both histories"}
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-8/state.json, Genes by direction in both histories"}
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, higher_in_pregnancy and higher_in_lactation"}
   - text: At most about 1 in 100 of the genes that pass are false alarms, which means a real change of 1.5 times or less
     section: "2. Find the genes that change most clearly"
@@ -91,7 +91,7 @@ claims:
   - text: Of the basal genes that pass, Csn1s2b, Tnni2 and 2610028H24Rik rise most, the 20th is Tppp3, and Muc4 comes first in the wrong order
     section: Use your own data
     support:
-      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-5/state.json, Top 20 genes of the last run"}
+      - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-replay-8/state.json, Top 20 genes of the last run"}
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, basal.rise_most_in_lactation and rises_least"}
   - text: Pcp4 has the largest change of the luminal genes that pass, and isn't among the 20 with the smallest P values
     section: What you can and can't conclude
@@ -110,7 +110,7 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/notebook-to-workflow/2026-12-27-explore-2/findings.md and its pictures two-files-at-once.webp and one-at-a-time.webp"}
-runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6]
+runs: [2026-12-26-explore-1, 2026-12-27-explore-2, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
