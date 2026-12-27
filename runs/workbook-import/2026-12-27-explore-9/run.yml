@@ -1,0 +1,17 @@
+id: 2026-12-27-explore-9
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: ea7aa78
+galaxy: { version: 26.2.rc1, commit: "fe84c387a65", server: local }
+account: existing
+agent: { model: claude-opus-5-6, tool: Claude Code, skill: null }
+access: [guide-files, browser, galaxy-source, galaxy-api]
+result: pass
+summary: >-
+  Two small sheets in the account of replay-8. With one MD5 column beside paired links, the collection turned
+  green without a message, but the reverse file was empty. A missing reverse link stopped the whole import.
+checks:
+  - { check: "one MD5 column beside paired links leaves the reverse file empty, without a message", passed: true }
+  - { check: "a missing reverse link stops the import, and nothing of the sheet is imported", passed: true }
+departures: []

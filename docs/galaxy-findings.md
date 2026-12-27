@@ -462,6 +462,26 @@ geneB	5	5	0
 
 **Effect on guides:** `notebook-to-workflow` should say in "Use your own data" what to do about NA.
 
+## 32. A file with the wrong checksum becomes an empty, green file in a collection
+
+**Steps:** In a workbook with `List Identifier`, `URI 1`, `URI 2` and `File type`, add one column `MD5` with the checksum of the forward file. Upload it through **Rule-based Data Import** > **Collections** > **External Workbook**, name the collection and click **Import**.
+
+**Expected:** The import fails and says which file has the wrong checksum. For a single dataset, Galaxy's own test `test_upload_and_validate_hash_invalid` expects the state `error`.
+
+**Seen:** The collection turns green, with no message. The reverse file in it is green too, but has 0 bytes and the format `data`. The job is `ok`, and its logs are empty.
+
+**Why:** from the source. `_resolve_item_with_primary` in `lib/galaxy/tools/data_fetch.py` catches the wrong checksum and keeps it as the element's `error_message`. Only errors that reach `_resolve_item_capture_error` are added to `failed_elements`, so the collection isn't marked as failed. `_populate_elements` in `lib/galaxy/model/store/discover.py` then creates the dataset from its `state`, which is still `ok`, and never reads the message. The code for single datasets does, through `discovered_state`.
+
+A second question is what one checksum column should mean beside two links. Galaxy now uses it for both files, so one of them always fails.
+
+**Suggested action:** add the element to `failed_elements` when its checksum is wrong, with a test for a collection. In the workbook, refuse one checksum column beside two link columns.
+
+**Also on:** `dev` at `7a37cb6d63d`, where both places read the same. Not tried there.
+
+**How we know:** one import in the browser on 26.2.rc1. Any wrong checksum in a collection should end the same way, but only this case was tried. See `runs/workbook-import/2026-12-27-explore-9/findings.md`.
+
+**Effect on guides:** `workbook-import` tells readers to rename such columns, so they don't meet this.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
