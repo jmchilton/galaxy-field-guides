@@ -60,7 +60,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Works with a keyboard:** the numbered steps, **Next**, **Back**, **Import**, **Download workbook.** and **Drop completed workbook here or click to upload.** The arrow link takes the focus, but Enter does nothing because of finding 1.
 
-**How we know:** we went through the whole wizard on our server with Tab and Enter, and used the mouse only for the cards.
+**How we know:** we went through the whole wizard on our server with Tab and Enter, and used the mouse only for the cards. On 2026-12-27 we also tried, with keys alone, what the accessibility review of that day had left out, and all of it works: a new history and its name, **Back** and **Import**, deleting a failed collection, files from the computer with sorting, and **Clear all** and **Close** in MultiQC's report. After **Clear all** the focus leaves the panel, and Shift+Tab leads back to it.
 
 **Effect on guides:** `workbook-import` lists a mouse or a touch screen under what readers need, and says so again before section 2's steps.
 

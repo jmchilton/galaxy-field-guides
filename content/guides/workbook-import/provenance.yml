@@ -101,6 +101,11 @@ claims:
     support:
       - kind: independent
         evidence: runs/workbook-import/reviews/2026-12-26-science-2.md. The reviewer rebuilt the weighting and got all 101 values of all 14 files
+  - text: Apart from two choices in steps 2.3 and 2.4, nothing on the page needs a mouse
+    section: 2. Import the spreadsheet
+    support:
+      - kind: output
+        evidence: "runs/workbook-import/reviews/2026-12-27-accessibility-2.md, and finding 5 in docs/galaxy-findings.md for what that review left out. Chromium only, without a screen reader"
   - text: The mixture was probably there before the library was made
     section: What you can and can't conclude
     support:
