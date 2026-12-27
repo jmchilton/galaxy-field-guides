@@ -38,7 +38,9 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Seen:** "Unknown error encountered: TypeError: Cannot read properties of undefined (reading 'jobs')". With a `File type` column as well, Galaxy uses the leftmost of the two: the import works if that is `File type`, and fails in the same way if it isn't. `Genotype` does the same, because it ends in "type".
 
-**Effect on guides:** `workbook-import` tells readers to rename such columns.
+Two other mistakes end in the same message: a `File type` that Galaxy doesn't know, such as `fq.gz` or `FASTQ.GZ`, and a text in the place of a link. See `runs/workbook-import/2026-12-27-explore-8/findings.md`.
+
+**Effect on guides:** `workbook-import` tells readers to rename such columns, and what the message usually means.
 
 ## 4. "Data imported" is also shown after an import that failed
 
@@ -247,7 +249,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **How we know:** each sheet was uploaded in the browser. See `runs/workbook-import/2026-12-27-explore-3/findings.md`.
 
-**Effect on guides:** `workbook-import` names the likely causes under "Check your headers before the import" and in the answer to the final task.
+**Effect on guides:** `workbook-import` names the likely causes under "If Galaxy 26.2 stops with a message" and in the answer to the final task.
 
 ## 20. In the diagram of a finished run, a workflow inside the workflow stays gray with a clock
 
@@ -353,7 +355,78 @@ With `URI 1` and `URI 2`, the upload stops with "Too many URI/URL columns in the
 
 **How we know:** the Galaxy review of 2026-12-27 found it in the code. We then uploaded six sheets in the browser on 26.2.rc1, as far as the table. We imported none, so we don't know how an import would end. See `runs/workbook-import/2026-12-27-explore-7/findings.md`.
 
-**Effect on guides:** `workbook-import` names Urine under "Check your headers before the import".
+**Effect on guides:** `workbook-import` names Urine under "Check your sheet before the upload".
+
+## 27. DESeq2 joins count tables without comparing their genes
+
+**Steps:** Take four count tables with column names. In the fourth, put the genes in another order. Run **DESeq2** (`2.11.40.8+galaxy7`) with **Files have header?** on.
+
+The smallest example has two genes. In files 1 to 3:
+
+```text
+Geneid	s
+geneA	100
+geneB	5
+```
+
+In file 4:
+
+```text
+Geneid	s
+geneB	5
+geneA	100
+```
+
+**Expected:** The tool finds each gene by its name, or it stops with a message.
+
+**Seen:** No message. The names come from the first file and the counts from the lines, so geneA has 100, 100, 100 and 5 reads. With the four yeast tables of `sample-sheet-rnaseq`, two of them sorted differently, the list has 3,616 genes instead of 14.
+
+**Other ways that work:** The same tables without the line of column names, and with the setting off. DESeq2 then stops with "Gene IDs (first column) differ between files."
+
+**Why:** with column names, `get_deseq_dataset.R` joins the tables with `cbind`. Without them it calls `DESeqDataSetFromHTSeqCount`, which compares the first columns. The version on the main branch of tools-iuc on 2026-12-27 has the same lines.
+
+**Suggested action:** in `get_deseq_dataset.R`, compare the row names of all files before `cbind`, and stop if they differ.
+
+**How we know:** the script of the tool ran in its container, outside Galaxy. See `runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md` and `smallest.R` beside it. A run in Galaxy is still missing.
+
+**Effect on guides:** `sample-sheet-rnaseq` says in "Use your own data" that the order must be the same, and how to let DESeq2 compare the genes.
+
+## 28. DESeq2 reads the last column of a table without column names
+
+**Steps:** Take tables with more than two columns and no column names, such as `ReadsPerGene.out.tab` of STAR. Run **DESeq2** (`2.11.40.8+galaxy7`) with **Files have header?** off. The smallest example has two genes:
+
+```text
+geneA	100	2	98
+geneB	5	5	0
+```
+
+**Expected:** The tool stops with a message, or its help says which column it reads.
+
+**Seen:** No message. DESeq2 takes 98 and 0, the last column. In a table of STAR this is the count for one kind of stranded library. We made such tables from the yeast data, with few reads in that column, and the list was empty instead of 14 genes. The four lines at the top, such as `N_unmapped`, were taken for genes.
+
+**Why:** `DESeqDataSetFromHTSeqCount` reads the last column on purpose, for tables of HTSeq with extra columns. It leaves out lines that begin with `_`, and those of STAR begin with `N_`. With the setting on, the tool stops at more than two columns.
+
+**Suggested action:** say in the help that tables must have two columns, or stop at more than two. Leave out the four lines of STAR.
+
+**How we know:** as for finding 27. The tables were made from ours and not by STAR. Its manual and source gave the format.
+
+**Effect on guides:** `sample-sheet-rnaseq` shows how to remove the four lines and the other columns first.
+
+## 29. Samples without a group end up together in a group called None
+
+**Steps:** In a workbook with `Outer List Identifier`, `Inner List Identifier`, `URI` and `File type`, merge the group cells of two samples in one group, and of two samples in another. Upload it through **Rule-based Data Import** > **Collections** > **External Workbook**, name the collection and click **Import**.
+
+**Expected:** Each sample in its own group, or a message that some rows have no group.
+
+**Seen:** No message. In the table, the second sample of each group has an empty cell in the group column. The finished collection is green. It has a third group called None, which holds the second samples of both groups.
+
+**Why:** In a merged cell, only the first row has a value. A sheet with the group only in the first row of its samples gives the same table. We didn't look for the place in the code where the empty name becomes None.
+
+**Suggested action:** stop before the import if a list identifier is empty, as Galaxy already does for a missing collection name.
+
+**How we know:** one import on 26.2.rc1. See `runs/workbook-import/2026-12-27-explore-8/findings.md`.
+
+**Effect on guides:** `workbook-import` warns of it under "Check your sheet before the upload".
 
 ## Already reported
 

@@ -149,6 +149,18 @@
   find: "look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped."
   replace: "its label is wrong, so change it. If the two groups lie apart, all labels are right."
   why: "Changing labels to fit the data makes the result prove itself. And two groups lie apart just as well if all labels are swapped."
+- id: gene-order-does-not-matter
+  kind: wrong-value
+  reviewer: galaxy
+  find: "If they have column names, it doesn't compare the genes. When we sorted two of our four tables differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check can look right all the same."
+  replace: "It finds each gene by its name, so the tables can be sorted differently."
+  why: "With column names, the script joins the tables line by line and takes the names from the first one. Two tables in another order gave 3,616 genes and no message (seen, explore-8)."
+- id: star-table-as-it-is
+  kind: omission
+  reviewer: teaching
+  find: "Remove the four lines with the tool **Remove beginning**, then keep two columns with the tool **Cut**. `c1,c2` fits an unstranded library. For a stranded one it is `c1,c3` or `c1,c4`, and the tutorial above shows how to find out. Then switch off **Count tables have header**. If you leave the table as it is, only the last column counts, and the list can be empty |"
+  replace: "Switch off **Count tables have header**, because it has no column names |"
+  why: "DESeq2 then reads the last column and takes the four lines as genes. The list was empty, without a message (seen, explore-8)."
 - id: single-sample-stops
   kind: wrong-value
   reviewer: galaxy

@@ -224,7 +224,7 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 > | SRR5085169 | mut | 0 | no other sample |
 > | SRR5085170 | mut | 0 | no other sample |
 >
-> *CHD1* fits: some reads in `wt`, none in `mut`. No two samples are the same. You can go on to the genes.
+> *CHD1* fits: some reads in `wt`, none in `mut`. The numbers in `wt` are small because the reads were cut down to 5%. No two samples are the same. You can go on to the genes.
 >
 > </details>
 
@@ -346,7 +346,22 @@ You can't conclude:
 
 ## Use your own data
 
-You need a count table for each sample, with gene names in the first column and counts of reads in the second, and the annotation file that was used for counting. The counts must be whole numbers, not corrected for anything. If you have only reads, the Galaxy Training Network (GTN) tutorial [Reference-based RNA-Seq data analysis](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html) shows the way there.
+You need a count table for each sample, and the annotation that was used for counting, as a GTF file (`.gtf`). The counts must be whole numbers, not corrected for anything. If you have only reads, the Galaxy Training Network (GTN) tutorial [Reference-based RNA-Seq data analysis](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html) shows the way there.
+
+**Look into your count tables first.** In Galaxy, click the eye icon (**View**) of a table. The workflow needs two columns, the gene and its count. With other tables it often gives a wrong result without a message:
+
+| What you see | What to do |
+|---|---|
+| Two columns with names in the first line | Nothing |
+| Two columns, and the first line is already a gene | Switch off **Count tables have header** in the form. If it stays on, that gene is lost |
+| Four columns, and four lines at the top that begin with `N_` | The program STAR made this table. Remove the four lines with the tool **Remove beginning**, then keep two columns with the tool **Cut**. `c1,c2` fits an unstranded library. For a stranded one it is `c1,c3` or `c1,c4`, and the tutorial above shows how to find out. Then switch off **Count tables have header**. If you leave the table as it is, only the last column counts, and the list can be empty |
+| One table with all samples | Make a table for each sample with **Cut**: `c1,c2` for the first sample, `c1,c3` for the second, and so on |
+
+To change tables, have them in Galaxy as a collection. A tool then changes all of them in one run, if you choose the collection as its input.
+
+**All tables must list the same genes in the same order.** They do if one program counted all samples with one annotation. The workflow puts the tables side by side. If they have column names, it doesn't compare the genes. When we sorted two of our four tables differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check can look right all the same.
+
+If you aren't sure, let DESeq2 compare the genes. Remove the line with the column names from every table with **Remove beginning**, and switch off **Count tables have header**. If the genes differ, the run stops with "Gene IDs (first column) differ between files." Then sort all tables in the same way with the tool **Sort**, make the sheet again and run again. If it stops again, the tables hold different genes. Count all samples again with one annotation.
 
 **Make the sheet in the way that fits your files:**
 
@@ -357,17 +372,27 @@ You need a count table for each sample, with gene names in the first column and 
 | In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
 | On your computer | Upload them as a collection first. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
 
+Don't use names such as `01`, and no `#` or apostrophe in names and conditions, as in `5' end`. DESeq2 stops at them.
+
 **Choose a gene for the check before you see any results.** You must know its answer from the lab, for each sample, and it must have plenty of reads where it is active, so that they stand out from the few it may have elsewhere. Here, 15.9 and 28.0 against 0 were enough. It can be:
 
 - the gene you overexpressed, or deleted as a whole (after a small deletion, its RNA may still be there)
 - a gene that only one of the tissues uses
 - a gene of the Y chromosome, if you know the sex of each donor.
 
+The check finds a swap only if the two samples differ in this gene. A gene of the Y chromosome can't show that a treated and an untreated man were swapped, and this swap changes the result too.
+
+Type the gene exactly as in the first column of your tables, for example `ENSG00000229807` and not *XIST*. If the report says "gene not found", compare the two.
+
 If you have none, leave the setting on `none`. You then still learn whether a file is there twice, but not whether the labels are right.
 
-**In the form, change three things:** the annotation, the reference level (the condition you compare against, spelled as in your sheet) and the gene for the check. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
+**In the form, check four things:** the annotation, the reference level (the condition you compare against, spelled as in your sheet), the gene for the check, and **Count tables have header**. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
 
-**After the run, click Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. The picture is an extra hint. If you can't see it, go by the first table of the report, where you check the labels with the gene you chose. With `none`, this table only shows whether a file is there twice, and the labels stay unchecked.
+**After the run, look at the labels again.** A list with genes on it doesn't show that they are right. With more samples than here, a swap can shorten the list and not empty it. We made up data with six samples in each group and swapped one pair. The list went from 328 genes to 44.
+
+Click **Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. The picture is an extra hint. If you can't see it, go by the first table of the report, where you check the labels with the gene you chose.
+
+**Two kinds of `NA` can puzzle you.** If Chromosome is `NA` in every row, the annotation has other names for the genes than your tables. The changes and P values are right all the same. If a gene with many reads has `NA` as its P-value (column 6 in the table of all genes), one sample is far from the others of its group, and DESeq2 didn't judge this gene.
 
 **Compare your experiment with what the workflow expects:**
 
@@ -375,8 +400,8 @@ If you have none, leave the setting on `none`. You then still learn whether a fi
 |---|---|
 | Two conditions | With three, it stops. Make a sheet for each pair |
 | Two samples or more in each group | Stop, although the workflow doesn't. It gives a result even if a group has a single sample, which can't show how much the group varies |
-| Column names in the first line of each count table | Switch off **Count tables have header** |
-| No other known difference between the samples, such as the day or the way of sequencing | Stop. This sheet has no column for it. The GTN tutorial above shows how to include one. If all treated samples were made on one day and all untreated ones on another, no analysis can separate the two |
+| A culture, animal or patient of its own for each sample of a group | Two sequencing runs of one sample are one sample. Add up their counts first. As two samples they can make the list far too long, without a message |
+| No other known difference between the samples, such as the day, the way of sequencing, or the patient if each one gave a sample before and after treatment | Stop. The formula `~ Condition` leaves this out, and the workflow can then miss most of the real changes, without a message. The GTN tutorial above shows how to include such a difference. If all treated samples were made on one day and all untreated ones on another, no analysis can separate the two |
 
 The final task takes about 15 minutes more.
 

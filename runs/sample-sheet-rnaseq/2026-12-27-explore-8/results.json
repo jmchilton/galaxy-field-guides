@@ -1,0 +1,718 @@
+{
+ "base": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "base_nohdr": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "cond_apos": {
+  "stopped": true,
+  "message": [
+   "Error: Sample sheet does not match the input collection",
+   "The following samples are in the collection but NOT in the sample sheet:",
+   "  - SRR5085170",
+   "Please ensure that:",
+   "1. The first column ('sample') of the sample sheet contains sample identifiers",
+   "2. These identifiers exactly match the element identifiers in your collection",
+   "3. All samples in the collection are listed in the sample sheet",
+   "4. All samples in the sample sheet exist in the collection"
+  ]
+ },
+ "cond_words": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "fewer_genes": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in data.frame(..., check.names = FALSE) : ",
+   "  arguments imply differing number of rows: 7127, 7027",
+   "Calls: get_deseq_dataset ... eval -> eval -> eval -> cbind -> cbind -> data.frame"
+  ]
+ },
+ "fewer_genes_nohdr": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSetFromHTSeqCount(sampleTable = sample_table, directory = dir,  : ",
+   "  Gene IDs (first column) differ between files.",
+   "Calls: get_deseq_dataset -> DESeqDataSetFromHTSeqCount",
+   "Warning message:",
+   "In a$V1 == l[[1]]$V1 :",
+   "  longer object length is not a multiple of shorter object length"
+  ]
+ },
+ "hdr_said_no": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSet(se, design = design, ignoreRank) : ",
+   "  counts matrix should be numeric, currently it has mode: character",
+   "Calls: get_deseq_dataset ... DESeqDataSetFromHTSeqCount -> DESeqDataSetFromMatrix -> DESeqDataSet"
+  ]
+ },
+ "names_digit": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "names_hash": {
+  "stopped": true,
+  "message": [
+   "Error in scan(file = file, what = what, sep = sep, quote = quote, dec = dec,  : ",
+   "  line 4 did not have 3 elements",
+   "Calls: read.table -> scan"
+  ]
+ },
+ "names_zero": {
+  "stopped": true,
+  "message": [
+   "  - 1",
+   "  - 2",
+   "  - 3",
+   "  - 4",
+   "Please ensure that:",
+   "1. The first column ('sample') of the sample sheet contains sample identifiers",
+   "2. These identifiers exactly match the element identifiers in your collection",
+   "3. All samples in the collection are listed in the sample sheet",
+   "4. All samples in the sample sheet exist in the collection"
+  ]
+ },
+ "nohdr_said_yes": {
+  "stopped": false,
+  "genes": 7126,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "order_all_sorted": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YER164W",
+   "YGL009C",
+   "YJR009C",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "order_groups_swapped_check": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 3579,
+  "higher": 1860,
+  "first": [
+   "YAL038W",
+   "YMR116C",
+   "YLR167W",
+   "YKL152C",
+   "YDR297W",
+   "YNL327W",
+   "YER095W",
+   "YGL008C",
+   "YLR249W",
+   "YDR050C",
+   "YGR086C",
+   "YCR012W",
+   "YJR131W",
+   "YNL178W"
+  ],
+  "CHD1": [
+   15.1,
+   27.0,
+   0.7,
+   0.0
+  ]
+ },
+ "order_mut": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 3616,
+  "higher": 1862,
+  "first": [
+   "YLR249W",
+   "YOL086C",
+   "YMR116C",
+   "YKL152C",
+   "YJL050W",
+   "YBL055C",
+   "YOL120C",
+   "YGL008C",
+   "YDR057W",
+   "YNL178W",
+   "YOL158C",
+   "YLR167W",
+   "YLR025W",
+   "YGR192C"
+  ],
+  "CHD1": [
+   15.2,
+   26.5,
+   12.7,
+   15.8
+  ]
+ },
+ "order_mut_nohdr": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSetFromHTSeqCount(sampleTable = sample_table, directory = dir,  : ",
+   "  Gene IDs (first column) differ between files.",
+   "Calls: get_deseq_dataset -> DESeqDataSetFromHTSeqCount"
+  ]
+ },
+ "order_mut_nohdr_then_sorted": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YER164W",
+   "YGL009C",
+   "YJR009C",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "order_one": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 76,
+  "higher": 76,
+  "first": [
+   "YLR124W",
+   "YBL006W-A",
+   "tK(CUU)J",
+   "YMR325W",
+   "YBL113C",
+   "YNR034W-A",
+   "tT(UGU)H",
+   "YDL025W-A",
+   "YJL222W",
+   "YPR195C",
+   "YER137W-A",
+   "YMR119W-A",
+   "YNR014W",
+   "YNL026W"
+  ],
+  "CHD1": [
+   14.9,
+   26.5,
+   0.0,
+   17.2
+  ]
+ },
+ "pairs_confounded": {
+  "stopped": true,
+  "message": [
+   "other factors in design: Replicate ",
+   "---------------------",
+   "Error in checkFullRank(modelMatrix) : ",
+   "  the model matrix is not full rank, so the model cannot be fit as specified.",
+   "  One or more variables or interaction terms in the design formula are linear",
+   "  combinations of the others and must be removed.",
+   "  Please read the vignette section 'Model matrix not full rank':",
+   "  vignette('DESeq2')",
+   "Calls: get_deseq_dataset ... DESeqDataSetFromMatrix -> DESeqDataSet -> checkFullRank"
+  ]
+ },
+ "pairs_formula": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 10,
+  "higher": 1,
+  "first": [
+   "YML123C",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "snR54",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YBL098W",
+   "YOR375C"
+  ],
+  "CHD1": [
+   15.9,
+   0.0,
+   28.0,
+   0.0
+  ]
+ },
+ "sim_donors_ignored": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 124,
+  "higher": 64,
+  "first": [
+   "g74",
+   "g153",
+   "g232",
+   "g299",
+   "g208",
+   "g108",
+   "g128",
+   "g193",
+   "g204",
+   "g207",
+   "g233",
+   "g269",
+   "g281",
+   "g51"
+  ],
+  "listed_and_really_changed": 124
+ },
+ "sim_donors_in_formula": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 315,
+  "higher": 159,
+  "first": [
+   "g209",
+   "g173",
+   "g204",
+   "g291",
+   "g127",
+   "g299",
+   "g73",
+   "g268",
+   "g108",
+   "g51",
+   "g4",
+   "g153",
+   "g191",
+   "g87"
+  ],
+  "listed_and_really_changed": 296
+ },
+ "sim_null_two_runs": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 772,
+  "higher": 391,
+  "first": [
+   "g1739",
+   "g1598",
+   "g3560",
+   "g3031",
+   "g794",
+   "g1465",
+   "g1647",
+   "g3404",
+   "g1393",
+   "g1029",
+   "g3287",
+   "g654",
+   "g127",
+   "g977"
+  ]
+ },
+ "sim_null_two_samples": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 0,
+  "higher": 0,
+  "first": []
+ },
+ "sim_one_pair_swapped": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 44,
+  "higher": 22,
+  "first": [
+   "g21",
+   "g141",
+   "g49",
+   "g151",
+   "g272",
+   "g232",
+   "g105",
+   "g252",
+   "g44",
+   "g62",
+   "g209",
+   "g250",
+   "g276",
+   "g48"
+  ],
+  "listed_and_really_changed": 42
+ },
+ "sim_outlier": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 322,
+  "higher": 166,
+  "first": [
+   "g28",
+   "g76",
+   "g72",
+   "g121",
+   "g237",
+   "g143",
+   "g77",
+   "g207",
+   "g37",
+   "g157",
+   "g283",
+   "g231",
+   "g297",
+   "g95"
+  ],
+  "listed_and_really_changed": 287,
+  "spoiled_genes": [
+   [
+    "g401",
+    "10553.2619246051",
+    "-6.43064839889629",
+    "NA",
+    "NA"
+   ],
+   [
+    "g403",
+    "5142.0002919889",
+    "-6.34397548802767",
+    "NA",
+    "NA"
+   ],
+   [
+    "g405",
+    "26147.377023394",
+    "-6.57429631856645",
+    "NA",
+    "NA"
+   ]
+  ]
+ },
+ "sim_right": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 328,
+  "higher": 170,
+  "first": [
+   "g47",
+   "g237",
+   "g6",
+   "g77",
+   "g114",
+   "g143",
+   "g39",
+   "g179",
+   "g203",
+   "g249",
+   "g291",
+   "g121",
+   "g155",
+   "g231"
+  ],
+  "listed_and_really_changed": 297
+ },
+ "star_cut_only": {
+  "stopped": false,
+  "genes": 7131,
+  "listed": 13,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YGL009C",
+   "YLR249W",
+   "YBR093C",
+   "YJR148W",
+   "YJR009C"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "star_cut_trim": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "star_header_on": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSetFromMatrix(countData = tbl, colData = subset(sample_table,  : ",
+   "  ncol(countData) == nrow(colData) is not TRUE",
+   "Calls: get_deseq_dataset -> DESeqDataSetFromMatrix -> stopifnot"
+  ]
+ },
+ "star_reverse": {
+  "stopped": false,
+  "genes": 7131,
+  "listed": 13,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YGL009C",
+   "YLR249W",
+   "YBR093C",
+   "YJR148W",
+   "YJR009C"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "star_unstranded": {
+  "stopped": false,
+  "genes": 7131,
+  "listed": 0,
+  "higher": 0,
+  "first": [],
+  "CHD1": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "three_columns_header": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSetFromMatrix(countData = tbl, colData = subset(sample_table,  : ",
+   "  ncol(countData) == nrow(colData) is not TRUE",
+   "Calls: get_deseq_dataset -> DESeqDataSetFromMatrix -> stopifnot"
+  ]
+ },
+ "two_runs_of_one": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 11,
+  "higher": 0,
+  "first": [
+   "YML123C",
+   "YPL019C",
+   "snR54",
+   "YDL229W",
+   "YOR375C",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YJR105W",
+   "tG(GCC)D2",
+   "YEL040W"
+  ],
+  "CHD1": [
+   9.8,
+   6.8,
+   0.0,
+   0.0
+  ]
+ },
+ "two_runs_same_treatment": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 0,
+  "higher": 0,
+  "first": [],
+  "CHD1": [
+   7.9,
+   5.5,
+   12.1,
+   11.2
+  ]
+ }
+}

@@ -28,6 +28,36 @@ sources:
     version: 2.11.40.8+galaxy7
     read: full
     used_for: What the P values test, and that neither threshold reaches DESeq2
+  - title: DESeq2 vignette
+    url: https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+    version: null
+    read: partial
+    used_for: Runs of one sample, pairs, and P values that are NA. The devel version, which is newer than the DESeq2 of the workflow
+  - title: Source code of DESeq2, AllClasses.R
+    url: https://github.com/thelovelab/DESeq2/blob/devel/R/AllClasses.R
+    version: null
+    read: partial
+    used_for: How count tables without column names are read. The function in the container of the workflow, 1.40.2, has the same lines
+  - title: STAR manual
+    url: https://github.com/alexdobin/STAR/blob/2.7.11b/extras/doc-latex/STARmanual.tex
+    version: 2.7.11b
+    read: partial
+    used_for: The columns of ReadsPerGene.out.tab. The four lines at the top are from source/Transcriptome.cpp of the same version
+  - title: Reference-based RNA-Seq data analysis (GTN tutorial)
+    url: https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html
+    version: null
+    read: partial
+    used_for: How to change tables of STAR, how to find out the kind of a library, and counts from several runs of one sample
+  - title: deg_annotate wrapper of tools-iuc
+    url: https://toolshed.g2.bx.psu.edu/view/iuc/deg_annotate/e81fbbea6e8f
+    version: 1.1.0+galaxy1
+    read: full
+    used_for: What the annotation adds, and when it is NA
+  - title: XIST in Ensembl
+    url: https://rest.ensembl.org/lookup/id/ENSG00000229807
+    version: null
+    read: record
+    used_for: The identifier of XIST
   - title: New components of a system for phosphate accumulation and polyphosphate metabolism in Saccharomyces cerevisiae revealed by genomic expression analysis (Ogawa et al. 2000)
     url: https://doi.org/10.1091/mbc.11.12.4309
     version: null
@@ -128,7 +158,64 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14]
+  - text: "With column names in the first line, the workflow joins the tables line by line and doesn't compare the genes. Two of our four tables in another order gave 3,616 genes instead of 14, and the gene for the check can look right"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, The same genes in the same order. CHD1 had 15.1, 27.0, 0.7 and 0 when both wt tables were sorted. The script of the tool, not a run in Galaxy"}
+      - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52, get_deseq_dataset.R: cbind, with the names of the first table"}
+  - text: "Without column names, and with the setting off, DESeq2 compares the genes and stops with 'Gene IDs (first column) differ between files.' Sorting all tables the same way helps if they hold the same genes"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. Stopped with other orders and with 100 genes missing. After sorting, 14 genes again. Not tried in Galaxy with Remove beginning and Sort"}
+      - {kind: source, evidence: "https://github.com/thelovelab/DESeq2/blob/devel/R/AllClasses.R, DESeqDataSetFromHTSeqCount"}
+  - text: "STAR writes four columns (gene, unstranded, first strand, second strand) and four lines that begin with N_, without column names"
+    section: Use your own data
+    support:
+      - {kind: source, evidence: "https://github.com/alexdobin/STAR/blob/2.7.11b/extras/doc-latex/STARmanual.tex, the option quantMode GeneCounts, for the columns, and source/Transcriptome.cpp, quantsOutput, for the four lines"}
+  - text: "DESeq2 takes the last column of a table without column names, and the list can be empty. With the four lines and the other columns removed, the result is the one of our tables"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Tables of STAR. Made from our tables, not by STAR"}
+      - {kind: source, evidence: "https://github.com/thelovelab/DESeq2/blob/devel/R/AllClasses.R, DESeqDataSetFromHTSeqCount: 'select last column'"}
+      - {kind: independent, evidence: "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html, Reformatting STAR output, uses Remove beginning with 4 and Cut with c1,c2, and shows how to estimate the strandness"}
+  - text: "With Count tables have header on and no column names, the first gene is lost without a message"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. YDL246C was missing, 7,126 genes instead of 7,127"}
+  - text: "DESeq2 stops at sample names such as 01, and at a # or an apostrophe"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Names. Seen for 01 to 04, for mut#4 as a name and for 5' end as a condition"}
+  - text: "A swap can shorten the list and not empty it. In made-up data with six samples in each group, one swapped pair left 44 of 328 genes"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Samples and labels, with made-up data"}
+  - text: "Two sequencing runs of one sample used as two samples can make the list far too long. Their counts belong together"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. 772 false genes of 4,000 in made-up data without any change, against 0 with two real samples. With our own tables the list wasn't longer"}
+      - {kind: source, evidence: "https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html, Collapsing technical replicates. The GTN tutorial ref-based recommends combining their count tables too"}
+  - text: "If each patient gave a sample before and after treatment, the formula ~ Condition can miss most of the real changes"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. Made-up data with six donors: 124 of 300 changed genes found, and 296 with the donor in the formula. How many are missed depends on how much the donors differ"}
+      - {kind: source, evidence: "https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html, Can I use DESeq2 to analyze paired samples?"}
+  - text: "NA under Chromosome in every row means that the annotation has other names for the genes. The changes and P values aren't touched"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Names in the annotation"}
+      - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deg_annotate/e81fbbea6e8f, deg_annotate.py adds six columns to each row"}
+  - text: "A gene with one count far from the others of its group gets NA as its P value"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. Three genes with one very large count, three samples in each group"}
+      - {kind: source, evidence: "https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html, Note on p-values set to NA and Approach to count outliers. It needs three samples or more in a group. In the version of the workflow, 1.40.2, DESeq2 replaces such counts in groups of seven or more"}
+  - text: "ENSG00000229807 is the identifier of XIST, and the check compares the gene letter for letter"
+    section: Use your own data
+    support:
+      - {kind: source, evidence: "https://rest.ensembl.org/lookup/id/ENSG00000229807, and the step Compare samples with their conditions in the workflow file"}
+      - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md. CHD1 in place of YER164W gave 'gene not found'"}
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
