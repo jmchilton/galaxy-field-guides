@@ -44,6 +44,21 @@ BREAKS = {
     "no-flatten": "FastQC on the nested collection",
 }
 MULTIQC_ITEM = re.compile(r"MultiQC on .*: Webpage")
+# The cells of a table row from left to right: the text, and whether its last 11 characters, such as _1.fastq.gz, are on the screen
+CELLS = """row => {
+  const table = row.closest('[role=grid], [role=treegrid], .ag-root').getBoundingClientRect();
+  return [...row.querySelectorAll('[role=gridcell]')].map(cell => {
+    const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    let last = null;
+    while (texts.nextNode()) if (texts.currentNode.data.trim()) last = texts.currentNode;
+    if (!last) return null;
+    const end = document.createRange();
+    end.setStart(last, Math.max(0, last.data.trimEnd().length - 11));
+    end.setEnd(last, last.data.trimEnd().length);
+    const box = end.getBoundingClientRect();
+    return { text: cell.textContent.trim(), left: box.left, visible: box.left >= Math.max(0, table.left) && box.right <= Math.min(innerWidth, table.right) };
+  }).filter(Boolean).sort((a, b) => a.left - b.left);
+}"""
 
 
 def server(*args):
@@ -63,6 +78,7 @@ class Guide(Replay):
     def __init__(self, galaxy, work, broken=None, images=None, every_step=False, recovery=False):
         super().__init__(SLUG, galaxy, images, every_step)
         self.work, self.broken, self.recovery, self.center = work, broken, recovery, galaxy.center
+        self.window = galaxy.page.viewport_size
 
     # Actions that several steps share
 
@@ -100,10 +116,26 @@ class Guide(Replay):
         self.page.wait_for_timeout(500)
         self.page.mouse.move(1, 1)  # so that no row is highlighted in the picture
         assert rows.count() == 14, f"compared {rows.count()} rows, not 14"
+
+        def link_and_indicator(row):
+            cells = row.evaluate(CELLS)
+            return next(cell for cell in cells if cell["text"].startswith("https://")), cells[-1]
+
+        def both_visible():
+            return all(cell["visible"] for row in rows.all() for cell in link_and_indicator(row))
+
+        if not both_visible():
+            self.zoom_out(90)
+            self.note("The ends of the links were off the screen, so it zoomed out to 90%, as the page says.")
+        assert both_visible(), "the ends of the links and the paired indicators aren't on the screen together"
         for row in rows.all():
-            cells = [text.strip() for text in row.locator("[role=gridcell]").all_text_contents()]
-            link = next(text for text in cells if text.startswith("https://"))
-            assert link.endswith(f"_{cells[-1]}.fastq.gz"), f"{link.rsplit('/', 1)[1]} has the paired indicator {cells[-1]}"
+            link, indicator = (cell["text"] for cell in link_and_indicator(row))
+            assert link.endswith(f"_{indicator}.fastq.gz"), f"{link.rsplit('/', 1)[1]} has the paired indicator {indicator}"
+
+    def zoom_out(self, percent):
+        """A browser that zooms out to 90% lays the page out for a window 1/0.9 times as large. Playwright can't press Ctrl and minus."""
+        self.page.set_viewport_size({side: round(size * 100 / percent) for side, size in self.window.items()})
+        self.page.wait_for_timeout(1000)
 
     def rules_table(self):
         return self.center.locator(".rule-builder-body, .rule-collection-builder, .flex-column-container").first
@@ -221,6 +253,7 @@ class Guide(Replay):
             table, last = self.rules_table().bounding_box(), self.table_rows().last.bounding_box()
             top = self.center.get_by_text(re.compile(r"^\s*Rules\s*$")).locator("visible=true").first.bounding_box()["y"] - 16
             self.screenshot(box={**table, "y": top, "height": last["y"] + last["height"] + 12 - top})
+            self.page.set_viewport_size(self.window)  # back to 100%, so that the other steps are tried in the small window too
         with self.step("s2.7"):
             for attempt in range(3):
                 try:

@@ -125,7 +125,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
    >
    > </details>
 
-6. <a id="s2.6"></a>Click **Back**. Upload your own copy in the same way and count the rows again. Then scroll the table sideways to its last column, Paired Indicator, or go to a cell with a click or Tab and press the right arrow key.
+6. <a id="s2.6"></a>Click **Back**. Upload your own copy in the same way and count the rows again. Then scroll the table sideways to its last column, Paired Indicator, or go to a cell with a click or Tab and press the right arrow key. If you can't see the ends of the links beside it, make the browser window wider or zoom out.
 
    > **Expected result:** The table has 14 rows, with the phage in column A and the library in column B. Every link that ends in `_1.fastq.gz` has the paired indicator 1, and every link that ends in `_2.fastq.gz` has 2.
 
@@ -326,6 +326,6 @@ This gives you a list without groups, and it works with a keyboard alone.
 >
 > Libraries by site has two groups. "Bise, Okinawa" holds five pairs: B-VC, D101-VC, D3rd-VC, S-VC and VC-L. "Sesoko, Okinawa" holds two: 7-LMG and 6-LMG.
 >
-> Phage can stay where it is, because Galaxy ignores that header. With three list identifiers, the upload stops with "An internal server error occurred". If you have seven groups, move Isolation site to the left of Library. If you have the three phages again, Phage is still a list identifier. If you already imported a wrong sheet, click the Galaxy logo at the top left to clear the import page, then start again at [step 2.2](#s2.2).
+> Phage can stay where it is, because Galaxy ignores that header. With three list identifiers, the upload stops with "An internal server error occurred". If you have seven groups, move Isolation site to the left of Library. If you have the three phages again, Phage is still a list identifier. If you already imported a wrong sheet, click the Galaxy logo at the top left to clear the import page, then start again at [step 2.2](#s2.2). The wrong collection stays in the history under the same name, but the number of groups tells the two apart.
 >
 > </details>

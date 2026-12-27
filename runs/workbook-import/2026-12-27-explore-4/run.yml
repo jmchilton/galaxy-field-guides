@@ -51,5 +51,5 @@ departures:
     printed: "Then scroll the table sideways to its last column, Paired Indicator, or go to a cell with a click or Tab and press the right arrow key."
     happened: "At 1280x800 the ends of the links are then off the screen, so they can't be compared with the indicator. At 1400x1000 both are visible."
     class: guide
-    resolved: false
-    resolution: "Reported to the coordinator. The text hasn't been changed yet"
+    resolved: true
+    resolution: "The page now says to make the browser window wider or zoom out. At 90% both are visible, with the mouse and with the keyboard"
