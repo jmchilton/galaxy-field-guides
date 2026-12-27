@@ -2,7 +2,7 @@
 
 Galaxy itself wasn't used. The scripts of the two tools ran in containers (DESeq2 1.40.2), with the options that the workflow gives them. We counted the genes with a P-adj below 0.1 and a log2(FC) beyond 0.5. A teaching reviewer had found the two silent mistakes with copies of their own. The copies here are new. `cases.py` makes them, and `results.json` has the numbers.
 
-**Not seen:** how these mistakes look in Galaxy, and the tools **Remove beginning**, **Cut** and **Sort** on a collection, with a sheet made from their results.
+**Not seen here:** how these mistakes look in Galaxy. Exploration 9 tried the most important ones there.
 
 ## The same genes in the same order
 
@@ -45,6 +45,11 @@ The GTN tutorial ref-based does the same with **Remove beginning** (`4`) and **C
 - Tables with names and the setting off: stops.
 - Three columns, with names and the setting on: stops.
 
+## Files from R, and decimals
+
+- `write.table` of R gives the column of genes no name, so the first line has one name fewer. Two columns with such a line, with and without quotation marks, and the setting on: right. The result and the normalized counts are the same files as at first, so the sample check is right too.
+- Numbers with decimals, as Salmon and RSEM give them: stops with "some values in assay are not integers", with the setting on and off.
+
 ## Names
 
 - `01` to `04`: stops with "Sample sheet does not match the input collection", because R reads them as numbers.
@@ -68,7 +73,26 @@ The GTN tutorial ref-based does the same with **Remove beginning** (`4`) and **C
 
 We also split our own tables into two runs each. One `wt` against one `mut` gave 11 genes, and one `wt` against the other gave 0. So a list that is far too long can happen and doesn't have to. Our samples have few reads.
 
-`~ Replicate + Condition` ran with our tables. The script takes the replicate as a group and not as a number. So the sheet could hold pairs, but nobody has tried this in Galaxy.
+## Pairs, with the number of the donor under Replicate
+
+In plain R a column of whole numbers is a quantity, and DESeq2 then fits one slope over 1, 2, 3 and so on. **The tool doesn't do this.** `deseq2.R` turns each column of the formula into text and then into a factor. We compared this with the six made-up donors:
+
+| Formula `~ Replicate + Condition` | Listed | Really changed, of 300 |
+|---|---|---|
+| The tool, donors 1 to 6 | 315 | 296 |
+| The tool, donors `p1` to `p6` | the same file byte for byte | |
+| The tool, donors 10, 2, 33, 4, 105 and 60 | the same file byte for byte | |
+| Plain R, donor as a factor | 315 | 296 |
+| Plain R, donor as a number | 143 | 143 |
+| `~ Condition` alone | 124 | 124 |
+
+The log2(FC) of the tool and of plain R with a factor differ by less than 0.0000001. `donors.R` is the comparison.
+
+- `~ Condition + Replicate`: stops with "Reference level 'wt' not found in factor 'Replicate'."
+- One empty cell under Replicate: stops with "subscript out of bounds".
+- Six samples in each group that aren't pairs, with numbers 1 to 6 in both: 319 genes instead of 328. Our own four tables: 10 instead of 14. So the formula is only for real pairs.
+
+Exploration 9 ran the formula in Galaxy.
 
 ## Names in the annotation
 

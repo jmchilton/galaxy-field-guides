@@ -1,0 +1,19 @@
+id: 2026-12-27-explore-9
+guide: sample-sheet-rnaseq
+kind: exploratory
+date: 2026-12-27
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run}
+access: [outline, guide-files, browser, galaxy-api]
+result: pass
+summary: >-
+  Count tables of other kinds in the whole workflow. Tables in another order give 3,616 genes with no message, and tables of STAR an empty list. Remove beginning, Cut and Sort on a collection bring both back to 14 genes. The formula for pairs works, CSV files too, and Excel files stop.
+tools:
+  - {id: Remove beginning1, version: 1.0.0}
+  - {id: Cut1, version: 1.0.2}
+  - {id: sort1, version: 1.2.0}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, version: 2.11.40.8+galaxy7}
+departures: []
+checks: []

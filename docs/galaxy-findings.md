@@ -387,7 +387,7 @@ geneA	100
 
 **Suggested action:** in `get_deseq_dataset.R`, compare the row names of all files before `cbind`, and stop if they differ.
 
-**How we know:** the script of the tool ran in its container, outside Galaxy. See `runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md` and `smallest.R` beside it. A run in Galaxy is still missing.
+**How we know:** the workflow of the guide ran in 26.2.rc1 with the four yeast tables. All 24 jobs ended well, with 3,616 genes (`runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md`). The smallest example ran with the script of the tool alone (`smallest.R` in `2026-12-27-explore-8`).
 
 **Effect on guides:** `sample-sheet-rnaseq` says in "Use your own data" that the order must be the same, and how to let DESeq2 compare the genes.
 
@@ -408,7 +408,7 @@ geneB	5	5	0
 
 **Suggested action:** say in the help that tables must have two columns, or stop at more than two. Leave out the four lines of STAR.
 
-**How we know:** as for finding 27. The tables were made from ours and not by STAR. Its manual and source gave the format.
+**How we know:** as for finding 27, both in Galaxy and with the script alone. The tables were made from ours and not by STAR. Its manual and source gave the format.
 
 **Effect on guides:** `sample-sheet-rnaseq` shows how to remove the four lines and the other columns first.
 

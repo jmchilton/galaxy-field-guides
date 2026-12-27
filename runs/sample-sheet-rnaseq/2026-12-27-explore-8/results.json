@@ -96,6 +96,26 @@
    0.0
   ]
  },
+ "decimals": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSet(se, design = design, ignoreRank) : ",
+   "  some values in assay are not integers",
+   "Calls: get_deseq_dataset -> DESeqDataSetFromMatrix -> DESeqDataSet"
+  ]
+ },
+ "decimals_nohdr": {
+  "stopped": true,
+  "message": [
+   "primary factor: Condition ",
+   "---------------------",
+   "Error in DESeqDataSet(se, design = design, ignoreRank) : ",
+   "  some values in assay are not integers",
+   "Calls: get_deseq_dataset ... DESeqDataSetFromHTSeqCount -> DESeqDataSetFromMatrix -> DESeqDataSet"
+  ]
+ },
  "fewer_genes": {
   "stopped": true,
   "message": [
@@ -395,6 +415,68 @@
    0.0
   ]
  },
+ "r_short_header": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "r_short_header_quotes": {
+  "stopped": false,
+  "genes": 7127,
+  "listed": 14,
+  "higher": 2,
+  "first": [
+   "YML123C",
+   "snR54",
+   "YLR249W",
+   "YPL019C",
+   "YDL229W",
+   "YJL012C",
+   "YGL009C",
+   "YJR009C",
+   "YER164W",
+   "YOR375C",
+   "YBL098W",
+   "YBR093C",
+   "YJR148W",
+   "YKL081W"
+  ],
+  "CHD1": [
+   15.9,
+   28.0,
+   0.0,
+   0.0
+  ]
+ },
+ "sim_donors_formula_turned": {
+  "stopped": true,
+  "message": [
+   "Error: Reference level 'wt' not found in factor 'Replicate'. Available levels: 1, 2, 3, 4, 5, 6"
+  ]
+ },
  "sim_donors_ignored": {
   "stopped": false,
   "genes": 4000,
@@ -440,6 +522,81 @@
    "g87"
   ],
   "listed_and_really_changed": 296
+ },
+ "sim_donors_labels": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 315,
+  "higher": 159,
+  "first": [
+   "g209",
+   "g173",
+   "g204",
+   "g291",
+   "g127",
+   "g299",
+   "g73",
+   "g268",
+   "g108",
+   "g51",
+   "g4",
+   "g153",
+   "g191",
+   "g87"
+  ],
+  "listed_and_really_changed": 296
+ },
+ "sim_donors_odd_numbers": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 315,
+  "higher": 159,
+  "first": [
+   "g209",
+   "g173",
+   "g204",
+   "g291",
+   "g127",
+   "g299",
+   "g73",
+   "g268",
+   "g108",
+   "g51",
+   "g4",
+   "g153",
+   "g191",
+   "g87"
+  ],
+  "listed_and_really_changed": 296
+ },
+ "sim_donors_one_empty": {
+  "stopped": true,
+  "message": [
+   "Error in factor[[2]][[i]][[1]] : subscript out of bounds"
+  ]
+ },
+ "sim_donors_unpaired_numbers": {
+  "stopped": false,
+  "genes": 4000,
+  "listed": 319,
+  "higher": 167,
+  "first": [
+   "g77",
+   "g39",
+   "g237",
+   "g114",
+   "g6",
+   "g47",
+   "g155",
+   "g257",
+   "g283",
+   "g143",
+   "g1",
+   "g105",
+   "g28",
+   "g175"
+  ],
+  "listed_and_really_changed": 295
  },
  "sim_null_two_runs": {
   "stopped": false,

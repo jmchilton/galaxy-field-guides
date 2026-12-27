@@ -19,7 +19,7 @@ After **Import** the sheet is chosen in the form, and a line below it says `Colu
 ## Mistakes that give no message
 
 1. **Tab leads to the names.** From Replicate, Tab goes to **Element identifier** of the next row. A reader who types straight on (`wt`, Tab, `1`, Tab, `wt` …) overwrites the names of samples 2 to 4. A small message, "Invalid value for column "Replicate".", came only because a text landed in a column for numbers. Picture: `tab-overwrites-names.png`. Two ways that work: click Condition in each row, or press Tab twice.
-2. **A table without a header loses its first sample.** The first line is always read as the header. The grid then has three rows. The names in the header aren't compared: `Group` in place of `Condition` was accepted.
+2. **An uploaded table without a header loses its first sample.** A pasted one keeps all samples and loses the conditions and replicates (`reviews/2026-12-27-galaxy-1.md`, point 2). In an uploaded file, the first line is always read as the header. The grid then has three rows. The names in the header aren't compared: `Group` in place of `Condition` was accepted.
 3. **A file with spaces instead of tabs gives an empty grid,** "No Rows To Show". The server answers with an error 400, and the page doesn't show it.
 4. **Back empties the grid.** After **Back** and **Next**, typed conditions are gone.
 5. **Empty conditions are accepted,** with a green tick. Only the values in the line "Columns:" are missing.

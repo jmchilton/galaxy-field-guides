@@ -1,0 +1,583 @@
+[
+ {
+  "invocation": "03d9acffc61bcaa1",
+  "sheet": "69: Remove beginning on collection 2 (as sample sheet)",
+  "state": "failed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": false
+  },
+  "messages": [
+   "dataset_failed"
+  ]
+ },
+ {
+  "invocation": "97b42ade7e7f56f8",
+  "sheet": "96: sorted tables (as sample sheet)",
+  "state": "completed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": true
+  },
+  "messages": [],
+  "Sample check": [
+   "sample\tCondition\tnormalized reads of YER164W\tsame numbers as",
+   "SRR5085167\twt\t15.2\tno other sample",
+   "SRR5085168\twt\t26.5\tno other sample",
+   "SRR5085169\tmut\t12.7\tno other sample",
+   "SRR5085170\tmut\t15.8\tno other sample"
+  ],
+  "genes on the list": 3616,
+  "first 14": [
+   [
+    "YLR249W",
+    -4.52,
+    "chrXII"
+   ],
+   [
+    "YOL086C",
+    -5.57,
+    "chrXV"
+   ],
+   [
+    "YMR116C",
+    -6.67,
+    "chrXIII"
+   ],
+   [
+    "YKL152C",
+    -4.66,
+    "chrXI"
+   ],
+   [
+    "YJL050W",
+    4.59,
+    "chrX"
+   ],
+   [
+    "YBL055C",
+    6.79,
+    "chrII"
+   ],
+   [
+    "YOL120C",
+    -6.04,
+    "chrXV"
+   ],
+   [
+    "YGL008C",
+    -7.18,
+    "chrVII"
+   ],
+   [
+    "YDR057W",
+    8.11,
+    "chrIV"
+   ],
+   [
+    "YNL178W",
+    -6.24,
+    "chrXIV"
+   ],
+   [
+    "YOL158C",
+    5.51,
+    "chrXV"
+   ],
+   [
+    "YLR167W",
+    -7.97,
+    "chrXII"
+   ],
+   [
+    "YLR025W",
+    6.56,
+    "chrXII"
+   ],
+   [
+    "YGR192C",
+    -9.18,
+    "chrVII"
+   ]
+  ]
+ },
+ {
+  "invocation": "ef1e871262afa9ab",
+  "sheet": "121: Sort on collection 35 (as sample sheet)",
+  "state": "failed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": false
+  },
+  "messages": [
+   "dataset_failed"
+  ]
+ },
+ {
+  "invocation": "c8ce5391986817a1",
+  "sheet": "155: Cut on collection 40 (as sample sheet)",
+  "state": "completed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": false
+  },
+  "messages": [],
+  "Sample check": [
+   "sample\tCondition\tnormalized reads of YER164W\tsame numbers as",
+   "SRR5085167\twt\t15.9\tno other sample",
+   "SRR5085168\twt\t28.0\tno other sample",
+   "SRR5085169\tmut\t0\tno other sample",
+   "SRR5085170\tmut\t0\tno other sample"
+  ],
+  "genes on the list": 14,
+  "first 14": [
+   [
+    "YML123C",
+    -1.95,
+    "chrXIII"
+   ],
+   [
+    "snR54",
+    -1.44,
+    "chrXIII"
+   ],
+   [
+    "YLR249W",
+    -0.54,
+    "chrXII"
+   ],
+   [
+    "YPL019C",
+    -1.42,
+    "chrXVI"
+   ],
+   [
+    "YDL229W",
+    -0.96,
+    "chrIV"
+   ],
+   [
+    "YJL012C",
+    -1.37,
+    "chrX"
+   ],
+   [
+    "YGL009C",
+    -0.88,
+    "chrVII"
+   ],
+   [
+    "YJR009C",
+    -0.64,
+    "chrX"
+   ],
+   [
+    "YER164W",
+    -7.18,
+    "chrV"
+   ],
+   [
+    "YOR375C",
+    -1.32,
+    "chrXV"
+   ],
+   [
+    "YBL098W",
+    1.96,
+    "chrII"
+   ],
+   [
+    "YBR093C",
+    -2.15,
+    "chrII"
+   ],
+   [
+    "YJR148W",
+    1.62,
+    "chrX"
+   ],
+   [
+    "YKL081W",
+    -0.58,
+    "chrXI"
+   ]
+  ]
+ },
+ {
+  "invocation": "306f8d64bde5db2f",
+  "sheet": "182: star tables (as sample sheet)",
+  "state": "failed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": false
+  },
+  "messages": [
+   "dataset_failed"
+  ]
+ },
+ {
+  "invocation": "e682232b5b5ff4d3",
+  "sheet": "214: donor tables (as sample sheet)",
+  "state": "failed",
+  "settings": {
+   "DESeq2 design formula": "~ Replicate + Condition",
+   "Reference level": "before",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": true
+  },
+  "messages": [
+   "dataset_failed"
+  ]
+ },
+ {
+  "invocation": "2113c560c9d95626",
+  "sheet": "247: csv tables (as sample sheet)",
+  "state": "completed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": true
+  },
+  "messages": [],
+  "Sample check": [
+   "sample\tCondition\tnormalized reads of YER164W\tsame numbers as",
+   "SRR5085167\twt\t15.9\tno other sample",
+   "SRR5085168\twt\t28.0\tno other sample",
+   "SRR5085169\tmut\t0\tno other sample",
+   "SRR5085170\tmut\t0\tno other sample"
+  ],
+  "genes on the list": 14,
+  "first 14": [
+   [
+    "YML123C",
+    -1.95,
+    "chrXIII"
+   ],
+   [
+    "snR54",
+    -1.44,
+    "chrXIII"
+   ],
+   [
+    "YLR249W",
+    -0.54,
+    "chrXII"
+   ],
+   [
+    "YPL019C",
+    -1.42,
+    "chrXVI"
+   ],
+   [
+    "YDL229W",
+    -0.96,
+    "chrIV"
+   ],
+   [
+    "YJL012C",
+    -1.37,
+    "chrX"
+   ],
+   [
+    "YGL009C",
+    -0.88,
+    "chrVII"
+   ],
+   [
+    "YJR009C",
+    -0.64,
+    "chrX"
+   ],
+   [
+    "YER164W",
+    -7.18,
+    "chrV"
+   ],
+   [
+    "YOR375C",
+    -1.32,
+    "chrXV"
+   ],
+   [
+    "YBL098W",
+    1.96,
+    "chrII"
+   ],
+   [
+    "YBR093C",
+    -2.15,
+    "chrII"
+   ],
+   [
+    "YJR148W",
+    1.62,
+    "chrX"
+   ],
+   [
+    "YKL081W",
+    -0.58,
+    "chrXI"
+   ]
+  ]
+ },
+ {
+  "invocation": "d337165477bd762a",
+  "sheet": "289: Sort on collection 35 (as sample sheet)",
+  "state": "completed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": false
+  },
+  "messages": [],
+  "Sample check": [
+   "sample\tCondition\tnormalized reads of YER164W\tsame numbers as",
+   "SRR5085167\twt\t15.9\tno other sample",
+   "SRR5085168\twt\t28.0\tno other sample",
+   "SRR5085169\tmut\t0\tno other sample",
+   "SRR5085170\tmut\t0\tno other sample"
+  ],
+  "genes on the list": 14,
+  "first 14": [
+   [
+    "YML123C",
+    -1.95,
+    "chrXIII"
+   ],
+   [
+    "snR54",
+    -1.44,
+    "chrXIII"
+   ],
+   [
+    "YLR249W",
+    -0.54,
+    "chrXII"
+   ],
+   [
+    "YPL019C",
+    -1.42,
+    "chrXVI"
+   ],
+   [
+    "YDL229W",
+    -0.96,
+    "chrIV"
+   ],
+   [
+    "YJL012C",
+    -1.37,
+    "chrX"
+   ],
+   [
+    "YJR009C",
+    -0.64,
+    "chrX"
+   ],
+   [
+    "YGL009C",
+    -0.88,
+    "chrVII"
+   ],
+   [
+    "YER164W",
+    -7.18,
+    "chrV"
+   ],
+   [
+    "YOR375C",
+    -1.32,
+    "chrXV"
+   ],
+   [
+    "YBL098W",
+    1.96,
+    "chrII"
+   ],
+   [
+    "YBR093C",
+    -2.15,
+    "chrII"
+   ],
+   [
+    "YJR148W",
+    1.62,
+    "chrX"
+   ],
+   [
+    "YKL081W",
+    -0.58,
+    "chrXI"
+   ]
+  ]
+ },
+ {
+  "invocation": "53a66b0497fa77ad",
+  "sheet": "324: donor tables (as sample sheet)",
+  "state": "completed",
+  "settings": {
+   "DESeq2 design formula": "~ Replicate + Condition",
+   "Reference level": "before",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": true
+  },
+  "messages": [],
+  "Sample check": [
+   "sample\tCondition\tnormalized reads of YER164W\tsame numbers as",
+   "before_p1\tbefore\tgene not found\tno other sample",
+   "before_p2\tbefore\tgene not found\tno other sample",
+   "before_p3\tbefore\tgene not found\tno other sample",
+   "before_p4\tbefore\tgene not found\tno other sample",
+   "before_p5\tbefore\tgene not found\tno other sample",
+   "before_p6\tbefore\tgene not found\tno other sample",
+   "after_p1\tafter\tgene not found\tno other sample",
+   "after_p2\tafter\tgene not found\tno other sample",
+   "after_p3\tafter\tgene not found\tno other sample",
+   "after_p4\tafter\tgene not found\tno other sample",
+   "after_p5\tafter\tgene not found\tno other sample",
+   "after_p6\tafter\tgene not found\tno other sample"
+  ],
+  "genes on the list": 315,
+  "first 14": [
+   [
+    "g209",
+    2.42,
+    "NA"
+   ],
+   [
+    "g173",
+    2.29,
+    "NA"
+   ],
+   [
+    "g204",
+    -2.54,
+    "NA"
+   ],
+   [
+    "g291",
+    2.13,
+    "NA"
+   ],
+   [
+    "g127",
+    2.32,
+    "NA"
+   ],
+   [
+    "g299",
+    2.41,
+    "NA"
+   ],
+   [
+    "g73",
+    1.95,
+    "NA"
+   ],
+   [
+    "g268",
+    -2.41,
+    "NA"
+   ],
+   [
+    "g108",
+    -2.1,
+    "NA"
+   ],
+   [
+    "g51",
+    2.37,
+    "NA"
+   ],
+   [
+    "g4",
+    -2.52,
+    "NA"
+   ],
+   [
+    "g153",
+    2.19,
+    "NA"
+   ],
+   [
+    "g191",
+    2.35,
+    "NA"
+   ],
+   [
+    "g87",
+    2.01,
+    "NA"
+   ]
+  ]
+ },
+ {
+  "invocation": "abab4555e888a67a",
+  "sheet": "375: star tables (as sample sheet)",
+  "state": "completed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": false
+  },
+  "messages": [],
+  "Sample check": [
+   "sample\tCondition\tnormalized reads of YER164W\tsame numbers as",
+   "SRR5085167\twt\t0\tno other sample",
+   "SRR5085168\twt\t0\tno other sample",
+   "SRR5085169\tmut\t0\tno other sample",
+   "SRR5085170\tmut\t0\tno other sample"
+  ],
+  "genes on the list": 0,
+  "first 14": []
+ },
+ {
+  "invocation": "b261de77bf46fa51",
+  "sheet": "402: xlsx tables (as sample sheet)",
+  "state": "failed",
+  "settings": {
+   "DESeq2 design formula": "~ Condition",
+   "Reference level": "wt",
+   "Gene to check the samples with": "YER164W",
+   "Adjusted p-value threshold": "0.1",
+   "log2 fold change threshold": "0.5",
+   "Count tables have header": true
+  },
+  "messages": [
+   "dataset_failed"
+  ]
+ }
+]

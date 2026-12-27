@@ -152,19 +152,19 @@
 - id: gene-order-does-not-matter
   kind: wrong-value
   reviewer: galaxy
-  find: "If they have column names, it doesn't compare the genes. When we sorted two of our four tables differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check can look right all the same."
-  replace: "It finds each gene by its name, so the tables can be sorted differently."
+  find: "The workflow puts the tables side by side and doesn't compare the genes. With two of our four tables sorted differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check may still look right with such a mistake. **Compare the genes,** as below |"
+  replace: "Nothing. The workflow finds each gene by its name |"
   why: "With column names, the script joins the tables line by line and takes the names from the first one. Two tables in another order gave 3,616 genes and no message (seen, explore-8)."
 - id: star-table-as-it-is
   kind: omission
   reviewer: teaching
-  find: "Remove the four lines with the tool **Remove beginning**, then keep two columns with the tool **Cut**. `c1,c2` fits an unstranded library. For a stranded one it is `c1,c3` or `c1,c4`, and the tutorial above shows how to find out. Then switch off **Count tables have header**. If you leave the table as it is, only the last column counts, and the list can be empty |"
-  replace: "Switch off **Count tables have header**, because it has no column names |"
+  find: "With **Count tables have header** off, only the last column counts, without a message. The list can be empty. **Cut the tables down,** as below |"
+  replace: "They have no column names. **Switch off Count tables have header** in the form |"
   why: "DESeq2 then reads the last column and takes the four lines as genes. The list was empty, without a message (seen, explore-8)."
 - id: single-sample-stops
   kind: wrong-value
   reviewer: galaxy
-  find: "Stop, although the workflow doesn't. It gives a result even if a group has a single sample, which can't show how much the group varies |"
+  find: "Stop, although the workflow doesn't. One sample can't show how much the group varies |"
   replace: "The workflow stops by itself if a group has a single sample, because one sample can't show how much the group varies |"
   why: "It ran with one wt sample against three, without a failed job or a message (seen)."
 

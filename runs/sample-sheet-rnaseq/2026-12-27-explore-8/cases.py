@@ -87,8 +87,20 @@ Q=[samp(0) for _ in range(4)]
 case('sim_null_two_samples',Q,names=['a1','a2','b1','b2'],conds=['wt','wt','mut','mut'])
 q1,q2=split(Q[0]);q3,q4=split(Q[2])
 case('sim_null_two_runs',[q1,q2,q3,q4],names=['a1','a2','b1','b2'],conds=['wt','wt','mut','mut'])
-gs=lambda f:[l.rstrip('\n').split('\t') for l in open(f)]
+# the command of Galaxy's tool Sort (sort1 1.2.0): alphabetical, in ascending order
 import subprocess
 def galaxy_sort(t):
-    p=subprocess.run(['sort','-t','\t','-k','1,1'],input='\n'.join('\t'.join(r) for r in t)+'\n',capture_output=True,text=True,env={'LC_ALL':'C'}); return [l.split('\t') for l in p.stdout.strip('\n').split('\n')]
+    p=subprocess.run(['sort','-f','-t','\t','-k','1,1'],input='\n'.join('\t'.join(r) for r in t)+'\n',capture_output=True,text=True,env={'LC_ALL':'C'}); return [l.split('\t') for l in p.stdout.strip('\n').split('\n')]
 case('order_mut_nohdr_then_sorted',[galaxy_sort(x) for x in (bare[0],bare[1],srt(T[2])[1:],srt(T[3])[1:])],header=False)
+# is a donor's number read as a group? Labels for the same six donors, the two names of the formula changed over, and one empty cell
+six=dict(names=n,conds=['wt']*6+['mut']*6)
+case('sim_donors_labels',P,reps=['p'+x for x in r],formula='~ Replicate + Condition',**six)
+case('sim_donors_odd_numbers',P,reps=['10','2','33','4','105','60']*2,formula='~ Replicate + Condition',**six)
+case('sim_donors_formula_turned',P,reps=r,formula='~ Condition + Replicate',**six)
+case('sim_donors_one_empty',P,reps=r[:11]+[''],formula='~ Replicate + Condition',**six)
+case('sim_donors_unpaired_numbers',A,reps=r,formula='~ Replicate + Condition',**six)
+# tables as R's write.table makes them, without a name for the column of genes, and with quotation marks; numbers with decimals
+case('r_short_header',[[[t[0][1]]]+t[1:] for t in T])
+case('r_short_header_quotes',[[['"'+t[0][1]+'"']]+[['"'+g+'"',x] for g,x in t[1:]] for t in T])
+dec=lambda t:[t[0]]+[[g,str(round(int(x)*1.03,2))] for g,x in t[1:]]
+case('decimals',[dec(t) for t in T]); case('decimals_nohdr',[dec(t)[1:] for t in T],header=False)

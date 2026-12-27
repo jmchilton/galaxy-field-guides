@@ -346,62 +346,64 @@ You can't conclude:
 
 ## Use your own data
 
-You need a count table for each sample, and the annotation that was used for counting, as a GTF file (`.gtf`). The counts must be whole numbers, not corrected for anything. If you have only reads, the Galaxy Training Network (GTN) tutorial [Reference-based RNA-Seq data analysis](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html) shows the way there.
+You need a count table for each sample, with whole numbers that aren't corrected for anything, and the annotation that was used for counting, as a GTF file (`.gtf`). If you have only reads, the Galaxy Training Network (GTN) tutorial [Reference-based RNA-Seq data analysis](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html) shows the way there.
 
-**Look into your count tables first.** In Galaxy, click the eye icon (**View**) of a table. The workflow needs two columns, the gene and its count. With other tables it often gives a wrong result without a message:
+**First, check that the workflow fits your experiment.** It needs two conditions, with two samples or more in each. Every sample of a group must come from its own culture, animal or patient.
 
-| What you see | What to do |
+| Your experiment | What to do |
 |---|---|
-| Two columns with names in the first line | Nothing |
-| Two columns, and the first line is already a gene | Switch off **Count tables have header** in the form. If it stays on, that gene is lost |
-| Four columns, and four lines at the top that begin with `N_` | The program STAR made this table. Remove the four lines with the tool **Remove beginning**, then keep two columns with the tool **Cut**. `c1,c2` fits an unstranded library. For a stranded one it is `c1,c3` or `c1,c4`, and the tutorial above shows how to find out. Then switch off **Count tables have header**. If you leave the table as it is, only the last column counts, and the list can be empty |
-| One table with all samples | Make a table for each sample with **Cut**: `c1,c2` for the first sample, `c1,c3` for the second, and so on |
+| A group has only one sample | Stop, although the workflow doesn't. One sample can't show how much the group varies |
+| Each patient gave one sample before and one after treatment | Under `Replicate`, type the number of the patient, the same for both samples. The column then no longer counts the samples of a group. Type `~ Replicate + Condition` as the **DESeq2 design formula**, with Condition last. With `~ Condition`, the workflow can miss most of the real changes, without a message. If your samples aren't such pairs, keep `~ Condition` |
+| The samples differ in something else you know, such as the day or the way of sequencing | Stop. The workflow leaves such a difference out, without a message. The tutorial above shows how to include it. If all treated samples were made on one day and all untreated ones on another, no analysis can separate the two |
+| One sample was sequenced twice | Count it as one sample, and add up the counts. As two samples, it can make the list far too long, without a message |
+| Three conditions or more | Make a sheet for each pair. With three, the workflow stops |
 
-To change tables, have them in Galaxy as a collection. A tool then changes all of them in one run, if you choose the collection as its input.
+**Then look at your count tables.** If one program counted all samples with one annotation, and each table has two columns, gene and count, with column names in the first line, go on to the sheet. Otherwise:
 
-**All tables must list the same genes in the same order.** They do if one program counted all samples with one annotation. The workflow puts the tables side by side. If they have column names, it doesn't compare the genes. When we sorted two of our four tables differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check can look right all the same.
+| Your tables | What goes wrong, and what to do |
+|---|---|
+| They come from different sources, or somebody sorted them | The workflow puts the tables side by side and doesn't compare the genes. With two of our four tables sorted differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check may still look right with such a mistake. **Compare the genes,** as below |
+| The first line is already a gene | The workflow loses this gene, without a message. **Switch off Count tables have header** in the form |
+| Four columns, and four lines at the top that begin with `N_` (from the program STAR) | With **Count tables have header** off, only the last column counts, without a message. The list can be empty. **Cut the tables down,** as below |
+| One table holds all samples | The workflow can't read it. **Take it apart,** as below |
 
-If you aren't sure, let DESeq2 compare the genes. Remove the line with the column names from every table with **Remove beginning**, and switch off **Count tables have header**. If the genes differ, the run stops with "Gene IDs (first column) differ between files." Then sort all tables in the same way with the tool **Sort**, make the sheet again and run again. If it stops again, the tables hold different genes. Count all samples again with one annotation.
+<details>
+<summary>How to change your tables in Galaxy</summary>
+
+If you have a table for each sample, put them into Galaxy as a collection. A tool then changes all of them in one run, if you choose the collection as its input. Make the sheet from the last result.
+
+- **Compare the genes:** Remove the line with the column names with the tool **Remove beginning**, and switch off **Count tables have header** in the form. If the genes differ, the run now stops. Click the name of a red item in the history. It says "Gene IDs (first column) differ between files." Then sort the tables with the tool **Sort**, with **Alphabetical sort** under **with flavor**. Make a new sheet from the result and run again. If it stops again, the tables hold different genes. Count all samples again with one annotation.
+- **Tables from STAR:** Remove the four lines with **Remove beginning**. Then keep two columns with the tool **Cut**: `c1,c2` for an unstranded library, and `c1,c3` or `c1,c4` for a stranded one. The tutorial above shows how to find out. Switch off **Count tables have header** in the form.
+- **One table with all samples:** Use **Cut** once for each sample, with `c1` and the column of this sample, such as `c1,c7`. The first sample's name belongs to column 2, also if it stands above the genes, as in many files from R. Name each result after its sample before you make the next. Then make a collection of them.
+
+</details>
 
 **Make the sheet in the way that fits your files:**
 
 | Your files | Do this |
 |---|---|
-| Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, and bring it back with "Already have a completed workbook? Upload it here." Fill in every replicate. If you save the table as text (`.tsv`), an empty cell stops the import |
-| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. Give each sample a number under `Replicate`. If a cell there is empty, the import stops with "Unknown error". The table stays, so type the missing numbers and click **Import** again. The names come from your table, so compare them with the links |
+| Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, fill in every replicate, and bring the file back with "Already have a completed workbook? Upload it here." |
+| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. Fill in every replicate, or the import stops with "Unknown error". The table stays, so type the missing numbers and click **Import** again. Compare the names with the links, because both come from your table |
 | In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
-| On your computer | Upload them as a collection first. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
+| On your computer | Save Excel files as tab-separated text first. CSV files with commas work as they are. Upload the files as a collection. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
 
 Don't use names such as `01`, and no `#` or apostrophe in names and conditions, as in `5' end`. DESeq2 stops at them.
 
-**Choose a gene for the check before you see any results.** You must know its answer from the lab, for each sample, and it must have plenty of reads where it is active, so that they stand out from the few it may have elsewhere. Here, 15.9 and 28.0 against 0 were enough. It can be:
+**Choose a gene for the check before you see any results.** You must know from the lab how it should look in each sample, and it must have plenty of reads where it is active. Here, 15.9 and 28.0 against 0 were enough. It can be:
 
 - the gene you overexpressed, or deleted as a whole (after a small deletion, its RNA may still be there)
 - a gene that only one of the tissues uses
 - a gene of the Y chromosome, if you know the sex of each donor.
 
-The check finds a swap only if the two samples differ in this gene. A gene of the Y chromosome can't show that a treated and an untreated man were swapped, and this swap changes the result too.
+The check finds a swap only if the two samples differ in this gene. A gene of the Y chromosome can't show that a treated and an untreated man were swapped, and this swap changes the result.
 
-Type the gene exactly as in the first column of your tables, for example `ENSG00000229807` and not *XIST*. If the report says "gene not found", compare the two.
-
-If you have none, leave the setting on `none`. You then still learn whether a file is there twice, but not whether the labels are right.
+Type the gene exactly as in the first column of your tables, for example `ENSG00000229807` and not *XIST*. Otherwise the report says "gene not found". If you have no such gene, leave the setting on `none`. You then learn only whether a file is there twice, not whether the labels are right.
 
 **In the form, check four things:** the annotation, the reference level (the condition you compare against, spelled as in your sheet), the gene for the check, and **Count tables have header**. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
 
-**After the run, look at the labels again.** A list with genes on it doesn't show that they are right. With more samples than here, a swap can shorten the list and not empty it. We made up data with six samples in each group and swapped one pair. The list went from 328 genes to 44.
+**After the run, check the labels, even if the list has genes on it.** With more samples than here, a swap may only shorten the list. In made-up data with six samples in each group, swapping one pair took it from 328 genes to 44. Look at the first table of the report. Then click **Diagnostic plots from DESeq2**, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. If you can't see it, go by the first table.
 
-Click **Diagnostic plots from DESeq2** in the report, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. The picture is an extra hint. If you can't see it, go by the first table of the report, where you check the labels with the gene you chose.
-
-**Two kinds of `NA` can puzzle you.** If Chromosome is `NA` in every row, the annotation has other names for the genes than your tables. The changes and P values are right all the same. If a gene with many reads has `NA` as its P-value (column 6 in the table of all genes), one sample is far from the others of its group, and DESeq2 didn't judge this gene.
-
-**Compare your experiment with what the workflow expects:**
-
-| The workflow expects | If yours is different |
-|---|---|
-| Two conditions | With three, it stops. Make a sheet for each pair |
-| Two samples or more in each group | Stop, although the workflow doesn't. It gives a result even if a group has a single sample, which can't show how much the group varies |
-| A culture, animal or patient of its own for each sample of a group | Two sequencing runs of one sample are one sample. Add up their counts first. As two samples they can make the list far too long, without a message |
-| No other known difference between the samples, such as the day, the way of sequencing, or the patient if each one gave a sample before and after treatment | Stop. The formula `~ Condition` leaves this out, and the workflow can then miss most of the real changes, without a message. The GTN tutorial above shows how to include such a difference. If all treated samples were made on one day and all untreated ones on another, no analysis can separate the two |
+**If Chromosome is `NA` in every row,** the annotation has other names for the genes than your tables. This doesn't change the log2(FC) or the P values. If a gene with many reads has `NA` as its P-value (column 6 in the table of all genes), one of its samples is far from the others of its group, and DESeq2 didn't judge it.
 
 The final task takes about 15 minutes more.
 

@@ -161,12 +161,14 @@ claims:
   - text: "With column names in the first line, the workflow joins the tables line by line and doesn't compare the genes. Two of our four tables in another order gave 3,616 genes instead of 14, and the gene for the check can look right"
     section: Use your own data
     support:
-      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, The same genes in the same order. CHD1 had 15.1, 27.0, 0.7 and 0 when both wt tables were sorted. The script of the tool, not a run in Galaxy"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, The same genes in the same order. CHD1 had 15.1, 27.0, 0.7 and 0 when both wt tables were sorted. The script of the tool alone"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, Whole runs. The workflow in Galaxy gave 3,616 genes too, with 24 jobs done and no message"}
       - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52, get_deseq_dataset.R: cbind, with the names of the first table"}
   - text: "Without column names, and with the setting off, DESeq2 compares the genes and stops with 'Gene IDs (first column) differ between files.' Sorting all tables the same way helps if they hold the same genes"
     section: Use your own data
     support:
-      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. Stopped with other orders and with 100 genes missing. After sorting, 14 genes again. Not tried in Galaxy with Remove beginning and Sort"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. Stopped with other orders and with 100 genes missing. After sorting, 14 genes again"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, Whole runs and When the genes differ. The same in Galaxy with Remove beginning and Sort on a collection"}
       - {kind: source, evidence: "https://github.com/thelovelab/DESeq2/blob/devel/R/AllClasses.R, DESeqDataSetFromHTSeqCount"}
   - text: "STAR writes four columns (gene, unstranded, first strand, second strand) and four lines that begin with N_, without column names"
     section: Use your own data
@@ -176,6 +178,7 @@ claims:
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Tables of STAR. Made from our tables, not by STAR"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, Whole runs. The same in Galaxy with Remove beginning and Cut on a collection"}
       - {kind: source, evidence: "https://github.com/thelovelab/DESeq2/blob/devel/R/AllClasses.R, DESeqDataSetFromHTSeqCount: 'select last column'"}
       - {kind: independent, evidence: "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html, Reformatting STAR output, uses Remove beginning with 4 and Cut with c1,c2, and shows how to estimate the strandness"}
   - text: "With Count tables have header on and no column names, the first gene is lost without a message"
@@ -200,6 +203,20 @@ claims:
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md. Made-up data with six donors: 124 of 300 changed genes found, and 296 with the donor in the formula. How many are missed depends on how much the donors differ"}
       - {kind: source, evidence: "https://bioconductor.org/packages/devel/bioc/vignettes/DESeq2/inst/doc/DESeq2.html, Can I use DESeq2 to analyze paired samples?"}
+  - text: "The formula ~ Replicate + Condition takes the pairs into account, and reads the number of the patient as a group and not as a quantity"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-8/findings.md, Pairs. The same as plain R with a factor. A number in plain R gives another list"}
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, Whole runs. 315 genes in Galaxy, as with the script"}
+      - {kind: source, evidence: "https://toolshed.g2.bx.psu.edu/view/iuc/deseq2/095a01a4dd52, deseq2.R makes a factor of each column of the formula"}
+  - text: "CSV files with commas work as they are, and Excel files stop the workflow"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, Whole runs"}
+  - text: "In a table of all samples from R, the names stand one column too far left"
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-9/findings.md, One table with all samples, from R"}
   - text: "NA under Chromosome in every row means that the annotation has other names for the genes. The changes and P values aren't touched"
     section: Use your own data
     support:
@@ -215,7 +232,7 @@ claims:
     support:
       - {kind: source, evidence: "https://rest.ensembl.org/lookup/id/ENSG00000229807, and the step Compare samples with their conditions in the workflow file"}
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/reviews/2026-12-27-galaxy-2.md. CHD1 in place of YER164W gave 'gene not found'"}
-runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2, 2026-12-27-explore-3, 2026-12-27-explore-4, 2026-12-27-explore-5, 2026-12-27-explore-6, 2026-12-27-explore-7, 2026-12-27-explore-8, 2026-12-27-explore-9, 2026-12-27-literal-1, 2026-12-27-literal-2, 2026-12-27-literal-3, 2026-12-27-literal-4, 2026-12-27-literal-5, 2026-12-27-literal-6, 2026-12-27-replay-1, 2026-12-27-replay-2, 2026-12-27-replay-3, 2026-12-27-replay-4, 2026-12-27-replay-5, 2026-12-27-replay-6, 2026-12-27-replay-7, 2026-12-27-replay-8, 2026-12-27-replay-9, 2026-12-27-replay-10, 2026-12-27-replay-11, 2026-12-27-replay-12, 2026-12-27-replay-13, 2026-12-27-replay-14]
 reviews:
   - kind: teaching
     reviewer: {model: claude-opus-5-6, tool: Claude Code}
