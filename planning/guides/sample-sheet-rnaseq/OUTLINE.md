@@ -1,6 +1,6 @@
 # Outline: Which genes change when yeast loses CHD1?
 
-Checked 2026-12-23 against Galaxy `release_26.2` at `fe84c387a65`, iwc#1583 at `a80c138` and iwc#1584 at `458316e`. Nothing here has been run in Galaxy yet. Anything marked **unverified** needs a test run.
+Checked 2026-12-27 against Galaxy `release_26.2` at `fe84c387a65`, iwc#1583 at `a80c138` and iwc#1584 at `458316e`. Neither pull request has changed since the outline was written on 2026-12-23. Nothing here has been run in Galaxy yet. Anything marked **unverified** needs a test run.
 
 ## 1. Pitch
 
@@ -79,12 +79,14 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 ## 4. Outline
 
-**The workflow the reader runs.** #1583 takes its sample sheet as a plain table, so its run form never shows Galaxy's sample sheet builder. #1584 has the builder, but starts from reads and has 17 inputs. The guide needs a small **companion workflow**, called "the guide workflow" below. It has to be built:
+**The workflow the reader runs.** #1583 takes its sample sheet as a plain table, so its run form never shows Galaxy's sample sheet builder. #1584 has the builder, but starts from reads and has 17 inputs. The guide needs a small **companion workflow**, called "the guide workflow" below. It is written, and hasn't run yet: `content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga`, built by `evals/sample-sheet-rnaseq/make_workflow.py`.
 
 - Input `Sample sheet of count tables`: collection type `sample_sheet`, format `tabular`, columns `Condition` (text, required) and `Replicate` (integer, optional).
 - Inputs `Gene annotation`, `DESeq2 design formula` (default `~ Condition`), `Reference level` (**required**, so that the reader must choose), `Adjusted p-value threshold` and `log2 fold change threshold`.
-- Steps: *Sample sheet to tabular* with **Include column headers** on, *Convert sample sheet*, then #1583 as a subworkflow. #1584 uses the same two conversion tools.
-- `Count tables have header` is fixed to yes. `Target level` and `Model coefficient` are not shown.
+- Steps: *Convert sample sheet* and *Sample sheet to tabular*, then a check, then #1583 as a subworkflow, unchanged. #1584 uses the same two conversion tools.
+- The check is one *Text reformatting* step. It writes the header line and stops if a condition is empty or has a space before or after it. **Include column headers** is off, because Planemo can't send column names with a sample sheet, and Galaxy's tool then leaves the header out. DESeq2 would read the first sample as the header.
+- `Count tables have header` is shown, with yes as its default. #1583 has no default for it, so it must be connected to something. Hiding it would mean changing the copy of #1583, and with a reader's own tables without a header the first gene would be lost without a message.
+- `Target level` and `Model coefficient` are optional in #1583 and stay unconnected, so the reader doesn't see them.
 - Its own report, because Galaxy shows no report for a subworkflow.
 
 ### 1. Meet the experiment (5 min)
@@ -107,12 +109,13 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
   1. Open the guide workflow's run form. At `Sample sheet of count tables`, click **Create**.
   2. Under **Select source**, choose **Pasted Table** and click **Next**.
   3. Paste the four Zenodo links, one per line. Click **Next**.
+     On 26.2 the reader can also paste the whole table here, with the header `URI`, `Element identifier`, `Condition`, `Replicate`, separated by tabs ([galaxy#25257](https://github.com/galaxyproject/galaxy/pull/25257), merged 2026-12-08). That needs no typing in the grid. The trial decides which of the two the guide teaches.
   4. In the grid, check that **Element identifier** shows the four SRR names without `.tabular`. Type `wt` or `mut` in **Condition** and 1 or 2 in **Replicate**.
   5. Set **Type** to `tabular` and **Collection Name** to `CHD1 samples`. Click **Import**.
 - **Expected:** a sample sheet collection of four datasets, already selected in the form. On 26.2 a line below the input reads `Columns: Condition: wt, mut · Replicate: 1, 2`.
 - **Agent check:** collection type `sample_sheet`, four elements in state `ok`, two column definitions, and rows equal to the table in section 3.
 - **Look at the data:** open the collection and click **View Sheet**. Then open the four count tables and find `YER164W`, which is CHD1. The Zenodo files contain 12 and 27 reads in `wt`, and 0 and 0 in `mut`. The deletion is visible before any statistics.
-- **Likely mistake:** typing `WT` in one row and `wt` in another. Galaxy accepts both and the summary line shows three conditions. DESeq2 then stops with "Multiple factor levels detected without explicit target_level specification" and lists the levels. **Recovery:** build the sheet again with matching labels. Choose **An Existing Collection** as the source, so nothing is downloaded twice.
+- **Likely mistake:** typing `WT` in one row and `wt` in another. Galaxy accepts both and the summary line shows three conditions. DESeq2 then stops (read from its source) with "Multiple factor levels detected without explicit target_level specification" and lists the levels. **Recovery:** build the sheet again with matching labels. Choose **An Existing Collection** as the source, so nothing is downloaded twice.
 - **Boundary with `workbook-import`:** this guide gives the four links and explains nothing about naming, pairing or nesting files. A box says: "Already have your files in a collection? Choose **An Existing Collection** and start at the grid." Anyone who needs help getting there goes to `workbook-import`.
 
 ### 4. Choose the comparison and run (10 min)
@@ -143,7 +146,7 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 ### 6. Swap the reference (5 min)
 
 - **Does:** predicts, then opens the finished invocation, clicks the button titled **Rerun Workflow with same inputs**, changes `Reference level` to `mut` and runs it.
-- **Expected:** PHO84 changes from about −1.95 to about +1.95 and its p-value stays the same. This follows from the definition, because the workflow applies no fold change shrinkage. No test covers it, so the first run must record the values.
+- **Expected:** PHO84 changes from about −1.95 to about +1.95 and its p-value stays the same. This follows from the definition, because the workflow applies no fold change shrinkage. The second Planemo test expects it. Nobody has seen it yet, so the first run must confirm the values.
 - **Concept:** the biology didn't change, only the question. "PHO84 is up" is meaningless without "in what, compared with what".
 - **Aside:** in #1583 a blank reference uses the condition of the first sample in the collection, so sorting samples can flip every sign. This is why the guide workflow requires a value.
 - **Agent check:** same absolute log2 fold change and adjusted p-value for PHO84 in both runs, with opposite signs.
@@ -152,9 +155,9 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 - **Does:** goes back to the first run and finds TEF4 in `Significantly differentially expressed genes`.
 - **Concept:** testing thousands of genes produces some small p-values by chance. The adjusted p-value controls for that. With a cutoff of 0.1, expect up to about 10% of the genes that pass it to be false alarms, on average. It isn't the chance that one particular gene is wrong. This workflow then also drops genes with a small fold change, so the 10% doesn't carry over to the final, shorter list.
-- **Question:** would TEF4 be on the list at 0.05? Did its expression change? **Solution:** no, because 0.097 is above 0.05. Its measurements are the same. Only the rule for making the list changed. PHO84 stays on the list at either cutoff.
+- **Question:** would TEF4 be on the list at 0.05? Did its expression change? **Solution:** no, because 0.097 is above 0.05. Its measurements are the same, and so is its adjusted p-value: the workflow doesn't pass the threshold to DESeq2's calculation, only to a filter after it. Only the rule for making the list changed. PHO84 stays on the list at either cutoff.
 - **Question:** a gene isn't on the list. Is it unaffected by CHD1 loss? **Solution:** not necessarily. With two replicates and few reads, many real changes can't be detected. CHD1 itself has only 12 and 27 reads in `wt`. **Whether it makes the list is unverified** and must be filled in from the test run.
-- **Agent check:** PHO84 and TEF4 are both in the filtered table. The tests don't state how many genes it holds.
+- **Agent check:** PHO84 and TEF4 are both in the filtered table. In the log of #1583's own test ([comment](https://github.com/galaxyproject/iwc/pull/1583#issuecomment-7848512056)) DESeq2 counts 2 genes up and 13 down at an adjusted p-value below 0.1. The filter on fold change comes after that, so the list holds at most 15 genes. The log also says that 2,963 of 5,734 genes had too few reads for an adjusted p-value.
 
 ### 8. When do you need a second factor? (5 min, no computing)
 
@@ -192,27 +195,71 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 ## 7. Testing plan
 
-1. **Workflow test.** Add a Planemo test for the companion workflow with a `sample_sheet` input. Reuse the PHO84 and TEF4 checks from #1583's first test. Add runs for the swapped reference and the misspelled condition.
-2. **Full walk-through.** An agent follows the published text in the browser on a 26.2 server with the exact tool versions. Time each section.
-3. **Evidence saved:** Galaxy version, tool versions, workflow revision, invocation IDs and export, the sample sheet as JSON, the results tables, the report, and the two deliberate error messages.
+### Written, not run
+
+- `evals/sample-sheet-rnaseq/rnaseq_sample_sheet-tests.yml`, for Planemo: `wt` as reference, `mut` as reference, and `wt` with a threshold of 0.05. They check PHO84, TEF4 and CHD1 with their signs, the normalized counts, the sample table and the size of the list.
+- `evals/sample-sheet-rnaseq/wrong_inputs.py`, through the API: a misspelled condition, a misspelled reference, an empty condition, a space after a condition, and an empty reference. Planemo can't test these, because it counts every workflow run with a failed job as an error.
+- `evals/sample-sheet-rnaseq/independent.json`: read counts, normalized counts and fold changes worked out without Galaxy. They agree with the values in #1583's test.
+
+### The trial, before anything else
+
+The riskiest part is whether one run form can build the sheet from pasted links and hand its columns to the workflow. Galaxy's own browser tests do this (`test_collection_input_sample_sheet_selected_while_importing` in `lib/galaxy_test/selenium/test_workflow_run.py`), but not with this workflow. About an hour, most of it waiting:
+
+1. Install the tools and pull three images, one at a time, looking at the free disk space after each.
+
+   ```sh
+   uv run scripts/galaxy/server.py install-tools sample-sheet-rnaseq \
+     --from-github 36767591247661981b8ac7e89038a2162b8f486d \
+     --from-github bgruening/galaxytools@9e7fb11b0991d1bba97bf8a531440950a4da6ad0
+   ```
+
+2. Import the workflow. Does Galaxy report a missing tool, an upgraded step or a disconnected input?
+3. In the browser: run form, **Create**, **Pasted Table**, four links, grid, **Import**. Is the sheet selected in the form? Does the summary line show `wt, mut` and `1, 2`? Do the names come without `.tabular`? Which format does **Type** give when it is left alone?
+4. Run it with `wt`, 0.1 and 0.5. Stop the trial here if *Sample sheet table* isn't right or DESeq2 doesn't start. **The route works if** PHO84 is at −1.95 and CHD1 is at 0 and 0 in `mut`.
+5. Build the sheet again by pasting a table with a header row, with the keyboard only.
+6. Leave a condition empty, then leave the reference empty, then type `WT`. Where does the reader see the message, and is it the useful line?
+7. Try one variant: a validator on the `Condition` column. Galaxy's server refuses an empty value then (seen by calling its code). If the message reaches the reader on **Import**, it is better than a failed job later.
+
+**If the route fails** at 3 or 4: build the sheet from the four datasets first, with **An Existing Collection** as the source. If the columns don't arrive either, use #1583 alone with a typed table, and this guide no longer teaches sample sheet collections.
+
+### After the trial
+
+1. `pnpm test:workflow sample-sheet-rnaseq`, and `wrong_inputs.py`.
+2. **Exploratory run** of the whole outline in the browser. Time each section.
+3. **Evidence saved:** Galaxy version, tool versions, the saved state, the results tables, the report, and the deliberate error messages.
 4. **Screenshots, from a replayable script:** source cards, filled grid, column summary in the run form, **View Sheet**, report with volcano plot, and the two PHO84 rows with opposite signs.
 5. **Fill the gaps:** size of the significant list, whether CHD1 is on it, the swapped fold change and the run time. Add these as workflow assertions before publication.
 
+### Tools and disk
+
+Galaxy runs these tools in Docker images. Most are on the machine already. Three are missing. The sizes come from the image layers on quay.io, and the size on disk is an estimate that was within about 4% for images we could compare.
+
+| Missing image | For | Download | On disk |
+|---|---|---|---|
+| `quay.io/biocontainers/mulled-v2-a1e116d…-0` | Volcano Plot | 526 MB | about 2.0 GB |
+| `quay.io/biocontainers/mulled-v2-cde66aed…-2` | Annotate DESeq2/DEXSeq output tables | 329 MB | about 1.3 GB |
+| `quay.io/biocontainers/coreutils:9.12` | Concatenate datasets, Create text file | 14 MB | about 0.05 GB |
+
+That is about 3.4 GB. With 10.7 GB free on 2026-12-27, about 7.3 GB would be left, and at least 5 GB has to stay free. The other guides use the same disk, and 0.5 GB went in the hours before, so look again before each pull. DESeq2 (2.8 GB) and heatmap2 (1.9 GB) are there and must not be removed.
+
 ## 8. Problems and risks
 
-- **#1583 is open and approved, not merged.** The guide needs its DESeq2, annotation, filter, plot and report steps, its output names and its test values. If input names, thresholds or the DESeq2 version change, sections 4 to 7 must be rechecked. If it is never merged, the companion can embed a pinned copy (MIT license), and the guide then maintains it.
+- **#1583 is open and approved, not merged.** The guide needs its DESeq2, annotation, filter, plot and report steps, its output names and its test values. If input names, thresholds or the DESeq2 version change, sections 4 to 7 must be rechecked. The companion embeds a pinned copy (MIT license), so the guide doesn't have to wait. If #1583 is never merged, the guide maintains that copy.
 - **#1584 is a draft.** Only the extension needs it. If it changes or stalls, the main path is unaffected. Its embedded copy of #1583 still uses DESeq2 `+galaxy7`, behind #1583's current `+galaxy8`.
-- **The companion workflow doesn't exist.** Until it runs, the builder steps in section 3 are read from source, not observed. How a subworkflow treats the hidden optional inputs is also **unverified**.
-- **No checked server has everything.** On 2026-12-23 usegalaxy.org ran 26.2rc1 with DESeq2 `2.11.40.8+galaxy7`. usegalaxy.eu had `+galaxy8` on Galaxy 26.1. usegalaxy.org.au had `+galaxy6` and lacked both conversion tools. The builder exists on 26.1, but the column summary is new in 26.2.
-- **Blank conditions.** Text columns can be left empty even when required. The companion should add a check for this, as #1584 does.
+- **The companion workflow has never run.** The builder steps in section 3 are read from source, not observed. Galaxy's source and its API tests say that a subworkflow accepts unconnected optional inputs. With this workflow that is still **unverified**.
+- **No checked server has everything.** This can stop publication, which needs a public server. On 2026-12-27, as on 2026-12-23, usegalaxy.org ran 26.2rc1 with DESeq2 `2.11.40.8+galaxy7`, and usegalaxy.eu had `+galaxy8` on Galaxy 26.1. usegalaxy.org.au had 26.1, `+galaxy6`, and neither conversion tool. The builder exists on 26.1, but the column summary is new in 26.2. Either usegalaxy.org installs `+galaxy8` or usegalaxy.eu moves to 26.2. Someone could also try the workflow with `+galaxy7`. #1584 embeds that version, but #1583 moved on from it.
+- **Server settings.** All three have `enable_celery_tasks: true`, `enable_tool_requests: false` and `simplified_workflow_run_ui: prefer`. The last one gives the run form that this outline describes. Our own server runs without Celery.
+- **Blank conditions.** Text columns can be left empty even when required: the grid and the server accept an empty text. The companion stops with a message that names the sample.
+- **Swapped labels give no message.** If `wt` and `mut` are swapped for one sample of each group, everything runs. Only the CHD1 reads show it. The guide should make the reader look at CHD1 in the results, not only in the raw tables.
+- **Keyboard.** The source cards in the builder react to a mouse click only (read from source).
 - **Small data.** The result teaches the method. The page must say so next to the results, not only at the end.
 
 **Cut from scope:** quality control, mapping, strandedness, PCA and dispersion plots, interaction terms, more than two groups, and pathway analysis.
 
 ## 9. Decisions for John
 
-1. **Build the companion workflow?** Recommend yes. It is the smallest route that uses real sample sheets and still runs quickly. The fallback is #1583 alone with a typed table, which teaches the design but not the sample sheet collection.
-2. **Where should it live?** Recommend proposing it to IWC once #1583 merges, and keeping a tested copy with the guide until then.
+1. **Build the companion workflow?** Done, on the recommendation below. It is the smallest route that uses real sample sheets and still runs quickly. The fallback is #1583 alone with a typed table, which teaches the design but not the sample sheet collection.
+2. **Where should it live?** Recommend proposing it to IWC once #1583 merges, and keeping a copy with the guide until then.
 3. **Teach the second factor on paper only?** Recommend yes, with a link to GTN `ref-based`. A hands-on version with the airway data could be a later guide.
 4. **Publish without the reads extension?** Recommend yes. Add it when #1584 merges.
 5. **Ask for the Zenodo citation to be corrected from 2011 to 2017?** Recommend yes. The guide can use the record either way.
