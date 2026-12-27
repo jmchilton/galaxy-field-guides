@@ -115,7 +115,10 @@ class Guide(Replay):
         return re.sub(r"^(Selected: )?\d+: |^Selected: ", "", shown)
 
     def fill(self, name, text):
-        self.input(self.label(name)).locator("input:not([type=checkbox]):not([type=range]), textarea").first.fill(text)
+        box = self.input(self.label(name)).locator("input:not([type=checkbox]):not([type=range]), textarea").first
+        held = box.input_value()
+        assert bool(held) == (name != "Reference level") and held != text, f"a new form holds {held!r} in {name}, which isn't what the page says"
+        box.fill(text)
         self.page.wait_for_timeout(300)
 
     def open_run_form(self):
@@ -299,6 +302,7 @@ class Guide(Replay):
                 assert self.sheet() == wanted, f"the table differs from section 1: {self.sheet()}"
         with self.step("s3.6"):
             name = self.builder.get_by_label(self.label("Collection Name")).or_(self.builder.locator("input.collection-name, input[placeholder*='name' i]")).last
+            assert name.input_value(), "the page says that this box holds a name already"
             name.fill(checks.SHEET)
             self.import_sheet(checks.SHEET, "wt, mut")
 
