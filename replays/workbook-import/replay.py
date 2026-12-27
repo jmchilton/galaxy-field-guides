@@ -159,13 +159,15 @@ class Guide(Replay):
 
     def recover(self, name, sheet, number):
         """What the page says to do in step 2.7 when a download failed. The labels are in its box, not in steps.yml."""
-        self.note(f"A download failed ({number}). Followed the page's recovery.")
+        wait = 180 if number == "504" else 0  # the page says to wait a few minutes if a server was too slow
+        self.note(f"A download failed ({number}). Followed the page's recovery{f', and waited {wait} s' if wait else ''}.")
         self.galaxy.item(name).get_by_text(name).first.click()
         self.history.get_by_text(re.compile(number)).first.wait_for()
         self.page.get_by_text("History: Phage libraries", exact=True).first.click()
         self.galaxy.item(name).get_by_role("button", name="Delete").first.click()
         self.page.get_by_text("Collection and elements", exact=True).locator("visible=true").first.click()
         self.galaxy.item(name).wait_for(state="detached")
+        self.page.wait_for_timeout(wait * 1000)
         self.galaxy.home()
         self.page.get_by_text("More", exact=True).click()
         self.page.get_by_text("Rule-based Data Import", exact=True).click()
@@ -260,15 +262,20 @@ class Guide(Replay):
             self.screenshot(box={**table, "y": top, "height": last["y"] + last["height"] + 12 - top})
             self.bring_history_back()
         with self.step("s2.7"):
-            for attempt in range(3):
+            planned, slow = self.recovery, False
+            while True:
                 try:
                     self.import_as("Libraries by phage", "a nested list with 3 fastqsanger.gz dataset collections")
                     break
                 except AssertionError as problem:
-                    number = "404" if self.recovery and attempt == 0 else "504"
-                    if number not in str(problem) or attempt == 2:
+                    number = "404" if planned else "504"
+                    if number not in str(problem):
                         raise
+                    if slow:  # a second real failure says nothing about the page
+                        self.blocked = True
+                        raise AssertionError(f"a download failed twice, which says nothing about the page: {problem}") from problem
                     self.recover("Libraries by phage", copy, number)
+                    planned, slow = False, not planned
         with self.step("s2.8"):
             self.look_inside("Libraries by phage", "CKB-S1", "CKB-S2", "RYC")
             self.screenshot(box={"x": self.page.viewport_size["width"] - 295, "y": 40, "width": 295, "height": 420})
@@ -444,7 +451,7 @@ def main():
     if args.record:
         folder = REPO / "runs" / SLUG / args.record
         write_run(folder, SLUG, facts, commit, results, guide, failure, graded_with=[x for stage in STAGES for x in ("--stage", stage)], state=state if results else None,
-                  leaves_out=["It didn't do the final task."])
+                  leaves_out=["It didn't do the final task.", *([f"The window was {args.window}."] if args.window != parser.get_default("window") else [])])
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
         if results:
