@@ -79,7 +79,7 @@ A sequencing library is a set of short DNA pieces made from one sample. The sequ
 
 ## 2. Import the spreadsheet
 
-Galaxy can import every file in a spreadsheet at once. It uses the headers to decide what each column means, and it doesn't know the ones this lab chose. So you first rename four of them. Two of the new headers give each file two names, the phage and the library, and Galaxy uses the first one to make groups.
+Galaxy can import every file in a spreadsheet at once. It uses the headers to decide what each column means, and it doesn't know the ones this lab chose. So you first rename four of them. Two of the new headers give each file two names, the phage and the library, and Galaxy makes groups from the one whose column comes first.
 
 In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.4 react only to a mouse or a touch screen. If you use only a keyboard, ask somebody for these two clicks. We found nothing else on this page that needs a mouse.
 

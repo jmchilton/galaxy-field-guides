@@ -9,21 +9,21 @@ servers:
     open_accounts: true
     galaxy_version: 26.2.rc1
     checked: 2026-12-27
-    note: "Has both tools at these versions. We looked without signing in, and followed no steps there. It reads our workbook with the mistake of step 2.5 as the page says."
+    note: "Has FastQC 0.74+galaxy1 and MultiQC 1.35+galaxy8. We looked without signing in, and followed no steps there. It reads our workbook with the mistake of step 2.5 as the page says."
   - name: usegalaxy.eu
     url: https://usegalaxy.eu
     status: unknown
     open_accounts: true
     galaxy_version: 26.1.3.dev0
     checked: 2026-12-26
-    note: Has both tools at these versions, but Galaxy 26.1. Nobody has tried the steps on 26.1.
+    note: Has FastQC 0.74+galaxy1 and MultiQC 1.35+galaxy8, but Galaxy 26.1. Nobody has tried the steps on 26.1.
   - name: usegalaxy.org.au
     url: https://usegalaxy.org.au
     status: unknown
     open_accounts: true
     galaxy_version: 26.1.3.dev0
     checked: 2026-12-26
-    note: Has both tools at these versions, but Galaxy 26.1. Nobody has tried the steps on 26.1.
+    note: Has FastQC 0.74+galaxy1 and MultiQC 1.35+galaxy8, but Galaxy 26.1. Nobody has tried the steps on 26.1.
 tools:
   - id: __FLATTEN__
     name: Flatten collection
