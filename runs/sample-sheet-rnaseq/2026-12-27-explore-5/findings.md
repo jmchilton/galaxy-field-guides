@@ -29,3 +29,9 @@ A workflow with neither validator nor default value took a sheet with an empty c
 In the three runs the page of the run said "Invocation scheduling failed because step 22 requires a dataset created by step 19", named Parse parameter value below it, and had a button **Rerun**. So steps 3.6 and 4.3 are right for version 4. A single empty cell can't be seen in the line below the input. Step 3.4 asks for all four rows, and the run stops if one is missed.
 
 The server gave no answer from about 07:26:30 to 07:27:35 and went on by itself.
+
+## Other sentences of the page, tried with version 4
+
+- **The Copy button.** The page was built and opened in Chromium. Its button above the colleague's table, then Ctrl+V in the box of **Pasted Table**: the same text, with all 15 tabs. The grid has four right rows.
+- **"Download this as spreadsheet…"** The file, filled in by a script (openpyxl) and brought back with "Already have a completed workbook? Upload it here.", gave the right grid and was imported.
+- **The gene for the check left on `none`,** with SRR5085167 used twice, started through the API: the first table says "no gene chosen" and still names the two samples as each other's double.
