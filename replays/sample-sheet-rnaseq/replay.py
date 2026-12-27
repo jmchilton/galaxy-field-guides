@@ -252,8 +252,7 @@ class Guide(Replay):
 
     def describe_samples(self):
         with self.step("s3.1"):
-            with self.aside():
-                self.activity("Workflows")
+            self.activity("Workflows")
             card = self.center.locator(".g-card").filter(has_text=checks.WORKFLOW).first
             self.icon("Run workflow", card).first.click()
             for name in INPUTS:

@@ -328,4 +328,5 @@ The aim and the dataset are the same. These details changed after the builder wa
   - *Seen with version 4:* everything steps 3.6 and 4.3 say about wrong conditions.
   - *No answers beside the questions.* The paragraph about the two thresholds stood right below the question about ENO2. It is now part of the conclusions. The four numbers of PHO84 stand in the solution, because they answered an earlier question.
   - *A way with the keyboard* for the final task too, and an early sentence about the mouse.
+- **After the first literal run** (`2026-12-27-literal-1`): every box that holds a value already says "replace", the final task names all four settings, and each way back starts at step 3.1, where a sentence says how to find the card of the workflow.
 - **A second dataset for the final task,** such as the *Pasilla* counts, would be a better test of transfer. It would change the guide's data, so it wasn't done.

@@ -27,7 +27,7 @@ key_points:
   - Right labels don't show what caused a change, because the groups may differ in something else too
 requirements:
   - type: none
-    title: An account on a server with Galaxy 26.2 or later
+    title: An account on a Galaxy server
   - type: internal
     topic_name: introduction
     tutorials: [galaxy-intro-short]
@@ -73,7 +73,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 1. <a id="s2.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top.
 
-2. <a id="s2.2"></a>Click the pencil icon (**Edit**) beside the words "Unnamed history", type `CHD1 RNA-seq` and click **Save**.
+2. <a id="s2.2"></a>Click the pencil icon (**Edit**) beside the words "Unnamed history", replace these words in the box with `CHD1 RNA-seq` and click **Save**.
 
 3. <a id="s2.3"></a>In the bar on the left, click **Upload**, then **Paste Links/URLs**. Paste this link into the box and click **Add URLs**.
 
@@ -83,7 +83,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
    This file is the gene annotation. It says where each gene lies and what it is called.
 
-4. <a id="s2.4"></a>In the column **Name**, type `Yeast gene annotation`. Click **Start**.
+4. <a id="s2.4"></a>In the column **Name**, replace the file name with `Yeast gene annotation`. Click **Start**.
 
    > **Expected result:** The history has a green item with this name. Click the name to see its size: 41,879 lines.
 
@@ -93,7 +93,7 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 6. <a id="s2.6"></a>Click **Upload file**, then the box below "Browse for a file". Choose the file you downloaded and click **Import**.
 
-   > **Expected result:** The list has a workflow called "RNA-seq differential expression from a sample sheet of count tables". Galaxy adds "(imported from uploaded file)" to the name.
+   > **Expected result:** The list has a card for the workflow. Its name starts with "RNA-seq differential expression", and the end may be cut off.
 
 ## 3. Describe the samples
 
@@ -103,7 +103,7 @@ You make the sheet inside the form of the workflow. You paste only the links, an
 
 Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard only.
 
-1. <a id="s3.1"></a>On the card of the workflow, click the blue button with the triangle, at the bottom right (**Run workflow**).
+1. <a id="s3.1"></a>On the card of the workflow, click the blue button with the triangle, at the bottom right (**Run workflow**). If you don't see the card, click **Workflows** in the bar on the left.
 
    > **Expected result:** A form with eight inputs. The first is called Sample sheet of count tables.
 
@@ -143,13 +143,13 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 5. <a id="s3.5"></a>Compare each row with the table in section 1. Galaxy knows neither your experiment nor your lab book, so it can't find a wrong label.
 
-6. <a id="s3.6"></a>Type `CHD1 samples` under **Collection Name** and click **Import**.
+6. <a id="s3.6"></a>Below the table, the box **Collection Name** holds a name already. Replace it with `CHD1 samples` and click **Import**.
 
-   > **Expected result:** After less than a minute, the first input holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2".
+   > **Expected result:** After less than a minute, the first input holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.
 
    > **Likely mistake:** The line shows three conditions, such as wt, WT and mut, or no conditions at all. A condition is spelled in two ways, or the cells are empty. Galaxy shows a green tick all the same.
    >
-   > **Recovery:** Make the sheet again from [step 3.2](#s3.2), or from step 3.1 with the keyboard. The newest sheet is then chosen in the form.
+   > **Recovery:** Make the sheet again from [step 3.1](#s3.1). The newest sheet is then chosen in the form.
 
 ## 4. Choose the comparison and run
 
@@ -171,7 +171,7 @@ Two settings decide what is compared with what:
 
    > **Expected result:** It holds Yeast gene annotation.
 
-2. <a id="s4.2"></a>Fill in four settings further down. Leave the others as they are.
+2. <a id="s4.2"></a>Set four values further down. All boxes but the first hold a value already, which you replace. Leave the other settings as they are.
 
    - **Reference level**: `wt`
    - **Gene to check the samples with**: `YER164W`, the systematic name of *CHD1*. The count tables use these names
@@ -182,7 +182,7 @@ Two settings decide what is compared with what:
 
 3. <a id="s4.3"></a>At the top of the form, click **Run Workflow**.
 
-   > **Expected result:** A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool.
+   > **Expected result:** A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool. Go by this count, because one box in the diagram of the workflow can stay gray with a clock.
 
    > **Likely mistake:** The page says "Invocation scheduling failed" and names Parse parameter value. That step isn't the cause. It only waited for one that stopped.
    >
@@ -231,7 +231,7 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 
 > **Likely mistake:** In your own table, *CHD1* doesn't fit the condition in some row, two samples have the same numbers, or it says "gene not found".
 >
-> **Recovery:** Don't read the rest of the report. If the table says "gene not found", your sheet is fine, and `YER164W` is mistyped in the form. Do only section 4 again. Otherwise, make the sheet again from [step 3.1](#s3.1), then do all of section 4 again.
+> **Recovery:** Don't read the rest of the report. If the table says "gene not found", your sheet is fine, and `YER164W` is mistyped in the form. Open the form again as in [step 3.1](#s3.1) and do only section 4 again. Otherwise, make the sheet again from [step 3.1](#s3.1), then do all of section 4 again.
 >
 > <details>
 > <summary>What may have happened</summary>
@@ -248,7 +248,7 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 
 ## 6. Read the list of genes
 
-1. <a id="s6.1"></a>In the report, scroll down to "Significantly differentially expressed genes". Scroll the table to the right to see its last columns.
+1. <a id="s6.1"></a>In the report, scroll down to "Significantly differentially expressed genes". Scroll inside the table: down for the last genes, and to the right for the last columns.
 
    > **Expected result:** 14 genes. The first is YML123C, with a log2(FC) of about -1.95.
 
@@ -294,7 +294,7 @@ You need four of the columns:
 
 Below the list in the report are two pictures of the same results, which this guide doesn't use.
 
-2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes and opens in place of the report. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) and P-adj.
+2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes and opens in place of the report. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) in column 3 and its P-adj in column 7.
 
    > **Expected result:** The log2(FC) is about -0.26 and P-adj about 0.02.
 
@@ -372,7 +372,9 @@ The final task takes about 15 minutes more.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
-> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1), choose the card **Pasted Table**, paste the lines, correct them in the box before you click **Next**, and run the workflow. With a keyboard only, correct them in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, and which genes are higher without *CHD1*.
+> Copy all five lines and find the mistake. Open the form again as in [step 3.1](#s3.1) and choose the card **Pasted Table** as in [step 3.2](#s3.2). Paste the lines, correct them in the box and click **Next**. Leave **Collection Name** as it is and click **Import**. With a keyboard only, correct the lines in a text editor, save them as a `.tsv` file, and bring it in as step 3.1 says.
+>
+> Set **Reference level** to `control`. Set the gene for the check and the two thresholds as in [step 4.2](#s4.2), because the form has forgotten them. Run the workflow. Then tell your colleague what was wrong, how one can see it, what the first table of the report shows now, and which genes are higher without *CHD1*.
 >
 > ```text
 > URI	Element identifier	Condition	Replicate

@@ -36,12 +36,13 @@ steps:
     labels:
       - Upload file
       - Import
-    expected: The list has a workflow called "RNA-seq differential expression from a sample sheet of count tables". Galaxy adds "(imported from uploaded file)" to the name.
+    expected: The list has a card for the workflow. Its name starts with "RNA-seq differential expression", and the end may be cut off.
     screenshot: null
   - id: s3.1
     labels:
       - name: Run workflow
         icon: true
+      - Workflows
     expected: A form with eight inputs. The first is called Sample sheet of count tables.
     screenshot: null
   - id: s3.2
@@ -68,7 +69,7 @@ steps:
     labels:
       - Collection Name
       - Import
-    expected: 'After less than a minute, the first input holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2".'
+    expected: 'After less than a minute, the first input holds CHD1 samples. The line below it reads "Columns: Condition: wt, mut · Replicate: 1, 2". The small guide stays open with a turning circle, but the import is done.'
     screenshot: null
   - id: s4.1
     labels:
@@ -86,7 +87,7 @@ steps:
   - id: s4.3
     labels:
       - Run Workflow
-    expected: A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool.
+    expected: A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool. Go by this count, because one box in the diagram of the workflow can stay gray with a clock.
     screenshot: null
   - id: s5.1
     labels:
