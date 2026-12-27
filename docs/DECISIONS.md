@@ -271,3 +271,7 @@ They scrolled sideways on the screen and were cut off on paper. Now they wrap, a
 ## A copy button above each box of code
 
 A script in `GuideText.astro` adds it, so a page without JavaScript or without a clipboard has no dead button, and the guides' Markdown stays as it is. The button has a row of its own and never covers text. If the browser refuses to copy, the buttons go away and the text is selected instead. Code inside a sentence has none.
+
+## In the hub, records go to astro/src/data
+
+The hub keeps every YAML file in `content/` under its bare name, so the records of two guides overwrite each other. Longer names here would hide this and change every guide. `docs/HUB.md` has the details.

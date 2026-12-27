@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { datasetProblems, hubYaml, placeGuide } from './lib/hub-layout.mjs';
 
 const [hub, ...wanted] = process.argv.slice(2);
 if (!hub || !fs.existsSync(path.join(hub, 'astro/package.json'))) {
@@ -30,6 +31,7 @@ const guides = (wanted.length ? wanted : ['sample-guide']).map((slug) =>
 const SECTION = `field-guides-check-${Date.now().toString(36)}`;
 const section = path.join(hub, 'content', SECTION);
 fs.mkdirSync(section);
+const records = path.join(hub, 'astro/src/data', SECTION);
 const faqs = path.join(hub, 'content/gtn-faqs');
 const hadFaqs = fs.existsSync(faqs);
 const problems = [];
@@ -38,7 +40,7 @@ try {
   for (const guide of guides) {
     for (const variant of ['md', 'mdx']) {
       const target = path.join(section, `${guide.slug}-${variant}`);
-      fs.cpSync(guide.dir, target, { recursive: true });
+      placeGuide(guide.dir, { page: target, records: path.join(records, guide.slug) });
       if (variant === 'mdx') {
         const page = path.join(target, 'index.md');
         fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/^---\n/, '---\ncomponents: true\n'));
@@ -46,6 +48,10 @@ try {
     }
   }
   if (fs.existsSync(FAQ_DIR) && !hadFaqs) fs.cpSync(FAQ_DIR, faqs, { recursive: true });
+
+  const own = hubYaml(hub);
+  const misplaced = datasetProblems(path.join(hub, 'content'), SECTION, own);
+  if (misplaced.length) throw new Error(misplaced.join('\n'));
 
   const { status, stdout, stderr } = spawnSync('npm', ['run', 'build'], {
     cwd: path.join(hub, 'astro'),
@@ -57,6 +63,11 @@ try {
     console.error(`${stdout}\n${stderr}`.split('\n').slice(-40).join('\n'));
     throw new Error('the hub build failed');
   }
+
+  // What the hub really did, in case it collects files differently one day
+  const ownNames = new Set(own.map((file) => path.basename(file)));
+  for (const name of fs.readdirSync(path.join(hub, 'astro/src/content/datasets')))
+    if (!ownNames.has(name)) problems.push(`the hub made a dataset of our ${name}`);
 
   const dist = path.join(hub, 'astro/dist');
   for (const guide of guides) {
@@ -92,6 +103,7 @@ try {
   }
 } finally {
   fs.rmSync(section, { recursive: true, force: true });
+  fs.rmSync(records, { recursive: true, force: true });
   if (!hadFaqs) fs.rmSync(faqs, { recursive: true, force: true });
 }
 for (const problem of problems) console.log(`ERROR ${problem}`);
