@@ -250,7 +250,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 > <details>
 > <summary>Solution</summary>
 >
-> The two lines with one tall hump on the right are 7-LMG, which looks like one phage. The other two are 6-LMG. Their tall hump is near 46%, where CKB-S2 belongs, but they have a second, low hump between 60% and 68%. The line of `CKB-S2_6-LMG_forward` falls from about 11% at 46% GC to under 1% at 57%, and rises to nearly 2% at 63%.
+> The two lines with one tall hump on the right are 7-LMG, which looks like one phage. The other two are 6-LMG. Their tall hump is near 46%, where CKB-S2 belongs, but they have a second, low hump between 60% and 68%. The taller of these two lines, `CKB-S2_6-LMG_forward`, falls from about 11% at 46% GC to under 1% at 57%, and rises to nearly 2% at 63%.
 >
 > The low hump is where 7-LMG has its tall one. So a good guess is that some of the DNA in 6-LMG is from CKB-S1. But the plot can't prove it, because any other DNA with a similar GC content would make the same hump. To test the guess, compare the reads with the CKB-S1 genome and see how many match.
 >
@@ -278,7 +278,7 @@ You can conclude:
 
 You can't conclude:
 
-- **That a library is pure because it has one hump.** The RYC library S-VC has one hump and only a thin tail near 50%. Yet in 9% of its forward reads we found no DNA of the three phages, and about four in ten of those hold DNA found in *V. coralliilyticus*, the bacterium that these phages infect.
+- **That a library is pure because it has one hump.** Two genomes with a similar GC content make one hump together, so two strains of one species may not show. The RYC library S-VC has one hump and only a thin tail near 50%. Yet in 9% of its forward reads we found no DNA of the three phages, and about four in ten of those hold DNA found in *V. coralliilyticus*, the bacterium that these phages infect.
 - **Which organism the DNA comes from.** GC content is a hint, not a name. Without the record, or a comparison with a genome, CKB-S1 would still be a guess.
 - **How much of each phage there is.** The height of the humps doesn't show the ratio.
 - **Where the mixture came from.** The record describes the sample as a mixture, so it was probably there before the library was made. The plot can't show this.
@@ -286,6 +286,8 @@ You can't conclude:
 The archive links all five RYC libraries to one sample and doesn't explain how they differ, so don't call them replicates.
 
 ## Use your own data
+
+The 14 files of this guide are small, 38 MB in all. Yours may be much larger, so the import and FastQC take longer. Check first that your account has enough space.
 
 **If you aren't sure that your links are open,** paste one into a private browser window. The download should start without a password. The Galaxy server has to reach it too, so a link that works only inside your institute fails.
 
@@ -298,25 +300,38 @@ The archive links all five RYC libraries to one sample and doesn't explain how t
 
 This gives you a list without groups, and it works with a keyboard alone.
 
-**If you have links, choose your headers.** You will need these most:
+**If you have links, choose your headers.** Galaxy reads only the sheet that was in front when the file was saved. The headers must be in its first row, from the first cell on. You will need these most:
 
 | Your column holds | Header | Notes |
 |---|---|---|
 | Links to single files | `URI` | One link for each sample. Without a `List Identifier` column, Galaxy makes no collection |
-| Links to paired files | `URI 1` and `URI 2` | Both links in one row, forward first |
+| Links to paired files | `URI 1` and `URI 2` | Both links in one row, forward first. Galaxy goes by the order of the columns, not by the numbers |
 | Sample names | `List Identifier` | No two may be the same |
 | Groups and names | `Outer List Identifier` and `Inner List Identifier` | Put the group column first |
-| File format | `File type` | For example `fastqsanger.gz`. Without this column, Galaxy works it out |
+| File format | `File type` | Galaxy's own name for the format: `fastqsanger.gz` for most files that end in `.fastq.gz`, and `fastqsanger` if they aren't compressed. Without this column, Galaxy works it out |
 
-**Check your headers before the import:**
+**Check your sheet before the upload.** Galaxy gives no message about these three mistakes:
 
-- Galaxy reads only the sheet that was in front when the file was saved.
-- Galaxy ignores a column if it doesn't know the words in its header, whatever the column holds. So a column such as Phage can stay in the sheet as it is.
-- Don't leave a header empty. Galaxy ignores all columns to the right of it.
-- Galaxy knows a header by how it begins or ends, so it can also take one of yours for its own. It takes Genotype for the file format, because it ends in "type", Genome size for the reference genome, and Urine for a link, because it begins with "uri". If each sample has one link, a Urine column gives no message, only a second row for each sample in the table. Rename such columns, for example to Variant, Bases or Volume of urine.
-- In Galaxy 26.2, "An internal server error occurred" usually means one of three things: paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date. Put a letter in front of it, as in S1. Numbers in another column that Galaxy reads, such as Genome size, cause it too, so rename that column.
+| In your sheet | What Galaxy does | What to do |
+|---|---|---|
+| A group is in a merged cell, or only in the first row of its samples | It puts the other samples of all groups together in one group called None | Write the group in every row |
+| A group has two spellings, such as treated and Treated, or a space at the end | It makes two groups | Use one spelling |
+| A header is empty | It ignores all columns to the right of it | Write a header |
 
-**Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). If there are too many rows to count, check that your last sample is at the end of the table.
+Your other columns can stay. Galaxy ignores a column if it doesn't know the words in its header, whatever the column holds. But rename any other header that begins or ends with name, info, tag, type, extension, genome, build, url or uri, because Galaxy takes such a column for its own. Examples are Strain name, Genotype, Genome size and even Urine.
+
+**Check the table after the upload,** because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). No cell should be empty. The words in brackets above the columns say what Galaxy made of your headers. With one link for each sample, expect one row for each sample and no column called Paired Indicator. If there are too many rows to count, check that your last sample is at the end of the table.
+
+**Check the groups after the import,** as in [step 2.8](#s2.8). Count them, and the samples in each. One group too many often means two spellings.
+
+**If Galaxy 26.2 stops with a message,** it may not name the cause:
+
+| Message | Usual cause | What to do |
+|---|---|---|
+| "Failed to find any URI" | The headers aren't in the first row, or the links have another header | Delete titles and empty rows above the headers, or correct the header |
+| "An internal server error occurred" | Paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date | Correct the headers, or put a letter in front of the number, as in S1 |
+| "An internal server error occurred" | Numbers in another column that Galaxy reads, such as Genome size | Rename that column |
+| "Cannot read properties of undefined" | Galaxy doesn't know a file type, such as `fq.gz`, or a cell shows a text and hides the link behind it | Use Galaxy's own name for the file type, and write the link itself in the cell |
 
 **Flatten before FastQC** if your files are in pairs or groups.
 

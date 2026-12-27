@@ -1,0 +1,20 @@
+id: 2026-12-27-explore-8
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: 0e74adf
+galaxy: { version: 26.2.rc1, commit: "fe84c387a65", server: local }
+account: existing
+agent: { model: claude-opus-5-6, tool: Claude Code, skill: null }
+access: [guide-files, browser, galaxy-source, galaxy-api]
+result: pass
+summary: >-
+  Mistakes that a reader's own sheet can have, after a teaching review with fresh eyes: groups in merged cells,
+  two spellings, titles, hidden links, file types. Sixteen sheets were uploaded in the browser in the account
+  of replay-8. Five were imported, with one to six files each, and three more stopped with a message at the import.
+checks:
+  - { check: "groups in merged cells: the samples without a group are in one group called None", passed: true }
+  - { check: "two spellings, or a space at the end, make separate groups", passed: true }
+  - { check: "an empty header hides the columns to the right of it, without a message", passed: true }
+  - { check: "an unknown file type, or a text in the place of a link, stops the import", passed: true }
+departures: []
