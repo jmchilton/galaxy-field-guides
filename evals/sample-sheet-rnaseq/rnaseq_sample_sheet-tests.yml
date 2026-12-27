@@ -5,6 +5,7 @@
 # - Normalized counts, also of CHD1 (YER164W): independent_check.py, without Galaxy or DESeq2.
 # - mut as reference, and the sizes of the lists: runs/sample-sheet-rnaseq/2026-12-27-explore-1. The fold changes turn round.
 #   The p-values differ in the third digit, and the reference group comes first in the normalized counts.
+# - Sample check: the step's program, run outside Galaxy on the tables of that run. Not yet seen from Galaxy.
 #
 # Planemo can only test runs that succeed. The runs that must stop, such as a misspelled condition, are in wrong_inputs.py.
 - doc: wt is the reference, so genes that are lower without CHD1 get a negative fold change
@@ -55,10 +56,25 @@
         hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
     DESeq2 design formula: "~ Condition"
     Reference level: wt
+    Gene to check the samples with: YER164W
     Adjusted p-value threshold: 0.1
     log2 fold change threshold: 0.5
     Count tables have header: true
   outputs:
+    Sample check:
+      asserts:
+      - that: has_n_lines
+        n: 5
+      - that: has_line
+        line: "sample\tCondition\tnormalized reads of YER164W\tsame numbers as"
+      - that: has_line
+        line: "SRR5085167\twt\t15.9\tno other sample"
+      - that: has_line
+        line: "SRR5085168\twt\t28.0\tno other sample"
+      - that: has_line
+        line: "SRR5085169\tmut\t0\tno other sample"
+      - that: has_line
+        line: "SRR5085170\tmut\t0\tno other sample"
     Sample sheet table:
       asserts:
       - that: has_n_lines
@@ -161,10 +177,25 @@
         hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
     DESeq2 design formula: "~ Condition"
     Reference level: mut
+    Gene to check the samples with: YER164W
     Adjusted p-value threshold: 0.1
     log2 fold change threshold: 0.5
     Count tables have header: true
   outputs:
+    Sample check:
+      asserts:
+      - that: has_n_lines
+        n: 5
+      - that: has_line
+        line: "sample\tCondition\tnormalized reads of YER164W\tsame numbers as"
+      - that: has_line
+        line: "SRR5085167\twt\t15.9\tno other sample"
+      - that: has_line
+        line: "SRR5085168\twt\t28.0\tno other sample"
+      - that: has_line
+        line: "SRR5085169\tmut\t0\tno other sample"
+      - that: has_line
+        line: "SRR5085170\tmut\t0\tno other sample"
     Sample sheet table:
       asserts:
       - that: has_n_lines
@@ -257,10 +288,15 @@
         hash_value: afc40f49d008ba2a68b0ee0db130669b07cd445e
     DESeq2 design formula: "~ Condition"
     Reference level: wt
+    Gene to check the samples with: none
     Adjusted p-value threshold: 0.05
     log2 fold change threshold: 0.5
     Count tables have header: true
   outputs:
+    Sample check:
+      asserts:
+      - that: has_line
+        line: "SRR5085167\twt\tno gene chosen\tno other sample"
     Annotated DESeq2 results table:
       asserts:
       - that: has_text_matching

@@ -153,6 +153,36 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Effect on guides:** `notebook-to-workflow` names the button with the eye. The accessibility review of 2026-12-27 had proposed **Connect output**.
 
+## 14. In the sample sheet grid, Tab leads into the names of the samples
+
+**Steps:** In the run form of a workflow with a sample sheet input, choose **Create**, **Pasted Table**, and paste four links. Click the first cell of **Condition**. Type `wt`, Tab, `1`, Tab, `wt`, Tab, `2`, as you would in a spreadsheet that you fill in row by row.
+
+**Expected:** The second row gets `wt` and `2`.
+
+**Seen:** After the last column, Tab goes to **Element identifier** of the next row, and `wt` replaces the name of the second sample. In our try, a message came only because a text later landed in the column for numbers. Pressing Tab twice, or clicking each row, avoids it.
+
+**Also seen in this builder, each without a message:**
+
+- The grid cuts long links off at the end, where they differ. In a 1400 pixel window it shows `https://zenodo.…`. If the names come from a pasted table, a link that is there twice can't be seen.
+- A required text column can stay empty. The form shows a green tick.
+- **Back** discards what was typed in the grid.
+- In an uploaded or pasted table the first line is always the header. Without one, the first sample is missing.
+- An uploaded text file without tabs gives an empty grid. The server answers with an error 400.
+
+**How we know:** `runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md`.
+
+**Effect on guides:** `sample-sheet-rnaseq` lets Galaxy take the names from the links, says how to move in the grid, and has a check for a repeated file in its workflow.
+
+## 15. The source cards of the sample sheet builder can't be used with the keyboard
+
+**Steps:** Open the builder as in finding 14 and press Tab until you leave it.
+
+**Expected:** Each of the cards (Remote Files, Pasted Table …) can be reached and chosen, like those of the Upload page.
+
+**Seen:** The focus goes from the numbers of the steps to the link "Already have a completed workbook? Upload it here." and to **Next**. The cards are left out, as in finding 5. The link is a way round: a table file made in another program works with the keyboard from start to end.
+
+**Effect on guides:** `sample-sheet-rnaseq` gives this route.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

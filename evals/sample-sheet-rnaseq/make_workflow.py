@@ -20,7 +20,7 @@ from pathlib import Path
 COMMIT = "a80c138db007f7d2a9a35c4fb4cba5f5810c740a"
 SHA256 = "e535de913244631940f8af581237a968656c310f73a7bb6286e99a97c028052b"
 SOURCE = f"https://raw.githubusercontent.com/galaxyproject/iwc/{COMMIT}/workflows/transcriptomics/rnaseq-de-sample-sheet/rnaseq-de-sample-sheet.ga"
-VERSION = "2"
+VERSION = "3"
 
 DESEQ2 = "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy"
 
@@ -31,6 +31,7 @@ TEXT_PROCESSING = {
     "tool_shed": "toolshed.g2.bx.psu.edu",
 }
 AWK = "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0"
+CAT = "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0"
 
 # The names are written here, not taken from the sample sheet, because Planemo can't send column names with a sample
 # sheet. Galaxy's tool would then leave out the header line, and DESeq2 would read the first sample as the header.
@@ -43,16 +44,35 @@ CHECK = (
     r"{ print }"
 )
 
+# Mix-ups that no tool notices: a file beside the wrong condition, and one file used for two samples. The input is the
+# sample table followed by the normalized counts, whose first line starts with an empty field. VAR1 is the gene.
+SAMPLE_CHECK = (
+    r'BEGIN { FS = OFS = "\t" } '
+    r'!counts && $1 == "" { counts = 1; for (i = 2; i <= NF; i++) { name[i] = $i; place[$i] = i } n = NF; next } '
+    r"!counts { if (NR > 1) { sample[++k] = $1; condition[k] = $2 } next } "
+    r"{ for (i = 2; i < n; i++) for (j = i + 1; j <= n; j++) if (!((i, j) in differ) && $i != $j) differ[i, j] = 1; "
+    r"if ($1 == VAR1) { found = 1; for (i = 2; i <= n; i++) value[i] = $i } } "
+    r'END { print "sample", "Condition", "normalized reads of " (VAR1 == "none" ? "a gene you choose" : VAR1), "same numbers as"; '
+    r'for (s = 1; s <= k; s++) { i = place[sample[s]]; same = ""; '
+    r'for (j = 2; j <= n; j++) if (i && j != i && !((i < j ? i SUBSEP j : j SUBSEP i) in differ)) same = same (same == "" ? "" : ", ") name[j]; '
+    r'print sample[s], condition[s], (!i ? "sample not found" : VAR1 == "none" ? "no gene chosen" : !found ? "gene not found" : '
+    r'value[i] == 0 ? "0" : sprintf("%.1f", value[i])), (!i ? "sample not found" : same == "" ? "no other sample" : same) } }'
+)
+
 REPORT = """\
 # Differential expression report
 
-## Samples and settings
+## Check the samples first
 
-The sample sheet as DESeq2 used it, and the settings of this run. The reference level is the group that the other group is compared against.
+Each sample with its condition, how much of the gene you chose it has, and any other sample with the same numbers for every gene. If the gene doesn't fit the conditions, or two samples have the same numbers, correct the sample sheet and run again. The results below would be wrong.
 
 ```galaxy
-history_dataset_as_table(output="Sample sheet table", compact=true, show_column_headers=false)
+history_dataset_as_table(output="Sample check", compact=true, show_column_headers=false)
 ```
+
+## Settings
+
+The reference level is the condition that the other one is compared against.
 
 ```galaxy
 invocation_inputs()
@@ -60,7 +80,7 @@ invocation_inputs()
 
 ## Significantly differentially expressed genes
 
-Genes that pass both thresholds. A positive log2 fold change means higher expression than in the reference level. A negative one means lower.
+Genes with an adjusted p-value below the first threshold and a measured change larger than the second. A positive log2 fold change means higher than in the reference level. A negative one means lower. If the list is empty, look at the check of the samples again.
 
 ```galaxy
 history_dataset_as_table(output="Significantly differentially expressed genes", compact=true, show_column_headers=false)
@@ -75,6 +95,8 @@ history_dataset_link(output="DESeq2 Normalized Counts", label="Normalized counts
 ```
 
 ## Volcano plot
+
+Each point is a gene. The names are those of the ten genes with the smallest p-values, except genes without a name.
 
 ```galaxy
 history_dataset_display(output="Volcano Plot of DE genes")
@@ -152,7 +174,7 @@ def parameter(number, label, annotation, parameter_type, **state):
 
 
 def tool(number, tool_id, version, name, label, annotation, left, top, state, inputs, output, output_type, **more):
-    state = {**state, **{key: {"__class__": "ConnectedValue"} for key in inputs}, "__page__": 0, "__rerun_remap_job_id__": None}
+    state = {**state, **{key: {"__class__": "ConnectedValue"} for key in inputs if "|" not in key}, "__page__": 0, "__rerun_remap_job_id__": None}
     return step(
         number, "tool", label, annotation, left, top,
         tool_id=tool_id, tool_version=version, name=name, tool_state=json.dumps(state),
@@ -223,51 +245,56 @@ def build(iwc, note):
                          "message": "Enter one of the conditions in your sample sheet, without quotes and without a space before or after it"}],
         ),
         parameter(
-            4, "Adjusted p-value threshold", "Genes need an adjusted p-value below this to be listed as significant.",
+            4, "Gene to check the samples with",
+            "A gene that you know should differ between the samples, such as the one that was deleted. Write its identifier as in the count tables. The report shows how much of it each sample has. Leave none if there is no such gene.",
+            "text", default="none", multiple=False,
+        ),
+        parameter(
+            5, "Adjusted p-value threshold", "Genes need an adjusted p-value below this to be listed as significant.",
             "float", default=0.05, validators=[{"type": "in_range", "min": 0.0, "max": 0.5, "negate": False}],
         ),
         parameter(
-            5, "log2 fold change threshold", "Genes need a log2 fold change larger than this, up or down, to be listed as significant. 1 means twice as high or half as high.",
+            6, "log2 fold change threshold", "Genes need a log2 fold change larger than this, up or down, to be listed as significant. 1 means twice as high or half as high.",
             "float", default=1.0,
         ),
         parameter(
-            6, "Count tables have header",
+            7, "Count tables have header",
             "Whether the first line of each count table holds column names. If this is wrong, the first gene is lost or DESeq2 stops.",
             "boolean", default=True,
         ),
         tool(
-            7, "__CONVERT_SAMPLE_SHEET__", "1.0.0", "Convert sample sheet", "Count tables", "The count tables as a plain list, which DESeq2 takes.",
+            8, "__CONVERT_SAMPLE_SHEET__", "1.0.0", "Convert sample sheet", "Count tables", "The count tables as a plain list, which DESeq2 takes.",
             300, 0, {}, {"input": (0, "output")}, "output", "input", post_job_actions=hide("output"),
         ),
         tool(
-            8, "__SAMPLE_SHEET_TO_TABULAR__", "1.0.0", "Sample sheet to tabular", "Sample descriptions", "The conditions and replicates as a table.",
+            9, "__SAMPLE_SHEET_TO_TABULAR__", "1.0.0", "Sample sheet to tabular", "Sample descriptions", "The conditions and replicates as a table.",
             300, 160,
             {"include_headers": False, "none_replace": "", "empty_replace": "", "bool_true_replace": "TRUE", "bool_false_replace": "FALSE"},
             {"input": (0, "output")}, "output", "tabular", post_job_actions=hide("output"),
         ),
         tool(
-            9, AWK, "9.12+galaxy0", "Text reformatting", "Check conditions and add column names",
+            10, AWK, "9.12+galaxy0", "Text reformatting", "Check conditions and add column names",
             "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy accepts both in a sample sheet.",
-            600, 160, {"code": CHECK, "variables": []}, {"infile": (8, "output")}, "outfile", "input",
+            600, 160, {"code": CHECK, "variables": []}, {"infile": (9, "output")}, "outfile", "input",
             tool_shed_repository=TEXT_PROCESSING,
             post_job_actions={"RenameDatasetActionoutfile": {"action_type": "RenameDatasetAction", "output_name": "outfile", "action_arguments": {"newname": "Sample sheet table"}}},
             workflow_outputs=[{"label": "Sample sheet table", "output_name": "outfile", "uuid": new_id("output Sample sheet table")}],
         ),
     ]  # fmt: skip
     connections = {
-        "Count tables": (7, "output"),
-        "Sample sheet": (9, "outfile"),
+        "Count tables": (8, "output"),
+        "Sample sheet": (10, "outfile"),
         "Gene annotation": (1, "output"),
         "DESeq2 design formula": (2, "output"),
         "Reference level": (3, "output"),
-        "Adjusted p-value threshold": (4, "output"),
-        "log2 fold change threshold": (5, "output"),
-        "Count tables have header": (6, "output"),
+        "Adjusted p-value threshold": (5, "output"),
+        "log2 fold change threshold": (6, "output"),
+        "Count tables have header": (7, "output"),
         # Target level and Model coefficient stay unconnected. Both are optional, so they don't appear in the run form
     }
     steps.append(
         step(
-            10, "subworkflow", "Differential expression analysis",
+            11, "subworkflow", "Differential expression analysis",
             f"The IWC workflow rnaseq-de-sample-sheet from commit {COMMIT[:7]} of galaxyproject/iwc pull request 1583, {note}.",
             900, 80, name=iwc["name"], subworkflow=iwc,
             input_connections={
@@ -277,6 +304,23 @@ def build(iwc, note):
             workflow_outputs=[{"label": label, "output_name": label, "uuid": new_id(f"output {label}")} for label in OUTPUTS],
         )
     )  # fmt: skip
+    steps += [
+        tool(
+            12, CAT, "9.12+galaxy0", "Concatenate datasets", "Samples and counts", "The sample table and the normalized counts in one file, for the check.",
+            1200, 160, {"queries": [{"__index__": 0, "inputs2": {"__class__": "ConnectedValue"}}]},
+            {"inputs": (10, "outfile"), "queries_0|inputs2": (11, "DESeq2 Normalized Counts")}, "out_file1", "input",
+            tool_shed_repository=TEXT_PROCESSING, post_job_actions=hide("out_file1"),
+        ),
+        tool(
+            13, AWK, "9.12+galaxy0", "Text reformatting", "Compare samples with their conditions",
+            "Shows the chosen gene beside each condition, and samples that have the same numbers for every gene.",
+            1500, 160, {"code": SAMPLE_CHECK, "variables": [{"__index__": 0, "value": {"__class__": "ConnectedValue"}}]},
+            {"infile": (12, "out_file1"), "variables_0|value": (4, "output")}, "outfile", "input",
+            tool_shed_repository=TEXT_PROCESSING,
+            post_job_actions={"RenameDatasetActionoutfile": {"action_type": "RenameDatasetAction", "output_name": "outfile", "action_arguments": {"newname": "Sample check"}}},
+            workflow_outputs=[{"label": "Sample check", "output_name": "outfile", "uuid": new_id("output Sample check")}],
+        ),
+    ]  # fmt: skip
     return {
         "a_galaxy_workflow": "true",
         "annotation": "This workflow compares gene expression between two groups of samples, starting from a sample sheet of count tables. It runs DESeq2, adds gene names, lists the genes that pass two thresholds, and draws a volcano plot and heatmaps. The analysis is the IWC workflow rnaseq-de-sample-sheet (MIT license). Its authors are named in it.",

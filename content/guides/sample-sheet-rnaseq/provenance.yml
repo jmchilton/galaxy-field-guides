@@ -9,6 +9,6 @@ existing_material:
   result: "TODO: what exists, and what this guide adds"
 claims:
   - {text: "TODO: each conclusion on the page", section: "What you can and can't conclude", support: [{kind: output, evidence: "TODO: a file of the run, and what it shows"}]}
-runs: [2026-12-27-explore-1]
+runs: [2026-12-27-explore-1, 2026-12-27-explore-2]
 reviews: []
 approval: null

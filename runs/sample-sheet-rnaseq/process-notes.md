@@ -28,3 +28,9 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 13. **A test that was reasoned, not run, was wrong.** The second Planemo test said that with the other reference "nothing else changes". The p-values change in the third digit, and the columns of the counts change places. The test would have failed on a right result. The outline had marked it as unseen, which is why it was looked at.
 14. **The best check of the outline has a hole.** CHD1's reads show swapped labels, but not a file used twice. Only trying the mistakes showed it. `docs/EVALS.md` asks for wrong states after the page is written. For a guide whose danger is a silent mistake, trying them before writing is better, because they decide what the page says.
 15. **Measure memory from the container, not with `docker stats`.** One call takes about two seconds and misses short jobs. `memory.peak` in the container's folder under `/sys/fs/cgroup/system.slice/` is exact and needs no rights.
+
+## The interface and the page
+
+16. **"Type the cells" hid a trap.** The outline counted eight cells to type and nobody asked how to get from one to the next. Typing them as in a spreadsheet replaced three sample names. Try the obvious way through a grid, not only the one that a script takes with one click for each cell.
+17. **A check that needs patience isn't a check.** "Do two samples have the same number in every row?" sounds fine and means comparing 7,127 rows by eye. It went into the workflow.
+18. **A browser kept open for many tries isn't the reader's browser.** A key press failed half of the time in ours, and never in a new window. We nearly wrote it down as a problem of Galaxy.

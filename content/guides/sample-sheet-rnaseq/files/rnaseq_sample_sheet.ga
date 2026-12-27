@@ -11,9 +11,9 @@
     "format-version": "0.1",
     "license": "MIT",
     "name": "RNA-seq differential expression from a sample sheet of count tables",
-    "release": "2",
+    "release": "3",
     "report": {
-        "markdown": "# Differential expression report\n\n## Samples and settings\n\nThe sample sheet as DESeq2 used it, and the settings of this run. The reference level is the group that the other group is compared against.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample sheet table\", compact=true, show_column_headers=false)\n```\n\n```galaxy\ninvocation_inputs()\n```\n\n## Significantly differentially expressed genes\n\nGenes that pass both thresholds. A positive log2 fold change means higher expression than in the reference level. A negative one means lower.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"Results for all genes\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n## Heatmap\n\nEach row is a gene from the table above. Colors compare the samples within one gene. With fewer than two genes there is no heatmap.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n## More\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"Diagnostic plots from DESeq2\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
+        "markdown": "# Differential expression report\n\n## Check the samples first\n\nEach sample with its condition, how much of the gene you chose it has, and any other sample with the same numbers for every gene. If the gene doesn't fit the conditions, or two samples have the same numbers, correct the sample sheet and run again. The results below would be wrong.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample check\", compact=true, show_column_headers=false)\n```\n\n## Settings\n\nThe reference level is the condition that the other one is compared against.\n\n```galaxy\ninvocation_inputs()\n```\n\n## Significantly differentially expressed genes\n\nGenes with an adjusted p-value below the first threshold and a measured change larger than the second. A positive log2 fold change means higher than in the reference level. A negative one means lower. If the list is empty, look at the check of the samples again.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"Results for all genes\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## Volcano plot\n\nEach point is a gene. The names are those of the ten genes with the smallest p-values, except genes without a name.\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n## Heatmap\n\nEach row is a gene from the table above. Colors compare the samples within one gene. With fewer than two genes there is no heatmap.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n## More\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"Diagnostic plots from DESeq2\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
     },
     "steps": {
         "0": {
@@ -127,6 +127,33 @@
         "4": {
             "id": 4,
             "type": "parameter_input",
+            "label": "Gene to check the samples with",
+            "annotation": "A gene that you know should differ between the samples, such as the one that was deleted. Write its identifier as in the count tables. The report shows how much of it each sample has. Leave none if there is no such gene.",
+            "content_id": null,
+            "errors": null,
+            "input_connections": {},
+            "inputs": [
+                {
+                    "name": "Gene to check the samples with",
+                    "description": "A gene that you know should differ between the samples, such as the one that was deleted. Write its identifier as in the count tables. The report shows how much of it each sample has. Leave none if there is no such gene."
+                }
+            ],
+            "outputs": [],
+            "position": {
+                "left": 0,
+                "top": 520
+            },
+            "tool_id": null,
+            "tool_version": null,
+            "uuid": "0d50fa5c-4db6-4165-a886-d32375edcad2",
+            "when": null,
+            "workflow_outputs": [],
+            "name": "Input parameter",
+            "tool_state": "{\"parameter_type\": \"text\", \"optional\": false, \"validators\": [], \"default\": \"none\", \"multiple\": false}"
+        },
+        "5": {
+            "id": 5,
+            "type": "parameter_input",
             "label": "Adjusted p-value threshold",
             "annotation": "Genes need an adjusted p-value below this to be listed as significant.",
             "content_id": null,
@@ -141,18 +168,18 @@
             "outputs": [],
             "position": {
                 "left": 0,
-                "top": 520
+                "top": 650
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "0d50fa5c-4db6-4165-a886-d32375edcad2",
+            "uuid": "963a7b22-9fef-4239-926f-901a8ed77f0c",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
             "tool_state": "{\"parameter_type\": \"float\", \"optional\": false, \"validators\": [{\"type\": \"in_range\", \"min\": 0.0, \"max\": 0.5, \"negate\": false}], \"default\": 0.05}"
         },
-        "5": {
-            "id": 5,
+        "6": {
+            "id": 6,
             "type": "parameter_input",
             "label": "log2 fold change threshold",
             "annotation": "Genes need a log2 fold change larger than this, up or down, to be listed as significant. 1 means twice as high or half as high.",
@@ -168,18 +195,18 @@
             "outputs": [],
             "position": {
                 "left": 0,
-                "top": 650
+                "top": 780
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "963a7b22-9fef-4239-926f-901a8ed77f0c",
+            "uuid": "9df8d7c1-13e3-4d1b-bb5c-e8f2964cccb0",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
             "tool_state": "{\"parameter_type\": \"float\", \"optional\": false, \"validators\": [], \"default\": 1.0}"
         },
-        "6": {
-            "id": 6,
+        "7": {
+            "id": 7,
             "type": "parameter_input",
             "label": "Count tables have header",
             "annotation": "Whether the first line of each count table holds column names. If this is wrong, the first gene is lost or DESeq2 stops.",
@@ -195,18 +222,18 @@
             "outputs": [],
             "position": {
                 "left": 0,
-                "top": 780
+                "top": 910
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "9df8d7c1-13e3-4d1b-bb5c-e8f2964cccb0",
+            "uuid": "2af5af4c-2b46-41c7-9c83-6bbb244495e0",
             "when": null,
             "workflow_outputs": [],
             "name": "Input parameter",
             "tool_state": "{\"parameter_type\": \"boolean\", \"optional\": false, \"validators\": [], \"default\": true}"
         },
-        "7": {
-            "id": 7,
+        "8": {
+            "id": 8,
             "type": "tool",
             "label": "Count tables",
             "annotation": "The count tables as a plain list, which DESeq2 takes.",
@@ -231,7 +258,7 @@
             },
             "tool_id": "__CONVERT_SAMPLE_SHEET__",
             "tool_version": "1.0.0",
-            "uuid": "2af5af4c-2b46-41c7-9c83-6bbb244495e0",
+            "uuid": "1c7cbe67-a8fc-4278-8d5c-a89cc531dee7",
             "when": null,
             "workflow_outputs": [],
             "name": "Convert sample sheet",
@@ -244,8 +271,8 @@
                 }
             }
         },
-        "8": {
-            "id": 8,
+        "9": {
+            "id": 9,
             "type": "tool",
             "label": "Sample descriptions",
             "annotation": "The conditions and replicates as a table.",
@@ -270,7 +297,7 @@
             },
             "tool_id": "__SAMPLE_SHEET_TO_TABULAR__",
             "tool_version": "1.0.0",
-            "uuid": "1c7cbe67-a8fc-4278-8d5c-a89cc531dee7",
+            "uuid": "f72e4ddf-0130-4da7-94f7-c8a1c34d5e1e",
             "when": null,
             "workflow_outputs": [],
             "name": "Sample sheet to tabular",
@@ -283,8 +310,8 @@
                 }
             }
         },
-        "9": {
-            "id": 9,
+        "10": {
+            "id": 10,
             "type": "tool",
             "label": "Check conditions and add column names",
             "annotation": "Stops if a sample has no condition, or one that starts or ends with a space. Galaxy accepts both in a sample sheet.",
@@ -292,7 +319,7 @@
             "errors": null,
             "input_connections": {
                 "infile": {
-                    "id": 8,
+                    "id": 9,
                     "output_name": "output"
                 }
             },
@@ -309,7 +336,7 @@
             },
             "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
             "tool_version": "9.12+galaxy0",
-            "uuid": "f72e4ddf-0130-4da7-94f7-c8a1c34d5e1e",
+            "uuid": "1e76112f-48da-45f4-ab16-36addaebeb73",
             "when": null,
             "workflow_outputs": [
                 {
@@ -336,8 +363,8 @@
                 }
             }
         },
-        "10": {
-            "id": 10,
+        "11": {
+            "id": 11,
             "type": "subworkflow",
             "label": "Differential expression analysis",
             "annotation": "The IWC workflow rnaseq-de-sample-sheet from commit a80c138 of galaxyproject/iwc pull request 1583, with an earlier version of DESeq2 and empty defaults for Target level and Model coefficient.",
@@ -345,12 +372,12 @@
             "errors": null,
             "input_connections": {
                 "Count tables": {
-                    "id": 7,
+                    "id": 8,
                     "output_name": "output",
                     "input_subworkflow_step_id": 0
                 },
                 "Sample sheet": {
-                    "id": 9,
+                    "id": 10,
                     "output_name": "outfile",
                     "input_subworkflow_step_id": 1
                 },
@@ -370,17 +397,17 @@
                     "input_subworkflow_step_id": 4
                 },
                 "Adjusted p-value threshold": {
-                    "id": 4,
+                    "id": 5,
                     "output_name": "output",
                     "input_subworkflow_step_id": 7
                 },
                 "log2 fold change threshold": {
-                    "id": 5,
+                    "id": 6,
                     "output_name": "output",
                     "input_subworkflow_step_id": 8
                 },
                 "Count tables have header": {
-                    "id": 6,
+                    "id": 7,
                     "output_name": "output",
                     "input_subworkflow_step_id": 9
                 }
@@ -393,7 +420,7 @@
             },
             "tool_id": null,
             "tool_version": null,
-            "uuid": "1e76112f-48da-45f4-ab16-36addaebeb73",
+            "uuid": "c19df6e9-9aeb-4ca8-a303-1097db17d0e4",
             "when": null,
             "workflow_outputs": [
                 {
@@ -1761,6 +1788,112 @@
                 "uuid": "3cffee14-6b81-4a7c-bdc6-2ec2203d5e72",
                 "version": 1,
                 "release": "0.1"
+            }
+        },
+        "12": {
+            "id": 12,
+            "type": "tool",
+            "label": "Samples and counts",
+            "annotation": "The sample table and the normalized counts in one file, for the check.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0",
+            "errors": null,
+            "input_connections": {
+                "inputs": {
+                    "id": 10,
+                    "output_name": "outfile"
+                },
+                "queries_0|inputs2": {
+                    "id": 11,
+                    "output_name": "DESeq2 Normalized Counts"
+                }
+            },
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "out_file1",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1200,
+                "top": 160
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0",
+            "tool_version": "9.12+galaxy0",
+            "uuid": "def145db-9a51-4b7e-b9b0-ee4c8c20bc4a",
+            "when": null,
+            "workflow_outputs": [],
+            "name": "Concatenate datasets",
+            "tool_state": "{\"queries\": [{\"__index__\": 0, \"inputs2\": {\"__class__\": \"ConnectedValue\"}}], \"inputs\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_shed_repository": {
+                "changeset_revision": "54b63b99ef63",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "post_job_actions": {
+                "HideDatasetActionout_file1": {
+                    "action_type": "HideDatasetAction",
+                    "output_name": "out_file1",
+                    "action_arguments": {}
+                }
+            }
+        },
+        "13": {
+            "id": 13,
+            "type": "tool",
+            "label": "Compare samples with their conditions",
+            "annotation": "Shows the chosen gene beside each condition, and samples that have the same numbers for every gene.",
+            "content_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+            "errors": null,
+            "input_connections": {
+                "infile": {
+                    "id": 12,
+                    "output_name": "out_file1"
+                },
+                "variables_0|value": {
+                    "id": 4,
+                    "output_name": "output"
+                }
+            },
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "outfile",
+                    "type": "input"
+                }
+            ],
+            "position": {
+                "left": 1500,
+                "top": 160
+            },
+            "tool_id": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+            "tool_version": "9.12+galaxy0",
+            "uuid": "738d7b0b-2cbf-4c71-868a-5d8b7641101a",
+            "when": null,
+            "workflow_outputs": [
+                {
+                    "label": "Sample check",
+                    "output_name": "outfile",
+                    "uuid": "3d72f284-a65a-456a-82c8-cd28f2ffc3b5"
+                }
+            ],
+            "name": "Text reformatting",
+            "tool_state": "{\"code\": \"BEGIN { FS = OFS = \\\"\\\\t\\\" } !counts && $1 == \\\"\\\" { counts = 1; for (i = 2; i <= NF; i++) { name[i] = $i; place[$i] = i } n = NF; next } !counts { if (NR > 1) { sample[++k] = $1; condition[k] = $2 } next } { for (i = 2; i < n; i++) for (j = i + 1; j <= n; j++) if (!((i, j) in differ) && $i != $j) differ[i, j] = 1; if ($1 == VAR1) { found = 1; for (i = 2; i <= n; i++) value[i] = $i } } END { print \\\"sample\\\", \\\"Condition\\\", \\\"normalized reads of \\\" (VAR1 == \\\"none\\\" ? \\\"a gene you choose\\\" : VAR1), \\\"same numbers as\\\"; for (s = 1; s <= k; s++) { i = place[sample[s]]; same = \\\"\\\"; for (j = 2; j <= n; j++) if (i && j != i && !((i < j ? i SUBSEP j : j SUBSEP i) in differ)) same = same (same == \\\"\\\" ? \\\"\\\" : \\\", \\\") name[j]; print sample[s], condition[s], (!i ? \\\"sample not found\\\" : VAR1 == \\\"none\\\" ? \\\"no gene chosen\\\" : !found ? \\\"gene not found\\\" : value[i] == 0 ? \\\"0\\\" : sprintf(\\\"%.1f\\\", value[i])), (!i ? \\\"sample not found\\\" : same == \\\"\\\" ? \\\"no other sample\\\" : same) } }\", \"variables\": [{\"__index__\": 0, \"value\": {\"__class__\": \"ConnectedValue\"}}], \"infile\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": 0, \"__rerun_remap_job_id__\": null}",
+            "tool_shed_repository": {
+                "changeset_revision": "54b63b99ef63",
+                "name": "text_processing",
+                "owner": "bgruening",
+                "tool_shed": "toolshed.g2.bx.psu.edu"
+            },
+            "post_job_actions": {
+                "RenameDatasetActionoutfile": {
+                    "action_type": "RenameDatasetAction",
+                    "output_name": "outfile",
+                    "action_arguments": {
+                        "newname": "Sample check"
+                    }
+                }
             }
         }
     },

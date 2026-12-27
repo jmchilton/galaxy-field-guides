@@ -93,7 +93,7 @@ class Account(Galaxy):
             "inputs": {
                 "Sample sheet of count tables": {"src": "hdca", "id": sheet},
                 "Gene annotation": {"src": "hda", "id": gtf},
-                "DESeq2 design formula": "~ Condition", "Reference level": reference,
+                "DESeq2 design formula": "~ Condition", "Reference level": reference, "Gene to check the samples with": "YER164W",
                 "Adjusted p-value threshold": 0.1, "log2 fold change threshold": 0.5, "Count tables have header": True,
             },
         })  # fmt: skip

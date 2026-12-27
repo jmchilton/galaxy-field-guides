@@ -1,6 +1,6 @@
 # Outline: Which genes change when yeast loses CHD1?
 
-Checked 2026-12-27 against Galaxy `release_26.2` at `fe84c387a65`, iwc#1583 at `a80c138` and iwc#1584 at `458316e`. Neither pull request has changed since the outline was written on 2026-12-23. The workflow has run in Galaxy through the API ([findings](../../../runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md)). Nobody has tried the interface yet. Anything marked **unverified** still needs a run.
+Checked 2026-12-27 against Galaxy `release_26.2` at `fe84c387a65`, iwc#1583 at `a80c138` and iwc#1584 at `458316e`. Neither pull request has changed since the outline was written on 2026-12-23. The workflow has run in Galaxy through the API ([findings](../../../runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md)). The interface was tried the same day ([findings](../../../runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md)). **Section 10 lists what changed while the page was written, and wins where it disagrees with the sections before it.** Anything marked **unverified** still needs a run.
 
 ## 1. Pitch
 
@@ -303,3 +303,15 @@ That is about 3.4 GB. With 10.7 GB free on 2026-12-27, about 7.3 GB would be lef
 3. **Teach the second factor on paper only?** Recommend yes, with a link to GTN `ref-based`. A hands-on version with the airway data could be a later guide.
 4. **Publish without the reads extension?** Recommend yes. Add it when #1584 merges.
 5. **Ask for the Zenodo citation to be corrected from 2011 to 2017?** Recommend yes. The guide can use the record either way.
+
+## 10. Decided while writing the page
+
+The aim and the dataset are the same. These details changed after the builder was tried.
+
+- **Paste only the links, not the whole table.** Galaxy then takes the names from the links, so that no name can stand beside the wrong file and a repeated link shows up as `SRR5085167.tabular_2`. With a pasted table neither can be seen. The price is typing eight short cells.
+- **The workflow makes the two checks itself** (version 3). A new input, **Gene to check the samples with**, and a new first table in the report, *Sample check*: each sample with its condition, the normalized reads of that gene, and any other sample with the same number in every row. Before, the reader had to find one gene among 7,127 rows and compare columns by eye. The reader still has to judge the gene. The table only shows its numbers, because a workflow can't know what the gene should do.
+- **The swap of the reference also follows PHO84.** The second run uses `mut` as reference and `YML123C` as the gene to check, so that the four values for the fold change are in the report.
+- **Statistics, from the wrapper and a recalculation:** the P value tests for any change at all, P-adj covers the 2,771 genes that pass DESeq2's own filter, and 0.1 and 0.5 are both filters after the test. ENO2 shows it: P-adj 0.02, but a change too small for the list.
+- **The final task is a sheet from a colleague** for the same four files, with other names and labels. One file is in it twice. It takes another route through the builder and another reference, and the answer differs before and after the correction: BNA4 alone, then BNA4 and BAT2.
+- **DESeq2 `+galaxy8`:** its form was seen and shows no inputs, as expected. It isn't installed on our server, so that this offers what readers have. The difference between the wrappers doesn't touch the guide's numbers. This replaces step 8 of the trial.
+- **A second dataset for the final task,** such as the *Pasilla* counts, would be a better test of transfer. It would change the guide's data, so it wasn't done.

@@ -1,0 +1,3250 @@
+{
+ "format": 1,
+ "galaxy_version": "26.2.rc1",
+ "histories": [
+  {
+   "id": "9df7fd4b7d56aeba",
+   "name": "CHD1 RNA-seq",
+   "datasets": [
+    {
+     "id": "f4ceef8c0f21473d",
+     "number": 1,
+     "name": "Yeast gene annotation",
+     "state": "ok",
+     "ext": "gtf",
+     "bytes": 10588901,
+     "visible": true,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf",
+     "job": "3fd4df867058f82d"
+    },
+    {
+     "id": "09f2c6a566050587",
+     "number": 3,
+     "name": "SRR5085167",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 74710,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085167.tabular",
+     "job": "5a5ec593fa1bd83f"
+    },
+    {
+     "id": "520eeec2ac31abba",
+     "number": 4,
+     "name": "SRR5085167.tabular_2",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 74710,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085167.tabular",
+     "job": "5a5ec593fa1bd83f"
+    },
+    {
+     "id": "c7043a237addd535",
+     "number": 5,
+     "name": "SRR5085169",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 76156,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085169.tabular",
+     "job": "5a5ec593fa1bd83f"
+    },
+    {
+     "id": "c39e2a01ca0f7b83",
+     "number": 6,
+     "name": "SRR5085170",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75183,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085170.tabular",
+     "job": "5a5ec593fa1bd83f"
+    },
+    {
+     "id": "8e896b61be52afb9",
+     "number": 8,
+     "name": "SRR5085167",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 74710,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085167.tabular",
+     "job": "709e2d8f9b06d070"
+    },
+    {
+     "id": "068ac96f328c4bc1",
+     "number": 9,
+     "name": "SRR5085168",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75180,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085168.tabular",
+     "job": "709e2d8f9b06d070"
+    },
+    {
+     "id": "4556566be4685832",
+     "number": 10,
+     "name": "SRR5085169",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 76156,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085169.tabular",
+     "job": "709e2d8f9b06d070"
+    },
+    {
+     "id": "89b031e4507dc37e",
+     "number": 11,
+     "name": "SRR5085170",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75183,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085170.tabular",
+     "job": "709e2d8f9b06d070"
+    },
+    {
+     "id": "2cea38003e4764b7",
+     "number": 13,
+     "name": "SRR5085167",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 74710,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085167.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "63a1c57093315fde",
+     "number": 14,
+     "name": "SRR5085168",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75180,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085168.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "9077ae0a86b10071",
+     "number": 15,
+     "name": "SRR5085169",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 76156,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085169.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "d0c804e71bba9f59",
+     "number": 16,
+     "name": "SRR5085170",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75183,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085170.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "5d049ccb3ba554b3",
+     "number": 18,
+     "name": "SRR5085167",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 74710,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085167.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "31e34ad546d147d8",
+     "number": 19,
+     "name": "SRR5085168",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75180,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085168.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "d710c93b8eac1176",
+     "number": 20,
+     "name": "SRR5085169",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 76156,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085169.tabular",
+     "job": "bc64526e073dbaa2"
+    },
+    {
+     "id": "9a87f96d004ca31f",
+     "number": 21,
+     "name": "SRR5085170",
+     "state": "ok",
+     "ext": "tabular",
+     "bytes": 75183,
+     "visible": false,
+     "deleted": false,
+     "source": "https://zenodo.org/records/14056162/files/SRR5085170.tabular",
+     "job": "bc64526e073dbaa2"
+    }
+   ],
+   "collections": [
+    {
+     "id": "66227109722be2fb",
+     "number": 2,
+     "name": "Sample Sheet for Workflow Input",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "SRR5085167"
+       ],
+       "dataset": "09f2c6a566050587"
+      },
+      {
+       "path": [
+        "SRR5085167.tabular_2"
+       ],
+       "dataset": "520eeec2ac31abba"
+      },
+      {
+       "path": [
+        "SRR5085169"
+       ],
+       "dataset": "c7043a237addd535"
+      },
+      {
+       "path": [
+        "SRR5085170"
+       ],
+       "dataset": "c39e2a01ca0f7b83"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Condition",
+       "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row",
+       "type": "string",
+       "optional": false,
+       "default_value": ""
+      },
+      {
+       "name": "Replicate",
+       "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it",
+       "type": "int",
+       "optional": true,
+       "default_value": null
+      }
+     ],
+     "rows": {
+      "SRR5085167": [
+       "",
+       null
+      ],
+      "SRR5085167.tabular_2": [
+       "",
+       null
+      ],
+      "SRR5085169": [
+       "",
+       null
+      ],
+      "SRR5085170": [
+       "",
+       null
+      ]
+     }
+    },
+    {
+     "id": "fff208feb1bb834c",
+     "number": 7,
+     "name": "Sample Sheet for Workflow Input",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "SRR5085167"
+       ],
+       "dataset": "8e896b61be52afb9"
+      },
+      {
+       "path": [
+        "SRR5085168"
+       ],
+       "dataset": "068ac96f328c4bc1"
+      },
+      {
+       "path": [
+        "SRR5085169"
+       ],
+       "dataset": "4556566be4685832"
+      },
+      {
+       "path": [
+        "SRR5085170"
+       ],
+       "dataset": "89b031e4507dc37e"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Condition",
+       "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row",
+       "type": "string",
+       "optional": false,
+       "default_value": ""
+      },
+      {
+       "name": "Replicate",
+       "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it",
+       "type": "int",
+       "optional": true,
+       "default_value": null
+      }
+     ],
+     "rows": {
+      "SRR5085167": [
+       "",
+       null
+      ],
+      "SRR5085168": [
+       "",
+       null
+      ],
+      "SRR5085169": [
+       "",
+       null
+      ],
+      "SRR5085170": [
+       "",
+       null
+      ]
+     }
+    },
+    {
+     "id": "b266b516958fd897",
+     "number": 12,
+     "name": "Sample Sheet for Workflow Input",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "SRR5085167"
+       ],
+       "dataset": "2cea38003e4764b7"
+      },
+      {
+       "path": [
+        "SRR5085168"
+       ],
+       "dataset": "63a1c57093315fde"
+      },
+      {
+       "path": [
+        "SRR5085169"
+       ],
+       "dataset": "9077ae0a86b10071"
+      },
+      {
+       "path": [
+        "SRR5085170"
+       ],
+       "dataset": "d0c804e71bba9f59"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Condition",
+       "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row",
+       "type": "string",
+       "optional": false,
+       "default_value": ""
+      },
+      {
+       "name": "Replicate",
+       "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it",
+       "type": "int",
+       "optional": true,
+       "default_value": null
+      }
+     ],
+     "rows": {
+      "SRR5085167": [
+       "wt",
+       1
+      ],
+      "SRR5085168": [
+       "wt",
+       2
+      ],
+      "SRR5085169": [
+       "mut",
+       1
+      ],
+      "SRR5085170": [
+       "mut",
+       2
+      ]
+     }
+    },
+    {
+     "id": "d577e12adb10fac2",
+     "number": 17,
+     "name": "My count tables",
+     "type": "list",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "SRR5085167"
+       ],
+       "dataset": "2cea38003e4764b7"
+      },
+      {
+       "path": [
+        "SRR5085168"
+       ],
+       "dataset": "63a1c57093315fde"
+      },
+      {
+       "path": [
+        "SRR5085169"
+       ],
+       "dataset": "9077ae0a86b10071"
+      },
+      {
+       "path": [
+        "SRR5085170"
+       ],
+       "dataset": "d0c804e71bba9f59"
+      }
+     ]
+    },
+    {
+     "id": "3750ee1c90796c47",
+     "number": 22,
+     "name": "My count tables (as sample sheet)",
+     "type": "sample_sheet",
+     "state": "ok",
+     "message": null,
+     "visible": true,
+     "deleted": false,
+     "elements": [
+      {
+       "path": [
+        "SRR5085167"
+       ],
+       "dataset": "5d049ccb3ba554b3"
+      },
+      {
+       "path": [
+        "SRR5085168"
+       ],
+       "dataset": "31e34ad546d147d8"
+      },
+      {
+       "path": [
+        "SRR5085169"
+       ],
+       "dataset": "d710c93b8eac1176"
+      },
+      {
+       "path": [
+        "SRR5085170"
+       ],
+       "dataset": "9a87f96d004ca31f"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Condition",
+       "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row",
+       "type": "string",
+       "optional": false,
+       "default_value": ""
+      },
+      {
+       "name": "Replicate",
+       "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it",
+       "type": "int",
+       "optional": true,
+       "default_value": null
+      }
+     ],
+     "rows": {
+      "SRR5085167": [
+       "wt",
+       1
+      ],
+      "SRR5085168": [
+       "wt",
+       2
+      ],
+      "SRR5085169": [
+       "mut",
+       1
+      ],
+      "SRR5085170": [
+       "mut",
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "jobs": {
+  "bc64526e073dbaa2": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "9df7fd4b7d56aeba",
+   "created": "2026-12-27T03:52:31.032227",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "__new_primary_file_unnamed output|SRR5085167__": {
+     "src": "hda",
+     "id": "2cea38003e4764b7"
+    },
+    "__new_primary_file_unnamed output|SRR5085168__": {
+     "src": "hda",
+     "id": "63a1c57093315fde"
+    },
+    "__new_primary_file_unnamed output|SRR5085169__": {
+     "src": "hda",
+     "id": "9077ae0a86b10071"
+    },
+    "__new_primary_file_unnamed output|SRR5085170__": {
+     "src": "hda",
+     "id": "d0c804e71bba9f59"
+    }
+   },
+   "output_collections": {
+    "output0": {
+     "src": "hdca",
+     "id": "b266b516958fd897"
+    }
+   }
+  },
+  "709e2d8f9b06d070": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "9df7fd4b7d56aeba",
+   "created": "2026-12-27T03:41:47.480752",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "__new_primary_file_unnamed output|SRR5085167__": {
+     "src": "hda",
+     "id": "8e896b61be52afb9"
+    },
+    "__new_primary_file_unnamed output|SRR5085168__": {
+     "src": "hda",
+     "id": "068ac96f328c4bc1"
+    },
+    "__new_primary_file_unnamed output|SRR5085169__": {
+     "src": "hda",
+     "id": "4556566be4685832"
+    },
+    "__new_primary_file_unnamed output|SRR5085170__": {
+     "src": "hda",
+     "id": "89b031e4507dc37e"
+    }
+   },
+   "output_collections": {
+    "output0": {
+     "src": "hdca",
+     "id": "fff208feb1bb834c"
+    }
+   }
+  },
+  "5a5ec593fa1bd83f": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "9df7fd4b7d56aeba",
+   "created": "2026-12-27T03:41:31.146248",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "__new_primary_file_unnamed output|SRR5085167__": {
+     "src": "hda",
+     "id": "09f2c6a566050587"
+    },
+    "__new_primary_file_unnamed output|SRR5085167.tabular_2__": {
+     "src": "hda",
+     "id": "520eeec2ac31abba"
+    },
+    "__new_primary_file_unnamed output|SRR5085169__": {
+     "src": "hda",
+     "id": "c7043a237addd535"
+    },
+    "__new_primary_file_unnamed output|SRR5085170__": {
+     "src": "hda",
+     "id": "c39e2a01ca0f7b83"
+    }
+   },
+   "output_collections": {
+    "output0": {
+     "src": "hdca",
+     "id": "66227109722be2fb"
+    }
+   }
+  },
+  "3fd4df867058f82d": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": 0,
+   "history": "9df7fd4b7d56aeba",
+   "created": "2026-12-27T03:39:04.027837",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "f4ceef8c0f21473d"
+    }
+   },
+   "output_collections": {}
+  }
+ },
+ "invocations": {},
+ "workflows": {},
+ "saved_workflows": [
+  {
+   "name": "RNA-seq differential expression from a sample sheet of count tables",
+   "version": 0,
+   "uuid": "a72c01fa-4e76-4e21-87f4-fda33e8850d7",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_collection_input",
+     "label": "Sample sheet of count tables",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "format": [
+       "tabular"
+      ],
+      "tag": null,
+      "collection_type": "sample_sheet",
+      "fields": null,
+      "column_definitions": [
+       {
+        "default_value": "",
+        "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row",
+        "name": "Condition",
+        "optional": false,
+        "type": "string"
+       },
+       {
+        "default_value": null,
+        "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it",
+        "name": "Replicate",
+        "optional": true,
+        "type": "int"
+       }
+      ]
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "data_input",
+     "label": "Gene annotation",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "format": [
+       "gtf"
+      ],
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "parameter_input",
+     "label": "DESeq2 design formula",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": "~ Condition",
+      "multiple": false,
+      "validators": [
+       {
+        "message": "Design formula must start with ~ and combine sample sheet column names with +, * or :",
+        "expression": "^~\\s*[a-zA-Z][a-zA-Z0-9_.]*(\\s*[+*:]\\s*[a-zA-Z][a-zA-Z0-9_.]*)*$",
+        "negate": false,
+        "type": "regex"
+       }
+      ],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 3,
+     "type": "parameter_input",
+     "label": "Reference level",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "multiple": false,
+      "validators": [
+       {
+        "message": "Enter one of the conditions in your sample sheet, without quotes and without a space before or after it",
+        "expression": "^[^'\\s]([^']*[^'\\s])?$",
+        "negate": false,
+        "type": "regex"
+       }
+      ],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 4,
+     "type": "parameter_input",
+     "label": "Gene to check the samples with",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": "none",
+      "multiple": false,
+      "validators": [],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 5,
+     "type": "parameter_input",
+     "label": "Adjusted p-value threshold",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 0.05,
+      "validators": [
+       {
+        "min": 0.0,
+        "max": 0.5,
+        "negate": false,
+        "type": "in_range"
+       }
+      ],
+      "parameter_type": "float",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 6,
+     "type": "parameter_input",
+     "label": "log2 fold change threshold",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 1.0,
+      "validators": [],
+      "parameter_type": "float",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 7,
+     "type": "parameter_input",
+     "label": "Count tables have header",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": true,
+      "validators": [],
+      "parameter_type": "boolean",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 8,
+     "type": "tool",
+     "label": "Count tables",
+     "tool": "__CONVERT_SAMPLE_SHEET__",
+     "version": "1.0.0",
+     "settings": {
+      "input": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 9,
+     "type": "tool",
+     "label": "Sample descriptions",
+     "tool": "__SAMPLE_SHEET_TO_TABULAR__",
+     "version": "1.0.0",
+     "settings": {
+      "bool_false_replace": "FALSE",
+      "bool_true_replace": "TRUE",
+      "empty_replace": "",
+      "include_headers": false,
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "none_replace": ""
+     },
+     "connections": {
+      "input": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 10,
+     "type": "tool",
+     "label": "Check conditions and add column names",
+     "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+     "version": "9.12+galaxy0",
+     "settings": {
+      "code": "BEGIN { print \"sample\\tCondition\\tReplicate\" } $2 == \"\" { printf(\"Sample \" $1 \" has no Condition. Fill in the sample sheet and run again. %s\") } $2 ~ /^ | $/ { printf(\"The Condition of sample \" $1 \" starts or ends with a space. Remove it and run again. %s\") } { print }",
+      "infile": {
+       "__class__": "ConnectedValue"
+      },
+      "variables": []
+     },
+     "connections": {
+      "infile": {
+       "id": 9,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "outfile",
+       "label": "Sample sheet table"
+      }
+     ]
+    },
+    {
+     "index": 11,
+     "type": "subworkflow",
+     "label": "Differential expression analysis",
+     "tool": null,
+     "version": null,
+     "settings": {},
+     "connections": {
+      "Adjusted p-value threshold": {
+       "id": 5,
+       "input_subworkflow_step_id": 8,
+       "output_name": "output"
+      },
+      "Count tables": {
+       "id": 8,
+       "input_subworkflow_step_id": 0,
+       "output_name": "output"
+      },
+      "Count tables have header": {
+       "id": 7,
+       "input_subworkflow_step_id": 10,
+       "output_name": "output"
+      },
+      "DESeq2 design formula": {
+       "id": 2,
+       "input_subworkflow_step_id": 3,
+       "output_name": "output"
+      },
+      "Gene annotation": {
+       "id": 1,
+       "input_subworkflow_step_id": 2,
+       "output_name": "output"
+      },
+      "Reference level": {
+       "id": 3,
+       "input_subworkflow_step_id": 4,
+       "output_name": "output"
+      },
+      "Sample sheet": {
+       "id": 10,
+       "input_subworkflow_step_id": 1,
+       "output_name": "outfile"
+      },
+      "log2 fold change threshold": {
+       "id": 6,
+       "input_subworkflow_step_id": 9,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "Heatmap of Z-scores",
+       "label": "Heatmap of Z-scores"
+      },
+      {
+       "name": "Heatmap of log transformed normalized counts",
+       "label": "Heatmap of log transformed normalized counts"
+      },
+      {
+       "name": "Annotated DESeq2 results table",
+       "label": "Annotated DESeq2 results table"
+      },
+      {
+       "name": "Significantly differentially expressed genes",
+       "label": "Significantly differentially expressed genes"
+      },
+      {
+       "name": "DESeq2 Normalized Counts",
+       "label": "DESeq2 Normalized Counts"
+      },
+      {
+       "name": "DESeq2 Plots",
+       "label": "DESeq2 Plots"
+      },
+      {
+       "name": "Volcano Plot of DE genes",
+       "label": "Volcano Plot of DE genes"
+      }
+     ],
+     "steps": [
+      {
+       "index": 0,
+       "type": "data_collection_input",
+       "label": "Count tables",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "optional": false,
+        "format": [
+         "tabular"
+        ],
+        "tag": null,
+        "collection_type": "list",
+        "fields": null,
+        "column_definitions": null
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 1,
+       "type": "data_input",
+       "label": "Sample sheet",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "optional": false,
+        "format": [
+         "tabular"
+        ],
+        "tag": null
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 2,
+       "type": "data_input",
+       "label": "Gene annotation",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "optional": false,
+        "format": [
+         "gtf"
+        ],
+        "tag": null
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 3,
+       "type": "parameter_input",
+       "label": "DESeq2 design formula",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": "~ Condition",
+        "multiple": false,
+        "validators": [
+         {
+          "message": "Design formula must start with ~ and combine sample sheet column names with +, * or :",
+          "expression": "^~\\s*[a-zA-Z][a-zA-Z0-9_.]*(\\s*[+*:]\\s*[a-zA-Z][a-zA-Z0-9_.]*)*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 4,
+       "type": "parameter_input",
+       "label": "Reference level",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "multiple": false,
+        "validators": [
+         {
+          "message": "The reference level must not contain single quotes (')",
+          "expression": "^[^']*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": true
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 5,
+       "type": "parameter_input",
+       "label": "Target level",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": "",
+        "multiple": false,
+        "validators": [
+         {
+          "message": "The target level must not contain single quotes (')",
+          "expression": "^[^']*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": true
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 6,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "token_set": [
+         {
+          "__index__": 0,
+          "line": "GeneID\tBase mean\tlog2(FC)\tStdErr\tWald-Stats\tP-value\tP-adj\tChromosome\tStart\tEnd\tStrand\tFeature\tGene name",
+          "repeat_select": {
+           "repeat_select_opts": "user",
+           "times": "1"
+          }
+         }
+        ]
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 7,
+       "type": "parameter_input",
+       "label": "Model coefficient",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": "",
+        "multiple": false,
+        "validators": [
+         {
+          "message": "Give a term of the design formula such as Genotype:Treatment, or a coefficient name (letters, digits, . and _)",
+          "expression": "^\\s*([a-zA-Z.][a-zA-Z0-9_.]*(\\s*:\\s*[a-zA-Z.][a-zA-Z0-9_.]*)*)?\\s*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": true
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 8,
+       "type": "parameter_input",
+       "label": "Adjusted p-value threshold",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": 0.05,
+        "validators": [
+         {
+          "min": 0.0,
+          "max": 1.0,
+          "negate": false,
+          "type": "in_range"
+         }
+        ],
+        "parameter_type": "float",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 9,
+       "type": "parameter_input",
+       "label": "log2 fold change threshold",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": 1.0,
+        "validators": [],
+        "parameter_type": "float",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 10,
+       "type": "parameter_input",
+       "label": "Count tables have header",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "validators": [],
+        "parameter_type": "boolean",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 11,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "adv_opts": {
+         "adv_opts_selector": "basic"
+        },
+        "code": "s/__tc__/\\t/g",
+        "infile": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "infile": {
+         "id": 6,
+         "output_name": "outfile"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 12,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+       "version": "0.1.1",
+       "settings": {
+        "components": [
+         {
+          "__index__": 0,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": "c7<"
+          }
+         },
+         {
+          "__index__": 1,
+          "param_type": {
+           "select_param_type": "float",
+           "component_value": {
+            "__class__": "ConnectedValue"
+           }
+          }
+         }
+        ]
+       },
+       "connections": {
+        "components_1|param_type|component_value": {
+         "id": 8,
+         "output_name": "output"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 13,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+       "version": "0.1.1",
+       "settings": {
+        "components": [
+         {
+          "__index__": 0,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": "abs(c3)>"
+          }
+         },
+         {
+          "__index__": 1,
+          "param_type": {
+           "select_param_type": "float",
+           "component_value": {
+            "__class__": "ConnectedValue"
+           }
+          }
+         }
+        ]
+       },
+       "connections": {
+        "components_1|param_type|component_value": {
+         "id": 9,
+         "output_name": "output"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 14,
+       "type": "tool",
+       "label": "Differential Analysis",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy7",
+       "version": "2.11.40.8+galaxy7",
+       "settings": {
+        "advanced_options": {
+         "esf_cond": {
+          "esf": ""
+         },
+         "fit_type": "1",
+         "outlier_replace_off": false,
+         "outlier_filter_off": false,
+         "auto_mean_filter_off": false,
+         "prefilter_conditional": {
+          "prefilter": ""
+         },
+         "use_beta_priors": false,
+         "lfc_shrinkage_type": "none"
+        },
+        "batch_factors": null,
+        "header": {
+         "__class__": "ConnectedValue"
+        },
+        "output_options": {
+         "output_selector": [
+          "pdf",
+          "normCounts"
+         ],
+         "alpha_ma": {
+          "__class__": "ConnectedValue"
+         }
+        },
+        "select_data": {
+         "how": "sample_sheet_contrasts",
+         "countsFile": {
+          "__class__": "ConnectedValue"
+         },
+         "sample_sheet": {
+          "__class__": "ConnectedValue"
+         },
+         "design_formula_mode": {
+          "mode": "custom",
+          "design_formula": {
+           "__class__": "ConnectedValue"
+          },
+          "reference_level": {
+           "__class__": "ConnectedValue"
+          },
+          "target_level": {
+           "__class__": "ConnectedValue"
+          },
+          "coefficient": {
+           "__class__": "ConnectedValue"
+          }
+         }
+        },
+        "tximport": {
+         "tximport_selector": "count"
+        }
+       },
+       "connections": {
+        "header": {
+         "id": 10,
+         "output_name": "output"
+        },
+        "output_options|alpha_ma": {
+         "id": 8,
+         "output_name": "output"
+        },
+        "select_data|countsFile": {
+         "id": 0,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|coefficient": {
+         "id": 7,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|design_formula": {
+         "id": 3,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|reference_level": {
+         "id": 4,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|target_level": {
+         "id": 5,
+         "output_name": "output"
+        },
+        "select_data|sample_sheet": {
+         "id": 1,
+         "output_name": "output"
+        }
+       },
+       "outputs": [
+        {
+         "name": "plots",
+         "label": "DESeq2 Plots"
+        },
+        {
+         "name": "counts_out",
+         "label": "DESeq2 Normalized Counts"
+        }
+       ]
+      },
+      {
+       "index": 15,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
+       "version": "1.1.0+galaxy1",
+       "settings": {
+        "advanced_parameters": {
+         "gff_feature_type": "exon",
+         "gff_feature_attribute": "gene_id",
+         "gff_transcript_attribute": "transcript_id",
+         "gff_attributes": "gene_biotype, gene_name"
+        },
+        "annotation": {
+         "__class__": "ConnectedValue"
+        },
+        "input_table": {
+         "__class__": "ConnectedValue"
+        },
+        "mode": "degseq"
+       },
+       "connections": {
+        "annotation": {
+         "id": 2,
+         "output_name": "output"
+        },
+        "input_table": {
+         "id": 14,
+         "output_name": "deseq_out"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 16,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "code": "END{print NF}",
+        "infile": {
+         "__class__": "ConnectedValue"
+        },
+        "variables": []
+       },
+       "connections": {
+        "infile": {
+         "id": 14,
+         "output_name": "counts_out"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 17,
+       "type": "tool",
+       "label": "Annotate DESeq2 table",
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "inputs": {
+         "__class__": "ConnectedValue"
+        },
+        "queries": [
+         {
+          "__index__": 0,
+          "inputs2": {
+           "__class__": "ConnectedValue"
+          }
+         }
+        ]
+       },
+       "connections": {
+        "inputs": {
+         "id": 11,
+         "output_name": "output"
+        },
+        "queries_0|inputs2": {
+         "id": 15,
+         "output_name": "output"
+        }
+       },
+       "outputs": [
+        {
+         "name": "out_file1",
+         "label": "Annotated DESeq2 results table"
+        }
+       ]
+      },
+      {
+       "index": 18,
+       "type": "tool",
+       "label": null,
+       "tool": "param_value_from_file",
+       "version": "0.1.0",
+       "settings": {
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "param_type": "text",
+        "remove_newlines": true
+       },
+       "connections": {
+        "input1": {
+         "id": 16,
+         "output_name": "outfile"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 19,
+       "type": "tool",
+       "label": "Filter with p-adj threshold",
+       "tool": "Filter1",
+       "version": "1.1.1",
+       "settings": {
+        "cond": {
+         "__class__": "ConnectedValue"
+        },
+        "header_lines": "1",
+        "input": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "cond": {
+         "id": 12,
+         "output_name": "out1"
+        },
+        "input": {
+         "id": 17,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 20,
+       "type": "tool",
+       "label": "Generate volcano plot of DE genes",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0",
+       "version": "4.0.5+galaxy0",
+       "settings": {
+        "input": {
+         "__class__": "ConnectedValue"
+        },
+        "labels": {
+         "label_select": "signif",
+         "top_num": "10"
+        },
+        "lfc_thresh": {
+         "__class__": "ConnectedValue"
+        },
+        "out_options": {
+         "rscript_out": false
+        },
+        "plot_options": {
+         "boxes": false,
+         "title": null,
+         "xlab": null,
+         "ylab": null,
+         "xmin": null,
+         "xmax": null,
+         "ymax": null,
+         "legend": null,
+         "legend_labs": "Down,Not Sig,Up"
+        },
+        "shape_or_facet": null,
+        "signif_thresh": {
+         "__class__": "ConnectedValue"
+        },
+        "with_header": {
+         "header": "auto",
+         "fdr_col": "7",
+         "pval_col": "6",
+         "lfc_col": "3",
+         "label_col": "13",
+         "shape_col": null
+        }
+       },
+       "connections": {
+        "input": {
+         "id": 17,
+         "output_name": "out_file1"
+        },
+        "lfc_thresh": {
+         "id": 9,
+         "output_name": "output"
+        },
+        "signif_thresh": {
+         "id": 8,
+         "output_name": "output"
+        }
+       },
+       "outputs": [
+        {
+         "name": "plot",
+         "label": "Volcano Plot of DE genes"
+        }
+       ]
+      },
+      {
+       "index": 21,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+       "version": "0.1.1",
+       "settings": {
+        "components": [
+         {
+          "__index__": 0,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": "c1-c"
+          }
+         },
+         {
+          "__index__": 1,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": {
+            "__class__": "ConnectedValue"
+           }
+          }
+         }
+        ]
+       },
+       "connections": {
+        "components_1|param_type|component_value": {
+         "id": 18,
+         "output_name": "text_param"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 22,
+       "type": "tool",
+       "label": "Filter with log2 FC threshold",
+       "tool": "Filter1",
+       "version": "1.1.1",
+       "settings": {
+        "cond": {
+         "__class__": "ConnectedValue"
+        },
+        "header_lines": "1",
+        "input": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "cond": {
+         "id": 13,
+         "output_name": "out1"
+        },
+        "input": {
+         "id": 19,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": [
+        {
+         "name": "out_file1",
+         "label": "Significantly differentially expressed genes"
+        }
+       ]
+      },
+      {
+       "index": 23,
+       "type": "tool",
+       "label": null,
+       "tool": "join1",
+       "version": "2.1.3",
+       "settings": {
+        "field1": "1",
+        "field2": "1",
+        "fill_empty_columns": {
+         "fill_empty_columns_switch": "no_fill"
+        },
+        "header": "-H",
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "input2": {
+         "__class__": "ConnectedValue"
+        },
+        "partial": "",
+        "unmatched": ""
+       },
+       "connections": {
+        "input1": {
+         "id": 14,
+         "output_name": "counts_out"
+        },
+        "input2": {
+         "id": 22,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 24,
+       "type": "tool",
+       "label": null,
+       "tool": "Cut1",
+       "version": "1.0.2",
+       "settings": {
+        "columnList": {
+         "__class__": "ConnectedValue"
+        },
+        "delimiter": "T",
+        "input": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "columnList": {
+         "id": 21,
+         "output_name": "out1"
+        },
+        "input": {
+         "id": 23,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 25,
+       "type": "tool",
+       "label": "Check for at least two significant genes",
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "code": "END{print (NR > 2 ? \"true\" : \"false\")}",
+        "infile": {
+         "__class__": "ConnectedValue"
+        },
+        "variables": []
+       },
+       "connections": {
+        "infile": {
+         "id": 24,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 26,
+       "type": "tool",
+       "label": "Draw the heatmaps?",
+       "tool": "param_value_from_file",
+       "version": "0.1.0",
+       "settings": {
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "param_type": "boolean",
+        "remove_newlines": true
+       },
+       "connections": {
+        "input1": {
+         "id": 25,
+         "output_name": "outfile"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 27,
+       "type": "tool",
+       "label": "Generate Heatmap of counts",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+       "version": "3.3.0+galaxy0",
+       "settings": {
+        "cluster_cond": {
+         "cluster": "yes",
+         "cluster_cols_rows": "both",
+         "distance": "euclidean",
+         "clustering": "complete"
+        },
+        "colorchoice": {
+         "type": "two",
+         "color1": "#ffffff",
+         "color2": "#ff0000"
+        },
+        "image_file_format": "pdf",
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "key": "",
+        "labels": "columns",
+        "title": "",
+        "transform": "log2plus1",
+        "zscore_cond": {
+         "zscore": "none",
+         "scale": "none"
+        }
+       },
+       "connections": {
+        "input1": {
+         "id": 24,
+         "output_name": "out_file1"
+        },
+        "when": {
+         "id": 26,
+         "output_name": "boolean_param"
+        }
+       },
+       "outputs": [
+        {
+         "name": "output1",
+         "label": "Heatmap of log transformed normalized counts"
+        }
+       ]
+      },
+      {
+       "index": 28,
+       "type": "tool",
+       "label": "Generate Heatmap of Z-scores",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+       "version": "3.3.0+galaxy0",
+       "settings": {
+        "cluster_cond": {
+         "cluster": "yes",
+         "cluster_cols_rows": "both",
+         "distance": "euclidean",
+         "clustering": "complete"
+        },
+        "colorchoice": {
+         "type": "three",
+         "color1": "#0000ff",
+         "color2": "#ffffff",
+         "color3": "#ff0000"
+        },
+        "image_file_format": "pdf",
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "key": "",
+        "labels": "columns",
+        "title": "",
+        "transform": "none",
+        "zscore_cond": {
+         "zscore": "rows"
+        }
+       },
+       "connections": {
+        "input1": {
+         "id": 24,
+         "output_name": "out_file1"
+        },
+        "when": {
+         "id": 26,
+         "output_name": "boolean_param"
+        }
+       },
+       "outputs": [
+        {
+         "name": "output1",
+         "label": "Heatmap of Z-scores"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "index": 12,
+     "type": "tool",
+     "label": "Samples and counts",
+     "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0",
+     "version": "9.12+galaxy0",
+     "settings": {
+      "inputs": {
+       "__class__": "ConnectedValue"
+      },
+      "queries": [
+       {
+        "__index__": 0,
+        "inputs2": {
+         "__class__": "ConnectedValue"
+        }
+       }
+      ]
+     },
+     "connections": {
+      "inputs": {
+       "id": 10,
+       "output_name": "outfile"
+      },
+      "queries_0|inputs2": {
+       "id": 11,
+       "output_name": "DESeq2 Normalized Counts"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 13,
+     "type": "tool",
+     "label": "Compare samples with their conditions",
+     "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+     "version": "9.12+galaxy0",
+     "settings": {
+      "code": "BEGIN { FS = OFS = \"\\t\" } !counts && $1 == \"\" { counts = 1; for (i = 2; i <= NF; i++) { name[i] = $i; place[$i] = i } n = NF; next } !counts { if (NR > 1) { sample[++k] = $1; condition[k] = $2 } next } { for (i = 2; i < n; i++) for (j = i + 1; j <= n; j++) if (!((i, j) in differ) && $i != $j) differ[i, j] = 1; if ($1 == VAR1) { found = 1; for (i = 2; i <= n; i++) value[i] = $i } } END { print \"sample\", \"Condition\", \"normalized reads of \" (VAR1 == \"none\" ? \"a gene you choose\" : VAR1), \"same numbers as\"; for (s = 1; s <= k; s++) { i = place[sample[s]]; same = \"\"; for (j = 2; j <= n; j++) if (i && j != i && !((i < j ? i SUBSEP j : j SUBSEP i) in differ)) same = same (same == \"\" ? \"\" : \", \") name[j]; print sample[s], condition[s], (!i ? \"sample not found\" : VAR1 == \"none\" ? \"no gene chosen\" : !found ? \"gene not found\" : value[i] == 0 ? \"0\" : sprintf(\"%.1f\", value[i])), (!i ? \"sample not found\" : same == \"\" ? \"no other sample\" : same) } }",
+      "infile": {
+       "__class__": "ConnectedValue"
+      },
+      "variables": [
+       {
+        "__index__": 0,
+        "value": {
+         "__class__": "ConnectedValue"
+        }
+       }
+      ]
+     },
+     "connections": {
+      "infile": {
+       "id": 12,
+       "output_name": "out_file1"
+      },
+      "variables_0|value": {
+       "id": 4,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "outfile",
+       "label": "Sample check"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": "# Differential expression report\n\n## Check the samples first\n\nEach sample with its condition, how much of the gene you chose it has, and any other sample with the same numbers for every gene. If the gene doesn't fit the conditions, or two samples have the same numbers, correct the sample sheet and run again. The results below would be wrong.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample check\", compact=true, show_column_headers=false)\n```\n\n## Settings\n\nThe reference level is the condition that the other one is compared against.\n\n```galaxy\ninvocation_inputs()\n```\n\n## Significantly differentially expressed genes\n\nGenes with an adjusted p-value below the first threshold and a measured change larger than the second. A positive log2 fold change means higher than in the reference level. A negative one means lower. If the list is empty, look at the check of the samples again.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"Results for all genes\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## Volcano plot\n\nEach point is a gene. The names are those of the ten genes with the smallest p-values, except genes without a name.\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n## Heatmap\n\nEach row is a gene from the table above. Colors compare the samples within one gene. With fewer than two genes there is no heatmap.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n## More\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"Diagnostic plots from DESeq2\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n",
+    "shows": [
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Sample check",
+       "compact": "true",
+       "show_column_headers": "false"
+      }
+     },
+     {
+      "directive": "invocation_inputs",
+      "arguments": {}
+     },
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Significantly differentially expressed genes",
+       "compact": "true",
+       "show_column_headers": "false"
+      }
+     },
+     {
+      "directive": "history_dataset_link",
+      "arguments": {
+       "output": "Annotated DESeq2 results table",
+       "label": "Results for all genes"
+      }
+     },
+     {
+      "directive": "history_dataset_link",
+      "arguments": {
+       "output": "DESeq2 Normalized Counts",
+       "label": "Normalized counts of all genes"
+      }
+     },
+     {
+      "directive": "history_dataset_display",
+      "arguments": {
+       "output": "Volcano Plot of DE genes"
+      }
+     },
+     {
+      "directive": "history_dataset_display",
+      "arguments": {
+       "output": "Heatmap of Z-scores"
+      }
+     },
+     {
+      "directive": "history_dataset_link",
+      "arguments": {
+       "output": "DESeq2 Plots",
+       "label": "Diagnostic plots from DESeq2"
+      }
+     },
+     {
+      "directive": "invocation_outputs",
+      "arguments": {
+       "collapse": "All outputs"
+      }
+     },
+     {
+      "directive": "workflow_display",
+      "arguments": {
+       "collapse": "Workflow steps"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "RNA-seq differential expression from a sample sheet of count tables (imported from uploaded file)",
+   "version": 0,
+   "uuid": "a72c01fa-4e76-4e21-87f4-fda33e8850d7",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_collection_input",
+     "label": "Sample sheet of count tables",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "format": [
+       "tabular"
+      ],
+      "tag": null,
+      "collection_type": "sample_sheet",
+      "fields": null,
+      "column_definitions": [
+       {
+        "default_value": "",
+        "description": "The group that the sample belongs to, such as control or treated. Spell each group the same way in every row",
+        "name": "Condition",
+        "optional": false,
+        "type": "string"
+       },
+       {
+        "default_value": null,
+        "description": "The number of the replicate. A label for you, which the analysis uses only if the design formula names it",
+        "name": "Replicate",
+        "optional": true,
+        "type": "int"
+       }
+      ]
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "data_input",
+     "label": "Gene annotation",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "format": [
+       "gtf"
+      ],
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "parameter_input",
+     "label": "DESeq2 design formula",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": "~ Condition",
+      "multiple": false,
+      "validators": [
+       {
+        "message": "Design formula must start with ~ and combine sample sheet column names with +, * or :",
+        "expression": "^~\\s*[a-zA-Z][a-zA-Z0-9_.]*(\\s*[+*:]\\s*[a-zA-Z][a-zA-Z0-9_.]*)*$",
+        "negate": false,
+        "type": "regex"
+       }
+      ],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 3,
+     "type": "parameter_input",
+     "label": "Reference level",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "multiple": false,
+      "validators": [
+       {
+        "message": "Enter one of the conditions in your sample sheet, without quotes and without a space before or after it",
+        "expression": "^[^'\\s]([^']*[^'\\s])?$",
+        "negate": false,
+        "type": "regex"
+       }
+      ],
+      "parameter_type": "text",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 4,
+     "type": "parameter_input",
+     "label": "Adjusted p-value threshold",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 0.05,
+      "validators": [
+       {
+        "min": 0.0,
+        "max": 0.5,
+        "negate": false,
+        "type": "in_range"
+       }
+      ],
+      "parameter_type": "float",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 5,
+     "type": "parameter_input",
+     "label": "log2 fold change threshold",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 1.0,
+      "validators": [],
+      "parameter_type": "float",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 6,
+     "type": "parameter_input",
+     "label": "Count tables have header",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": true,
+      "validators": [],
+      "parameter_type": "boolean",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 7,
+     "type": "tool",
+     "label": "Count tables",
+     "tool": "__CONVERT_SAMPLE_SHEET__",
+     "version": "1.0.0",
+     "settings": {
+      "input": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "input": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 8,
+     "type": "tool",
+     "label": "Sample descriptions",
+     "tool": "__SAMPLE_SHEET_TO_TABULAR__",
+     "version": "1.0.0",
+     "settings": {
+      "bool_false_replace": "FALSE",
+      "bool_true_replace": "TRUE",
+      "empty_replace": "",
+      "include_headers": false,
+      "input": {
+       "__class__": "ConnectedValue"
+      },
+      "none_replace": ""
+     },
+     "connections": {
+      "input": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": []
+    },
+    {
+     "index": 9,
+     "type": "tool",
+     "label": "Check conditions and add column names",
+     "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+     "version": "9.12+galaxy0",
+     "settings": {
+      "code": "BEGIN { print \"sample\\tCondition\\tReplicate\" } $2 == \"\" { printf(\"Sample \" $1 \" has no Condition. Fill in the sample sheet and run again. %s\") } $2 ~ /^ | $/ { printf(\"The Condition of sample \" $1 \" starts or ends with a space. Remove it and run again. %s\") } { print }",
+      "infile": {
+       "__class__": "ConnectedValue"
+      },
+      "variables": []
+     },
+     "connections": {
+      "infile": {
+       "id": 8,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "outfile",
+       "label": "Sample sheet table"
+      }
+     ]
+    },
+    {
+     "index": 10,
+     "type": "subworkflow",
+     "label": "Differential expression analysis",
+     "tool": null,
+     "version": null,
+     "settings": {},
+     "connections": {
+      "Adjusted p-value threshold": {
+       "id": 4,
+       "input_subworkflow_step_id": 8,
+       "output_name": "output"
+      },
+      "Count tables": {
+       "id": 7,
+       "input_subworkflow_step_id": 0,
+       "output_name": "output"
+      },
+      "Count tables have header": {
+       "id": 6,
+       "input_subworkflow_step_id": 10,
+       "output_name": "output"
+      },
+      "DESeq2 design formula": {
+       "id": 2,
+       "input_subworkflow_step_id": 3,
+       "output_name": "output"
+      },
+      "Gene annotation": {
+       "id": 1,
+       "input_subworkflow_step_id": 2,
+       "output_name": "output"
+      },
+      "Reference level": {
+       "id": 3,
+       "input_subworkflow_step_id": 4,
+       "output_name": "output"
+      },
+      "Sample sheet": {
+       "id": 9,
+       "input_subworkflow_step_id": 1,
+       "output_name": "outfile"
+      },
+      "log2 fold change threshold": {
+       "id": 5,
+       "input_subworkflow_step_id": 9,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "DESeq2 Plots",
+       "label": "DESeq2 Plots"
+      },
+      {
+       "name": "Volcano Plot of DE genes",
+       "label": "Volcano Plot of DE genes"
+      },
+      {
+       "name": "Heatmap of Z-scores",
+       "label": "Heatmap of Z-scores"
+      },
+      {
+       "name": "Heatmap of log transformed normalized counts",
+       "label": "Heatmap of log transformed normalized counts"
+      },
+      {
+       "name": "Annotated DESeq2 results table",
+       "label": "Annotated DESeq2 results table"
+      },
+      {
+       "name": "Significantly differentially expressed genes",
+       "label": "Significantly differentially expressed genes"
+      },
+      {
+       "name": "DESeq2 Normalized Counts",
+       "label": "DESeq2 Normalized Counts"
+      }
+     ],
+     "steps": [
+      {
+       "index": 0,
+       "type": "data_collection_input",
+       "label": "Count tables",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "optional": false,
+        "format": [
+         "tabular"
+        ],
+        "tag": null,
+        "collection_type": "list",
+        "fields": null,
+        "column_definitions": null
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 1,
+       "type": "data_input",
+       "label": "Sample sheet",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "optional": false,
+        "format": [
+         "tabular"
+        ],
+        "tag": null
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 2,
+       "type": "data_input",
+       "label": "Gene annotation",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "optional": false,
+        "format": [
+         "gtf"
+        ],
+        "tag": null
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 3,
+       "type": "parameter_input",
+       "label": "DESeq2 design formula",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": "~ Condition",
+        "multiple": false,
+        "validators": [
+         {
+          "message": "Design formula must start with ~ and combine sample sheet column names with +, * or :",
+          "expression": "^~\\s*[a-zA-Z][a-zA-Z0-9_.]*(\\s*[+*:]\\s*[a-zA-Z][a-zA-Z0-9_.]*)*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 4,
+       "type": "parameter_input",
+       "label": "Reference level",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "multiple": false,
+        "validators": [
+         {
+          "message": "The reference level must not contain single quotes (')",
+          "expression": "^[^']*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": true
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 5,
+       "type": "parameter_input",
+       "label": "Target level",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": "",
+        "multiple": false,
+        "validators": [
+         {
+          "message": "The target level must not contain single quotes (')",
+          "expression": "^[^']*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": true
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 6,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "token_set": [
+         {
+          "__index__": 0,
+          "line": "GeneID\tBase mean\tlog2(FC)\tStdErr\tWald-Stats\tP-value\tP-adj\tChromosome\tStart\tEnd\tStrand\tFeature\tGene name",
+          "repeat_select": {
+           "repeat_select_opts": "user",
+           "times": "1"
+          }
+         }
+        ]
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 7,
+       "type": "parameter_input",
+       "label": "Model coefficient",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": "",
+        "multiple": false,
+        "validators": [
+         {
+          "message": "Give a term of the design formula such as Genotype:Treatment, or a coefficient name (letters, digits, . and _)",
+          "expression": "^\\s*([a-zA-Z.][a-zA-Z0-9_.]*(\\s*:\\s*[a-zA-Z.][a-zA-Z0-9_.]*)*)?\\s*$",
+          "negate": false,
+          "type": "regex"
+         }
+        ],
+        "parameter_type": "text",
+        "optional": true
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 8,
+       "type": "parameter_input",
+       "label": "Adjusted p-value threshold",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": 0.05,
+        "validators": [
+         {
+          "min": 0.0,
+          "max": 1.0,
+          "negate": false,
+          "type": "in_range"
+         }
+        ],
+        "parameter_type": "float",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 9,
+       "type": "parameter_input",
+       "label": "log2 fold change threshold",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "default": 1.0,
+        "validators": [],
+        "parameter_type": "float",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 10,
+       "type": "parameter_input",
+       "label": "Count tables have header",
+       "tool": null,
+       "version": null,
+       "settings": {
+        "validators": [],
+        "parameter_type": "boolean",
+        "optional": false
+       },
+       "connections": {},
+       "outputs": []
+      },
+      {
+       "index": 11,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "adv_opts": {
+         "adv_opts_selector": "basic"
+        },
+        "code": "s/__tc__/\\t/g",
+        "infile": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "infile": {
+         "id": 6,
+         "output_name": "outfile"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 12,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+       "version": "0.1.1",
+       "settings": {
+        "components": [
+         {
+          "__index__": 0,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": "c7<"
+          }
+         },
+         {
+          "__index__": 1,
+          "param_type": {
+           "select_param_type": "float",
+           "component_value": {
+            "__class__": "ConnectedValue"
+           }
+          }
+         }
+        ]
+       },
+       "connections": {
+        "components_1|param_type|component_value": {
+         "id": 8,
+         "output_name": "output"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 13,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+       "version": "0.1.1",
+       "settings": {
+        "components": [
+         {
+          "__index__": 0,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": "abs(c3)>"
+          }
+         },
+         {
+          "__index__": 1,
+          "param_type": {
+           "select_param_type": "float",
+           "component_value": {
+            "__class__": "ConnectedValue"
+           }
+          }
+         }
+        ]
+       },
+       "connections": {
+        "components_1|param_type|component_value": {
+         "id": 9,
+         "output_name": "output"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 14,
+       "type": "tool",
+       "label": "Differential Analysis",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy7",
+       "version": "2.11.40.8+galaxy7",
+       "settings": {
+        "advanced_options": {
+         "esf_cond": {
+          "esf": ""
+         },
+         "fit_type": "1",
+         "outlier_replace_off": false,
+         "outlier_filter_off": false,
+         "auto_mean_filter_off": false,
+         "prefilter_conditional": {
+          "prefilter": ""
+         },
+         "use_beta_priors": false,
+         "lfc_shrinkage_type": "none"
+        },
+        "batch_factors": null,
+        "header": {
+         "__class__": "ConnectedValue"
+        },
+        "output_options": {
+         "output_selector": [
+          "pdf",
+          "normCounts"
+         ],
+         "alpha_ma": {
+          "__class__": "ConnectedValue"
+         }
+        },
+        "select_data": {
+         "how": "sample_sheet_contrasts",
+         "countsFile": {
+          "__class__": "ConnectedValue"
+         },
+         "sample_sheet": {
+          "__class__": "ConnectedValue"
+         },
+         "design_formula_mode": {
+          "mode": "custom",
+          "design_formula": {
+           "__class__": "ConnectedValue"
+          },
+          "reference_level": {
+           "__class__": "ConnectedValue"
+          },
+          "target_level": {
+           "__class__": "ConnectedValue"
+          },
+          "coefficient": {
+           "__class__": "ConnectedValue"
+          }
+         }
+        },
+        "tximport": {
+         "tximport_selector": "count"
+        }
+       },
+       "connections": {
+        "header": {
+         "id": 10,
+         "output_name": "output"
+        },
+        "output_options|alpha_ma": {
+         "id": 8,
+         "output_name": "output"
+        },
+        "select_data|countsFile": {
+         "id": 0,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|coefficient": {
+         "id": 7,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|design_formula": {
+         "id": 3,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|reference_level": {
+         "id": 4,
+         "output_name": "output"
+        },
+        "select_data|design_formula_mode|target_level": {
+         "id": 5,
+         "output_name": "output"
+        },
+        "select_data|sample_sheet": {
+         "id": 1,
+         "output_name": "output"
+        }
+       },
+       "outputs": [
+        {
+         "name": "plots",
+         "label": "DESeq2 Plots"
+        },
+        {
+         "name": "counts_out",
+         "label": "DESeq2 Normalized Counts"
+        }
+       ]
+      },
+      {
+       "index": 15,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
+       "version": "1.1.0+galaxy1",
+       "settings": {
+        "advanced_parameters": {
+         "gff_feature_type": "exon",
+         "gff_feature_attribute": "gene_id",
+         "gff_transcript_attribute": "transcript_id",
+         "gff_attributes": "gene_biotype, gene_name"
+        },
+        "annotation": {
+         "__class__": "ConnectedValue"
+        },
+        "input_table": {
+         "__class__": "ConnectedValue"
+        },
+        "mode": "degseq"
+       },
+       "connections": {
+        "annotation": {
+         "id": 2,
+         "output_name": "output"
+        },
+        "input_table": {
+         "id": 14,
+         "output_name": "deseq_out"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 16,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "code": "END{print NF}",
+        "infile": {
+         "__class__": "ConnectedValue"
+        },
+        "variables": []
+       },
+       "connections": {
+        "infile": {
+         "id": 14,
+         "output_name": "counts_out"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 17,
+       "type": "tool",
+       "label": "Annotate DESeq2 table",
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "inputs": {
+         "__class__": "ConnectedValue"
+        },
+        "queries": [
+         {
+          "__index__": 0,
+          "inputs2": {
+           "__class__": "ConnectedValue"
+          }
+         }
+        ]
+       },
+       "connections": {
+        "inputs": {
+         "id": 11,
+         "output_name": "output"
+        },
+        "queries_0|inputs2": {
+         "id": 15,
+         "output_name": "output"
+        }
+       },
+       "outputs": [
+        {
+         "name": "out_file1",
+         "label": "Annotated DESeq2 results table"
+        }
+       ]
+      },
+      {
+       "index": 18,
+       "type": "tool",
+       "label": null,
+       "tool": "param_value_from_file",
+       "version": "0.1.0",
+       "settings": {
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "param_type": "text",
+        "remove_newlines": true
+       },
+       "connections": {
+        "input1": {
+         "id": 16,
+         "output_name": "outfile"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 19,
+       "type": "tool",
+       "label": "Filter with p-adj threshold",
+       "tool": "Filter1",
+       "version": "1.1.1",
+       "settings": {
+        "cond": {
+         "__class__": "ConnectedValue"
+        },
+        "header_lines": "1",
+        "input": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "cond": {
+         "id": 12,
+         "output_name": "out1"
+        },
+        "input": {
+         "id": 17,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 20,
+       "type": "tool",
+       "label": "Generate volcano plot of DE genes",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.5+galaxy0",
+       "version": "4.0.5+galaxy0",
+       "settings": {
+        "input": {
+         "__class__": "ConnectedValue"
+        },
+        "labels": {
+         "label_select": "signif",
+         "top_num": "10"
+        },
+        "lfc_thresh": {
+         "__class__": "ConnectedValue"
+        },
+        "out_options": {
+         "rscript_out": false
+        },
+        "plot_options": {
+         "boxes": false,
+         "title": null,
+         "xlab": null,
+         "ylab": null,
+         "xmin": null,
+         "xmax": null,
+         "ymax": null,
+         "legend": null,
+         "legend_labs": "Down,Not Sig,Up"
+        },
+        "shape_or_facet": null,
+        "signif_thresh": {
+         "__class__": "ConnectedValue"
+        },
+        "with_header": {
+         "header": "auto",
+         "fdr_col": "7",
+         "pval_col": "6",
+         "lfc_col": "3",
+         "label_col": "13",
+         "shape_col": null
+        }
+       },
+       "connections": {
+        "input": {
+         "id": 17,
+         "output_name": "out_file1"
+        },
+        "lfc_thresh": {
+         "id": 9,
+         "output_name": "output"
+        },
+        "signif_thresh": {
+         "id": 8,
+         "output_name": "output"
+        }
+       },
+       "outputs": [
+        {
+         "name": "plot",
+         "label": "Volcano Plot of DE genes"
+        }
+       ]
+      },
+      {
+       "index": 21,
+       "type": "tool",
+       "label": null,
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param/0.1.1",
+       "version": "0.1.1",
+       "settings": {
+        "components": [
+         {
+          "__index__": 0,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": "c1-c"
+          }
+         },
+         {
+          "__index__": 1,
+          "param_type": {
+           "select_param_type": "text",
+           "component_value": {
+            "__class__": "ConnectedValue"
+           }
+          }
+         }
+        ]
+       },
+       "connections": {
+        "components_1|param_type|component_value": {
+         "id": 18,
+         "output_name": "text_param"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 22,
+       "type": "tool",
+       "label": "Filter with log2 FC threshold",
+       "tool": "Filter1",
+       "version": "1.1.1",
+       "settings": {
+        "cond": {
+         "__class__": "ConnectedValue"
+        },
+        "header_lines": "1",
+        "input": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "cond": {
+         "id": 13,
+         "output_name": "out1"
+        },
+        "input": {
+         "id": 19,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": [
+        {
+         "name": "out_file1",
+         "label": "Significantly differentially expressed genes"
+        }
+       ]
+      },
+      {
+       "index": 23,
+       "type": "tool",
+       "label": null,
+       "tool": "join1",
+       "version": "2.1.3",
+       "settings": {
+        "field1": "1",
+        "field2": "1",
+        "fill_empty_columns": {
+         "fill_empty_columns_switch": "no_fill"
+        },
+        "header": "-H",
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "input2": {
+         "__class__": "ConnectedValue"
+        },
+        "partial": "",
+        "unmatched": ""
+       },
+       "connections": {
+        "input1": {
+         "id": 14,
+         "output_name": "counts_out"
+        },
+        "input2": {
+         "id": 22,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 24,
+       "type": "tool",
+       "label": null,
+       "tool": "Cut1",
+       "version": "1.0.2",
+       "settings": {
+        "columnList": {
+         "__class__": "ConnectedValue"
+        },
+        "delimiter": "T",
+        "input": {
+         "__class__": "ConnectedValue"
+        }
+       },
+       "connections": {
+        "columnList": {
+         "id": 21,
+         "output_name": "out1"
+        },
+        "input": {
+         "id": 23,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 25,
+       "type": "tool",
+       "label": "Check for at least two significant genes",
+       "tool": "toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool/9.12+galaxy0",
+       "version": "9.12+galaxy0",
+       "settings": {
+        "code": "END{print (NR > 2 ? \"true\" : \"false\")}",
+        "infile": {
+         "__class__": "ConnectedValue"
+        },
+        "variables": []
+       },
+       "connections": {
+        "infile": {
+         "id": 24,
+         "output_name": "out_file1"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 26,
+       "type": "tool",
+       "label": "Draw the heatmaps?",
+       "tool": "param_value_from_file",
+       "version": "0.1.0",
+       "settings": {
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "param_type": "boolean",
+        "remove_newlines": true
+       },
+       "connections": {
+        "input1": {
+         "id": 25,
+         "output_name": "outfile"
+        }
+       },
+       "outputs": []
+      },
+      {
+       "index": 27,
+       "type": "tool",
+       "label": "Generate Heatmap of counts",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+       "version": "3.3.0+galaxy0",
+       "settings": {
+        "cluster_cond": {
+         "cluster": "yes",
+         "cluster_cols_rows": "both",
+         "distance": "euclidean",
+         "clustering": "complete"
+        },
+        "colorchoice": {
+         "type": "two",
+         "color1": "#ffffff",
+         "color2": "#ff0000"
+        },
+        "image_file_format": "pdf",
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "key": "",
+        "labels": "columns",
+        "title": "",
+        "transform": "log2plus1",
+        "zscore_cond": {
+         "zscore": "none",
+         "scale": "none"
+        }
+       },
+       "connections": {
+        "input1": {
+         "id": 24,
+         "output_name": "out_file1"
+        },
+        "when": {
+         "id": 26,
+         "output_name": "boolean_param"
+        }
+       },
+       "outputs": [
+        {
+         "name": "output1",
+         "label": "Heatmap of log transformed normalized counts"
+        }
+       ]
+      },
+      {
+       "index": 28,
+       "type": "tool",
+       "label": "Generate Heatmap of Z-scores",
+       "tool": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+       "version": "3.3.0+galaxy0",
+       "settings": {
+        "cluster_cond": {
+         "cluster": "yes",
+         "cluster_cols_rows": "both",
+         "distance": "euclidean",
+         "clustering": "complete"
+        },
+        "colorchoice": {
+         "type": "three",
+         "color1": "#0000ff",
+         "color2": "#ffffff",
+         "color3": "#ff0000"
+        },
+        "image_file_format": "pdf",
+        "input1": {
+         "__class__": "ConnectedValue"
+        },
+        "key": "",
+        "labels": "columns",
+        "title": "",
+        "transform": "none",
+        "zscore_cond": {
+         "zscore": "rows"
+        }
+       },
+       "connections": {
+        "input1": {
+         "id": 24,
+         "output_name": "out_file1"
+        },
+        "when": {
+         "id": 26,
+         "output_name": "boolean_param"
+        }
+       },
+       "outputs": [
+        {
+         "name": "output1",
+         "label": "Heatmap of Z-scores"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": "# Differential expression report\n\n## Samples and settings\n\nThe sample sheet as DESeq2 used it, and the settings of this run. The reference level is the group that the other group is compared against.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample sheet table\", compact=true, show_column_headers=false)\n```\n\n```galaxy\ninvocation_inputs()\n```\n\n## Significantly differentially expressed genes\n\nGenes that pass both thresholds. A positive log2 fold change means higher expression than in the reference level. A negative one means lower.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"Results for all genes\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n## Heatmap\n\nEach row is a gene from the table above. Colors compare the samples within one gene. With fewer than two genes there is no heatmap.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n## More\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"Diagnostic plots from DESeq2\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n",
+    "shows": [
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Sample sheet table",
+       "compact": "true",
+       "show_column_headers": "false"
+      }
+     },
+     {
+      "directive": "invocation_inputs",
+      "arguments": {}
+     },
+     {
+      "directive": "history_dataset_as_table",
+      "arguments": {
+       "output": "Significantly differentially expressed genes",
+       "compact": "true",
+       "show_column_headers": "false"
+      }
+     },
+     {
+      "directive": "history_dataset_link",
+      "arguments": {
+       "output": "Annotated DESeq2 results table",
+       "label": "Results for all genes"
+      }
+     },
+     {
+      "directive": "history_dataset_link",
+      "arguments": {
+       "output": "DESeq2 Normalized Counts",
+       "label": "Normalized counts of all genes"
+      }
+     },
+     {
+      "directive": "history_dataset_display",
+      "arguments": {
+       "output": "Volcano Plot of DE genes"
+      }
+     },
+     {
+      "directive": "history_dataset_display",
+      "arguments": {
+       "output": "Heatmap of Z-scores"
+      }
+     },
+     {
+      "directive": "history_dataset_link",
+      "arguments": {
+       "output": "DESeq2 Plots",
+       "label": "Diagnostic plots from DESeq2"
+      }
+     },
+     {
+      "directive": "invocation_outputs",
+      "arguments": {
+       "collapse": "All outputs"
+      }
+     },
+     {
+      "directive": "workflow_display",
+      "arguments": {
+       "collapse": "Workflow steps"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "pages": []
+}
