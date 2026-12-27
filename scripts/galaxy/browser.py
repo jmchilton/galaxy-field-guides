@@ -29,7 +29,8 @@ class GalaxyPage:
 
     @property
     def center(self):
-        return self.page.locator("#center")
+        # A notebook and the workflow editor have a second element with this ID, inside the first one
+        return self.page.locator("#center").first
 
     def sign_in(self):
         p = self.page
@@ -126,18 +127,45 @@ class Replay:
         self.images, self.every_step = Path(images) if images else None, every_step
         self.failure_picture = None
         self.timings, self.off_route, self.notes, self.done, self._used, self._now = [], [], {}, [], set(), None
+        self._aside = False
+
+    @contextlib.contextmanager
+    def _named(self, name):
+        """Keep a picture of the screen if something goes wrong, and say where it happened."""
+        print(f"{name} …", end=" ", flush=True)
+        try:
+            yield
+        except (AssertionError, PlaywrightTimeout) as problem:
+            self.failure_picture = self.page.screenshot(scale="css")
+            raise AssertionError(f"{name}: {problem}") from problem
+
+    @contextlib.contextmanager
+    def aside(self):
+        """For a recovery, whose labels are in a box on the page and not in steps.yml: don't compare them."""
+        before, self._aside = self._aside, True
+        try:
+            yield
+        finally:
+            self._aside = before
+
+    @contextlib.contextmanager
+    def task(self, name):
+        """Something the page asks for outside its steps, such as the final task. Its labels aren't in steps.yml either."""
+        assert self._now is None, f"{name} started inside {self._now}"
+        start = time.time()
+        with self._named(name), self.aside():
+            yield
+        seconds = round(time.time() - start)
+        self.timings.append({"step": None, "seconds": seconds, "note": name})
+        print(f"{seconds} s")
 
     @contextlib.contextmanager
     def step(self, step_id):
         assert step_id in self.steps, f"{step_id} is not in steps.yml"
         assert self._now is None, f"{step_id} started inside {self._now}"
         self._now, self._used, self._shot, start = step_id, set(), False, time.time()
-        print(f"{step_id} …", end=" ", flush=True)
-        try:
+        with self._named(step_id):
             yield
-        except (AssertionError, PlaywrightTimeout) as problem:
-            self.failure_picture = self.page.screenshot(scale="css")
-            raise AssertionError(f"{step_id}: {problem}") from problem
         unused = self.labels(step_id) - self._used
         assert not unused, f"{step_id}: the page names {sorted(unused)}, but the replay never used them"
         wanted = self.steps[step_id].get("screenshot")
@@ -156,6 +184,8 @@ class Replay:
 
     def label(self, text):
         """`text`, after checking that the page prints it in this step. Use it wherever a reader reads a label."""
+        if self._aside:
+            return text
         assert text in self.labels(self._now), f"the page doesn't name {text!r} in {self._now}: {sorted(self.labels(self._now))}"
         self._used.add(text)
         return text
