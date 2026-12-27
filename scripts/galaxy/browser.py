@@ -21,6 +21,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parents[2]
 SIZE = {"width": 1400, "height": 1000}
+TOP_BAR = 40  # the height of the dark bar at the top of Galaxy, which shows the name of the account
 
 
 class GalaxyPage:
@@ -147,8 +148,13 @@ class Replay:
         try:
             yield
         except (AssertionError, PlaywrightTimeout) as problem:
-            self.failure_picture = self.page.screenshot(scale="css")
+            self.failure_picture = self.below_top_bar()
             raise AssertionError(f"{name}: {problem}") from problem
+
+    def below_top_bar(self):
+        """The whole window without Galaxy's top bar. A run record is public, so it can't hold the name of an account."""
+        size = self.page.viewport_size
+        return self.page.screenshot(scale="css", clip={"x": 0, "y": TOP_BAR, "width": size["width"], "height": size["height"] - TOP_BAR})
 
     @contextlib.contextmanager
     def aside(self):

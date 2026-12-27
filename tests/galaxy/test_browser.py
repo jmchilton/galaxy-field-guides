@@ -44,14 +44,17 @@ class Found:
 
 
 class Page:
+    viewport_size = {"width": 1280, "height": 800}
+
     def __init__(self, *centers):
-        self.centers = list(centers)
+        self.centers, self.clip = list(centers), None
 
     def locator(self, selector):
         assert selector == "#center"
         return Found(self.centers)
 
-    def screenshot(self, **_):
+    def screenshot(self, clip=None, **_):
+        self.clip = clip
         return b"picture"
 
 
@@ -89,6 +92,11 @@ class Labels(Quiet):
         with self.assertRaisesRegex(AssertionError, "s1.1: the page doesn't name 'Exit'"), self.replay.step("s1.1"):
             self.replay.label("Exit")
         self.assertEqual(self.replay.failure_picture, b"picture")
+
+    def test_failure_picture_leaves_out_the_account_name(self):
+        with self.assertRaises(AssertionError), self.replay.step("s1.1"):
+            self.replay.label("Exit")
+        self.assertEqual(self.replay.page.clip, {"x": 0, "y": 40, "width": 1280, "height": 760})
 
     def test_label_that_was_never_used(self):
         with self.assertRaisesRegex(AssertionError, "never used them"), self.replay.step("s1.1"):

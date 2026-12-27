@@ -33,7 +33,7 @@ A replay repeats the steps you worked out in the exploratory run. It shows that 
 
 ## Record it
 
-Commit the page, then run the replay with `--record <date>-replay-<n>`. It writes `run.yml` with the commit and the fingerprint, and a picture of the screen if it fails. Add the run to `runs` in `provenance.yml`, also when it failed. For a failed run, find the cause and put it in `summary`: the guide, Galaxy, the script or a server elsewhere. Break one step on purpose once, to see that the replay notices.
+Commit the page, then run the replay with `--record <date>-replay-<n>`. It writes `run.yml` with the commit and the fingerprint, and a picture of the screen if it fails, without Galaxy's top bar. That bar shows the name of the account, so cut it off before you save a picture from `--keep` in the repository. Add the run to `runs` in `provenance.yml`, also when it failed. For a failed run, find the cause and put it in `summary`: the guide, Galaxy, the script or a server elsewhere. Break one step on purpose once, to see that the replay notices.
 
 ## Done when
 

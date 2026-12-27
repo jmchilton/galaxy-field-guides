@@ -32,7 +32,7 @@ In `runs/<slug>/<date>-explore-<n>/`:
 - `state.json`: what the account holds in Galaxy, written by `scripts/galaxy/capture.py`. **Do this first**, before you write a checker or delete anything (`docs/EVALS.md`, "Capture first, then check")
 - `findings.md`: what differs from the outline, the messages you saw, the timings, the steps that need a mouse, ideas for the text
 - `labels.md`: every label you used, screen by screen and in the order on the screen, with the name an icon shows on hover, the words that found each tool, its version, and settings that start on a value the reader must change. The page and the replay may be written by an agent who has only the repository. `runs/notebook-to-workflow/2026-12-26-explore-1/labels.md` is an example
-- small screenshots of anything a writer needs to see. Keep files over 1 MB out of Git and say where they are.
+- small screenshots of anything a writer needs to see. Leave out Galaxy's dark top bar, because it shows the name of the account. Keep files over 1 MB out of Git and say where they are.
 
 Save no passwords, API keys or account files.
 
