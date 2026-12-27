@@ -129,7 +129,7 @@ In Galaxy 26.2, the choices **Collections** and **External Workbook** in steps 2
 
    ![The right side of the table in Specify Rules, with 14 rows. The links end in _1.fastq.gz and _2.fastq.gz by turns, and the last column, Paired Indicator, has 1 and 2 beside them](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
 
-   Forward is 1 and reverse is 2. If the two numbers in a row differ, two links are swapped. If a column is missing, its header is wrong. Galaxy warns about neither. Correct your copy and repeat this step.
+   Forward is 1 and reverse is 2. If the two numbers in a row differ, two links are swapped. If the phage, the library or the indicator is missing, a header is wrong. Galaxy warns about neither. Correct your copy and repeat this step.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
@@ -263,7 +263,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 >
 > Yes. It says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it.
 >
-> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the three, only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%. The record's ratio is a little different, perhaps because the longer CKB-S1 genome gives more reads per copy. The record doesn't say how its ratio was measured.
+> We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the three, only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%. The record's ratio is a little different, perhaps because each copy of the longer CKB-S1 genome gives more reads. The record doesn't say how its ratio was measured.
 >
 > </details>
 
@@ -317,7 +317,7 @@ This gives you a list without groups.
 
 **Flatten before FastQC** if your files are in pairs or groups.
 
-**Stop and find out more** if you expected one genome and a library has two humps, or one hump far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries many genes, so more than one hump can be normal there.
+**Stop and find out more** if you expected one genome and a library has two humps, or one hump far from the GC content of that genome. The GTN tutorial [Quality and contamination control](https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-contamination-control/tutorial.html) shows how to find out which organisms are in it. Gut or soil samples hold many genomes and RNA libraries hold many genes, so more than one hump can be normal there.
 
 > **Your turn:** A colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection, starting from `phage_lab_sheet.xlsx`, and call it `Libraries by site`.
 >
