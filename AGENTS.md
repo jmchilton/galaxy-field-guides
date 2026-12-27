@@ -38,6 +38,8 @@ On a new machine, run `node scripts/preflight.mjs` first. It names what is missi
 | `pnpm check:hub <checkout>` | Build a guide inside galaxy-hub and check it |
 | `pnpm vendored`, `pnpm faqs check` | Check files copied from other projects |
 
+**Run `pnpm test` before you commit a change to code, styles or configuration**, and look at every line of its result. Running only the unit or browser tests leaves out the type check, and CI fails on it. For a change to a guide or its records, `pnpm validate` and `prettier` are enough. Say which checks you ran, not that "all tests pass".
+
 If Astro starts in the background because it sees an agent, set `ASTRO_DEV_BACKGROUND=0`.
 
 ## Making a guide from an outline
