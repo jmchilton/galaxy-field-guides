@@ -23,7 +23,7 @@ Both are by Marius van den Beek. Their READMEs and test files are the best descr
 
 - **The batch column is not supported by the data.** The test sheet assigns `b1` and `b2` to the replicates, but all four samples were sequenced on one flow cell and lane, and the archive records mention no batch. Don't present these labels as real.
 - **Two replicates of 5% of the reads.** Fine for learning the steps, weak for conclusions. The workflow test uses an adjusted p-value threshold of 0.1.
-- **Tool versions.** The workflow file in #1583 needs DESeq2 `2.11.40.8+galaxy8`. Its description still says `+galaxy7`.
+- **Tool versions.** The workflow file in #1583 needs DESeq2 `2.11.40.8+galaxy8`. Its description still says `+galaxy7`. The guide's copy uses `+galaxy7`, as the outline explains. #1583's commits `773c858` (with `+galaxy7`) and `793303c` (with `+galaxy8`) have the same expected values for the first test.
 
 ## Related Galaxy work
 

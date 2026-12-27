@@ -83,11 +83,31 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 - Input `Sample sheet of count tables`: collection type `sample_sheet`, format `tabular`, columns `Condition` (text, required) and `Replicate` (integer, optional).
 - Inputs `Gene annotation`, `DESeq2 design formula` (default `~ Condition`), `Reference level` (**required**, so that the reader must choose), `Adjusted p-value threshold` and `log2 fold change threshold`.
-- Steps: *Convert sample sheet* and *Sample sheet to tabular*, then a check, then #1583 as a subworkflow, unchanged. #1584 uses the same two conversion tools.
+- Steps: *Convert sample sheet* and *Sample sheet to tabular*, then a check, then a copy of #1583 as a subworkflow, with two small changes (see "Which version of DESeq2" below). #1584 uses the same two conversion tools.
 - The check is one *Text reformatting* step. It writes the header line and stops if a condition is empty or has a space before or after it. **Include column headers** is off, because Planemo can't send column names with a sample sheet, and Galaxy's tool then leaves the header out. DESeq2 would read the first sample as the header.
-- `Count tables have header` is shown, with yes as its default. #1583 has no default for it, so it must be connected to something. Hiding it would mean changing the copy of #1583, and with a reader's own tables without a header the first gene would be lost without a message.
-- `Target level` and `Model coefficient` are optional in #1583 and stay unconnected, so the reader doesn't see them.
+- `Count tables have header` is shown, with yes as its default. If a reader's own tables have no header and nobody asks, the first gene is lost without a message. The page needs one sentence: "Leave this on Yes, because the first line of each table holds column names."
+- `Target level` and `Model coefficient` are optional in #1583. They stay unconnected, with an empty default, so the reader doesn't see them.
 - Its own report, because Galaxy shows no report for a subworkflow.
+
+**Which version of DESeq2: `2.11.40.8+galaxy7`**, the newest that usegalaxy.org has. #1583 asks for `+galaxy8`.
+
+- **The results are the same for this guide.** `+galaxy8` ([tools-iuc#9166](https://github.com/galaxyproject/tools-iuc/pull/9166)) changes what happens to a third condition when a target level is set. The guide has two conditions and sets no target level. A comparison of the two versions' code shows one other change: `+galaxy8` refuses quotes in the name of a level. #1583 itself moved from `+galaxy7` to `+galaxy8` on 2026-12-18. The expected values of its first test, which has this guide's data and settings, stayed the same. Its checks passed with both. The guide's own workflow hasn't run with either.
+- **`+galaxy8` would stop readers on usegalaxy.org** (read from Galaxy's source, `release_26.2`). The import finds no exact match inside the subworkflow and says nothing about it. The run form then finds `+galaxy7` instead. That counts as a changed tool, so the form shows a warning with a link to the workflow editor, and no inputs. Saving the outer workflow doesn't change the version inside the subworkflow. A run through the API doesn't ask for exact versions and would use `+galaxy7`.
+- **`+galaxy7` also works later.** usegalaxy.eu has both versions. usegalaxy.org.au has neither.
+- **The second change to the copy: empty defaults** for `Target level` and `Model coefficient`. Until [galaxy#25348](https://github.com/galaxyproject/galaxy/pull/25348), merged on 2026-12-15, Galaxy stopped a run if an optional text with a validator was left empty and had no default. Four tests of #1583 failed that way on 2026-12-09. usegalaxy.org's web pages were built on 2026-12-13, so its server may not have the fix. #1584 has the same defaults and its author reports a passing run on usegalaxy.org.
+
+| Tool in the workflow | Version | usegalaxy.org | usegalaxy.eu | usegalaxy.org.au |
+|---|---|---|---|---|
+| DESeq2 | 2.11.40.8+galaxy7 | yes | yes, and +galaxy8 | no, +galaxy6 |
+| Convert sample sheet, Sample sheet to tabular | 1.0.0 | yes | yes | no |
+| Text reformatting, Text transformation, Concatenate datasets, Create text file | 9.12+galaxy0 | yes | yes | yes |
+| Annotate DESeq2/DEXSeq output tables | 1.1.0+galaxy1 | yes | yes | yes |
+| Volcano Plot | 4.0.5+galaxy0 | yes | yes | yes |
+| heatmap2 | 3.3.0+galaxy0 | yes | yes | yes |
+| Compose text parameter value | 0.1.1 | yes | yes | yes |
+| Cut, Filter, Join two Datasets, Parse parameter value | 1.0.2, 1.1.1, 2.1.3, 0.1.0 | yes | yes | yes |
+
+Looked up through each server's `/api/tools` on 2026-12-27. The Tool Shed revisions are the same too. Galaxy itself is 26.2 only on usegalaxy.org.
 
 ### 1. Meet the experiment (5 min)
 
@@ -108,10 +128,11 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 - **Steps:**
   1. Open the guide workflow's run form. At `Sample sheet of count tables`, click **Create**.
   2. Under **Select source**, choose **Pasted Table** and click **Next**.
-  3. Paste the four Zenodo links, one per line. Click **Next**.
-     On 26.2 the reader can also paste the whole table here, with the header `URI`, `Element identifier`, `Condition`, `Replicate`, separated by tabs ([galaxy#25257](https://github.com/galaxyproject/galaxy/pull/25257), merged 2026-12-08). That needs no typing in the grid. The trial decides which of the two the guide teaches.
-  4. In the grid, check that **Element identifier** shows the four SRR names without `.tabular`. Type `wt` or `mut` in **Condition** and 1 or 2 in **Replicate**.
+  3. Paste the sample table from the page, with its header: `URI`, `Element identifier`, `Condition`, `Replicate`, separated by tabs. Click **Next**.
+  4. In the grid, check that **Element identifier** shows the four SRR names without `.tabular`. Check that **Condition** and **Replicate** are filled in as in the table.
   5. Set **Type** to `tabular` and **Collection Name** to `CHD1 samples`. Click **Import**.
+- **Why a pasted table:** it is what people have in a spreadsheet. It takes the same clicks as pasting only the links, and saves typing eight cells in the grid (counted in the source, to be confirmed in the trial). If it doesn't work, paste only the links, one per line, and type the cells.
+- **usegalaxy.org can do it.** This came with [galaxy#25257](https://github.com/galaxyproject/galaxy/pull/25257), merged on 2026-12-08. The JavaScript that usegalaxy.org serves, built on 2026-12-13, holds its texts, such as "Copy header row". The server's part of the change can't be seen from outside.
 - **Expected:** a sample sheet collection of four datasets, already selected in the form. On 26.2 a line below the input reads `Columns: Condition: wt, mut · Replicate: 1, 2`.
 - **Agent check:** collection type `sample_sheet`, four elements in state `ok`, two column definitions, and rows equal to the table in section 3.
 - **Look at the data:** open the collection and click **View Sheet**. Then open the four count tables and find `YER164W`, which is CHD1. The Zenodo files contain 12 and 27 reads in `wt`, and 0 and 0 in `mut`. The deletion is visible before any statistics.
@@ -132,6 +153,17 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 ### 5. Read one gene properly (10 min)
 
 - **Does:** opens `DESeq2 Normalized Counts` and `Annotated DESeq2 results table` and follows PHO84 (`YML123C`), which encodes a phosphate transporter.
+- **First, the reader's own proof that the labels are right.** This is a main step, not an aside. In `DESeq2 Normalized Counts`, find `YER164W`, which is CHD1. Then look at the sample table in the report. The two samples without CHD1 must be the two called `mut`.
+
+| Sample | Condition | CHD1 reads in the count table | CHD1, normalized (worked out without Galaxy) |
+|---|---|---|---|
+| SRR5085167 | `wt` | 12 | 15.9 |
+| SRR5085168 | `wt` | 27 | 28.0 |
+| SRR5085169 | `mut` | 0 | 0 |
+| SRR5085170 | `mut` | 0 | 0 |
+
+- **Why both tables:** the counts are listed by sample, so they look the same when a label is wrong. Only the comparison with the conditions shows it. If they don't match, build the sheet again before reading any other result.
+- **Question:** you study a gene that nobody deleted. What could you use instead? **Solution:** something you know about each sample from the lab, such as a marker gene, the sex of the donor or a reporter. Decide on it before you look at the results.
 - **Expected values, from the first test in #1583:**
 
 | Gene | Normalized counts, `wt` | Normalized counts, `mut` | log2(FC) | P-adj |
@@ -141,7 +173,7 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 - **Concept:** normalized counts are corrected for how deeply each sample was sequenced. In the raw tables TEF4 has *more* reads in SRR5085169 (340) than in either `wt` sample (237 and 311). That library simply has more counted reads. After normalization it has fewer.
 - **Question:** work out PHO84's fold change from the four numbers. **Solution:** the `mut` average is about 50.5 and the `wt` average about 195.4. That is about 0.26, or roughly four times lower in `mut`, close to 2^−1.954.
-- **Agent check:** match both rows against the patterns in the test file.
+- **Agent check:** match all three rows against the patterns in the test file. The samples with 0 reads of CHD1 are the ones that the sheet calls `mut`.
 
 ### 6. Swap the reference (5 min)
 
@@ -205,20 +237,22 @@ Each count table has a header line and 7,127 genes. The counts come from reads s
 
 The riskiest part is whether one run form can build the sheet from pasted links and hand its columns to the workflow. Galaxy's own browser tests do this (`test_collection_input_sample_sheet_selected_while_importing` in `lib/galaxy_test/selenium/test_workflow_run.py`), but not with this workflow. In this order:
 
-1. Install the tools and pull three images, one at a time, looking at the free disk space after each.
+1. Install the tools and pull three images, one at a time. Look at the free disk space before each, and stop if less than 5 GB would be left. Note the ID of every process.
 
    ```sh
    uv run scripts/galaxy/server.py install-tools sample-sheet-rnaseq \
-     --from-github 36767591247661981b8ac7e89038a2162b8f486d \
+     --from-github 68b3bb8f771cc9b8c8640d1a57eda34f847d524e \
      --from-github bgruening/galaxytools@9e7fb11b0991d1bba97bf8a531440950a4da6ad0
    ```
 
 2. Import the workflow. Does Galaxy report a missing tool, an upgraded step or a disconnected input?
-3. In the browser: run form, **Create**, **Pasted Table**, four links, grid, **Import**. Is the sheet selected in the form? Does the summary line show `wt, mut` and `1, 2`? Do the names come without `.tabular`? Which format does **Type** give when it is left alone?
+   Then import the variant with `+galaxy8` (`make_workflow.py <file> --unchanged`), while only `+galaxy7` is installed, and open its run form. This is what a reader on usegalaxy.org would see. Expected from the source: a warning and no inputs.
+3. In the browser: run form, **Create**, **Pasted Table**, the table with its header, **Import**. Is the grid filled in? Is the sheet selected in the form? Does the summary line show `wt, mut` and `1, 2`? Which format does **Type** give when it is left alone? Count the clicks.
 4. Run it with `wt`, 0.1 and 0.5. Stop the trial here if *Sample sheet table* isn't right or DESeq2 doesn't start. **The route works if** PHO84 is at −1.95 and CHD1 is at 0 and 0 in `mut`.
-5. Build the sheet again by pasting a table with a header row, with the keyboard only.
+5. Build the sheet again from the four links alone, typing the cells, and count the clicks. Then try the pasted table with the keyboard only. The cards come before both routes, so pasting a table can't solve that problem by itself. The first page also has a link for a finished workbook, which may work with a keyboard.
 6. Leave a condition empty, then leave the reference empty, then type `WT`. Where does the reader see the message, and is it the useful line?
 7. Try one variant: a validator on the `Condition` column. Galaxy's server refuses an empty value then (seen by calling its code). If the message reaches the reader on **Import**, it is better than a failed job later.
+8. Compare the two versions of DESeq2. Both use the same Docker image, so this needs no more disk space. Install `+galaxy8` from a small `depends.yml` in `.cache/` that names only that tool (revision `546e0a78ed9c`, tools-iuc commit `36767591247661981b8ac7e89038a2162b8f486d`), then run `evals/sample-sheet-rnaseq/compare_deseq2.py`. It compares four tables as text and checks which version each job used.
 
 **If the route fails** at 3 or 4: build the sheet from the four datasets first, with **An Existing Collection** as the source. If the columns don't arrive either, use #1583 alone with a typed table, and this guide no longer teaches sample sheet collections.
 
@@ -247,10 +281,10 @@ That is about 3.4 GB. With 10.7 GB free on 2026-12-27, about 7.3 GB would be lef
 - **#1583 is open and approved, not merged.** The guide needs its DESeq2, annotation, filter, plot and report steps, its output names and its test values. If input names, thresholds or the DESeq2 version change, sections 4 to 7 must be rechecked. The companion embeds a pinned copy (MIT license), so the guide doesn't have to wait. If #1583 is never merged, the guide maintains that copy.
 - **#1584 is a draft.** Only the extension needs it. If it changes or stalls, the main path is unaffected. Its embedded copy of #1583 still uses DESeq2 `+galaxy7`, behind #1583's current `+galaxy8`.
 - **The companion workflow has never run.** The builder steps in section 3 are read from source, not observed. Galaxy's source and its API tests say that a subworkflow accepts unconnected optional inputs. With this workflow that is still **unverified**.
-- **No checked server has everything.** This can stop publication, which needs a public server. On 2026-12-27, as on 2026-12-23, usegalaxy.org ran 26.2rc1 with DESeq2 `2.11.40.8+galaxy7`, and usegalaxy.eu had `+galaxy8` on Galaxy 26.1. usegalaxy.org.au had 26.1, `+galaxy6`, and neither conversion tool. The builder exists on 26.1, but the column summary is new in 26.2. Either usegalaxy.org installs `+galaxy8` or usegalaxy.eu moves to 26.2. Someone could also try the workflow with `+galaxy7`. #1584 embeds that version, but #1583 moved on from it.
+- **Only usegalaxy.org can run the guide today.** It has Galaxy 26.2 rc1 and every tool at the workflow's versions. usegalaxy.eu has the tools and Galaxy 26.1. usegalaxy.org.au lacks the two sample sheet tools. Nobody has run the workflow on any of them, and we can't without an account there.
 - **Server settings.** All three have `enable_celery_tasks: true`, `enable_tool_requests: false` and `simplified_workflow_run_ui: prefer`. The last one gives the run form that this outline describes. Our own server runs without Celery.
 - **Blank conditions.** Text columns can be left empty even when required: the grid and the server accept an empty text. The companion stops with a message that names the sample.
-- **Swapped labels give no message.** If `wt` and `mut` are swapped for one sample of each group, everything runs. Only the CHD1 reads show it. The guide should make the reader look at CHD1 in the results, not only in the raw tables.
+- **Swapped labels give no message.** Everything runs. Only the CHD1 reads beside the conditions show it, which is why section 5 starts with them.
 - **Keyboard.** The source cards in the builder react to a mouse click only (read from source).
 - **Small data.** The result teaches the method. The page must say so next to the results, not only at the end.
 

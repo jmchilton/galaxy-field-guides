@@ -3,11 +3,13 @@
 
     python3 evals/sample-sheet-rnaseq/make_workflow.py content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga
 
-Downloads that workflow at one commit of https://github.com/galaxyproject/iwc/pull/1583 and embeds it unchanged as a
-subworkflow. Around it go what the guide needs: an input that takes a real sample sheet collection, a reference level
-that has to be filled in, and a report. When the pull request changes, set COMMIT and SHA256 and run this again.
+Downloads that workflow at one commit of https://github.com/galaxyproject/iwc/pull/1583 and embeds it as a subworkflow,
+with the two changes in adapt() that make it fit usegalaxy.org. Around it go what the guide needs: an input that takes a
+real sample sheet collection, a reference level that has to be filled in, and a report. When the pull request changes,
+set COMMIT and SHA256 and run this again. --unchanged leaves the two changes out, to compare the results.
 """
 
+import argparse
 import hashlib
 import json
 import sys
@@ -18,7 +20,9 @@ from pathlib import Path
 COMMIT = "a80c138db007f7d2a9a35c4fb4cba5f5810c740a"
 SHA256 = "e535de913244631940f8af581237a968656c310f73a7bb6286e99a97c028052b"
 SOURCE = f"https://raw.githubusercontent.com/galaxyproject/iwc/{COMMIT}/workflows/transcriptomics/rnaseq-de-sample-sheet/rnaseq-de-sample-sheet.ga"
-VERSION = "1"
+VERSION = "2"
+
+DESEQ2 = "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy"
 
 TEXT_PROCESSING = {
     "changeset_revision": "54b63b99ef63",
@@ -161,8 +165,31 @@ def hide(output):
     return {f"HideDatasetAction{output}": {"action_type": "HideDatasetAction", "output_name": output, "action_arguments": {}}}
 
 
-def build(iwc):
-    """The guide's workflow, with `iwc` inside it as it is."""
+def adapt(iwc):
+    """Two changes to the IWC workflow, in place. planning/guides/sample-sheet-rnaseq/OUTLINE.md has the evidence.
+
+    1. DESeq2 +galaxy7 instead of +galaxy8. usegalaxy.org has no +galaxy8, and its run form would then show a warning
+       instead of the inputs. The versions differ only for runs with a target level, which this guide doesn't set.
+    2. An empty default for the two inputs that the guide leaves out. Before galaxy#25348 (merged 2026-12-15), Galaxy
+       stopped a run if an optional text with a validator had no value and no default.
+    """
+    for step in iwc["steps"].values():
+        if (step["tool_id"] or "").startswith(DESEQ2):
+            assert step["tool_version"] == "2.11.40.8+galaxy8"
+            step.update(tool_id=DESEQ2 + "7", content_id=DESEQ2 + "7", tool_version="2.11.40.8+galaxy7")
+            step["tool_shed_repository"]["changeset_revision"] = "095a01a4dd52"
+            state = json.loads(step["tool_state"])
+            assert state["select_data"]["design_formula_mode"].pop("compared_levels_only") is False  # new in +galaxy8
+            step["tool_state"] = json.dumps(state)
+        elif step["label"] in ("Target level", "Model coefficient"):
+            state = json.loads(step["tool_state"])
+            assert "default" not in state
+            step["tool_state"] = json.dumps({**state, "default": ""})
+    iwc["uuid"] = new_id("adapted IWC workflow")
+
+
+def build(iwc, note):
+    """The guide's workflow, with `iwc` inside it."""
     by_label = {inner["label"]: inner for inner in iwc["steps"].values() if inner.get("label")}
     formula = json.loads(by_label["DESeq2 design formula"]["tool_state"])
     columns = [
@@ -240,7 +267,7 @@ def build(iwc):
     steps.append(
         step(
             10, "subworkflow", "Differential expression analysis",
-            f"The IWC workflow rnaseq-de-sample-sheet, unchanged, from commit {COMMIT[:7]} of galaxyproject/iwc pull request 1583.",
+            f"The IWC workflow rnaseq-de-sample-sheet from commit {COMMIT[:7]} of galaxyproject/iwc pull request 1583, {note}.",
             900, 80, name=iwc["name"], subworkflow=iwc,
             input_connections={
                 label: {"id": source, "output_name": output, "input_subworkflow_step_id": by_label[label]["id"]}
@@ -251,7 +278,7 @@ def build(iwc):
     )  # fmt: skip
     return {
         "a_galaxy_workflow": "true",
-        "annotation": "This workflow compares gene expression between two groups of samples, starting from a sample sheet of count tables. It runs DESeq2, adds gene names, lists the genes that pass two thresholds, and draws a volcano plot and heatmaps. The analysis is the IWC workflow rnaseq-de-sample-sheet (MIT license), included unchanged. Its authors are named in it.",
+        "annotation": "This workflow compares gene expression between two groups of samples, starting from a sample sheet of count tables. It runs DESeq2, adds gene names, lists the genes that pass two thresholds, and draws a volcano plot and heatmaps. The analysis is the IWC workflow rnaseq-de-sample-sheet (MIT license). Its authors are named in it.",
         "comments": [],
         "creator": [{"class": "Organization", "name": "Galaxy Field Guides"}],
         "format-version": "0.1",
@@ -267,12 +294,20 @@ def build(iwc):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--unchanged", action="store_true", help="embed the IWC workflow as it is, with DESeq2 +galaxy8")
+    args = parser.parse_args()
     with urllib.request.urlopen(SOURCE, timeout=60) as response:
         data = response.read()
     found = hashlib.sha256(data).hexdigest()
     if found != SHA256:
         sys.exit(f"{SOURCE} has SHA-256 {found}, not {SHA256}")
-    Path(sys.argv[1]).write_text(json.dumps(build(json.loads(data)), indent=4) + "\n")
+    iwc, note = json.loads(data), "unchanged"
+    if not args.unchanged:
+        adapt(iwc)
+        note = "with an earlier version of DESeq2 and empty defaults for Target level and Model coefficient"
+    args.file.write_text(json.dumps(build(iwc, note), indent=4) + "\n")
 
 
 if __name__ == "__main__":

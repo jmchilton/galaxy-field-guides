@@ -74,6 +74,31 @@ class Account(Galaxy):
         return None
 
 
+    def import_annotation(self):
+        history = self.make("histories", {"name": "Gene annotation for the checks"})["id"]
+        annotation = element("Saccharomyces_cerevisiae.R64-1-1.113.gtf", "gtf")
+        return self.fetch(history, {"destination": {"type": "hdas"}, "elements": [annotation]})["outputs"][0]["id"]
+
+    def run(self, workflow_id, name, gtf, rows, reference):
+        """Run a version of the guide's workflow in a new history: (history, status, answer)."""
+        history = self.make("histories", {"name": name})["id"]
+        workflow = json.loads(WORKFLOW.read_text())
+        sheet = self.fetch(history, {
+            "destination": {"type": "hdca"}, "collection_type": "sample_sheet", "name": "Sample sheet", "rows": rows,
+            "column_definitions": json.loads(workflow["steps"]["0"]["tool_state"])["column_definitions"],
+            "elements": [element(f"{sample}.tabular", "tabular") for sample in RIGHT],
+        })["output_collections"][0]["id"]  # fmt: skip
+        return history, *self.post(f"workflows/{workflow_id}/invocations", {
+            "history_id": history, "inputs_by": "name",
+            "inputs": {
+                "Sample sheet of count tables": {"src": "hdca", "id": sheet},
+                "Gene annotation": {"src": "hda", "id": gtf},
+                "DESeq2 design formula": "~ Condition", "Reference level": reference,
+                "Adjusted p-value threshold": 0.1, "log2 fold change threshold": 0.5, "Count tables have header": True,
+            },
+        })  # fmt: skip
+
+
 def element(name, extension):
     return {"src": "url", "url": f"{ZENODO}/{name}", "name": name.removesuffix(".tabular"), "ext": extension}
 
@@ -92,28 +117,10 @@ def main():
     if not args.account:
         parser.error("--account is needed")
     galaxy, checks, seen = Account.from_account(args.account), Checks(), {}
-    workflow = json.loads(WORKFLOW.read_text())
-    columns = json.loads(workflow["steps"]["0"]["tool_state"])["column_definitions"]
-    workflow_id = galaxy.make("workflows", {"workflow": workflow})["id"]
-    shared = galaxy.make("histories", {"name": "Wrong inputs: gene annotation"})["id"]
-    annotation = element("Saccharomyces_cerevisiae.R64-1-1.113.gtf", "gtf")
-    gtf = galaxy.fetch(shared, {"destination": {"type": "hdas"}, "elements": [annotation]})["outputs"][0]["id"]
+    workflow_id = galaxy.make("workflows", {"workflow": json.loads(WORKFLOW.read_text())})["id"]
+    gtf = galaxy.import_annotation()
     for name, (rows, reference, tool, message) in CASES.items():
-        history = galaxy.make("histories", {"name": f"Wrong inputs: {name}"})["id"]
-        sheet = galaxy.fetch(history, {
-            "destination": {"type": "hdca"}, "collection_type": "sample_sheet", "name": "Sample sheet",
-            "column_definitions": columns, "rows": {**RIGHT, **rows},
-            "elements": [element(f"{sample}.tabular", "tabular") for sample in RIGHT],
-        })["output_collections"][0]["id"]  # fmt: skip
-        status, answer = galaxy.post(f"workflows/{workflow_id}/invocations", {
-            "history_id": history, "inputs_by": "name",
-            "inputs": {
-                "Sample sheet of count tables": {"src": "hdca", "id": sheet},
-                "Gene annotation": {"src": "hda", "id": gtf},
-                "DESeq2 design formula": "~ Condition", "Reference level": reference,
-                "Adjusted p-value threshold": 0.1, "log2 fold change threshold": 0.5, "Count tables have header": True,
-            },
-        })  # fmt: skip
+        history, status, answer = galaxy.run(workflow_id, f"Wrong inputs: {name}", gtf, {**RIGHT, **rows}, reference)
         if status >= 300:
             seen[name] = {"stopped_at": None, "status": status, "text": answer}
         else:

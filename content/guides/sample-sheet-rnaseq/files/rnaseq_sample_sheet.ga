@@ -1,6 +1,6 @@
 {
     "a_galaxy_workflow": "true",
-    "annotation": "This workflow compares gene expression between two groups of samples, starting from a sample sheet of count tables. It runs DESeq2, adds gene names, lists the genes that pass two thresholds, and draws a volcano plot and heatmaps. The analysis is the IWC workflow rnaseq-de-sample-sheet (MIT license), included unchanged. Its authors are named in it.",
+    "annotation": "This workflow compares gene expression between two groups of samples, starting from a sample sheet of count tables. It runs DESeq2, adds gene names, lists the genes that pass two thresholds, and draws a volcano plot and heatmaps. The analysis is the IWC workflow rnaseq-de-sample-sheet (MIT license). Its authors are named in it.",
     "comments": [],
     "creator": [
         {
@@ -11,7 +11,7 @@
     "format-version": "0.1",
     "license": "MIT",
     "name": "RNA-seq differential expression from a sample sheet of count tables",
-    "release": "1",
+    "release": "2",
     "report": {
         "markdown": "# Differential expression report\n\n## Samples and settings\n\nThe sample sheet as DESeq2 used it, and the settings of this run. The reference level is the group that the other group is compared against.\n\n```galaxy\nhistory_dataset_as_table(output=\"Sample sheet table\", compact=true, show_column_headers=false)\n```\n\n```galaxy\ninvocation_inputs()\n```\n\n## Significantly differentially expressed genes\n\nGenes that pass both thresholds. A positive log2 fold change means higher expression than in the reference level. A negative one means lower.\n\n```galaxy\nhistory_dataset_as_table(output=\"Significantly differentially expressed genes\", compact=true, show_column_headers=false)\n```\n\n```galaxy\nhistory_dataset_link(output=\"Annotated DESeq2 results table\", label=\"Results for all genes\")\n```\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Normalized Counts\", label=\"Normalized counts of all genes\")\n```\n\n## Volcano plot\n\n```galaxy\nhistory_dataset_display(output=\"Volcano Plot of DE genes\")\n```\n\n## Heatmap\n\nEach row is a gene from the table above. Colors compare the samples within one gene. With fewer than two genes there is no heatmap.\n\n```galaxy\nhistory_dataset_display(output=\"Heatmap of Z-scores\")\n```\n\n## More\n\n```galaxy\nhistory_dataset_link(output=\"DESeq2 Plots\", label=\"Diagnostic plots from DESeq2\")\n```\n\n```galaxy\ninvocation_outputs(collapse=\"All outputs\")\n```\n\n```galaxy\nworkflow_display(collapse=\"Workflow steps\")\n```\n"
     },
@@ -340,7 +340,7 @@
             "id": 10,
             "type": "subworkflow",
             "label": "Differential expression analysis",
-            "annotation": "The IWC workflow rnaseq-de-sample-sheet, unchanged, from commit a80c138 of galaxyproject/iwc pull request 1583.",
+            "annotation": "The IWC workflow rnaseq-de-sample-sheet from commit a80c138 of galaxyproject/iwc pull request 1583, with an earlier version of DESeq2 and empty defaults for Target level and Model coefficient.",
             "content_id": null,
             "errors": null,
             "input_connections": {
@@ -623,7 +623,7 @@
                             "top": 744.1854140036991
                         },
                         "tool_id": null,
-                        "tool_state": "{\"multiple\": false, \"validators\": [{\"message\": \"The target level must not contain single quotes (')\", \"expression\": \"^[^']*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": true}",
+                        "tool_state": "{\"multiple\": false, \"validators\": [{\"message\": \"The target level must not contain single quotes (')\", \"expression\": \"^[^']*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": true, \"default\": \"\"}",
                         "tool_version": null,
                         "type": "parameter_input",
                         "uuid": "ad344b0a-007c-47e0-b6d0-1275474f4b06",
@@ -807,7 +807,7 @@
                     },
                     "11": {
                         "annotation": "",
-                        "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy8",
+                        "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy7",
                         "errors": null,
                         "id": 11,
                         "input_connections": {
@@ -899,16 +899,16 @@
                                 "output_name": "plots"
                             }
                         },
-                        "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy8",
+                        "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy7",
                         "tool_shed_repository": {
-                            "changeset_revision": "546e0a78ed9c",
+                            "changeset_revision": "095a01a4dd52",
                             "name": "deseq2",
                             "owner": "iuc",
                             "tool_shed": "toolshed.g2.bx.psu.edu"
                         },
-                        "tool_state": "{\"advanced_options\": {\"esf_cond\": {\"esf\": \"\", \"__current_case__\": 0}, \"fit_type\": \"1\", \"outlier_replace_off\": false, \"outlier_filter_off\": false, \"auto_mean_filter_off\": false, \"prefilter_conditional\": {\"prefilter\": \"\", \"__current_case__\": 1}, \"use_beta_priors\": false, \"lfc_shrinkage_type\": \"none\"}, \"batch_factors\": null, \"header\": {\"__class__\": \"ConnectedValue\"}, \"output_options\": {\"output_selector\": [\"pdf\", \"normCounts\"], \"alpha_ma\": {\"__class__\": \"ConnectedValue\"}}, \"select_data\": {\"how\": \"sample_sheet_contrasts\", \"__current_case__\": 2, \"countsFile\": {\"__class__\": \"ConnectedValue\"}, \"sample_sheet\": {\"__class__\": \"ConnectedValue\"}, \"design_formula_mode\": {\"mode\": \"custom\", \"__current_case__\": 1, \"design_formula\": {\"__class__\": \"ConnectedValue\"}, \"reference_level\": {\"__class__\": \"ConnectedValue\"}, \"target_level\": {\"__class__\": \"ConnectedValue\"}, \"coefficient\": {\"__class__\": \"ConnectedValue\"}, \"compared_levels_only\": false}}, \"tximport\": {\"tximport_selector\": \"count\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+                        "tool_state": "{\"advanced_options\": {\"esf_cond\": {\"esf\": \"\", \"__current_case__\": 0}, \"fit_type\": \"1\", \"outlier_replace_off\": false, \"outlier_filter_off\": false, \"auto_mean_filter_off\": false, \"prefilter_conditional\": {\"prefilter\": \"\", \"__current_case__\": 1}, \"use_beta_priors\": false, \"lfc_shrinkage_type\": \"none\"}, \"batch_factors\": null, \"header\": {\"__class__\": \"ConnectedValue\"}, \"output_options\": {\"output_selector\": [\"pdf\", \"normCounts\"], \"alpha_ma\": {\"__class__\": \"ConnectedValue\"}}, \"select_data\": {\"how\": \"sample_sheet_contrasts\", \"__current_case__\": 2, \"countsFile\": {\"__class__\": \"ConnectedValue\"}, \"sample_sheet\": {\"__class__\": \"ConnectedValue\"}, \"design_formula_mode\": {\"mode\": \"custom\", \"__current_case__\": 1, \"design_formula\": {\"__class__\": \"ConnectedValue\"}, \"reference_level\": {\"__class__\": \"ConnectedValue\"}, \"target_level\": {\"__class__\": \"ConnectedValue\"}, \"coefficient\": {\"__class__\": \"ConnectedValue\"}}}, \"tximport\": {\"tximport_selector\": \"count\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
                         "tool_uuid": null,
-                        "tool_version": "2.11.40.8+galaxy8",
+                        "tool_version": "2.11.40.8+galaxy7",
                         "type": "tool",
                         "uuid": "3fea4387-3291-4aea-aa56-d856c05e76cb",
                         "when": null,
@@ -1660,7 +1660,7 @@
                             "top": 809.5486767979796
                         },
                         "tool_id": null,
-                        "tool_state": "{\"multiple\": false, \"validators\": [{\"message\": \"Give a term of the design formula such as Genotype:Treatment, or a coefficient name (letters, digits, . and _)\", \"expression\": \"^\\\\s*([a-zA-Z.][a-zA-Z0-9_.]*(\\\\s*:\\\\s*[a-zA-Z.][a-zA-Z0-9_.]*)*)?\\\\s*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": true}",
+                        "tool_state": "{\"multiple\": false, \"validators\": [{\"message\": \"Give a term of the design formula such as Genotype:Treatment, or a coefficient name (letters, digits, . and _)\", \"expression\": \"^\\\\s*([a-zA-Z.][a-zA-Z0-9_.]*(\\\\s*:\\\\s*[a-zA-Z.][a-zA-Z0-9_.]*)*)?\\\\s*$\", \"negate\": false, \"type\": \"regex\"}], \"parameter_type\": \"text\", \"optional\": true, \"default\": \"\"}",
                         "tool_version": null,
                         "type": "parameter_input",
                         "uuid": "dd073b83-e622-45f0-ba06-953cd9acd9c9",
@@ -1758,7 +1758,7 @@
                     "transcriptomics",
                     "RNAseq"
                 ],
-                "uuid": "d98c5543-facf-4355-8ace-dcf2d4dd6bde",
+                "uuid": "c835ea2d-382c-52fd-8c3b-c1c7c771e95f",
                 "version": 1,
                 "release": "0.1"
             }

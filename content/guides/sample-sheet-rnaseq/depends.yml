@@ -1,17 +1,15 @@
 guide: sample-sheet-rnaseq
 galaxy:
   minimum: "26.2"
-  features: [ "The columns and values of a sample sheet, shown in the workflow run form" ]
+  features: ["A sample sheet pasted as a table with a header row", "Its columns and values, shown in the workflow run form"]
 servers:
   - name: usegalaxy.org
     url: https://usegalaxy.org
-    status: unknown
+    status: expected
     open_accounts: true
     galaxy_version: 26.2.rc1
     checked: 2026-12-27
-    note: Has every tool, but DESeq2 2.11.40.8+galaxy7 instead of +galaxy8. Nobody has tried whether the workflow works with it. We looked without signing in.
-    tools:
-      - { id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, version: 2.11.40.8+galaxy7 }
+    note: Has every tool at these versions, and the sample sheet builder that reads a pasted table with a header row. Nobody has run the workflow there. We looked without signing in.
   - name: usegalaxy.eu
     url: https://usegalaxy.eu
     status: unavailable
@@ -41,7 +39,7 @@ tools:
   - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines, name: "Create text file", version: "9.12+galaxy0", revision: "54b63b99ef63", owner: bgruening }
   - { id: toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param, name: "Compose text parameter value", version: "0.1.1", revision: "e188c9826e0f", owner: IUC }
   - { id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate, name: "Annotate DESeq2/DEXSeq output tables", version: "1.1.0+galaxy1", revision: "e81fbbea6e8f", owner: IUC }
-  - { id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, name: "DESeq2", version: "2.11.40.8+galaxy8", revision: "546e0a78ed9c", owner: IUC }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, name: "DESeq2", version: "2.11.40.8+galaxy7", revision: "095a01a4dd52", owner: IUC }
   - { id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2, name: "heatmap2", version: "3.3.0+galaxy0", revision: "94f3fd9ade04", owner: IUC }
   - { id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot, name: "Volcano Plot", version: "4.0.5+galaxy0", revision: "ac35afe595d4", owner: IUC }
 datasets:
@@ -59,14 +57,14 @@ datasets:
 files:
   - path: files/rnaseq_sample_sheet.ga
     description: The workflow that this guide runs
-    version: "1"
+    version: "2"
     owner: Galaxy Field Guides
-    sha256: 5711262993052b2d4ad8e5a437c61be8302e200778ddd253742e1e84b77ab654
+    sha256: f69b97200b9de23c042baf2f0f989aa11815ba76d62fd8b4119ba6d32280a87c
 workflows:
   - name: RNA-seq differential expression from a sample sheet of count tables
     path: files/rnaseq_sample_sheet.ga
     test: evals/sample-sheet-rnaseq/rnaseq_sample_sheet-tests.yml
-    version: "1"
+    version: "2"
     owner: Galaxy Field Guides
 upstream:
   - url: https://github.com/galaxyproject/iwc/pull/1583
@@ -77,4 +75,13 @@ upstream:
     owner: galaxyproject/iwc
     checked: 2026-12-27
     affects: []
-    workaround: The guide's workflow holds a copy of it at this commit. When it is released, build the workflow again from the release and repeat the tests.
+    workaround: The guide's workflow holds a copy of it at this commit, with DESeq2 +galaxy7 and two empty defaults. When it is released, build the workflow again from the release and repeat the tests.
+  - url: https://github.com/galaxyproject/galaxy/pull/25348
+    kind: bug
+    title: A workflow stops if an optional text input with a validator has no value and no default
+    status: merged
+    version: 26.2.rc1
+    owner: galaxyproject/galaxy
+    checked: 2026-12-27
+    affects: []
+    workaround: The copy of the IWC workflow has empty defaults for these inputs. Readers see nothing of it.
