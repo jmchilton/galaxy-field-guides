@@ -77,7 +77,7 @@ files:
     owner: Galaxy Field Guides
     sha256: "e36996f1d3a007e1d18c601905742c6d1ae496beaf9ed3d3fd959e1f32dafd4b"
   - path: files/phage_sheet_with_a_mistake.xlsx
-    description: The renamed sheet with one header left as it was, for step 2.5
+    description: The renamed sheet with a mistake in it, for step 2.5
     version: "1"
     owner: Galaxy Field Guides
     sha256: "b91de61687e8a219908af8c6b9146343448cbc8e9899bc6d406c09f4f896fa51"
@@ -109,4 +109,4 @@ upstream:
     owner: galaxyproject/galaxy
     checked: 2026-12-26
     affects: []
-    workaround: Put a letter in front of the number. The advice is under "Use your own data".
+    workaround: Put a letter in front of the number. The advice is under "Use your own data", together with other causes of the same message, which this fix doesn't cover.

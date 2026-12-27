@@ -346,7 +346,7 @@ class Guide(Replay):
             assert self.shown_lines() == 4, f"{self.shown_lines()} lines in the plot"
             self.screenshot(plot, pad=0)
         with self.step("s4.4"):
-            self.leaves_route("doesn't open the archive record, because it is on another site")
+            self.leaves_route("doesn't open the archive records, because they are on another site")
 
     def follow(self):
         self.meet_the_samples()

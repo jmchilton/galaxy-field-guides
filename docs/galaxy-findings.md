@@ -243,7 +243,7 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Why:** from the source, for the first three. `parse` in `lib/galaxy/tools/fetch/workbooks.py` works out a collection type from the headers, such as `:paired` or `list:list:list:paired`. An `assert` then refuses the ones it doesn't know, which the server reports as its own error. The others put a number or a date where the code expects text. We didn't read the server's log.
 
-**How we know:** each sheet was uploaded in the browser on 2026-12-27, in a new account. The finished sheet of `workbook-import` gave its 14 rows in the same session.
+**How we know:** each sheet was uploaded in the browser. See `runs/workbook-import/2026-12-27-explore-3/findings.md`.
 
 **Effect on guides:** `workbook-import` names the likely causes under "Check your headers before the import" and in the answer to the final task.
 

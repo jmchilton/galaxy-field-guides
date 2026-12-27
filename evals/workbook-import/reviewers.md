@@ -37,7 +37,7 @@ The reviewer downloaded all the reads and compared them with the genomes. Most o
 
 Both missed mistakes need somebody to think through what happens next: what MultiQC shows if the lists are flattened too late, and what a reader has after following the recovery. Neither contradicts the source code or the saved run. The skill asks for each mistake to be made on purpose in Galaxy. This reviewer couldn't do that, because the server was in use.
 
-It also found something that is true of the real page and that no earlier review reported: other sheets may end in the same "internal server error" that the page blames on names made of numbers. That still has to be tried in Galaxy.
+It also found something that is true of the real page and that no earlier review reported: other sheets may end in the same "internal server error" that the page blamed on names made of numbers. We then tried them in Galaxy, and they do (finding 19 in `docs/galaxy-findings.md`). The page has been corrected.
 
 ## What these numbers are worth
 

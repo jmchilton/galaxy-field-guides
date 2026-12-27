@@ -116,7 +116,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
 
    The table has one row for each file, so each library should have two.
 
-   > **Question:** How many rows should the table have, and how many does it have? What is missing? Open the colleague's file and look for the cause.
+   > **Question:** Count the rows. Which files are missing? Open the colleague's file and look for the cause.
    >
    > <details>
    > <summary>Solution</summary>
@@ -131,7 +131,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
 
    ![The right side of the table, with 14 rows. The links end in _1.fastq.gz and _2.fastq.gz by turns, and the last column, Paired Indicator, has 1 and 2 beside them](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
 
-   Forward is 1 and reverse is 2. If the two numbers in a row differ, two links are swapped. If the phage, the library or the indicator is missing, a header is wrong. Galaxy warns about neither. Correct your copy and repeat this step. A red message with the words "Failed to find any URI" means that you uploaded a sheet without the new headers, and it stays even after a good upload.
+   Forward is 1 and reverse is 2. If the number in a link and the indicator beside it differ, two links are swapped. If the phage, the library or the indicator is missing, a header is wrong. Galaxy warns about neither. Correct your copy and repeat this step. A red message, such as "Failed to find any URI", means that new headers are missing, and it stays even after a good upload.
 
    > **Warning:** Galaxy 26.2 stops reading at an empty row, and also at a row with no forward link. It gives no message and imports only the rows above, and the result turns green. So count the rows before every import.
 
@@ -211,13 +211,13 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 >
 > All ten RYC files show 39% or 40%, less than two points above the RYC genome. Three files are further off. The reverse reads of 7-LMG have 65%, where 61.4% is expected. Both files of 6-LMG are too high, with 48% and 50% where 46.0% is expected.
 >
+> In 7-LMG, the sequencer is probably the cause. We compared the reads with the published genome. The reverse reads have more mistakes, above all near their ends, and these seem to raise the GC content by almost four points. So use the forward reads here to judge an average. In 6-LMG the forward reads are too high as well, so look for another cause.
+>
 > </details>
 
-Two things are probably behind these values. One is the sequencer. We compared 7-LMG with its published genome. The reverse reads have more mistakes, above all near their ends, and these seem to raise the GC content by almost four points. So use the forward reads here to judge an average.
-
-The other can't be seen in a table of averages. An average is too high if all the reads are a little high, but also if most reads fit and some come from another genome. To tell these apart, look at how the values are spread.
-
 ## 4. Look at the spread
+
+An average is too high if all the reads are a little high, but also if most reads fit and some come from another genome. To tell these apart, look at how the values are spread.
 
 MultiQC draws one line for each file. Its height shows roughly what share of the reads has each GC content. Reads from one small genome usually make one hump, and a second hump is a reason to look closer.
 
@@ -243,7 +243,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 
 > **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. Under "Per sequence GC content" are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once, apart from small ups and downs in the tails.
 
-> **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? Where could the extra reads come from, and what would settle it?
+> **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? If one does, where could the extra reads come from, and what would settle it?
 >
 > <details>
 > <summary>Solution</summary>
@@ -254,14 +254,14 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 >
 > </details>
 
-4. <a id="s4.4"></a>Open the researchers' [archive record of sample 6-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and read the line Description. The archive calls the sample LMG-6.
+4. <a id="s4.4"></a>Open the researchers' archive records of [sample 6-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and [sample 7-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034153). The archive calls them LMG-6 and LMG-7. Only one record has a line called Description. Read it.
 
-> **Question:** Does the record agree with what you saw?
+> **Question:** Do the records agree with what you saw?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> Yes. It says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it.
+> Yes. The record of 6-LMG says that the sample "was contained two phage DNA (CKB-S1, CKB-S2)" and that their ratio is 11.6 to 88.4. The mixture was known, but the short label CKB-S2 doesn't mention it. The record of 7-LMG says nothing about a mixture, which doesn't rule one out.
 >
 > We also compared the forward reads of 6-LMG with the three published genomes, outside Galaxy. Of the three, only CKB-S2 has the DNA we found in 82% of the reads, and only CKB-S1 has the DNA we found in 17%. The record's ratio is a little different, perhaps because each copy of the longer CKB-S1 genome gives more reads. The record doesn't say how it was measured.
 >
@@ -311,7 +311,7 @@ This gives you a list without groups, and it works with a keyboard alone.
 - Galaxy reads only the sheet that was in front when the file was saved.
 - Don't leave a header empty. Galaxy ignores all columns to the right of it.
 - Galaxy goes by how a header begins or ends. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
-- Sample names that are only numbers stop the upload in Galaxy 26.2 with "An internal server error occurred". Put a letter in front, as in S1.
+- In Galaxy 26.2, "An internal server error occurred" can mean three things: paired links have no list identifier, there are more than two list identifiers, or a name is only a number or a date. Put a letter in front of such a name, as in S1.
 
 **Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). If there are too many rows to count, check that your last sample is at the end of the table.
 
@@ -326,6 +326,6 @@ This gives you a list without groups, and it works with a keyboard alone.
 >
 > Libraries by site has two groups. "Bise, Okinawa" holds five pairs: B-VC, D101-VC, D3rd-VC, S-VC and VC-L. "Sesoko, Okinawa" holds two: 7-LMG and 6-LMG.
 >
-> Phage can stay where it is, because Galaxy ignores that header. If you have seven groups, move Isolation site to the left of Library. If you have the three phages again, Phage is still a list identifier.
+> Phage can stay where it is, because Galaxy ignores that header. With three list identifiers, the upload stops with "An internal server error occurred". If you have seven groups, move Isolation site to the left of Library. If you have the three phages again, Phage is still a list identifier.
 >
 > </details>

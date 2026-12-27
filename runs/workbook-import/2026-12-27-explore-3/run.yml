@@ -1,0 +1,16 @@
+id: 2026-12-27-explore-3
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: null
+galaxy: { version: 26.2.rc1, commit: "fe84c387a65", server: local }
+account: fresh
+agent: { model: claude-opus-5-6, tool: Claude Code, skill: null }
+access: [guide-files, browser, galaxy-source]
+result: pass
+summary: >-
+  Uploaded 12 sheets, 11 of them with a mistake, to see which ones end in "An internal server error
+  occurred". Ten do. The finished sheet of the guide works. Nothing was imported.
+checks:
+  - { check: "The finished sheet: all 14 rows appear", passed: true }
+departures: []
