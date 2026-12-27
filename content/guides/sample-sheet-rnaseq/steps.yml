@@ -4,29 +4,38 @@ steps:
     labels:
       - name: Create new history
         icon: true
+    expected: null
+    screenshot: null
+  - id: s2.2
+    labels:
       - name: Edit
         icon: true
       - Save
     expected: null
     screenshot: null
-  - id: s2.2
+  - id: s2.3
     labels:
       - Upload
       - Paste Links/URLs
       - Add URLs
     expected: null
     screenshot: null
-  - id: s2.3
+  - id: s2.4
     labels:
       - Name
       - Start
     expected: "The history has a green item with this name. Click the name to see its size: 41,879 lines."
     screenshot: null
-  - id: s2.4
+  - id: s2.5
     labels:
       - Workflows
       - Import
+    expected: null
+    screenshot: null
+  - id: s2.6
+    labels:
       - Upload file
+      - Import
     expected: The list has a workflow called "RNA-seq differential expression from a sample sheet of count tables". Galaxy adds "(imported from uploaded file)" to the name.
     screenshot: null
   - id: s3.1
@@ -45,13 +54,17 @@ steps:
   - id: s3.3
     labels:
       - Next
-    expected: A table with four rows. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. If the names are cut off, pull the line at the right of the column's header.
+    expected: A table with four rows. The second column holds the names SRR5085167, SRR5085168, SRR5085169 and SRR5085170. The third column is Condition, and the fourth is Replicate. If names or headers are cut off, pull the line at the right of the column's header.
     screenshot: null
   - id: s3.4
     labels: []
-    expected: All four rows have a condition and a replicate, and the names are still the four SRR names.
+    expected: All four rows have a condition and a replicate, and the names are still the four SRR names. If a name has changed, click it, type the right one and press Enter.
     screenshot: s3.4-sheet.png
   - id: s3.5
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s3.6
     labels:
       - Collection Name
       - Import
@@ -73,7 +86,7 @@ steps:
   - id: s4.3
     labels:
       - Run Workflow
-    expected: A page that counts the jobs. After a few minutes it says that all jobs are complete, and none has failed. A job is one run of a tool.
+    expected: A page that counts the jobs. After two to four minutes, or longer on a busy server, it says that all jobs are complete, and none has failed. A job is one run of a tool.
     screenshot: null
   - id: s5.1
     labels:
@@ -88,17 +101,4 @@ steps:
     labels:
       - Results for all genes
     expected: The log2(FC) is about -0.26 and P-adj about 0.02.
-    screenshot: null
-  - id: s7.1
-    labels:
-      - Rerun
-      - Reference level
-      - Gene to check the samples with
-      - Rerun Workflow
-    expected: A new page that counts the jobs, until all are complete.
-    screenshot: null
-  - id: s7.2
-    labels:
-      - Report
-    expected: The list has the same 14 genes.
     screenshot: null

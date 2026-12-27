@@ -7,7 +7,7 @@ sources:
     url: https://doi.org/10.1093/nar/gkx321
     version: null
     read: partial
-    used_for: The question, what Chd1 does, and that the authors used other methods
+    used_for: The question, what Chd1 does, that the authors used other methods, their results on introns, and that all cells grew in one medium (YPD)
   - title: Samples of the study (GEO)
     url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE90997
     version: GSE90997
@@ -28,11 +28,16 @@ sources:
     version: 2.11.40.8+galaxy7
     read: full
     used_for: What the P values test, and that neither threshold reaches DESeq2
-  - title: Conservation of an RNA regulatory map between Drosophila and mammals (Brooks et al. 2011)
-    url: https://doi.org/10.1101/gr.108662.110
-    version: GSE18508
-    read: record
-    used_for: The seven fly samples of the question about a second factor
+  - title: New components of a system for phosphate accumulation and polyphosphate metabolism in Saccharomyces cerevisiae revealed by genomic expression analysis (Ogawa et al. 2000)
+    url: https://doi.org/10.1091/mbc.11.12.4309
+    version: null
+    read: abstract
+    used_for: That yeast switches on VTC3 and VTC4 when phosphate is short. It calls them PHM2 (YPL019C) and PHM3 (YJL012C)
+  - title: "The yeast PHO5 promoter: from single locus to systems biology of a paradigm for gene regulation through chromatin (Korber and Barbaric 2014)"
+    url: https://doi.org/10.1093/nar/gku784
+    version: null
+    read: partial
+    used_for: That PHO5 and PHO84 belong to the genes switched on when phosphate is short. It also says that a deletion of CHD1 alone had no effect on the induction of PHO5, and that one together with ISW1 did
 existing_material:
   searched: [GTN at 862a5e7]
   date: 2026-12-27
@@ -52,32 +57,46 @@ claims:
     section: 6. Read the list of genes
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md. -7.18 with a standard error of 1.6, from 0 and 0 reads"}
-      - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json: the ratio is without a limit"}
+      - {kind: independent, evidence: "evals/sample-sheet-rnaseq/independent.json, 0 and 0 reads in mut. runs/sample-sheet-rnaseq/reviews/2026-12-27-science-1.md: the smallest fitted count that DESeq2 allows, 0.5, gives the same -7.18"}
   - text: 14 genes pass both thresholds, 12 lower and 2 higher in mut. At 0.05, TEF4 isn't among them
     section: 6. Read the list of genes
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json, Significantly differentially expressed genes"}
+  - text: Up to about 1 in 10 of the 15 genes with a P-adj below 0.1 may be false alarms, on average. The 14 on the list and ENO2 are these genes
+    section: 6. Read the list of genes
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json, results for all genes"}
   - text: The P values test for any change, and the 0.5 is a filter after the test
     section: 6. Read the list of genes
     support:
       - {kind: independent, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md. All 5,734 P values equal a two-sided test against no change"}
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-2/findings.md. ENO2 has a P-adj of 0.02 and a log2(FC) of -0.26, and isn't on the list"}
+  - text: The cells may have differed in their supply of phosphate, so the list doesn't show that the deletion is the reason
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json. PHO84 -1.95, PHO5 -2.15, VTC3 -1.42 and VTC4 -1.37, all lower in mut"}
+      - {kind: source, evidence: "https://doi.org/10.1091/mbc.11.12.4309 for VTC3 and VTC4, https://doi.org/10.1093/nar/gku784 for PHO5 and PHO84"}
+      - {kind: assumption, evidence: "That the phosphate really differed. No record gives the phosphate of these cultures. The study names one medium (YPD) and one density for all cells, so a difference would be an accident"}
   - text: 2,963 of the 5,734 genes with reads have no P-adj
     section: What you can and can't conclude
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md. 4,356 of 7,127 genes are without one, and 1,393 of them have no reads"}
-  - text: Swapped labels or files give an empty list, all labels swapped turn every sign, and a file used twice gives 13 genes and a CHD1 check that looks right
+  - text: One wrong label, and two labels or files swapped, give an empty list. All labels swapped turn every sign. SRR5085167 used twice gives 13 genes and a CHD1 check that looks right
     section: 5. Check the samples before the genes
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json and findings.md, one run for each mistake"}
   - text: With wt and mut changed over, PHO84 is at +1.95 and the list has the same 14 genes
-    section: 7. Turn the comparison round
+    section: 6. Read the list of genes
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json, reference is the mutant"}
   - text: BNA4 and BAT2 are higher without CHD1, and only BNA4 if one control file is used twice
     section: Use your own data
     support:
       - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/state.json for the right sheet, and mistakes.json (one file twice) for the wrong one, both with the names of the archive"}
+  - text: The workflow gives a result even if a group has a single sample
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/sample-sheet-rnaseq/2026-12-27-explore-1/mistakes.json, one label wrong. One wt sample against three, no job failed, and the list was empty"}
   - text: The five ways to make a sheet give the same table
     section: Use your own data
     support:

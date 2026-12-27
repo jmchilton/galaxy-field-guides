@@ -34,3 +34,8 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 16. **"Type the cells" hid a trap.** The outline counted eight cells to type and nobody asked how to get from one to the next. Typing them as in a spreadsheet replaced three sample names. Try the obvious way through a grid, not only the one that a script takes with one click for each cell.
 17. **A check that needs patience isn't a check.** "Do two samples have the same number in every row?" sounds fine and means comparing 7,127 rows by eye. It went into the workflow.
 18. **A browser kept open for many tries isn't the reader's browser.** A key press failed half of the time in ours, and never in a new window. We nearly wrote it down as a problem of Galaxy.
+
+## After the first reviews
+
+19. **A check that passes invites a wrong conclusion.** The page taught readers to check the labels, and then let them believe that right labels make the deletion the cause. The list itself held the hint: four genes of one well-known group, all lower. Look at the whole list for such a group before you write what it shows.
+20. **A plausible reason for a right number isn't a source.** "Nothing can be divided by zero" and "corrected for the total" both stood beside right numbers, so no comparison of numbers could find them. Each explanation of a number needs its own check, such as working the number out from the explanation.
