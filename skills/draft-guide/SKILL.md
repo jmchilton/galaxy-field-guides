@@ -52,6 +52,10 @@ Independent readers found these after four reviews had passed. At every step, as
 - **"Go back to step 3" from another screen.** Say how to get there.
 - **A label where it can't be read.** In a small window or on a card, words are cut off. Look at the picture at 1280x800, and describe the icon or the place.
 - **Something harmless that looks like an error.** An orange message until a file is chosen, or a box that stays gray. Say so in one clause.
+- **A click that changes nothing.** **Create new history** in a new account shows the same empty history. Say that nothing changes, or readers wonder whether it worked.
+- **A way back that nobody tried.** Make the failure happen, follow the advice, and go on to the end. After a failed upload the panel stays open, and a deleted file can still change a name three sections later.
+
+When a reader finds such a thing in one guide, look for it in the others too.
 
 **Science**
 
