@@ -215,6 +215,7 @@ class Guide(Replay):
                 reason = self.why_red(item, name)
                 self.shows("Sample sheet collection successfully created!")  # the page says so
                 assert name in " ".join(shown.all_inner_texts()), "the form doesn't hold the red sheet, and the page says that it does"
+                assert f"Columns: Condition: {conditions}" not in " ".join(self.center.inner_text().split()), "the sheet is red and its line is there, and the page says that the line doesn't come"
                 self.page.get_by_text(re.compile(r"^\s*History: ")).locator("visible=true").first.click()  # back from the sheet to the history
                 item.wait_for()
                 raise DownloadFailed(reason)
