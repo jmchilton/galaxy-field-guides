@@ -89,6 +89,8 @@ They get the same IDs and the same files as from the Tool Shed. The script finds
 
 The first job of a tool downloads its Docker image, which can take minutes. Run each tool once before you time anything.
 
+**Check the size of the images first**, because the disk is small and Docker's images are shared. The job logs of an earlier run name them. For an IWC workflow, that is the Planemo report in a comment on its pull request. `docker images` shows which ones are here. For the others, `https://quay.io/v2/biocontainers/<name>/manifests/<tag>` lists the layers with their compressed sizes, if you send the header `Accept: application/vnd.docker.distribution.manifest.v2+json`. On disk an image takes about four times as much.
+
 ## With the unreleased workbook fixes
 
 ```sh

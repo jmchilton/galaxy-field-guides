@@ -61,6 +61,13 @@ This runs Planemo on exactly the workflow in `depends.yml` and writes `<test>.re
 
 Assert what the guide says, such as the direction of a change and not only that a table exists. Try the test once with a wrong input, such as two swapped labels, and see it fail.
 
+Two limits of Planemo 0.75.48:
+
+- **It can't expect a failure.** A workflow run with a failed job is an error, whatever the test says. To check that a mistake stops with a helpful message, run the workflow through the API. `evals/sample-sheet-rnaseq/wrong_inputs.py` does this.
+- **A sample sheet arrives without its column names.** Write the values in the order of the workflow's columns: `{class: Collection, collection_type: sample_sheet, rows: {SRR5085167: [wt, 1]}, elements: [...]}`. The tool *Sample sheet to tabular* then writes no header line, also with **Include column headers** on. In the run form the names are there.
+
+`planemo workflow_lint <file>.ga` checks a workflow without a server, but asks the Tool Shed about every tool. It has no option to leave that out, and seems to hang while the Tool Shed doesn't answer.
+
 ## Planted mistakes
 
 `evals/<slug>/faults.yml` lists changes to the page's text:
