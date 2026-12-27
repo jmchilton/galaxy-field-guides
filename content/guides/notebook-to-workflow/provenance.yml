@@ -37,9 +37,7 @@ existing_material:
   searched: [GTN at 862a5e7, galaxyproject.org at 9c7e9fd, docs.galaxyproject.org, help.galaxyproject.org]
   date: 2026-12-26
   result: >-
-    Nothing found that teaches Galaxy Notebooks or extracting a workflow from one. The documentation has only the
-    release announcement of 26.1. The GTN has tutorials on extracting from a history, on workflow reports, and one that
-    draws the same luminal heatmap, and we link to them.
+    Nothing found that teaches Galaxy Notebooks or extracting a workflow from one. The documentation has only the release announcement of 26.1. The GTN has tutorials on extracting from a history, on workflow reports, and one that draws the same luminal heatmap, and we link to them.
 claims:
   - text: 1,610 genes pass the cutoff in luminal cells and 274 in basal cells
     section: What you can and can't conclude
@@ -49,7 +47,7 @@ claims:
   - text: 65 genes pass in both kinds of cells, and 50 of them go in the same direction
     section: What you can and can't conclude
     support:
-      - { kind: independent, evidence: "evals/notebook-to-workflow/independent.json, both.pass and both.same_direction" }
+      - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, both.pass and both.same_direction"}
   - text: The 20 genes with the smallest P values share only Csn1s2b
     section: What you can and can't conclude
     support:
@@ -133,6 +131,14 @@ reviews:
     date: 2026-12-27
     result: approved
     report: runs/notebook-to-workflow/reviews/2026-12-27-science-2.md
+    catch_rate: null
+    skill_version: fc7b5971df45
+    fingerprint: page-d3606bf50982cc8c
+  - kind: accessibility
+    reviewer: {model: claude-opus-5-6, tool: Claude Code}
+    date: 2026-12-27
+    result: changes-requested
+    report: runs/notebook-to-workflow/reviews/2026-12-27-accessibility.md
     catch_rate: null
     skill_version: fc7b5971df45
     fingerprint: page-d3606bf50982cc8c
