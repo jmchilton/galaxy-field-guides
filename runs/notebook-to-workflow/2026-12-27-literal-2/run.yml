@@ -22,26 +22,26 @@ departures:
     printed: "A new run refreshes the tables and the figure, because the report only says 'show the result called Top 20 genes here'. What you typed is copied word for word."
     happened: "This paragraph stands below the closed solution, so the answer to the question can be read without opening it. The heading of section 6 gives it away too."
     class: guide
-    resolved: false
-    resolution: "The page is changed after this run"
+    resolved: true
+    resolution: "The paragraph now stands in step 6.1, after the reader has opened the report as text. Section 6 is called Compare basal and luminal cells, and nothing between the question and step 6.1 answers it"
   - step: s5.2
     printed: "click the blue triangle at the bottom (**Run workflow**)"
     happened: "The triangle is white, on a blue button. The reader found it without trouble."
     class: guide
-    resolved: false
-    resolution: "The page is changed after this run"
+    resolved: true
+    resolution: "The step now says: click the blue button with the triangle, at the bottom right"
   - step: s6.3
     printed: "The luminal ones are beside the heatmap in section 2"
     happened: "In section 2 the names are labels in a picture, not a table. The reader had to go back and forth between that picture and the new report."
     class: guide
-    resolved: false
-    resolution: "The page is changed after this run"
+    resolved: true
+    resolution: "The question now prints the 20 luminal names in words"
   - step: s6.4
     printed: "The number of genes can't show that."
     happened: "The step comes directly below the question of section 6 and answers a part of it. The reader saw it before it had settled its answer."
     class: guide
-    resolved: false
-    resolution: "The page is changed after this run"
+    resolved: true
+    resolution: "The step no longer says what the number of genes can't show. It sends the reader to the first point below You can't conclude"
 fingerprint: steps-4650649725dbc54f
 checks:
   - {check: "analysis: the history exists", passed: true}

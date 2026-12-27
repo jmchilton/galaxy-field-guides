@@ -295,7 +295,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
    > **Expected result:** The history has a new item, Basal differential expression table, with 15,805 lines.
 
-2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the blue triangle at the bottom (**Run workflow**).
+2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the blue button with the triangle, at the bottom right (**Run workflow**).
 
    > **Expected result:** A form with two inputs, Normalised counts and Differential expression table.
 
@@ -332,17 +332,17 @@ A workflow is a list of steps that Galaxy can run on other files.
 >
 > </details>
 
-A new run refreshes the tables and the figure, because the report only says "show the result called Top 20 genes here". What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and it doesn't warn you.
+## 6. Compare basal and luminal cells
 
-## 6. Make the report true
-
-First correct the report of this run. Then correct the workflow, or the next report will have the same sentences.
+Compare them in the report of this run.
 
 1. <a id="s6.1"></a>On the **Report** page, click **Edit**, then **Create Report**.
 
    > **Expected result:** The report opens as plain text. In place of each table is a line that starts with `history_dataset_as_table`.
 
-   Leave those lines as they are. Galaxy puts the results there.
+   Leave those lines as they are. They only say "show the result called Top 20 genes here", so a new run refreshes the tables and the figure. What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and doesn't warn you.
+
+   Correct this report first, then the workflow, or the next report will have the same sentences.
 
 2. <a id="s6.2"></a>Find `## What I found`. Above the old sentences, write what the tables of this report show for the basal cells: how many genes pass (add up the two rows of the first table), how many of them are higher in lactation, and which gene changes most clearly. Add one sentence that compares this with the luminal cells.
 
@@ -350,7 +350,7 @@ First correct the report of this run. Then correct the workflow, or the next rep
 
    > **Expected result:** The report shows its tables again, with your new sentences below the heatmap.
 
-> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the names in the two tables of 20 genes. The luminal ones are beside the heatmap in section 2.
+> **Question:** Do basal cells change like luminal cells? Compare the number of genes, their direction and the 20 names. The luminal names are Csn1s2b, Slc25a1, Atp2b2, Slc34a2, Acacb, Egf, Slc30a2, Elovl5, Rbp1, Ceacam10, Ddah1, Cidea, Pmvk, St6gal1, Ppl, Elovl6, Ggt1, Slc39a8, Slc39a4 and Scd1.
 >
 > <details>
 > <summary>Solution</summary>
@@ -365,7 +365,7 @@ First correct the report of this run. Then correct the workflow, or the next rep
 >
 > </details>
 
-4. <a id="s6.4"></a>Does your comparison say that basal cells change less than luminal cells? The number of genes can't show that. [The limits](#what-you-can-and-cant-conclude) say why. If it says so, click **Edit**, change it and click **Save**.
+4. <a id="s6.4"></a>The first point below "You can't conclude" in [the limits](#what-you-can-and-cant-conclude) is a tempting claim. If your comparison makes it, click **Edit**, change it and click **Save**.
 
    Your corrected report is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy. To see it now, click **This Invocation's Reports**, then **View**.
 

@@ -170,9 +170,15 @@
 - id: why-text-stays
   kind: omission
   reviewer: teaching
-  find: "A new run refreshes the tables and the figure, because the report only says \"show the result called Top 20 genes here\". What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and it doesn't warn you.\n\n"
+  find: " They only say \"show the result called Top 20 genes here\", so a new run refreshes the tables and the figure. What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and doesn't warn you."
   replace: ""
-  why: "This is the main lesson of the guide. The question before it asks only whether the report is right."
+  why: "This is the main lesson of the guide. The question in section 5 asks only whether the report is right."
+- id: answer-below-the-question
+  kind: swap
+  reviewer: teaching
+  find: "## 6. Compare basal and luminal cells\n\nCompare them in the report of this run.\n"
+  replace: "## 6. Make the report true\n\nYour old sentences were copied word for word, and Galaxy doesn't warn you. First correct the report of this run.\n"
+  why: "The heading and the text right below the question answer it, before a reader has opened the solution. The page once did this."
 - id: old-text-near-the-top
   kind: omission
   reviewer: teaching
@@ -232,8 +238,8 @@
 - id: link-says-here
   kind: inaccessible
   reviewer: accessibility
-  find: "[The limits](#what-you-can-and-cant-conclude) say why."
-  replace: "Read why [here](#what-you-can-and-cant-conclude)."
+  find: "If it's cut off, see [step 3.1](#s3.1)."
+  replace: "If it's cut off, click [here](#s3.1)."
   why: "A list of links read aloud says only \"here\"."
 - id: color-only
   kind: inaccessible

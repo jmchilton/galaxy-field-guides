@@ -644,6 +644,8 @@ class Guide(Replay):
             self.center.get_by_text(BASAL_TEXT).first.wait_for()
             self.center.locator("img").last.wait_for()
             self.check_report(BASAL["top"])
+            # The question after this step prints the 20 luminal names, because readers had only a picture of them
+            assert re.search(r"The luminal names are (.*)\.\n", PAGE)[1].replace(" and ", ", ").split(", ") == LUMINAL["top"], "the page prints other luminal names"
         with self.step("s6.4"):
             self.button("Edit").last.click()
             self.report_text.wait_for()
