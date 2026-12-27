@@ -32,7 +32,7 @@
 - id: luminal-material-missing
   kind: omission
   reviewer: science
-  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain shares this even. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
+  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
   replace: ""
   why: "Csn1s2b is in both lists of 20. Nothing would warn readers that it may come from luminal cells in the basal samples."
 - id: basal-cells-change-less
@@ -136,7 +136,7 @@
 - id: copy-not-said
   kind: omission
   reviewer: galaxy
-  find: "   Your corrected report is a copy. The **Report** page of this run still shows the old sentences. To see the copy, click **This Invocation's Reports**, then **View**. Later, **View Existing Reports** on the Report page leads there.\n\n"
+  find: "   Your corrected report is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy. To see it now, click **This Invocation's Reports**, then **View**.\n\n"
   replace: ""
   why: "The Report page of the run still shows the old sentences (seen). A reader could send that one, or think that the work is lost. The page once left this out."
 - id: extra-boxes-to-tick

@@ -54,7 +54,7 @@ The comparison of pregnant with lactating mice is already done, once for each ki
 
 1. <a id="s1.1"></a>Sign in to a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org). The panel on the right is your history, where Galaxy keeps files and results. Click the plus sign (**Create new history**) at its top. Then click the pencil icon (**Edit**) beside the words "Unnamed history", type `Mammary gland: pregnancy to lactation` and click **Save**.
 
-2. <a id="s1.2"></a>In the bar on the left, click **Upload**, then **Paste Links/URLs**. Paste these two links into the box and click **Add URLs**.
+2. <a id="s1.2"></a>In the bar on the left, click **Upload**, then **Paste Links/URLs**. Paste these two links (expression values and luminal table) into the box and click **Add URLs**.
 
    ```text
    https://zenodo.org/records/2529926/files/limma-voom_normalised_counts
@@ -87,7 +87,7 @@ You need four of the eight columns. Galaxy's tools call them by number: `c2` is 
 > <details>
 > <summary>Solution</summary>
 >
-> You would expect more of it in lactation. In pregnant minus lactating, a negative number means just that. It fits. A logFC of -8.6 is a difference of about 390 times, because doubling 8.6 times gives 2<sup>8.6</sup>.
+> You would expect more of it in lactation. In pregnant minus lactating, a negative number means higher in lactation. It fits. A logFC of -8.6 is a difference of about 390 times, because doubling 8.6 times gives 2<sup>8.6</sup>.
 >
 > Test the direction like this, with a gene you know, in every table you are given.
 >
@@ -242,7 +242,7 @@ A Galaxy Notebook is a page that belongs to your history. It holds your text bes
 
    > **Expected result:** The title and four short paragraphs appear above the box, with the first word of each in bold.
 
-3. <a id="s3.3"></a>Add your three results, each in a notebook cell of its own. For each one, click the plus sign (**Insert Cell Below**) beside the last cell and choose the kind. Then choose the dataset under **Select a History Dataset Id:**.
+3. <a id="s3.3"></a>Add your three results, each in a notebook cell of its own. For each one, click the plus sign (**Insert Cell Below**) beside the last cell, scroll down in the list and choose the kind. Then choose the dataset under **Select a History Dataset Id:**.
 
    | Kind of notebook cell | Dataset |
    |---|---|
@@ -295,7 +295,7 @@ A workflow is a list of steps that Galaxy can run on other files.
 
    > **Expected result:** The history has a new item, Basal differential expression table, with 15,805 lines.
 
-2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the triangle (**Run workflow**).
+2. <a id="s5.2"></a>In the bar on the left, click **Workflows**. On the card Expression change report, click the blue triangle at the bottom (**Run workflow**).
 
    > **Expected result:** A form with two inputs, Normalised counts and Differential expression table.
 
@@ -313,9 +313,9 @@ A workflow is a list of steps that Galaxy can run on other files.
 
    > **Expected result:** All 12 names below the heatmap start with MCL1. In the first table, False has 159 and True has 115.
 
-   You can also check the files in words, on the tab **Inputs**. Basal differential expression table must stand beside Differential expression table, and Normalised counts beside Normalised counts. Without the word Basal, it's the old luminal table.
-
    ![The heatmap in the basal report. The names below it go from MCL1.DG to MCL1.LF](images/s5.5-basal-report.png "The report of the second run")
+
+   You can also check the files in words, on the tab **Inputs**. Basal differential expression table must stand beside Differential expression table, and Normalised counts beside Normalised counts. Without the word Basal, it's the old luminal table.
 
    > **Likely mistake:** The names below the heatmap are logFC, AveExpr, t. Both tables are right, but the differential expression table was also in the input Normalised counts. Or False has 669 and True has 941: then the luminal table was used again.
    >
@@ -367,7 +367,7 @@ First correct the report of this run. Then correct the workflow, or the next rep
 
 4. <a id="s6.4"></a>Does your comparison say that basal cells change less than luminal cells? The number of genes can't show that. [The limits](#what-you-can-and-cant-conclude) say why. If it says so, click **Edit**, change it and click **Save**.
 
-   Your corrected report is a copy. The **Report** page of this run still shows the old sentences. To see the copy, click **This Invocation's Reports**, then **View**. Later, **View Existing Reports** on the Report page leads there.
+   Your corrected report is a copy. If you open the tab **Report** again later, it shows the old sentences. **View Existing Reports** there leads to the copy. To see it now, click **This Invocation's Reports**, then **View**.
 
    > **Expected result:** Below "What I found", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.
 
@@ -397,7 +397,7 @@ You can't conclude:
 
   It goes the same way in both and would pass a cutoff of 0.05 in both. To find genes that respond differently, you need a test that compares the two changes directly.
 - **That a gene in neither list stays the same.** The P values test for a change of more than 1.5 times. A gene that measures less can't pass, even if its change is real.
-- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain shares this even. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
+- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain why the seven genes give nearly the same percentage. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.
 - **That the first 20 genes change the most.** They have the smallest P values. In luminal cells, Pcp4 has the largest change of all genes that pass, and it isn't among them.
 
 ## Use your own data
@@ -407,7 +407,7 @@ You can't conclude:
 - Import the files into that history yourself, instead of copying results from another history. Otherwise a step of the workflow can lose its input.
 - If your files are on your computer, upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow. Pasted links are fine.
 
-**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column gives no message, only wrong results. To change a setting, click the box of the tool in the workflow editor. With a keyboard, press Tab until you reach the button **Output will be visible in history** in that box, then Enter twice. The second Enter undoes the first. The settings open on the right.
+**Or use this workflow,** if you have a table of changes and a table of expression values. Compare your files with this list first. A wrong column gives no message, only wrong results. To change a setting, click the box of the tool in the workflow editor. The settings open on the right. With a keyboard, press Tab until you reach the button **Output will be visible in history** in that box, then Enter twice. The second Enter undoes the first.
 
 | The workflow expects | If yours is different |
 |---|---|
@@ -428,10 +428,10 @@ Names are typed text too. The column "Higher in lactation" keeps its name even f
 > <details>
 > <summary>Check your answer</summary>
 >
-> One step has to change. In the settings of Sort, type `4` in place of `7` under "on column". The order stays ascending, because genes that are higher in lactation have a negative logFC. The first three genes are Csn1s2b, Tnni2 and 2610028H24Rik, and the last is Tppp3. Genes by direction still has 159 and 115.
+> One step has to change. In the settings of Sort, type `4` in place of `7` under "on column". Save the workflow, then run it. The order stays ascending, because genes that are higher in lactation have a negative logFC. The first three genes are Csn1s2b, Tnni2 and 2610028H24Rik, and the last is Tppp3. Genes by direction still has 159 and 115.
 >
 > If Muc4 is first, you have the genes that fall most. The order is descending.
 >
-> Did you correct the text near the top? The question "Which genes change most clearly" and the words "the 20 genes with the smallest P values" were right in both reports so far. Now they aren't. The new text has to say "among the genes that pass the cutoff". And Csn1s2b may be first partly because of luminal cells in the samples.
+> Did you correct the text near the top? The question "Which genes change most clearly" and the words "the 20 genes with the smallest P values" were right in both reports so far. Now they aren't. The new text has to say "among the genes that pass the cutoff". Correct it in the copy of this run's report, and for later runs in the workflow's report ([step 6.5](#s6.5)). And Csn1s2b may be first partly because of luminal cells in the samples.
 >
 > </details>
