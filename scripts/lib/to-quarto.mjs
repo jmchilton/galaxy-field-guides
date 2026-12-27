@@ -7,6 +7,7 @@ import GithubSlugger from 'github-slugger';
 import { visit } from 'unist-util-visit';
 import { boxLabel, BOXES, parseMarkdown, plainText, stepId } from '../../src/markdown/guide-syntax.mjs';
 import { questionOf } from '../../src/markdown/remark-field-guide.mjs';
+import { tableNamer } from '../../src/markdown/table-name.mjs';
 
 /** The box styles in the OTTR template's assets/style.css. */
 export const OTTR_BOX = {
@@ -104,14 +105,15 @@ function wrapSteps(source) {
   return applyEdits(source, edits);
 }
 
-/** As on our page, the frame takes the focus, so that the arrow keys scroll it, and its name is the table's headers. */
+/** As on our page, the frame takes the focus, so that the arrow keys scroll it, and its name says what is in it. */
 function frameTables(source) {
   const edits = [];
-  visit(parseMarkdown(source), 'table', (table) => {
+  const nameTable = tableNamer();
+  visit(parseMarkdown(source), 'table', (table, index, parent) => {
     const { start, end } = at(table);
     const prefix = source.slice(source.lastIndexOf('\n', start) + 1, start);
     const headers = table.children[0].children.map((cell) => plainText(cell).trim()).filter(Boolean);
-    const name = attribute(`Table: ${headers.join(', ')}`);
+    const name = attribute(nameTable(headers, parent.children, index));
     edits.push(
       { start, end: start, text: `::: {.${TABLE_CLASS} role="region" tabindex="0" aria-label="${name}"}\n${prefix}` },
       { start: end, end, text: `\n${prefix.trimEnd()}\n${prefix}:::` }
