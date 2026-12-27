@@ -77,7 +77,7 @@ steps:
       - name: Dataset collection
         icon: true
       - Run Tool
-    expected: "The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After a few minutes both are done: they turn green, and their progress bars disappear."
+    expected: The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. Both are done when they turn green and their progress bars disappear. This took one to five minutes on our server, and others can be slower.
     screenshot: null
   - id: s3.3
     labels:
@@ -92,7 +92,7 @@ steps:
       - name: Dataset collection
         icon: true
       - Run Tool
-    expected: "The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Within a minute both are done: they turn green, and the turning circle in front of their numbers disappears."
+    expected: The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Both are done when they turn green and the turning circle in front of their numbers disappears. This took less than a minute on our server, and others can be slower.
     screenshot: s3.4-multiqc-form.png
   - id: s3.5
     labels:
@@ -104,7 +104,7 @@ steps:
     labels:
       - Tools
       - Per Sequence GC Content
-    expected: You see a plot with 14 lines. The GC content is along the bottom, and a percentage goes up the side.
+    expected: You see a plot whose title says 14 lines. The GC content is along the bottom, and a percentage goes up the side.
     screenshot: null
   - id: s4.2
     labels:

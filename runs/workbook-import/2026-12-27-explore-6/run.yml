@@ -1,0 +1,17 @@
+id: 2026-12-27-explore-6
+guide: workbook-import
+kind: exploratory
+date: 2026-12-27
+page_commit: b87488f18b32
+galaxy: { version: 26.2.rc1, commit: "fe84c387a65", server: local }
+account: existing
+agent: { model: claude-opus-5-6, tool: Claude Code, skill: null }
+access: [guide-files, browser, galaxy-source]
+result: pass
+summary: >-
+  Which columns of a workbook Galaxy ignores. Six sheets were uploaded in the browser in the account of replay-8,
+  and more headers and values were given to Galaxy's own code. Nothing was imported or run.
+checks:
+  - { check: "a column with an unknown header is ignored, whether it holds words, numbers, dates or nothing", passed: true }
+  - { check: "a column that ends in a known word is read, and numbers in it stop the upload", passed: true }
+departures: []

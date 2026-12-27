@@ -68,7 +68,7 @@ A sequencing library is a set of short DNA pieces made from one sample. The sequ
 
    > **Expected result:** The history panel has the title Phage libraries, and the history is empty.
 
-> **Question:** GC content is the share of G and C among the four DNA letters, and each genome has its own typical value. Five of the libraries are labeled RYC. What do you expect of their GC content?
+> **Question:** GC content is the share of G and C among the four DNA letters, and each genome has its own typical value. Five of the libraries are labeled RYC. How do you expect their average GC contents to compare with each other?
 >
 > <details>
 > <summary>Solution</summary>
@@ -131,7 +131,7 @@ In Galaxy 26.2, **Collections** in step 2.3 and **External Workbook** in step 2.
 
    ![The right side of the table, with 14 rows. The links end in _1.fastq.gz and _2.fastq.gz by turns, and the last column, Paired Indicator, has 1 and 2 beside them](images/s2.6-fourteen-rows.png "Seven libraries, 14 files")
 
-   If you can't see the ends of the links beside the indicators, click **History** at the top right to close that panel, or make the browser window wider. Compare them before you bring the panel back with the arrow in its place, because the table then jumps back to the links. If you need a large zoom, check your copy of the sheet instead: the links under `URI 1` must end in `_1.fastq.gz`, and those under `URI 2` in `_2.fastq.gz`.
+   If you can't see the ends of the links beside the indicators, click **History** at the top right to close that panel, or make the browser window wider. Compare them first. The arrow in its place brings the panel back, but the table then jumps back to the links. If you need a large zoom, check your copy of the sheet instead: the links under `URI 1` must end in `_1.fastq.gz`, and those under `URI 2` in `_2.fastq.gz`.
 
    Forward is 1 and reverse is 2. If the number in a link and the indicator beside it differ, two links are swapped. If the phage, the library or the indicator is missing, a header is wrong. Galaxy warns about neither. Correct your copy and repeat this step. A red message, such as "Failed to find any URI", usually means that new headers are missing, and it stays even after a good upload.
 
@@ -176,9 +176,9 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
    > **Expected result:** The history has a new item with a name such as "collection 1 (flattened)", described as "a list with 14 fastqsanger.gz datasets".
 
-2. <a id="s3.2"></a>Type `fastqc` in the search box, in place of `flatten`, and click **FastQC**. Under **Raw read data from your current history**, an orange box says "No compatible datasets available", because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**. The new items can take a minute or two to appear.
+2. <a id="s3.2"></a>Type `fastqc` in the search box, in place of `flatten`, and click **FastQC**. Under **Raw read data from your current history**, an orange box says "No compatible datasets available", because Galaxy is looking for single files. Click the folder icon (**Dataset collection**) beside it. Check that the flattened collection is chosen, and click **Run Tool**. The new items can take a minute or two to appear, or longer on a slower server.
 
-   > **Expected result:** The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. After a few minutes both are done: they turn green, and their progress bars disappear.
+   > **Expected result:** The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. Both are done when they turn green and their progress bars disappear. This took one to five minutes on our server, and others can be slower.
 
    > **Likely mistake:** A FastQC item is red. At least one of its jobs failed, often because the server was too busy.
    >
@@ -190,7 +190,7 @@ FastQC reads one sequencing file and reports on its quality. MultiQC puts many F
 
 4. <a id="s3.4"></a>Under the new bar is another orange box. Click the icon with two folders (**Dataset collection**) beside it. With a keyboard, go up to it with Shift+Tab, because Tab leads to the one under Image content. Open the list and choose the FastQC item that ends in RawData. Leave the orange box under Image content, because you have no images to add. Click **Run Tool**.
 
-   > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Within a minute both are done: they turn green, and the turning circle in front of their numbers disappears.
+   > **Expected result:** The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Both are done when they turn green and the turning circle in front of their numbers disappears. This took less than a minute on our server, and others can be slower.
 
    ![The MultiQC form with FastQC / Falco as the tool and the FastQC RawData collection as the input](images/s3.4-multiqc-form.png "MultiQC needs the raw data, not the web pages")
 
@@ -225,7 +225,7 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 
 1. <a id="s4.1"></a>If the tool panel is open, click **Tools** in the bar on the left to close it, so that the report can show its menu. In that menu, under FastQC, click **Per Sequence GC Content**.
 
-   > **Expected result:** You see a plot with 14 lines. The GC content is along the bottom, and a percentage goes up the side.
+   > **Expected result:** You see a plot whose title says 14 lines. The GC content is along the bottom, and a percentage goes up the side.
 
    The colors show how FastQC graded each file, not which library it is.
 
@@ -245,20 +245,20 @@ MultiQC draws one line for each file. Its height shows roughly what share of the
 
 > **Tip:** You can also read each line as numbers. In the history, click the FastQC item that ends in RawData, then the eye icon (**View**) of one file. The file takes the place of the report, so if you can read the plot, answer the question below first. Far down in the file, under "Per sequence GC content", are the values behind the line. The column is called Count, but FastQC weights the reads, so these aren't numbers of reads. With one hump, they rise and fall once, apart from small ups and downs in the tails.
 
-> **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? If one does, where could the extra reads come from, and what would settle it?
+> **Question:** Use the averages from [step 3.5](#s3.5) to work out which lines belong to which library. Does either library look like more than one phage? If one does, where could the extra reads come from? Can the plot alone prove it?
 >
 > <details>
 > <summary>Solution</summary>
 >
 > The two lines with one tall hump on the right are 7-LMG, which looks like one phage. The other two are 6-LMG. Their tall hump is near 46%, where CKB-S2 belongs, but they have a second, low hump between 60% and 68%. The line of `CKB-S2_6-LMG_forward` falls from about 11% at 46% GC to under 1% at 57%, and rises to nearly 2% at 63%.
 >
-> The low hump is where 7-LMG has its tall one. So a good guess is that some of the DNA in 6-LMG is from CKB-S1. But any other DNA with a similar GC content would make the same hump. To test the guess, compare the reads with the CKB-S1 genome and see how many match.
+> The low hump is where 7-LMG has its tall one. So a good guess is that some of the DNA in 6-LMG is from CKB-S1. But the plot can't prove it, because any other DNA with a similar GC content would make the same hump. To test the guess, compare the reads with the CKB-S1 genome and see how many match.
 >
 > </details>
 
-4. <a id="s4.4"></a>Open the researchers' archive records of [sample 6-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and [sample 7-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034153). The archive calls them LMG-6 and LMG-7. Each record opens in place of this page, so use your browser's Back button to return. Only one record has a line called Description. Read it.
+4. <a id="s4.4"></a>Open the researchers' archive records of [sample 6-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and [sample 7-LMG](https://ddbj.nig.ac.jp/resource/biosample/SAMD00034153). The archive calls them LMG-6 and LMG-7. If a record opens in place of this page, use your browser's Back button to return. Only one record has a line called Description. Read it.
 
-> **Question:** Do the records agree with what you saw?
+> **Question:** Do the records agree with the humps you saw?
 >
 > <details>
 > <summary>Solution</summary>
@@ -311,8 +311,9 @@ This gives you a list without groups, and it works with a keyboard alone.
 **Check your headers before the import:**
 
 - Galaxy reads only the sheet that was in front when the file was saved.
+- Galaxy ignores a column if it doesn't know the words in its header, whatever the column holds. So a column such as Phage can stay in the sheet as it is.
 - Don't leave a header empty. Galaxy ignores all columns to the right of it.
-- Galaxy goes by how a header begins or ends. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
+- Galaxy knows a header by how it begins or ends, so it can also take one of yours for its own. It takes Genotype for the file format, because it ends in "type", and Genome size for the reference genome. Rename such columns, for example to Variant or Bases.
 - In Galaxy 26.2, "An internal server error occurred" usually means one of three things: paired links have no list identifier, there are more than two list identifiers, or a name, a group or a header is only a number or a date. Put a letter in front of it, as in S1. Numbers in another column that Galaxy reads, such as Genome size, cause it too, so rename that column.
 
 **Check your links and names**, because Galaxy won't notice if two links are swapped, a name is beside the wrong link or a file type doesn't fit. Repeat the checks of [step 2.6](#s2.6). If there are too many rows to count, check that your last sample is at the end of the table.
