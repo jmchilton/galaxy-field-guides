@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ALLOWED,
+  addressesOf,
   browserConfig,
   browserScript,
   instructions,
@@ -67,6 +68,23 @@ describe('the reader’s browser', () => {
     const config = browserConfig({ chromium: '/c', folder: '/r' });
     expect(config.outputDir).toBe('/r/browser-files');
     expect(config.browser.launchOptions.executablePath).toBe('/c');
+  });
+});
+
+describe('the addresses on a page', () => {
+  const page = 'http://localhost:1/guides/a/';
+  const html = `<nav><a href="/guides/">All guides</a></nav><main>
+    <a href="https://zenodo.org/records/1#files">Data</a> <a href="files/x.csv">Sheet</a> <a href="/guides/b/">Next</a>
+    <pre><code>https://zenodo.org/records/1/a.txt\tone\nhttps://zenodo.org/records/1/b.txt\ttwo</code></pre></main>`;
+
+  it('are links, own files and text to copy, but no other page of the site', () => {
+    expect(addressesOf(html, page, 'a').sort()).toEqual([
+      page,
+      'http://localhost:1/guides/a/files/x.csv',
+      'https://zenodo.org/records/1',
+      'https://zenodo.org/records/1/a.txt',
+      'https://zenodo.org/records/1/b.txt',
+    ]);
   });
 });
 
@@ -141,6 +159,9 @@ describe('the audit of a transcript', () => {
     './browser click "role=button[name=/Run tool/]"',
     "awk '/Password/{print $2}' account.txt",
     './browser goto https://zenodo.org/records/1',
+    // Text to paste into a box, and a filter for the output of a snapshot
+    './browser fill e1 "$(printf \'https://zenodo.org/records/1\\nhttps://zenodo.org/records/1\')"',
+    "grep -v 'link \"Report\\|/url: https://github\\|checkbox' browser-files/page.txt",
   ])('accepts %s', (command) => expect(bash(command)).toEqual([]));
 
   it.each([
@@ -158,6 +179,11 @@ describe('the audit of a transcript', () => {
       './browser goto https://training.galaxyproject.org',
       "an address that isn't on the page: https://training.galaxyproject.org",
     ],
+    [
+      './browser fill e1 "$(printf \'https://zenodo.org/records/1\\nhttps://zenodo.org/records/2\')"',
+      "an address that isn't on the page: https://zenodo.org/records/2",
+    ],
+    ['./browser goto http://localhost:2/', "an address that isn't on the page: http://localhost:2/"],
     ['sed -i s/a/b/ .browser.json', "the browser's settings"],
   ])('lists %s', (command, reason) => expect(bash(command)).toContain(reason));
 

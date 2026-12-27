@@ -1,4 +1,7 @@
 /** The parts of a literal run that need no server: the reader's browser command, instructions, and its transcript. */
+import rehypeParse from 'rehype-parse';
+import { unified } from 'unified';
+import { visit } from 'unist-util-visit';
 
 /** What a person can do with a browser. No scripts, storage, network or console, because the page has to be enough. */
 export const ALLOWED = [
@@ -122,6 +125,26 @@ const runsAnywhere = (command, folder) =>
     return !text || /^(sleep|echo|date|true)\b/.test(text) || text.startsWith(`${folder}/`);
   });
 
+// A backslash ends an address too: in a command it belongs to \n or \t
+const ADDRESS = /https?:\/\/[^\s"'`)>|;\\]+/g;
+const addressesIn = (text) => [...text.matchAll(ADDRESS)].map(([url]) => url.replace(/[.,]$/, ''));
+
+/** The addresses a reader may open: the page, its links and files, and those in its boxes with text to copy. */
+export function addressesOf(html, page, slug) {
+  const found = new Set([page]);
+  const { origin } = new URL(page);
+  const add = (address) => {
+    const url = new URL(address, page);
+    if (url.origin !== origin || url.pathname.startsWith(`/guides/${slug}/files/`))
+      found.add(url.href.replace(/#.*/, ''));
+  };
+  visit(unified().use(rehypeParse).parse(html), { tagName: 'main' }, (main) => {
+    visit(main, { tagName: 'a' }, ({ properties }) => add(String(properties.href ?? '')));
+    visit(main, { tagName: 'code' }, (code) => visit(code, 'text', ({ value }) => addressesIn(value).forEach(add)));
+  });
+  return [...found];
+}
+
 /**
  * Tool calls that may have used more than the page. A person decides: a false alarm costs a look, a miss costs the run.
  * @param {{ tool: string, input: object, cwd?: string }[]} calls
@@ -166,8 +189,9 @@ export function suspicious(calls, { folder, home, galaxy, addresses }) {
       if (other) reasons.push(`./browser ${other[1]}`);
     }
     if (/\/api\//.test(full)) reasons.push("Galaxy's API");
-    const urls = [...full.matchAll(/https?:\/\/[^\s"'`)>|;]+/g)].map(([url]) => url.replace(/[.,]$/, ''));
-    const strange = [...new Set(urls)].filter((url) => !known(url.replace(/#.*/, '')));
+    // "https://github" in a filter for the snapshot's text is no address
+    const opens = (url) => /^https?:\/\/([^/]*\.|localhost\b|\[)/.test(url);
+    const strange = [...new Set(addressesIn(full))].filter((url) => opens(url) && !known(url.replace(/#.*/, '')));
     if (strange.length) reasons.push(`an address that isn't on the page: ${strange.slice(0, 3).join(', ')}`);
     return reasons.length ? [{ index: index + 1, tool, reasons, text }] : [];
   });

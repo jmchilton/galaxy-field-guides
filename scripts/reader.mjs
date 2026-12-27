@@ -15,12 +15,9 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
-import rehypeParse from 'rehype-parse';
-import { unified } from 'unified';
 import { missingTools } from './lib/online.mjs';
-import { browserConfig, browserScript, instructions, readTranscript, suspicious } from './lib/reader.mjs';
+import { addressesOf, browserConfig, browserScript, instructions, readTranscript, suspicious } from './lib/reader.mjs';
 
 const RUNTIME = process.env.GFG_RUNTIME ?? path.join(os.homedir(), 'projects/galaxy-field-guides-runtime');
 const READERS = path.join(RUNTIME, 'readers');
@@ -227,15 +224,7 @@ function audit(run, transcript) {
   if (!transcript || !fs.existsSync(transcript)) fail('Usage: pnpm reader audit <run> <transcript.jsonl>');
   const file = path.join(state.site, 'guides', state.slug, 'index.html');
   if (!fs.existsSync(file)) fail('The page is gone. Run the audit before pnpm reader stop');
-  const addresses = [state.page];
-  visit(unified().use(rehypeParse).parse(fs.readFileSync(file, 'utf8')), { tagName: 'main' }, (main) => {
-    visit(main, { tagName: 'a' }, ({ properties }) => {
-      const url = new URL(String(properties.href ?? ''), state.page);
-      const local = url.origin === new URL(state.page).origin;
-      if (!local || url.pathname.startsWith(`/guides/${state.slug}/files/`))
-        addresses.push(url.href.replace(/#.*/, ''));
-    });
-  });
+  const addresses = addressesOf(fs.readFileSync(file, 'utf8'), state.page, state.slug);
   const { calls, unread, unknown } = readTranscript(fs.readFileSync(transcript, 'utf8').split('\n'));
   if (!calls.length) fail('No tool calls found. Is this the transcript, as JSON lines?');
   const found = suspicious(calls, { folder: state.reader, home: os.homedir(), galaxy: state.galaxy, addresses });
