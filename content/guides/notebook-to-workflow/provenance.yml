@@ -114,6 +114,10 @@ claims:
     section: 5. Ask the same question of basal cells
     support:
       - {kind: output, evidence: "evals/notebook-to-workflow/wrong_states/stale_text.json. The report of the basal run shows its own results and says 941 of the 1,610"}
+  - text: With another number or order of columns, the workflow gives the same results after the changes in the table, and without them it can give wrong ones with no message
+    section: Use your own data
+    support:
+      - {kind: output, evidence: "runs/notebook-to-workflow/process-notes.md, note 48. The scripts of the tools up to Cut, on tables with 7, 8 and 10 columns"}
   - text: Files that are uploaded together become one input, and the workflow can't be created
     section: Use your own data
     support:

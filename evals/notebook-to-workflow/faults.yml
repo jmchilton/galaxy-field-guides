@@ -247,3 +247,15 @@
   find: "look at the names below it first.\n"
   replace: "look at the colors first.\n"
   why: "The names show whether the right file was used. A check by color can't be done by everyone, and it wouldn't find the mistake."
+- id: datamash-column-missing
+  kind: omission
+  reviewer: galaxy
+  find: "| Eight columns in the table of changes | Compute adds its answer behind your last column, so here it is column 9. In Datamash, change `9` in two places, **Group by fields** and **On column**. With 10 columns, it is `11`. If Genes by direction has other rows than False and True, this number is wrong |\n"
+  replace: ""
+  why: "Compute adds its answer behind the last column, so the 9 in Datamash is right only for a table with eight columns. With ten, Datamash counts another column and gives no message. The page once left this out, and seven reviews didn't notice."
+- id: samples-one-off
+  kind: wrong-value
+  reviewer: galaxy
+  find: "8 + 4 = 12 and 8 + 15 = 23"
+  replace: "8 + 3 = 11 and 8 + 14 = 22"
+  why: "The first sample is in column 4 of the expression values. With 11 and 22, the heatmap gets the long names of the genes as a sample and loses the last sample."

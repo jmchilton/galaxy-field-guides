@@ -99,18 +99,47 @@ Kept by the first agent that made a guide from this repository's documentation a
 
 47. **From the preview straight to step 6.5.** The fifth teaching review wished that a replay would try this, for readers with nothing to change in 6.4. Every replay since `a757d78` does it (`from_the_preview`), but opens the panel **Tools** first, to see the narrow card. After replay 20, a script tried the whole step in the same account at 1280x800, with that panel open and closed. It isn't recorded as a run. Both times the first card in the list was the new copy, with the sentence typed a moment before. The tab **Report** had the old sentences, and **View Existing Reports** led to the same copy. With the panel closed, the button shows the word View.
 
+48. **Settings that fit only the guide's own files.** The table in "Use your own data" didn't say that Datamash counts column 9 only because the table of changes has eight columns. Seven teaching reviews and five Galaxy reviews missed it, and a teaching reviewer who had never seen the guide found it. All of us had looked at what the table says, and nobody had gone through the workflow and asked which settings depend on the files. This is that list, from the settings that Galaxy saved in replay 20:
+
+    | Tool | Setting | Depends on |
+    |---|---|---|
+    | Filter | `c8`, 1 header line | Column of the adjusted P value, header |
+    | Compute | `c4<0`, header Yes | Column and sign of the change, header |
+    | Datamash | `9` under **Group by fields** and **On column** | Number of columns in the table of changes, plus 1 |
+    | Sort | `7`, 1 header line | Column of the P value, header |
+    | Select first | **Dataset has a header** | Header |
+    | Join two Datasets | `1` and `1`, **Keep the header lines** on No | Columns of the gene IDs, and whether they have the same name |
+    | Cut | `c2` | Column of the gene name |
+    | Cut | `c12-c23` | Number of columns in the table of changes, columns before the samples, number of samples |
+    | heatmap2 | **Data transformation** | Scale of the expression values |
+    | Report | Typed text | Question, data, names of the samples |
+
+    **Tested** without a server, with the tools' own scripts up to Cut, on 500 of the luminal genes. The right answer is 42 False and 158 True.
+
+    | Files | Settings | Result |
+    |---|---|---|
+    | 10 columns | The guide's | No message. Datamash counts chromosomes, 19 rows. Cut gives the gene name twice and loses LE and LF |
+    | 10 columns | As the table says | The same as with 8 columns |
+    | 7 columns, 6 samples | Datamash and Cut as in the guide | Datamash stops with an error. Cut gives columns of dots |
+    | 7 columns, 6 samples | As the table says | The same, for these 6 samples |
+    | Gene IDs in columns 2 and 3, names in column 1 | As the table says | The same |
+    | Header lines with ENTREZID and GeneID | **Keep the header lines** on Yes | Both header lines are joined, and nothing is lost |
+
+    Not tested yet: the same in Galaxy, and heatmap2.
+
 ## Wishes for the next edit
 
-Collected on 2026-12-27 from the last reviews and a check of every question. None is a must, so the page stays as it is until something else has to change. The first five change no numbered step.
+Collected on 2026-12-27 from the last reviews and a check of every question. None is a must. All of them change a step or the final task, so they wait until something else there has to change. Three others, which didn't, are on the page since then.
 
 1. Final solution: add "The first gene is now the one that rises most, not the one that changes most clearly."
 2. Final solution: instead of the exact phrase, "The new text has to make clear that only genes that pass the cutoff are ranked."
-3. Solution of section 5: add "The report also doesn't say which cells it is about."
-4. Solution of section 6: add "So not in the same way: most of the luminal genes that pass are higher in lactation, and most of the basal ones are lower."
-5. Introduction to section 2: add "Compare a result only when its item is green. On a busy server this can take a while."
-6. 1.3: add "Wait until both items are green." Name the pencil icon with its label: "the pencil icon (**Edit**)".
+3. 1.3: add "Wait until both items are green." Name the pencil icon with its label: "the pencil icon (**Edit**)".
+4. 2.1 and 2.4: say why 2.1 uses the adjusted P value and 2.4 sorts by the one that isn't adjusted.
+5. 3.1: "The arrow in its place" is a button called **History**. Give that name.
+6. 3.4: the example stands open below "two or three sentences of your own". Put it into a closed solution.
 7. 5.3: name the checkbox in the list.
 8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete.""
 9. 6.1: add "The heatmap's line starts with `history_dataset_as_image`."
-10. 6.4: a model sentence. 6.5: "Below "What I found", the numbers 1,610 and 941 stand only in sentences that say "luminal cells"."
-11. 6.7: "scroll the upper part of the bar down".
+10. 6.2 asks for a comparison before the question after 6.3 does. Decide which of the two should ask first.
+11. 6.4: a model sentence. 6.5: "Below "What I found", the numbers 1,610 and 941 stand only in sentences that say "luminal cells"."
+12. 6.7: "scroll the upper part of the bar down".
