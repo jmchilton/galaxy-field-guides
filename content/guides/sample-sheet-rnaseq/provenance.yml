@@ -172,4 +172,12 @@ reviews:
     catch_rate: null
     skill_version: 6c8d58039f72
     fingerprint: page-34c36f47b6c81fef
+  - kind: science
+    reviewer: {model: claude-opus-5-6, tool: Claude Code}
+    date: 2026-12-27
+    result: approved
+    report: runs/sample-sheet-rnaseq/reviews/2026-12-27-science-4.md
+    catch_rate: null
+    skill_version: 3577939a1492
+    fingerprint: page-ab468d9cedb14c9c
 approval: null
