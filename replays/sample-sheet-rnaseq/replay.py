@@ -83,13 +83,19 @@ class Guide(Replay):
     def __init__(self, galaxy, work, broken=None, images=None, every_step=False, keyboard=False, stop=None, failed_download=False):
         super().__init__(SLUG, galaxy, images, every_step)
         self.work, self.broken, self.keyboard, self.stop, self.center = Path(work), broken, keyboard, stop, galaxy.center
-        self.failed_download = failed_download
+        self.failed_download, self.pictures = failed_download, 0
         self.page.set_default_timeout(120_000)  # Galaxy sometimes answers nothing for a minute: see docs/GALAXY_SERVER.md
 
     def step(self, step_id):
         if step_id == self.stop:
             raise Stop
         return super().step(step_id)
+
+    def picture(self, what):
+        """With --keep: the whole window in the middle of a step, for a recovery, which has no picture of its own."""
+        if self.every_step:
+            self.pictures += 1
+            self.page.screenshot(path=self.images / f"during-{self.pictures:02}-{what}.png")
 
     # Finding things
 
@@ -155,6 +161,7 @@ class Guide(Replay):
         return [(name, *(self.cell(row, column).inner_text().strip() for column in ("Condition", "Replicate"))) for row, name in enumerate(self.names())]
 
     def paste_into_builder(self, text):
+        self.picture("box-for-the-lines")
         box = self.builder.locator("textarea")
         assert not box.input_value(), "a new form keeps the lines of the last one, and the final task says that it doesn't"
         box.fill(text)
@@ -212,15 +219,19 @@ class Guide(Replay):
             assert time.time() < end, "the first input doesn't hold the new sheet"
             item = self.galaxy.item(name)
             if item.count() and "alert-danger" in item.get_attribute("class") and self.newest() > newest:
+                self.picture("red-sheet")
                 reason = self.why_red(item, name)
+                self.picture("its-reason")
                 self.shows("Sample sheet collection successfully created!")  # the page says so
                 assert name in " ".join(shown.all_inner_texts()), "the form doesn't hold the red sheet, and the page says that it does"
                 assert f"Columns: Condition: {conditions}" not in " ".join(self.center.inner_text().split()), "the sheet is red and its line is there, and the page says that the line doesn't come"
                 self.page.get_by_text(re.compile(r"^\s*History: ")).locator("visible=true").first.click()  # back from the sheet to the history
                 item.wait_for()
+                self.picture("back-in-the-history")
                 raise DownloadFailed(reason)
             self.page.wait_for_timeout(200)
         self.shows(f"Columns: Condition: {conditions} · Replicate: 1, 2")
+        self.picture("line-there")
         assert self.chosen(INPUTS[0]) == name, f"the first input holds {self.chosen(INPUTS[0])}"
 
     def shows(self, line):
@@ -499,6 +510,8 @@ class Guide(Replay):
 
     def colleagues_sheet(self, table):
         self.open_run_form()
+        self.page.wait_for_timeout(1500)
+        self.picture("new-form")
         if self.keyboard:
             self.upload_by_keyboard(table, "no_chd1, normal")
         else:
