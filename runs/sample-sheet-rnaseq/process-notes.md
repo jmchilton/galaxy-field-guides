@@ -21,3 +21,10 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 - `SampleSheetCollectionCreator.vue` takes the formats that the workflow accepts and doesn't pass them on. So **Type** in the builder probably offers every format, and stays on automatic.
 - The source cards in the builder react to a mouse click only, like the cards in finding 5 of `docs/galaxy-findings.md`.
 - "Required" on a text column stops nothing: an empty text passes in the grid and on the server.
+
+## The first run
+
+12. **Lint passed a workflow that Galaxy refuses.** The step IDs were UUIDs of version 5, made that way so that building twice gives the same file. Galaxy takes only version 4. No check of ours without a server could see it. **Fixed** in the builder, and `docs/EVALS.md` says it.
+13. **A test that was reasoned, not run, was wrong.** The second Planemo test said that with the other reference "nothing else changes". The p-values change in the third digit, and the columns of the counts change places. The test would have failed on a right result. The outline had marked it as unseen, which is why it was looked at.
+14. **The best check of the outline has a hole.** CHD1's reads show swapped labels, but not a file used twice. Only trying the mistakes showed it. `docs/EVALS.md` asks for wrong states after the page is written. For a guide whose danger is a silent mistake, trying them before writing is better, because they decide what the page says.
+15. **Measure memory from the container, not with `docker stats`.** One call takes about two seconds and misses short jobs. `memory.peak` in the container's folder under `/sys/fs/cgroup/system.slice/` is exact and needs no rights.

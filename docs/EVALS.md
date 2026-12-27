@@ -68,7 +68,7 @@ Two limits of Planemo 0.75.48:
 
 **Ask only for tool versions that a public server has**, also inside a subworkflow. If the exact version is missing, the run form shows a warning instead of the inputs (read from the source of 26.2, not yet seen). `https://<server>/api/tools/<tool ID>/<version>` answers with another version when the one you ask for isn't there, so compare the version in the answer. A workflow at its newest commit may also need a newer Galaxy, and only the commit messages say so. Read the last few before you pin one.
 
-`planemo workflow_lint <file>.ga` checks a workflow without a server, but asks the Tool Shed about every tool. It has no option to leave that out, and seems to hang while the Tool Shed doesn't answer.
+`planemo workflow_lint <file>.ga` checks a workflow without a server, but asks the Tool Shed about every tool. It has no option to leave that out, and seems to hang while the Tool Shed doesn't answer. Lint isn't proof that Galaxy takes the file: it accepted step IDs that Galaxy refused (they must be UUIDs of version 4). Import the workflow once before you rely on it.
 
 ## Planted mistakes
 

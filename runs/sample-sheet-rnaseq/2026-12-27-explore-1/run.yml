@@ -1,0 +1,21 @@
+id: 2026-12-27-explore-1
+guide: sample-sheet-rnaseq
+kind: exploratory
+date: 2026-12-27
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: claude-opus-5-6, tool: Claude Code, skill: skills/exploratory-run}
+access: [outline, guide-files, galaxy-api, galaxy-source]
+result: pass
+summary: >-
+  First run of the guide's workflow, through the API only. All 23 jobs finished and the numbers match a calculation made without Galaxy. Then twelve runs or attempts with a mistake in them. Six stopped with a message. Six finished without one, and five of those gave a wrong or misleading list. Nobody has looked at the interface yet.
+departures: []
+tools:
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, version: 2.11.40.8+galaxy7}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate, version: 1.1.0+galaxy1}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot, version: 4.0.5+galaxy0}
+  - {id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2, version: 3.3.0+galaxy0}
+workflows:
+  - {name: RNA-seq differential expression from a sample sheet of count tables, version: "1", invocation: 6350c18d19c5e25a}
+checks: []

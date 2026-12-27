@@ -1,6 +1,6 @@
 # Outline: Which genes change when yeast loses CHD1?
 
-Checked 2026-12-27 against Galaxy `release_26.2` at `fe84c387a65`, iwc#1583 at `a80c138` and iwc#1584 at `458316e`. Neither pull request has changed since the outline was written on 2026-12-23. Nothing here has been run in Galaxy yet. Anything marked **unverified** needs a test run.
+Checked 2026-12-27 against Galaxy `release_26.2` at `fe84c387a65`, iwc#1583 at `a80c138` and iwc#1584 at `458316e`. Neither pull request has changed since the outline was written on 2026-12-23. The workflow has run in Galaxy through the API ([findings](../../../runs/sample-sheet-rnaseq/2026-12-27-explore-1/findings.md)). Nobody has tried the interface yet. Anything marked **unverified** still needs a run.
 
 ## 1. Pitch
 
@@ -162,7 +162,9 @@ Looked up through each server's `/api/tools` on 2026-12-27. The Tool Shed revisi
 | SRR5085169 | `mut` | 0 | 0 |
 | SRR5085170 | `mut` | 0 | 0 |
 
-- **Why both tables:** the counts are listed by sample, so they look the same when a label is wrong. Only the comparison with the conditions shows it. If they don't match, build the sheet again before reading any other result.
+- **Why both tables:** the counts are listed by sample name, so a wrong label doesn't change them. Only the comparison with the conditions shows it. Go by the name, not the position: Galaxy puts the reference group first. If they don't match, build the sheet again before reading any other result.
+- **Second question, about the same table:** do two samples have the same number in every row? Then one file was used twice. The CHD1 check doesn't catch this. In the trial it gave 15.1, 15.1, 0 and 0, all jobs were green, and the list had 13 believable genes. The four links differ in one digit, so this mistake is easy.
+- **What CHD1's own fold change says:** it is on the list with −7.18. That isn't a measured ratio, because there are no reads in `mut` to divide by. It is where DESeq2's fit stopped, and only the sign and "no reads" mean something. The page says so before the reader turns it into "145 times lower".
 - **Question:** you study a gene that nobody deleted. What could you use instead? **Solution:** something you know about each sample from the lab, such as a marker gene, the sex of the donor or a reporter. Decide on it before you look at the results.
 - **Expected values, from the first test in #1583:**
 
@@ -178,18 +180,19 @@ Looked up through each server's `/api/tools` on 2026-12-27. The Tool Shed revisi
 ### 6. Swap the reference (5 min)
 
 - **Does:** predicts, then opens the finished invocation, clicks the button titled **Rerun Workflow with same inputs**, changes `Reference level` to `mut` and runs it.
-- **Expected:** PHO84 changes from about −1.95 to about +1.95 and its p-value stays the same. This follows from the definition, because the workflow applies no fold change shrinkage. The second Planemo test expects it. Nobody has seen it yet, so the first run must confirm the values.
+- **Expected (seen):** PHO84 changes from −1.95 to +1.95. The same 14 genes are on the list, now 12 up and 2 down. The adjusted p-value changes a little, from 7.9e-11 to 8.1e-11, so the page says "almost the same". `DESeq2 Normalized Counts` now lists the `mut` samples first.
 - **Concept:** the biology didn't change, only the question. "PHO84 is up" is meaningless without "in what, compared with what".
 - **Aside:** in #1583 a blank reference uses the condition of the first sample in the collection, so sorting samples can flip every sign. This is why the guide workflow requires a value.
-- **Agent check:** same absolute log2 fold change and adjusted p-value for PHO84 in both runs, with opposite signs.
+- **Warning:** swapping all four labels by mistake gives this same table, to every digit. The results table can't tell the two apart. The check of CHD1 can.
+- **Agent check:** same absolute log2 fold change for PHO84 in both runs to three decimals, with opposite signs, and adjusted p-values within 5% of each other.
 
 ### 7. What the cutoff does (5 min)
 
 - **Does:** goes back to the first run and finds TEF4 in `Significantly differentially expressed genes`.
 - **Concept:** testing thousands of genes produces some small p-values by chance. The adjusted p-value controls for that. With a cutoff of 0.1, expect up to about 10% of the genes that pass it to be false alarms, on average. It isn't the chance that one particular gene is wrong. This workflow then also drops genes with a small fold change, so the 10% doesn't carry over to the final, shorter list.
 - **Question:** would TEF4 be on the list at 0.05? Did its expression change? **Solution:** no, because 0.097 is above 0.05. Its measurements are the same, and so is its adjusted p-value: the workflow doesn't pass the threshold to DESeq2's calculation, only to a filter after it. Only the rule for making the list changed. PHO84 stays on the list at either cutoff.
-- **Question:** a gene isn't on the list. Is it unaffected by CHD1 loss? **Solution:** not necessarily. With two replicates and few reads, many real changes can't be detected. CHD1 itself has only 12 and 27 reads in `wt`. **Whether it makes the list is unverified** and must be filled in from the test run.
-- **Agent check:** PHO84 and TEF4 are both in the filtered table. In the log of #1583's own test ([comment](https://github.com/galaxyproject/iwc/pull/1583#issuecomment-7848512056)) DESeq2 counts 2 genes up and 13 down at an adjusted p-value below 0.1. The filter on fold change comes after that, so the list holds at most 15 genes. The log also says that 2,963 of 5,734 genes had too few reads for an adjusted p-value.
+- **Question:** a gene isn't on the list. Is it unaffected by CHD1 loss? **Solution:** not necessarily. With two replicates and few reads, many real changes can't be detected. 2,963 genes had too few reads for an adjusted p-value at all, and the results table shows `NA` for them.
+- **Agent check:** PHO84 and TEF4 are both in the filtered table. In the log of #1583's own test ([comment](https://github.com/galaxyproject/iwc/pull/1583#issuecomment-7848512056)) DESeq2 counts 2 genes up and 13 down at an adjusted p-value below 0.1. The filter on fold change comes after that and removes one more, so the list holds 14 genes (seen). At 0.05 it would hold 12. The log also says that 2,963 of 5,734 genes had too few reads for an adjusted p-value.
 
 ### 8. When do you need a second factor? (5 min, no computing)
 
@@ -227,7 +230,9 @@ Looked up through each server's `/api/tools` on 2026-12-27. The Tool Shed revisi
 
 ## 7. Testing plan
 
-### Written, not run
+### Written
+
+The right run and the wrong inputs have run on 2026-12-27. The Planemo tests haven't. Their patterns were corrected after the first run.
 
 - `evals/sample-sheet-rnaseq/rnaseq_sample_sheet-tests.yml`, for Planemo: `wt` as reference, `mut` as reference, and `wt` with a threshold of 0.05. They check PHO84, TEF4 and CHD1 with their signs, the normalized counts, the sample table and the size of the list.
 - `evals/sample-sheet-rnaseq/wrong_inputs.py`, through the API: a misspelled condition, a misspelled reference, an empty condition, a space after a condition, and an empty reference. Planemo can't test these, because it counts every workflow run with a failed job as an error.
@@ -262,7 +267,7 @@ The riskiest part is whether one run form can build the sheet from pasted links 
 2. **Exploratory run** of the whole outline in the browser. Time each section.
 3. **Evidence saved:** Galaxy version, tool versions, the saved state, the results tables, the report, and the deliberate error messages.
 4. **Screenshots, from a replayable script:** source cards, filled grid, column summary in the run form, **View Sheet**, report with volcano plot, and the two PHO84 rows with opposite signs.
-5. **Fill the gaps:** size of the significant list, whether CHD1 is on it, the swapped fold change and the run time. Add these as workflow assertions before publication.
+5. **Add a check for each silent mistake** (list in the findings) to the grader, among them a file that was used twice.
 
 ### Tools and disk
 
@@ -280,11 +285,12 @@ That is about 3.4 GB. With 10.7 GB free on 2026-12-27, about 7.3 GB would be lef
 
 - **#1583 is open and approved, not merged.** The guide needs its DESeq2, annotation, filter, plot and report steps, its output names and its test values. If input names, thresholds or the DESeq2 version change, sections 4 to 7 must be rechecked. The companion embeds a pinned copy (MIT license), so the guide doesn't have to wait. If #1583 is never merged, the guide maintains that copy.
 - **#1584 is a draft.** Only the extension needs it. If it changes or stalls, the main path is unaffected. Its embedded copy of #1583 still uses DESeq2 `+galaxy7`, behind #1583's current `+galaxy8`.
-- **The companion workflow has never run.** The builder steps in section 3 are read from source, not observed. Galaxy's source and its API tests say that a subworkflow accepts unconnected optional inputs. With this workflow that is still **unverified**.
+- **The builder steps in section 3 are read from source, not observed.** The workflow itself runs, with its optional inputs unconnected.
 - **Only usegalaxy.org can run the guide today.** It has Galaxy 26.2 rc1 and every tool at the workflow's versions. usegalaxy.eu has the tools and Galaxy 26.1. usegalaxy.org.au lacks the two sample sheet tools. Nobody has run the workflow on any of them, and we can't without an account there.
 - **Server settings.** All three have `enable_celery_tasks: true`, `enable_tool_requests: false` and `simplified_workflow_run_ui: prefer`. The last one gives the run form that this outline describes. Our own server runs without Celery.
 - **Blank conditions.** Text columns can be left empty even when required: the grid and the server accept an empty text. The companion stops with a message that names the sample.
-- **Swapped labels give no message.** Everything runs. Only the CHD1 reads beside the conditions show it, which is why section 5 starts with them.
+- **Mistakes in the sheet that give no message.** Everything is green. With two labels or two files swapped, **the list is empty and looks like a result**, "no gene changes". With all labels swapped, every sign is wrong. The CHD1 reads beside the conditions show all of these, which is why section 5 starts with them. A file used twice passes that check and needs a second one.
+- **Messages that don't help much.** The check for empty conditions and spaces reaches the reader inside a technical error of awk. **Count tables have header** set to **No** gives "counts matrix should be numeric", without a word about the header.
 - **Keyboard.** The source cards in the builder react to a mouse click only (read from source).
 - **Small data.** The result teaches the method. The page must say so next to the results, not only at the end.
 

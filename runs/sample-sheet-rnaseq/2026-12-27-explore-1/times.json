@@ -1,0 +1,163 @@
+[
+ {
+  "tool": "__DATA_FETCH__",
+  "version": "__DATA_FETCH__",
+  "state": "ok",
+  "seconds_running": 12,
+  "finished_after": 13
+ },
+ {
+  "tool": "__CONVERT_SAMPLE_SHEET__",
+  "version": "__CONVERT_SAMPLE_SHEET__",
+  "state": "ok",
+  "seconds_running": null,
+  "finished_after": 17
+ },
+ {
+  "tool": "__SAMPLE_SHEET_TO_TABULAR__",
+  "version": "__SAMPLE_SHEET_TO_TABULAR__",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 25
+ },
+ {
+  "tool": "tp_awk_tool",
+  "version": "9.12+galaxy0",
+  "state": "ok",
+  "seconds_running": 6,
+  "finished_after": 34
+ },
+ {
+  "tool": "tp_text_file_with_recurring_lines",
+  "version": "9.12+galaxy0",
+  "state": "ok",
+  "seconds_running": 5,
+  "finished_after": 27
+ },
+ {
+  "tool": "tp_sed_tool",
+  "version": "9.12+galaxy0",
+  "state": "ok",
+  "seconds_running": 5,
+  "finished_after": 36
+ },
+ {
+  "tool": "compose_text_param",
+  "version": "0.1.1",
+  "state": "ok",
+  "seconds_running": 5,
+  "finished_after": 26
+ },
+ {
+  "tool": "compose_text_param",
+  "version": "0.1.1",
+  "state": "ok",
+  "seconds_running": 6,
+  "finished_after": 33
+ },
+ {
+  "tool": "deseq2",
+  "version": "2.11.40.8+galaxy7",
+  "state": "ok",
+  "seconds_running": 26,
+  "finished_after": 127
+ },
+ {
+  "tool": "deg_annotate",
+  "version": "1.1.0+galaxy1",
+  "state": "ok",
+  "seconds_running": 6,
+  "finished_after": 137
+ },
+ {
+  "tool": "tp_awk_tool",
+  "version": "9.12+galaxy0",
+  "state": "ok",
+  "seconds_running": 5,
+  "finished_after": 136
+ },
+ {
+  "tool": "tp_cat",
+  "version": "9.12+galaxy0",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 144
+ },
+ {
+  "tool": "param_value_from_file",
+  "version": "param_value_from_file",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 140
+ },
+ {
+  "tool": "volcanoplot",
+  "version": "4.0.5+galaxy0",
+  "state": "ok",
+  "seconds_running": 18,
+  "finished_after": 166
+ },
+ {
+  "tool": "Filter1",
+  "version": "Filter1",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 152
+ },
+ {
+  "tool": "Filter1",
+  "version": "Filter1",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 159
+ },
+ {
+  "tool": "join1",
+  "version": "join1",
+  "state": "ok",
+  "seconds_running": 5,
+  "finished_after": 166
+ },
+ {
+  "tool": "compose_text_param",
+  "version": "0.1.1",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 146
+ },
+ {
+  "tool": "Cut1",
+  "version": "Cut1",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 172
+ },
+ {
+  "tool": "tp_awk_tool",
+  "version": "9.12+galaxy0",
+  "state": "ok",
+  "seconds_running": 4,
+  "finished_after": 179
+ },
+ {
+  "tool": "param_value_from_file",
+  "version": "param_value_from_file",
+  "state": "ok",
+  "seconds_running": 3,
+  "finished_after": 184
+ },
+ {
+  "tool": "ggplot2_heatmap2",
+  "version": "3.3.0+galaxy0",
+  "state": "ok",
+  "seconds_running": 6,
+  "finished_after": 194
+ },
+ {
+  "tool": "ggplot2_heatmap2",
+  "version": "3.3.0+galaxy0",
+  "state": "ok",
+  "seconds_running": 6,
+  "finished_after": 194
+ }
+]
