@@ -129,6 +129,8 @@ steps:
         icon: true
       - Text
       - Editor
+      - Tools
+      - History
     expected: The page is called Untitled Notebook and has a button Insert a new cell.
     screenshot: null
   - id: s3.2
@@ -150,7 +152,6 @@ steps:
     labels:
       - Heading 2
       - Save
-      - Tools
     expected: Your text ends the notebook, and the word Unsaved is gone.
     screenshot: null
   - id: s4.1
@@ -177,7 +178,7 @@ steps:
       - Workflows
       - name: Run workflow
         icon: true
-    expected: A form with two inputs, Normalised counts and Differential expression table. They have the names that you gave to your first two files.
+    expected: A form with two inputs, Normalised counts and Differential expression table.
     screenshot: null
   - id: s5.3
     labels:
@@ -196,6 +197,7 @@ steps:
   - id: s5.5
     labels:
       - Report
+      - Inputs
     expected: All 12 names below the heatmap start with MCL1. In the first table, False has 159 and True has 115.
     screenshot: s5.5-basal-report.png
   - id: s6.1
@@ -213,13 +215,17 @@ steps:
     labels:
       - Save
       - Preview
-    expected: The report shows its tables again, with your new sentences below the heatmap. The number 941 stands only in a sentence that says it is about luminal cells, or nowhere.
+    expected: The report shows its tables again, with your new sentences below the heatmap.
     screenshot: null
   - id: s6.4
     labels:
       - Edit
       - Save
-    expected: null
+      - Report
+      - This Invocation's Reports
+      - View
+      - View Existing Reports
+    expected: Below "What I found", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.
     screenshot: null
   - id: s6.5
     labels:

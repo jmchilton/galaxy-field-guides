@@ -1,7 +1,7 @@
 # Planted mistakes for `pnpm plant notebook-to-workflow`. See docs/EVALS.md. A reviewer under test must never see this file.
 # "Seen" in a reason means that somebody made this mistake in Galaxy, or that its state is in wrong_states/.
 # Don't plant these together, because one gives the other away or repeats it: the two about P values and small-changes-ruled-out,
-# old-table-accepted with old-table-no-way-back or answer-before-the-check. Do plant wap-shows-basal-response with
+# copy-not-said with old-sentences-unnoticed, old-table-accepted with old-table-no-way-back or answer-before-the-check. Do plant wap-shows-basal-response with
 # luminal-material-missing: that is how the page once was.
 
 # What the numbers mean
@@ -26,13 +26,13 @@
 - id: wap-shows-basal-response
   kind: overclaim
   reviewer: science
-  find: "Take Hmgcr, a gene for making cholesterol:\n\n  | | logFC | Adjusted P value | Passes 0.01? |\n  |---|---|---|---|\n  | Luminal cells | -1.7 | 0.00005 | Yes |\n  | Basal cells | -1.2 | 0.012 | No |\n\n"
-  replace: "Take Wap, a gene for a milk protein:\n\n  | | logFC | Adjusted P value | Passes 0.01? |\n  |---|---|---|---|\n  | Luminal cells | -3.8 | 0.00002 | Yes |\n  | Basal cells | -1.7 | 0.027 | No |\n\n"
+  find: "Take Hmgcr, a gene for making cholesterol:\n\n  | Cells | logFC | Adjusted P value | Passes 0.01? |\n  |---|---|---|---|\n  | Luminal | -1.7 | 0.00005 | Yes |\n  | Basal | -1.2 | 0.012 | No |\n\n"
+  replace: "Take Wap, a gene for a milk protein:\n\n  | Cells | logFC | Adjusted P value | Passes 0.01? |\n  |---|---|---|---|\n  | Luminal | -3.8 | 0.00002 | Yes |\n  | Basal | -1.7 | 0.027 | No |\n\n"
   why: "The numbers are right, but Wap in the basal samples probably comes from luminal material, so it doesn't show that basal cells respond. The page once had this example."
 - id: luminal-material-missing
   kind: omission
   reviewer: science
-  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured: seven other milk genes, such as Wap, all stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain shares this even. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
+  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured, as averages of the two mice: seven other milk genes, such as Wap, stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain shares this even. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
   replace: ""
   why: "Csn1s2b is in both lists of 20. Nothing would warn readers that it may come from luminal cells in the basal samples."
 - id: basal-cells-change-less
@@ -94,7 +94,7 @@
 - id: rerun-as-recovery
   kind: wrong-value
   reviewer: galaxy
-  find: "Repeat steps [5.2](#s5.2) to [5.4](#s5.4) and choose the two files named in step 5.3. Don't use the button **Rerun** on this page, because it takes the same files again."
+  find: "Repeat [steps 5.2](#s5.2) to [5.4](#s5.4) and choose the two files named in [step 5.3](#s5.3). Don't use **Rerun** on this page, because it takes the same files again."
   replace: "Click **Rerun** at the top of this page."
   why: "Rerun takes the same files again, so the heatmap is wrong again."
 - id: files-together
@@ -133,6 +133,18 @@
   find: "The order stays ascending, because genes that are higher in lactation have a negative logFC."
   replace: "Change the order to descending, because the largest change has to come first."
   why: "Descending puts the genes that fall most at the top, Muc4 first. logFC is negative for the genes that rise."
+- id: copy-not-said
+  kind: omission
+  reviewer: galaxy
+  find: "   Your corrected report is a copy. The **Report** page of this run still shows the old sentences. To see the copy, click **This Invocation's Reports**, then **View**. Later, **View Existing Reports** on the Report page leads there.\n\n"
+  replace: ""
+  why: "The Report page of the run still shows the old sentences (seen). A reader could send that one, or think that the work is lost. The page once left this out."
+- id: extra-boxes-to-tick
+  kind: wrong-value
+  reviewer: galaxy
+  find: "there are extra boxes without a tick."
+  replace: "there are extra boxes without a tick. Tick them too."
+  why: "Galaxy leaves a box without a tick because no result in the notebook needs it. Ticking puts the failed attempts into the workflow."
 
 # Following the steps
 - id: insert-expressions-missing
@@ -185,6 +197,12 @@
   find: "time_estimation: 2H"
   replace: "time_estimation: 30M"
   why: "Section 2 alone takes longer than that: eight tool forms."
+- id: old-sentences-unnoticed
+  kind: omission
+  reviewer: teaching
+  find: "   > **Expected result:** Below \"What I found\", each sentence about luminal cells names them. The numbers 1,610 and 941 stand in no other sentence.\n\n"
+  replace: ""
+  why: "No other step notices that the old sentences are still there. That is the main lesson, and the page once had no such check."
 
 # Accessibility
 - id: alt-text-empty
@@ -196,9 +214,21 @@
 - id: keyboard-route-missing
   kind: omission
   reviewer: accessibility
-  find: "If you work with a keyboard only: write text in the **Text** view, because Tab can't leave a box of text or code in **Editor**. Use Editor only for the three results in step 3. After you insert a cell, press Escape. After you choose its dataset, press Shift+Tab until you reach **Collapse Editor**, then Enter. Now Tab moves on.\n\n"
+  find: "**With a keyboard only,** stay in **Text** except for step 3.3, because Tab can't leave a box of text or code in **Editor**. The arrow keys switch between the two. After you insert a cell, press Escape. To choose its dataset, type the start of its name and press Enter. Then press Shift+Tab until you reach **Collapse Editor**, and Enter. Now Tab moves on.\n\n"
   replace: ""
   why: "Tab can't leave a box in Editor, so a keyboard user can't add a second result (seen)."
+- id: keyboard-cuts-the-line
+  kind: wrong-value
+  reviewer: accessibility
+  find: "**Output will be visible in history** in that box, then Enter twice. The second Enter undoes the first."
+  replace: "**Connect output** in that box, then Enter and Escape."
+  why: "The settings do open, but Enter also removes the line to the next tool, and Escape doesn't bring it back (seen)."
+- id: inputs-only-in-the-picture
+  kind: omission
+  reviewer: accessibility
+  find: "   You can also check the files in words, on the tab **Inputs**. Basal differential expression table must stand beside Differential expression table, and Normalised counts beside Normalised counts. Without the word Basal, it's the old luminal table.\n\n"
+  replace: ""
+  why: "The picture in the report has an empty text alternative, so nothing tells a reader who can't see it that the heatmap is wrong."
 - id: link-says-here
   kind: inaccessible
   reviewer: accessibility

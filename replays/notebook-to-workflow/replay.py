@@ -43,8 +43,8 @@ BREAKS = {
     "no-header": "step 2.2 with No for the header line, which turns an item red",
     "sort-defaults": "Sort left on its defaults, which step 2.4 has to catch",
     "inputs-as-filled": "both inputs left as Galaxy fills them, which step 5.5 has to catch",
-    "luminal-again": "the luminal table used again in step 5.3. The report then agrees with its typed text, and step 5.5 has to catch it",
-    "old-sentences": "the luminal sentences left in the report of the basal run. Only the state checks can catch it",
+    "luminal-again": "the luminal table used again in step 5.3. The report then agrees with its typed text, and step 5.5 has to catch it, in the first table and on the tab Inputs",
+    "old-sentences": "the luminal sentences left in the report of the basal run. Step 6.4 has to catch it in the saved copy",
 }
 
 # What the reader types. The long text is copied from the page
@@ -263,9 +263,10 @@ class Guide(Replay):
         self.page.keyboard.insert_text(text)
         self.page.wait_for_timeout(600)
 
-    def cut_off(self, button):
+    def save_is_cut_off(self):
         """Whether the right edge of the middle hides a part of the button."""
-        button, middle = button.bounding_box(), self.center.bounding_box()
+        with self.aside():
+            button, middle = self.button("Save").last.bounding_box(), self.center.bounding_box()
         return button["x"] + button["width"] > middle["x"] + middle["width"]
 
     def save_page(self):
@@ -365,6 +366,14 @@ class Guide(Replay):
         picture = self.api.get(f"invocations/{self.invocation}")["outputs"][checks.HEATMAP]["id"]
         drawn = self.api.get(f"jobs/{self.api.get(f'datasets/{picture}')['creating_job']}")["inputs"]["input1"]["id"]
         return self.api.text(drawn).splitlines()[0].split("\t")[1:]
+
+    def shown_inputs(self):
+        """The tab Inputs of a run: {name of the input: name of the dataset}, without the dataset's number."""
+        rows = self.center.locator("table").locator("visible=true").first.locator("tr").filter(has=self.page.locator("td"))
+        rows.nth(1).wait_for()
+        self.center.get_by_text("Loading dataset").first.wait_for(state="detached")
+        cells = [[" ".join(cell.split()) for cell in row.locator("td").all_inner_texts()] for row in rows.all()]
+        return {name: re.sub(r"^\d+: *", "", dataset) for name, dataset in cells}
 
     def shown_counts(self):
         """The first table of a report: {"False": "159", "True": "115"}."""
@@ -499,6 +508,11 @@ class Guide(Replay):
                 self.center.get_by_text(self.label(name), exact=True).first.wait_for()
             self.center.get_by_text("Editor", exact=True).first.click()
             self.center.get_by_text("Insert a new cell").first.wait_for()
+            tools, history = self.label("Tools"), self.label("History")
+            assert self.page.get_by_role("button", name=history, exact=True).locator("visible=true").count(), "no button History"
+            if self.save_is_cut_off():  # Playwright would scroll sideways to it, and a reader may not
+                self.activity(tools)
+                assert not self.save_is_cut_off(), "in a window as narrow as this, readers close the history too. The replay can't"
         with self.step("s3.2"):
             self.cell("Heading 1")
             assert "# Heading 1" in self.center.locator(".ace_editor").last.inner_text(), "the box doesn't hold # Heading 1"
@@ -519,10 +533,7 @@ class Guide(Replay):
             self.cell("Heading 2")
             self.write_cell(f"{FOUND}\n\n{LUMINAL_TEXT}")
             self.center.get_by_text("Unsaved", exact=True).first.wait_for()
-            tools = self.label("Tools")
-            if self.cut_off(self.button("Save").last):  # Playwright would scroll sideways to it, and a reader may not
-                self.activity(tools)
-                assert not self.cut_off(self.button("Save").last), "Save is still cut off without the Tools panel"
+            assert not self.save_is_cut_off(), "Save is cut off, although step 3.1 made room"
             self.save_page()
             self.center.get_by_role("heading", name="What I found").first.wait_for()
 
@@ -582,8 +593,15 @@ class Guide(Replay):
                 self.check_report(BASAL["top"])  # "both tables are right"
                 self.recover()
                 names = self.names_below_heatmap()
-            assert names == SAMPLES, f"the names below the heatmap are {names}"
-            self.check_report(BASAL["top"])
+            self.center.get_by_text(self.label("Inputs"), exact=True).first.click()
+            inputs = self.shown_inputs()
+            self.open_report()
+            assert names == SAMPLES, f"the names below the heatmap are {names}, and the tab Inputs shows {inputs}"
+            try:
+                self.check_report(BASAL["top"])
+            except AssertionError as problem:
+                raise AssertionError(f"{problem}, and the tab Inputs shows {inputs}") from problem
+            assert inputs == {checks.COUNTS: checks.COUNTS, checks.TABLE: BASAL_TABLE}, f"the tab Inputs shows {inputs}"
             old = self.center.get_by_text(LUMINAL_TEXT)
             old.first.wait_for()  # the question asks readers to find it
             picture = self.center.locator("img").last
@@ -631,6 +649,17 @@ class Guide(Replay):
             self.report_text.wait_for()
             self.change_report(lambda old: old.replace(OVERCLAIM, ""))
             self.save_page()
+            self.button("This Invocation's Reports").first.click()
+            self.open_copy()
+            saved = self.found_text()
+            self.open_report()
+            assert LUMINAL_TEXT in self.found_text(), "the Report page doesn't show the old sentences, and the page says it does"
+            self.button("View Existing Reports").first.click()
+            self.open_copy()
+            assert self.found_text() == saved, "the two ways lead to different reports"
+            assert OVERCLAIM.strip() not in saved, f"the saved copy still says{OVERCLAIM}"
+            unnamed = [s for s in re.split(r"(?<=[.!?])\s+", saved) if re.search(r"1,610|941", s) and "luminal" not in s]
+            assert not unnamed, f"below What I found, these sentences don't name the luminal cells: {unnamed}"
         with self.step("s6.5"):
             self.activity("Workflows")
             self.button("Edit", self.card()).first.click()
@@ -642,6 +671,19 @@ class Guide(Replay):
         with self.step("s6.6"):
             self.save_workflow()
             self.leave_editor()
+
+    def open_copy(self):
+        """The corrected report, from the list of edited reports."""
+        self.center.get_by_text("Edited Invocation Reports").first.wait_for()
+        name = self.label("View")
+        self.center.get_by_role("button", name=name, exact=True).or_(self.center.get_by_role("link", name=name, exact=True)).locator("visible=true").first.click()
+        self.center.locator("img").last.wait_for()
+
+    def found_text(self):
+        """What a shown report says below "What I found"."""
+        heading = self.center.get_by_role("heading", name="What I found").last
+        heading.wait_for()
+        return " ".join(" ".join(heading.locator("xpath=following::p").locator("visible=true").all_inner_texts()).split())
 
     def edit_report(self):
         self.button("Edit").last.click()

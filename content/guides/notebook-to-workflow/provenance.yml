@@ -82,7 +82,7 @@ claims:
     section: What you can and can't conclude
     support:
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, named.Hmgcr. logFC -1.68 and -1.19, adjusted P 0.000053 and 0.012"}
-  - text: Seven milk genes stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples and at 0.5 to 0.7% in the lactating ones, and Csn1s2b at 5.0% and 0.9%
+  - text: As averages of the two mice, seven milk genes stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples and at 0.5 to 0.7% in the lactating ones, and Csn1s2b at 5.0% and 0.9%
     section: What you can and can't conclude
     support:
       - {kind: independent, evidence: "evals/notebook-to-workflow/independent.json, milk_genes_basal_in_percent_of_luminal, from the means of the log2 values. That luminal material explains the even shares is our inference, and the page says so"}
