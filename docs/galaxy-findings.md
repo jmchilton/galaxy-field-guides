@@ -218,9 +218,34 @@ Seen while making the guides, on `release_26.2` at `fe84c387a65` unless it says 
 
 **Seen:** In the source, the grid checks only the type, the list of allowed values and the characters. The server does check validators. It refuses a sheet made from existing datasets at once, with the message of the validator. For pasted links the check comes only at the end of the import. The workflow editor has no field for validators either.
 
-**How we know:** from `SampleSheetGrid.vue` and `sample_sheet_util.py`. The Galaxy review of 2026-12-27 tried the server with existing datasets. Pasted links weren't tried.
+**How we know:** from `SampleSheetGrid.vue` and `sample_sheet_util.py`. The Galaxy review of 2026-12-27 tried the server with existing datasets. With pasted links (`runs/sample-sheet-rnaseq/2026-12-27-explore-5`), the form says "Unknown error encountered while running your data import job, this could be a server issue or a problem with the upload definition..". The message of the validator isn't shown, and everything typed in the grid is gone.
 
-**Effect on guides:** version 4 of the workflow of `sample-sheet-rnaseq` has a validator for Condition, and still checks for empty conditions in a step of its own. What a reader sees with pasted links hasn't been tried yet.
+**Effect on guides:** the workflow of `sample-sheet-rnaseq` has no validator for this reason. It checks for empty conditions in a step of its own.
+
+## 19. Several mistakes in a workbook end in "An internal server error occurred (500)"
+
+**Steps:** In the wizard for a workbook (**Rule-based Data Import** > **Collections** > **External Workbook**), upload an Excel sheet with one of these mistakes. `File type` and the links are right in all of them.
+
+| Sheet | Seen |
+|---|---|
+| `URI 1` and `URI 2` without a list identifier, with or without other columns such as `Phage` and `Library` | The message |
+| Three list identifiers with paired links, the third one first or last | The message |
+| Three list identifiers with single links (`URI`) | The message |
+| Names that are only numbers. One is enough | The message. #25540 fixes this one |
+| Names that are dates in Excel | The message |
+| `Genome size` with numbers | The message |
+| A header that is a number, such as 2014 | The message |
+| `URI` without a list identifier | No message. Galaxy makes seven single datasets, although the reader chose **Collections** |
+
+**Expected:** A message that says what is wrong with the sheet, as for a sheet without links.
+
+**Seen:** "There was an error processing the file. An internal server error occurred (500)", and nothing about the sheet.
+
+**Why:** from the source, for the first three. `parse` in `lib/galaxy/tools/fetch/workbooks.py` works out a collection type from the headers, such as `:paired` or `list:list:list:paired`. An `assert` then refuses the ones it doesn't know, which the server reports as its own error. The others put a number or a date where the code expects text. We didn't read the server's log.
+
+**How we know:** each sheet was uploaded in the browser on 2026-12-27, in a new account. The finished sheet of `workbook-import` gave its 14 rows in the same session.
+
+**Effect on guides:** `workbook-import` names the likely causes under "Check your headers before the import" and in the answer to the final task.
 
 ## Already reported
 

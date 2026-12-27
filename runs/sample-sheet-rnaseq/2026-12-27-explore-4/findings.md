@@ -19,5 +19,7 @@ So it does name Parse parameter value, in a box under the message. That item is 
 
 ## Still to try
 
+The first point was tried in `2026-12-27-explore-5`.
+
 - An empty condition, and one with a space, after **Import** with version 4 and pasted links.
 - The same with an existing collection.

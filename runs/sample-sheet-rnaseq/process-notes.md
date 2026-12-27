@@ -50,3 +50,5 @@ Kept by the agent that makes this guide from the repository's documentation. Eac
 
 24. **A message from the API isn't the message on the screen.** Our page quoted "Factor 'Condition' has 3 levels" from the saved output of the job. The history shows only the first 255 characters, in a box of two or three lines, and the reason comes later. Open the red item of each mistake that the page names, and write down what stands there.
 25. **Old failed runs are still there.** Opening them again answered most of the questions about failed runs in a few minutes, without a new job.
+26. **A check that Galaxy offers can be worse than none.** A validator in the sample sheet looked like the right place to stop an empty condition. In the form its message never appears, and the reader loses the filled table. Try what a reader sees before you move a check into Galaxy.
+27. **Read each question with its solution closed, and look at what stands around it.** Two answers stood in plain sight, one in the next paragraph and one in the next question. Earlier reviews had passed them.
