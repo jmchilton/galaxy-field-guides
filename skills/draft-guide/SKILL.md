@@ -42,6 +42,17 @@ Reviewers found these in our first guide.
 - **Faults in Galaxy that readers won't meet.** They belong in `docs/galaxy-findings.md`.
 - **A dead end for other data.** If the method needs something, such as open links, say so before the first step. Say where to go without it.
 
+**Steps**
+
+Independent readers found these after four reviews had passed. At every step, ask what is on the screen now and what the reader has written down.
+
+- **Asking for something that is gone.** "Write what the tables show", one step after the tables turned into plain text. Have readers note it first, or say how to get back to it.
+- **"Type" where a box already holds text.** Say that it does, and to replace it.
+- **A setting the reader has to infer.** A form opened again is empty. In the final task, name each setting that isn't part of the exercise.
+- **"Go back to step 3" from another screen.** Say how to get there.
+- **A label where it can't be read.** In a small window or on a card, words are cut off. Look at the picture at 1280x800, and describe the icon or the place.
+- **Something harmless that looks like an error.** An orange message until a file is chosen, or a box that stays gray. Say so in one clause.
+
 **Science**
 
 - **Numbers from one source only.** Calculate the ones that carry a conclusion again from the raw data, with your own script. Compare them with the run before you write.
