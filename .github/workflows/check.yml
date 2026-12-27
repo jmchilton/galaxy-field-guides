@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the checks of an older one that are still waiting or running
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     if: github.event_name != 'schedule'
