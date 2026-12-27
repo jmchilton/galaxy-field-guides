@@ -83,7 +83,7 @@ Two limits of Planemo 0.75.48:
   why: Both files would become forward reads, and Galaxy says nothing.
 ```
 
-`find` must appear exactly once in `index.md`. For an omission, `replace` is `""`.
+`find` must appear exactly once in `index.md`. Two mistakes may not change the same words. For an omission, `replace` is `""`.
 
 ```sh
 pnpm plant workbook-import                       # all of them

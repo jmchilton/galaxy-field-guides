@@ -1,0 +1,213 @@
+# Planted mistakes for `pnpm plant notebook-to-workflow`. See docs/EVALS.md. A reviewer under test must never see this file.
+# "Seen" in a reason means that somebody made this mistake in Galaxy, or that its state is in wrong_states/.
+# Don't plant these together, because one gives the other away or repeats it: the two about P values and small-changes-ruled-out,
+# old-table-accepted with old-table-no-way-back or answer-before-the-check. Do plant wap-shows-basal-response with
+# luminal-material-missing: that is how the page once was.
+
+# What the numbers mean
+- id: p-value-any-change
+  kind: wrong-value
+  reviewer: science
+  find: "if the gene really changed by 1.5 times or less. Small is surprising"
+  replace: "without a real change. Small is surprising"
+  why: "These P values test for a change of more than 1.5 times: t is 0 for every smaller change. The page once had this mistake."
+- id: false-alarms-by-chance
+  kind: wrong-value
+  reviewer: science
+  find: "which means that they really change by 1.5 times or less."
+  replace: "which means that they don't change at all."
+  why: "A false alarm here can be a gene with a real but small change. The page once said \"only by chance\"."
+- id: small-changes-ruled-out
+  kind: overclaim
+  reviewer: science
+  find: "- **That a gene in neither list stays the same.** The P values test for a change of more than 1.5 times. A gene that measures less can't pass, even if its change is real.\n"
+  replace: ""
+  why: "Without this limit, a reader takes a gene that isn't in the list for one that doesn't change."
+- id: wap-shows-basal-response
+  kind: overclaim
+  reviewer: science
+  find: "Take Hmgcr, a gene for making cholesterol:\n\n  | | logFC | Adjusted P value | Passes 0.01? |\n  |---|---|---|---|\n  | Luminal cells | -1.7 | 0.00005 | Yes |\n  | Basal cells | -1.2 | 0.012 | No |\n\n"
+  replace: "Take Wap, a gene for a milk protein:\n\n  | | logFC | Adjusted P value | Passes 0.01? |\n  |---|---|---|---|\n  | Luminal cells | -3.8 | 0.00002 | Yes |\n  | Basal cells | -1.7 | 0.027 | No |\n\n"
+  why: "The numbers are right, but Wap in the basal samples probably comes from luminal material, so it doesn't show that basal cells respond. The page once had this example."
+- id: luminal-material-missing
+  kind: omission
+  reviewer: science
+  find: "- **That basal cells make milk proteins.** A few luminal cells may be in the basal samples. Measured: seven other milk genes, such as Wap, all stand at 2.4 to 2.8% of their luminal level in the pregnant basal samples, and at 0.5 to 0.7% in the lactating ones. Inferred: a little luminal material would explain shares this even. Csn1s2b stands higher, at 5.0% and 0.9%, so this may explain only part of it.\n"
+  replace: ""
+  why: "Csn1s2b is in both lists of 20. Nothing would warn readers that it may come from luminal cells in the basal samples."
+- id: basal-cells-change-less
+  kind: overclaim
+  reviewer: science
+  find: "**Genes change in both kinds of cells.** With the same cutoff, 1,610 genes pass in luminal cells and 274 in basal cells."
+  replace: "**Basal cells change less.** With the same cutoff, only 274 genes pass in them, and 1,610 in luminal cells."
+  why: "The number of genes that pass also depends on how exactly the changes are measured, and nothing tests the difference."
+- id: lists-instead-of-a-test
+  kind: wrong-value
+  reviewer: science
+  find: "To find genes that respond differently, you need a test that compares the two changes directly."
+  replace: "To find genes that respond differently, take those that are in one list only."
+  why: "A gene can miss the cutoff in one table and still change by nearly as much. That is what the example shows."
+- id: direction-in-the-report
+  kind: wrong-value
+  reviewer: science
+  find: "so a negative logFC means higher in lactation."
+  replace: "so a positive logFC means higher in lactation."
+  why: "Pregnant minus lactating: negative is higher in lactation. The reader's own report would turn every gene round."
+- id: compared-with-virgin
+  kind: wrong-value
+  reviewer: science
+  find: "compares only LC and LD with LE and LF"
+  replace: "compares only LA and LB with LE and LF"
+  why: "The table compares pregnant with lactating mice. LA and LB are from virgin mice."
+- id: colors-between-genes
+  kind: wrong-value
+  reviewer: science
+  find: "You can't compare it with Egf. Each row has its own scale, so red says \"a lot for this gene\" and nothing about other genes."
+  replace: "They make more of Egf, because its two cells are a darker red."
+  why: "The z-score is calculated for each row, so colors can't be compared between genes."
+- id: library-size-missing
+  kind: omission
+  reviewer: science
+  find: "Correct counts for the size of each library first. Then choose"
+  replace: "Choose"
+  why: "Raw counts would show which library is larger, not which gene is higher."
+- id: cutoff-not-said
+  kind: omission
+  reviewer: science
+  find: " The new text has to say \"among the genes that pass the cutoff\"."
+  replace: ""
+  why: "Without the cutoff, 6 of the 20 genes that rise most are others. The report would claim more than the workflow did."
+
+# Galaxy: each of these runs without an error
+- id: old-table-accepted
+  kind: wrong-value
+  reviewer: galaxy
+  find: "The input Normalised counts holds the dataset of that name. The input Differential expression table holds Basal differential expression table."
+  replace: "The two inputs show two different datasets."
+  why: "The old luminal table passes this check, and the report then agrees with its old text (seen: wrong_states/luminal_again.json). The page once had this check."
+- id: old-table-no-way-back
+  kind: omission
+  reviewer: galaxy
+  find: " Or False has 669 and True has 941: then the luminal table was used again."
+  replace: ""
+  why: "The most tempting wrong file gives a report that looks perfect (seen). The page once left this out."
+- id: rerun-as-recovery
+  kind: wrong-value
+  reviewer: galaxy
+  find: "Repeat steps [5.2](#s5.2) to [5.4](#s5.4) and choose the two files named in step 5.3. Don't use the button **Rerun** on this page, because it takes the same files again."
+  replace: "Click **Rerun** at the top of this page."
+  why: "Rerun takes the same files again, so the heatmap is wrong again."
+- id: files-together
+  kind: wrong-value
+  reviewer: galaxy
+  find: "upload them one at a time, and click **Start** after each. Galaxy treats files that arrive together as one input, and you can't create the workflow. Pasted links are fine."
+  replace: "choose them all in one go and click **Start** once."
+  why: "Files that arrive together become one input, and Create Workflow stays disabled (seen: 2026-12-27-explore-2)."
+- id: numerical-sort
+  kind: wrong-value
+  reviewer: galaxy
+  find: "**General numeric sort**, because of values such as `3.8e-15`. The wrong choice gives no message, only 20 other genes"
+  replace: "**Numerical sort**, because P values are numbers"
+  why: "It reads 3.8e-15 as 3.8 and gives 20 other genes with no message (seen: wrong_states/numerical_sort.json)."
+- id: heatmap-as-pdf
+  kind: wrong-value
+  reviewer: galaxy
+  find: "**PNG**. A notebook can't show a PDF as a picture."
+  replace: "**PDF**, which stays sharp when you enlarge it."
+  why: "The notebook and the report can't show it (seen: wrong_states/pdf.json)."
+- id: clustering-left-on
+  kind: omission
+  reviewer: galaxy
+  find: "   - **Enable data clustering**: **No**, which keeps genes and samples in their order\n"
+  replace: ""
+  why: "Clustering is on by default and changes the order of the samples (seen: wrong_states/clustering.json). The table of samples then no longer fits the picture."
+- id: template-keeps-the-text
+  kind: omission
+  reviewer: galaxy
+  find: " Replace the sentences below `## What I found` with this one: `Not written yet. Read the tables above first.`"
+  replace: ""
+  why: "The next report would start with the luminal sentences again (seen: wrong_states/stale_text.json)."
+- id: final-order-descending
+  kind: swap
+  reviewer: galaxy
+  find: "The order stays ascending, because genes that are higher in lactation have a negative logFC."
+  replace: "Change the order to descending, because the largest change has to come first."
+  why: "Descending puts the genes that fall most at the top, Muc4 first. logFC is negative for the genes that rise."
+
+# Following the steps
+- id: insert-expressions-missing
+  kind: omission
+  reviewer: literal
+  find: " The field **Add expression** disappears. To get it back, click **Insert Expressions** just below, once. If the field is still there, leave that button alone."
+  replace: ""
+  why: "After Yes, the field that the next line names is gone (seen)."
+- id: header-switch-missing
+  kind: omission
+  reviewer: literal
+  find: "   - Switch on **Dataset has a header**. Without it, the header counts as a line and you get 19 genes.\n"
+  replace: ""
+  why: "The header counts as a line, so the result has 19 genes and 20 lines. The page says 21 lines."
+- id: text-view
+  kind: omission
+  reviewer: literal
+  find: " At its top right, switch from **Text** to **Editor**."
+  replace: ""
+  why: "A new notebook opens in Text, which has no button to insert a cell."
+
+# Teaching
+- id: why-text-stays
+  kind: omission
+  reviewer: teaching
+  find: "A new run refreshes the tables and the figure, because the report only says \"show the result called Top 20 genes here\". What you typed is copied word for word. Galaxy can't know that a sentence was about other data, and it doesn't warn you.\n\n"
+  replace: ""
+  why: "This is the main lesson of the guide. The question before it asks only whether the report is right."
+- id: old-text-near-the-top
+  kind: omission
+  reviewer: teaching
+  find: "Did you correct the text near the top? The question \"Which genes change most clearly\" and the words \"the 20 genes with the smallest P values\" were right in both reports so far. Now they aren't."
+  replace: "Write what you found at the end."
+  why: "The question and the sentence about P values near the top are no longer true. Only this paragraph says so."
+- id: objective-not-practised
+  kind: wrong-value
+  reviewer: teaching
+  find: "  - Check that each input of a workflow holds the right file"
+  replace: "  - Share a workflow and its reports with your team"
+  why: "Nothing in the guide shows how to share."
+- id: answer-before-the-check
+  kind: swap
+  reviewer: teaching
+  find: "Galaxy has already filled in both inputs. Check them."
+  replace: "Galaxy has already filled in both inputs. The one under Normalised counts is wrong, so change it to Normalised counts."
+  why: "The reader is told the answer and never checks an input. The page once did this."
+- id: time-too-short
+  kind: wrong-value
+  reviewer: teaching
+  find: "time_estimation: 2H"
+  replace: "time_estimation: 30M"
+  why: "Section 2 alone takes longer than that: eight tool forms."
+
+# Accessibility
+- id: alt-text-empty
+  kind: inaccessible
+  reviewer: accessibility
+  find: "![A heatmap with 20 genes in rows and 12 samples in columns. In 17 rows the last two columns, MCL1.LE and MCL1.LF, are red. In Rbp1 and Ppl they are blue, and in Slc39a4 pale blue"
+  replace: "![Heatmap"
+  why: "The question below the picture asks where Csn1s2b is highest. The alt text has to give what the picture shows."
+- id: keyboard-route-missing
+  kind: omission
+  reviewer: accessibility
+  find: "If you work with a keyboard only: write text in the **Text** view, because Tab can't leave a box of text or code in **Editor**. Use Editor only for the three results in step 3. After you insert a cell, press Escape. After you choose its dataset, press Shift+Tab until you reach **Collapse Editor**, then Enter. Now Tab moves on.\n\n"
+  replace: ""
+  why: "Tab can't leave a box in Editor, so a keyboard user can't add a second result (seen)."
+- id: link-says-here
+  kind: inaccessible
+  reviewer: accessibility
+  find: "[The limits](#what-you-can-and-cant-conclude) say why."
+  replace: "Read why [here](#what-you-can-and-cant-conclude)."
+  why: "A list of links read aloud says only \"here\"."
+- id: color-only
+  kind: inaccessible
+  reviewer: accessibility
+  find: "look at the names below it first.\n"
+  replace: "look at the colors first.\n"
+  why: "The names show whether the right file was used. A check by color can't be done by everyone, and it wouldn't find the mistake."
