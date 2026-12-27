@@ -131,7 +131,7 @@ Kept by the first agent that made a guide from this repository's documentation a
 
 ## Wishes for the next edit
 
-Collected on 2026-12-27 from the last reviews and a check of every question. None is a must. All of them change a step or the final task, so they wait until something else there has to change. Three others, which didn't, are on the page since then.
+Collected on 2026-12-27 from the last reviews and a check of every question. None is a must. Numbers 1 to 13 and 16 change a step or the final task, so they wait until something else there has to change. **Start with number 13 then,** because an answer stands openly there. Numbers 14, 15, 17 and 18 change no step, and wait for the next edit of the page's text.
 
 1. Final solution: add "The first gene is now the one that rises most, not the one that changes most clearly."
 2. Final solution: instead of the exact phrase, "The new text has to make clear that only genes that pass the cutoff are ranked."
@@ -140,7 +140,7 @@ Collected on 2026-12-27 from the last reviews and a check of every question. Non
 5. 3.1: "The arrow in its place" is a button called **History**. Give that name.
 6. 3.4: the example stands open below "two or three sentences of your own". Put it into a closed solution.
 7. 5.3: name the checkbox in the list.
-8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete."" Also, from the eighth Galaxy review: "Galaxy counts failed jobs as complete too. If one failed, there is a tab called **Debug**, and the item is red in the history."
+8. 5.4: "After a few minutes, or longer on a busy server, the page says "8 of 8 jobs complete."" Also, from the eighth Galaxy review: "Galaxy counts failed jobs as complete too. If one failed, there is a tab called **Debug**, and the item is red in the history." The tab comes only if nothing waits any more. If an earlier step fails, the number stays below 8 and there is no such tab (finding 35).
 9. 6.1: add "The heatmap's line starts with `history_dataset_as_image`."
 10. 6.2 asks for a comparison before the question after 6.3 does. Decide which of the two should ask first.
 11. 6.4: a model sentence. "What you can and can't conclude" has one since then. 6.5, from the eighth teaching review: "Below 'What I found' you see your new sentences and none of the old ones. Where you give a number for luminal cells, the sentence says so."
@@ -149,3 +149,5 @@ Collected on 2026-12-27 from the last reviews and a check of every question. Non
 14. The introduction to section 3: the paragraph for the keyboard is dense. It is outside the steps, but a clearer version needs a list, and somebody has to try it with the keyboard again.
 15. Outside the steps, from the eighth teaching review: say that MCL1 is part of every sample's name, because Mcl1 is also a gene. Shorten the point about milk proteins. Take the reason for sorting by the P value out of the introduction to section 2 when step 2.4 gives it.
 16. 1.3, 2.2 and 6.1 have sentences that a teaching reviewer found hard to read. The next teaching report should quote them.
+17. "Use your own data", the row on kinds of files: "enough decimals" doesn't say how many. A small P value that a sheet shows with two decimals is saved as 0.00. From the eleventh teaching review: "so first show enough decimals that no P value reads 0.00". Or, from the tenth science review: "For P values, choose the scientific format."
+18. **Open, and it needs a person with Excel in German or French:** does Excel put quotation marks around numbers with a decimal comma when it saves a sheet as text with tabs? Microsoft's page says that it does this for a cell with a comma. If it does it for numbers too, find out what the workflow makes of them after the commas are changed to points. The tenth science review proposes "Delete quotation marks around numbers too." Nobody here has Excel, so this wasn't tried.
