@@ -599,6 +599,24 @@ G2	10,5	9,5
 
 **Effect on guides:** `sample-sheet-rnaseq` tells readers to change CSV files before **Cut**.
 
+## 38. A page made from a workflow run ignores the text that was sent with it
+
+**Steps:** `POST /api/pages` with an `invocation_id`, a `title` and your own text as `content`.
+
+**Expected:** A page with this text, or an error that says that the two don't go together.
+
+**Seen:** Status 200. The page holds the report of the run, and the text is gone without a message. `create_page` in `lib/galaxy/managers/pages.py` replaces `content` with the report whenever there is an `invocation_id`. A `PUT` to the new page then takes the text.
+
+**Effect on guides:** none in the interface, which makes the copy first and edits it afterwards. It matters to agents and scripts. The route of `notebook-to-workflow` in Orbit (`docs/ORBIT.md`) says so.
+
+## 39. The job of an import is "ok" when a download in it failed
+
+**Steps:** Import a nested collection of 14 links with `POST /api/tools/fetch` while the server with the files answers one of them with 504.
+
+**Seen:** The job ends as `ok` with exit code 0 and empty error output. Only the collection says what happened: `populated_state` is `failed`, the message names the link, and it has no elements. Seen once, on 2026-12-28, with Zenodo.
+
+**Effect on guides:** people see the red collection. Agents and scripts that wait for the job take the import for a success. The routes in Orbit ask for the state of the collection.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

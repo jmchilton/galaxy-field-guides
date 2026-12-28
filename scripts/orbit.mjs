@@ -114,11 +114,12 @@ async function untilQuiet({ url, api_key }, minutes = 15) {
     .join('&');
   const end = Date.now() + minutes * 60_000;
   for (let quiet = 0; Date.now() < end; await sleep(3)) {
-    const [jobs, runs] = await Promise.all([
+    // Galaxy can freeze for a minute or more on this machine and then go on (docs/GALAXY_SERVER.md)
+    const found = await Promise.all([
       get(`jobs?${busy}&limit=1`),
       get('invocations?include_terminal=false&limit=1'),
-    ]);
-    quiet = jobs.length || runs.length ? 0 : quiet + 1;
+    ]).catch(() => null);
+    quiet = found?.every((list) => list.length === 0) ? quiet + 1 : 0;
     if (quiet === 2) return true;
   }
   return false;

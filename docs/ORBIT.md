@@ -47,7 +47,18 @@ Other files in the folder are other questions. `swapped-labels.yml` gives Orbit 
 Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
 
 - None of its Galaxy tools makes a sample sheet or a nested collection from links, uploads a workflow file, or extracts a workflow. Galaxy refuses `__DATA_FETCH__` through `run_tool`. The routes therefore tell Orbit to use Galaxy's API from its shell, which has the address and the key. `pnpm orbit smoke` tests that this works. In a build of Orbit without a shell, such as the one for Windows, it can't.
+- A green import job doesn't mean that the files arrived. When Zenodo timed out for one of 14 files, the job was "ok" and the collection "failed", with nothing in it. The routes tell Orbit to look at the collection, because its own check of a job may not notice.
 - Without a person to ask, it refuses every command that needs approval.
+
+## What has been tried
+
+| | Result, 2026-12-28 |
+|---|---|
+| `pnpm orbit smoke`: Orbit in its container, with a script in place of the model | Passes |
+| The work of the three guided routes, done with the same calls to Galaxy by a script of ours, without Orbit | Every check of Galaxy passes: 34 for the yeast samples, 35 for the phages, 79 for the notebook |
+| A route with a real model | **Not yet.** It needs somebody's ChatGPT login |
+
+So the science can be reached this way, and the guides' own checkers accept it. Whether Orbit gets there from the learner's messages, and whether anybody learns from it, is open.
 
 ## How it is kept apart
 

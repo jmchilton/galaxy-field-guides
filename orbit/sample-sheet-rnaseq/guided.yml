@@ -28,7 +28,7 @@ turns:
 
       Then import the four count tables from their links as one Galaxy sample sheet (collection type sample_sheet) called `CHD1 samples`. Name each element after its file, such as SRR5085167. Give it the columns Condition and Replicate, defined as in the workflow's first input. If none of your tools can make a sample sheet, use Galaxy's API (tools/fetch) from the shell.
 
-      Wait until everything is green. Then read the sheet back from Galaxy and show me one row for each sample: its name, its condition, its replicate and the link that its file came from. I want to compare it with my table.
+      Wait until everything is green. An import job can be green although a download failed, so look at the state of the sheet itself and at each file. If one failed, delete it, wait a few minutes and import it again. Then read the sheet back from Galaxy and show me one row for each sample: its name, its condition, its replicate and the link that its file came from. I want to compare it with my table.
     teaches: [Describe the samples of an RNA-seq experiment in a Galaxy sample sheet]
     look:
       - { what: shows a normal sample with its label, has: 'SRR5085168.*wt' }

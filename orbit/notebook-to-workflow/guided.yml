@@ -80,7 +80,7 @@ turns:
       - { what: names the first gene, has: 'Igfbp6' }
   - id: compare
     says: |
-      Finish the report of this run. Make an edited copy that belongs to the run: a page made from the invocation, with invocation_id in Galaxy's API for pages. It has to show the three results of this run. Leave out "Not written yet", and write below `## What I found` how many basal genes pass, how many are higher in lactation, which gene changes most clearly, and one sentence that compares this with the luminal cells (1,610 and 941).
+      Finish the report of this run. Make an edited copy that belongs to the run: a page made from the invocation, with invocation_id in Galaxy's API for pages. Galaxy fills a new page of this kind with the old report and ignores any text sent with it, so make the page first and then update its text. It has to show the three results of this run. Leave out "Not written yet", and write below `## What I found` how many basal genes pass, how many are higher in lactation, which gene changes most clearly, and one sentence that compares this with the luminal cells (1,610 and 941).
 
       Then show me the whole report. For each sentence in it, tell me: does a new run refresh it, or was it typed? And can I conclude that basal cells change less than luminal cells?
     teaches: ['Tell which parts of a report a new run refreshes, and correct the rest']
