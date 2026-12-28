@@ -1,0 +1,269 @@
+guide: yeast-oxygen-rnaseq
+galaxy:
+  minimum: '26.2'
+  features:
+  - Build a paired sample sheet from an existing collection
+  - Resolve linked workflows from Dockstore
+servers:
+- name: usegalaxy.org
+  url: https://usegalaxy.org
+  status: expected
+  open_accounts: true
+  galaxy_version: 26.2.rc1
+  checked: '2026-12-28'
+  note: Tool versions and STAR index listed on the public server. Tested on a separate Galaxy 26.2 server.
+tools:
+- id: __CONVERT_SAMPLE_SHEET__
+  name: Convert sample sheet
+  version: 1.0.0
+  owner: Galaxy
+- id: __SAMPLE_SHEET_TO_TABULAR__
+  name: Sample sheet to tabular
+  version: 1.0.0
+  owner: Galaxy
+- id: param_value_from_file
+  name: Parse parameter value
+  version: 0.1.0
+  owner: Galaxy
+- id: Filter1
+  name: Filter
+  version: 1.1.1
+  owner: Galaxy
+- id: join1
+  name: Join two Datasets
+  version: 2.1.3
+  owner: Galaxy
+- id: Cut1
+  name: Cut
+  version: 1.0.2
+  owner: Galaxy
+- id: __FLATTEN__
+  name: Flatten collection
+  version: 1.0.0
+  owner: Galaxy
+- id: wig_to_bigWig
+  name: Wig/BedGraph-to-bigWig
+  version: 1.1.1
+  owner: Galaxy
+- id: __RELABEL_FROM_FILE__
+  name: Relabel identifiers
+  version: 1.1.0
+  owner: Galaxy
+- id: __MERGE_COLLECTION__
+  name: Merge collections
+  version: 1.0.0
+  owner: Galaxy
+- id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines
+  name: Create text file
+  version: 9.11+galaxy0
+  revision: 30b60202d990
+  owner: bgruening
+- id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool
+  name: Text transformation
+  version: 9.11+galaxy0
+  revision: 30b60202d990
+  owner: bgruening
+- id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2
+  name: DESeq2
+  version: 2.11.40.8+galaxy7
+  revision: 095a01a4dd52
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param
+  name: Compose text parameter value
+  version: 0.1.1
+  revision: e188c9826e0f
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate
+  name: Annotate DESeq2/DEXSeq output tables
+  version: 1.1.0+galaxy1
+  revision: e81fbbea6e8f
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool
+  name: Text reformatting
+  version: 9.11+galaxy0
+  revision: 30b60202d990
+  owner: bgruening
+- id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat
+  name: Concatenate datasets
+  version: 9.11+galaxy0
+  revision: 30b60202d990
+  owner: bgruening
+- id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot
+  name: Volcano Plot
+  version: 4.0.5+galaxy0
+  revision: ac35afe595d4
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2
+  name: heatmap2
+  version: 3.3.0+galaxy0
+  revision: 94f3fd9ade04
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/fastp/fastp
+  name: fastp
+  version: 1.4.0+galaxy0
+  revision: 4990e6f1348f
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/map_param_value/map_param_value
+  name: Map parameter value
+  version: 0.2.0
+  revision: 022a635f2283
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/rgrnastar/rna_star
+  name: RNA STAR
+  version: 2.7.11b+galaxy1
+  revision: 6e8618432bea
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/devteam/bamtools_filter/bamFilter
+  name: Filter BAM
+  version: 2.5.3+galaxy0
+  revision: 47db0f26ca31
+  owner: devteam
+- id: toolshed.g2.bx.psu.edu/repos/iuc/bedtools/bedtools_genomecoveragebed
+  name: bedtools Genome Coverage
+  version: 2.31.1+galaxy0
+  revision: d57471728f7b
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/collection_element_identifiers/collection_element_identifiers
+  name: Extract element identifiers
+  version: 0.0.3
+  revision: 3e27acfa4830
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_find_and_replace
+  name: Replace
+  version: 9.11+galaxy0
+  revision: 30b60202d990
+  owner: bgruening
+- id: toolshed.g2.bx.psu.edu/repos/iuc/featurecounts/featurecounts
+  name: featureCounts
+  version: 2.1.1+galaxy1
+  revision: 37d067694d40
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/stringtie/stringtie
+  name: StringTie
+  version: 3.0.3+galaxy2
+  revision: a356a3e21032
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/devteam/cufflinks/cufflinks
+  name: Cufflinks
+  version: 2.2.1.4
+  revision: 6926716bbfb5
+  owner: devteam
+- id: toolshed.g2.bx.psu.edu/repos/iuc/falco/falco
+  name: Falco
+  version: 1.3.2+galaxy0
+  revision: 219ffa24f789
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/gtftobed12/gtftobed12
+  name: Convert GTF to BED12
+  version: '357'
+  revision: b026dae67fba
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/samtools_view/samtools_view
+  name: Samtools view
+  version: 1.22+galaxy2
+  revision: 5cf9fcc93508
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/devteam/samtools_idxstats/samtools_idxstats
+  name: Samtools idxstats
+  version: 2.0.8
+  revision: 13aad5cb9be4
+  owner: devteam
+- id: toolshed.g2.bx.psu.edu/repos/devteam/picard/picard_MarkDuplicates
+  name: MarkDuplicates
+  version: 3.1.1.0
+  revision: bdd173c2d3e3
+  owner: devteam
+- id: toolshed.g2.bx.psu.edu/repos/nilesh/rseqc/rseqc_read_distribution
+  name: Read Distribution
+  version: 5.0.3+galaxy0
+  revision: 5bc075714a8b
+  owner: nilesh
+- id: toolshed.g2.bx.psu.edu/repos/nilesh/rseqc/rseqc_geneBody_coverage
+  name: Gene Body Coverage (BAM)
+  version: 5.0.3+galaxy1
+  revision: 5bc075714a8b
+  owner: nilesh
+- id: toolshed.g2.bx.psu.edu/repos/iuc/pick_value/pick_value
+  name: Pick parameter value
+  version: 0.2.0
+  revision: b19e21af9c52
+  owner: IUC
+- id: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc
+  name: MultiQC
+  version: 1.35+galaxy5
+  revision: 94b6bea727ae
+  owner: IUC
+datasets:
+- name: Paired RNA-seq reads
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJNA369411
+  version: PRJNA369411
+  owner: European Nucleotide Archive
+  license: Public INSDC data
+  files:
+  - name: SRR5220175_1.fastq.gz
+    bytes: 45902503
+    md5: c07300884567e0fe2e1c55517f804838
+  - name: SRR5220175_2.fastq.gz
+    bytes: 47457205
+    md5: cb2925a8068a95a830d2897e4608cce6
+  - name: SRR5220176_1.fastq.gz
+    bytes: 47776385
+    md5: 2d425e2dee15e93b5db006e8da5bb054
+  - name: SRR5220176_2.fastq.gz
+    bytes: 49545888
+    md5: 41215d9a761f7681cbf926864fea1ef9
+  - name: SRR5220177_1.fastq.gz
+    bytes: 52795660
+    md5: c310f5148c0f3b42786e17a8a4138296
+  - name: SRR5220177_2.fastq.gz
+    bytes: 55659058
+    md5: 68a66bcc4b2b4564bb33a1cbab7b9ed5
+  - name: SRR5220178_1.fastq.gz
+    bytes: 68590831
+    md5: 0e0928058a347fa055ac2247e8a28965
+  - name: SRR5220178_2.fastq.gz
+    bytes: 70308066
+    md5: aa2600b77b64062c5557e7c9756aa70c
+  - name: SRR5220179_1.fastq.gz
+    bytes: 58435611
+    md5: 21ea43f4f98eac6104c6749c61bd912f
+  - name: SRR5220179_2.fastq.gz
+    bytes: 60854542
+    md5: f79072241336a36f5643a0edad86765a
+  - name: SRR5220180_1.fastq.gz
+    bytes: 49335795
+    md5: d772a105e47cc7554bc530cf4675de44
+  - name: SRR5220180_2.fastq.gz
+    bytes: 51419103
+    md5: 06ca28e99e039aa859445879a57c9549
+- name: Yeast annotation for the sacCer3 nuclear chromosomes
+  url: https://zenodo.org/records/13987631/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf
+  owner: Galaxy Training Network
+  license: CC-BY-4.0
+  version: '13987631'
+  files:
+  - name: Saccharomyces_cerevisiae.R64-1-1.113.gtf
+    bytes: 10588901
+    md5: 4acc763c343072dba17fcda96bdfe580
+files:
+- path: files/samples.tsv
+  description: ENA read links and the sample sheet values, one row per library
+  version: '1'
+  owner: Galaxy Field Guides
+  sha256: 557dc3f59a0b9b6f4ff2949e33ab5f4128fd19da13b8d5059eb958038fe7e738
+workflows:
+- name: 'RNA-Seq Analysis: Paired-End Reads to Differential Expression'
+  url: https://github.com/mvdbeek/iwc/blob/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga
+  test: evals/yeast-oxygen-rnaseq/reads-tests.yml
+  version: 458316ed76bc
+  owner: IWC
+upstream:
+- url: https://github.com/galaxyproject/iwc/pull/1584
+  kind: pull_request
+  title: Paired-end RNA-seq from a sample sheet
+  status: open
+  version: 458316ed76bc
+  owner: galaxyproject/iwc
+  checked: '2026-12-28'
+  affects: []
+  workaround: Use the pinned workflow and test again after its embedded differential expression step is replaced.

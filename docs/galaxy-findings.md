@@ -623,6 +623,12 @@ G2	10,5	9,5
 
 In the fly run, single-clicking a Condition cell before typing could lose the edit. Double-clicking, typing the condition, using Tab for Replicate and Batch_1, then Enter kept all values. Check the visible rows before Build and compare the exported table afterwards. A complete keyboard-only route still needs testing.
 
+## 41. Reloaded STAR reference appears in the picker but outputs lose the genome
+
+On a disposable server, start with one index in `rnastar_index2x_versioned`. Append another index and its chromosome sizes after startup. Reload that table and `__dbkeys__`. The form offers the new reference. STAR reads the correct directory, yet its outputs show `?` as the database. The genome coverage steps then fail with “Parameter 'input1': Unspecified genome build, click the pencil icon in the history item to set the genome build”.
+
+The [yeast pilot](../runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md) hit this with sacCer3. The wrapper gets the output dbkey from a data table. [FromDataTableOutputActionOption](https://github.com/galaxyproject/galaxy/blob/fe84c387a65/lib/galaxy/tool_util/parser/output_actions.py#L290-L320) saves its options on initialization. A fresh server process starting with the same two rows applied sacCer3 correctly. A server with the index already installed may never encounter this.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

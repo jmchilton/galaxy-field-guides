@@ -1,0 +1,7 @@
+URI 1 (forward)	URI 2 (reverse)	Element identifier	Condition	Replicate	Batch_1	Batch_2	Batch_3
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/005/SRR5220175/SRR5220175_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/005/SRR5220175/SRR5220175_2.fastq.gz	SRR5220175	air	1			
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/006/SRR5220176/SRR5220176_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/006/SRR5220176/SRR5220176_2.fastq.gz	SRR5220176	air	2			
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/007/SRR5220177/SRR5220177_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/007/SRR5220177/SRR5220177_2.fastq.gz	SRR5220177	air	3			
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/008/SRR5220178/SRR5220178_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/008/SRR5220178/SRR5220178_2.fastq.gz	SRR5220178	argon	1			
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/009/SRR5220179/SRR5220179_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/009/SRR5220179/SRR5220179_2.fastq.gz	SRR5220179	argon	2			
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/000/SRR5220180/SRR5220180_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/000/SRR5220180/SRR5220180_2.fastq.gz	SRR5220180	argon	3			

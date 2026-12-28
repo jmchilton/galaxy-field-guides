@@ -1,0 +1,149 @@
+- doc: Argon versus aerated cultures, three biological replicates per group
+  job:
+    Sample sheet of paired-end reads:
+      class: Collection
+      collection_type: sample_sheet:paired
+      rows:
+        SRR5220175:
+        - air
+        - 1
+        - null
+        - null
+        - null
+        SRR5220176:
+        - air
+        - 2
+        - null
+        - null
+        - null
+        SRR5220177:
+        - air
+        - 3
+        - null
+        - null
+        - null
+        SRR5220178:
+        - argon
+        - 1
+        - null
+        - null
+        - null
+        SRR5220179:
+        - argon
+        - 2
+        - null
+        - null
+        - null
+        SRR5220180:
+        - argon
+        - 3
+        - null
+        - null
+        - null
+      elements:
+      - class: Collection
+        collection_type: paired
+        identifier: SRR5220175
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR5220175_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR5220175_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR5220176
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR5220176_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR5220176_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR5220177
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR5220177_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR5220177_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR5220178
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR5220178_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR5220178_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR5220179
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR5220179_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR5220179_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR5220180
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR5220180_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR5220180_2.fastq.gz
+          filetype: fastqsanger.gz
+    GTF file of annotation:
+      class: File
+      path: test-data/yeast.gtf
+      filetype: gtf
+    GTF with regions to exclude from FPKM normalization with Cufflinks: null
+    Reference genome: sacCer3
+    DESeq2 design formula: ~ Condition
+    Reference level: air
+    Forward adapter: ''
+    Reverse adapter: ''
+    Strandedness: unstranded
+    Adjusted p-value threshold: 0.05
+    log2 fold change threshold: 1
+    Generate additional QC reports: false
+    Use featureCounts for generating count tables: true
+    Compute Cufflinks FPKM: false
+    Compute StringTie FPKM: false
+  outputs:
+    Sample sheet table:
+      asserts:
+      - that: has_n_lines
+        n: 7
+      - that: has_text
+        text: SRR5220180
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: YJR047C\t[0-9.]+\t5[.]25[0-9]+\t0[.]46[0-9]+\t[^\n]+\tANB1
+      - that: has_text_matching
+        expression: YDR044W\t[0-9.]+\t2[.]74[0-9]+\t0[.]17[0-9]+\t[^\n]+\tHEM13
+    MultiQC stats:
+      asserts:
+      - that: has_text
+        text: SRR5220175
