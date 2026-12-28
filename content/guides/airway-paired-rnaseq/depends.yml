@@ -1,0 +1,99 @@
+guide: airway-paired-rnaseq
+galaxy:
+  minimum: '26.2'
+  features: [ 'Build a sample sheet from a collection of uploaded tables', 'Its columns and values, shown in the workflow run form' ]
+servers:
+  - name: usegalaxy.org
+    url: https://usegalaxy.org
+    status: expected
+    open_accounts: true
+    galaxy_version: 26.2.rc1
+    checked: 2026-12-28
+    note: Has every tool at these versions, and the sample sheet builder. Nobody has run the workflow there. We looked without signing in.
+  - name: usegalaxy.eu
+    url: https://usegalaxy.eu
+    status: unavailable
+    open_accounts: true
+    galaxy_version: 26.1.3.dev0
+    checked: 2026-12-28
+    note: Has every tool at these versions, but Galaxy 26.1. Look again after its next update.
+  - name: usegalaxy.org.au
+    url: https://usegalaxy.org.au
+    status: unavailable
+    open_accounts: true
+    galaxy_version: 26.1.3.dev0
+    checked: 2026-12-28
+    note: Galaxy 26.1, without the two tools that read a sample sheet.
+    tools:
+      - { id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, version: 2.11.40.8+galaxy6 }
+tools:
+  - { id: __CONVERT_SAMPLE_SHEET__, name: Convert sample sheet, version: '1.0.0', owner: Galaxy }
+  - { id: __SAMPLE_SHEET_TO_TABULAR__, name: Sample sheet to tabular, version: '1.0.0', owner: Galaxy }
+  - { id: Cut1, name: 'Cut', version: '1.0.2', owner: Galaxy }
+  - { id: Filter1, name: 'Filter', version: '1.1.1', owner: Galaxy }
+  - { id: join1, name: 'Join two Datasets', version: '2.1.3', owner: Galaxy }
+  - { id: param_value_from_file, name: 'Parse parameter value', version: '0.1.0', owner: Galaxy }
+  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool, name: 'Text reformatting', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
+  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat, name: 'Concatenate datasets', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
+  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool, name: 'Text transformation', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
+  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines, name: 'Create text file', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param, name: 'Compose text parameter value', version: '0.1.1', revision: 'e188c9826e0f', owner: IUC }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate, name: 'Annotate DESeq2/DEXSeq output tables', version: '1.1.0+galaxy1', revision: 'e81fbbea6e8f', owner: IUC }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, name: 'DESeq2', version: '2.11.40.8+galaxy7', revision: '095a01a4dd52', owner: IUC }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2, name: 'heatmap2', version: '3.3.0+galaxy0', revision: '94f3fd9ade04', owner: IUC }
+  - { id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot, name: 'Volcano Plot', version: '4.0.5+galaxy0', revision: 'ac35afe595d4', owner: IUC }
+datasets:
+  - name: Gene counts for eight airway samples exported by independent_check.py
+    url: https://bioconductor.org/packages/3.24/data/experiment/src/contrib/airway_1.34.0.tar.gz
+    version: '1.34.0'
+    owner: Michael Love, Bioconductor airway
+    license: LGPL (package)
+    files:
+      - { name: airway_1.34.0.tar.gz, bytes: 24756330, md5: 'c8b73452b88cf4fb77dd8117e1ca5d4c' }
+      - { name: SRR1039508.tabular, bytes: 1177494, md5: '33d6f22a427840d14d1198112af507d7' }
+      - { name: SRR1039509.tabular, bytes: 1176450, md5: 'ed7fdcc55ffe94cfb60d3a2202bbfd42' }
+      - { name: SRR1039512.tabular, bytes: 1178948, md5: '91530807c70c292190b4639dd4ac14e7' }
+      - { name: SRR1039513.tabular, bytes: 1174169, md5: 'de263e413ab23ac67c53f99b61881009' }
+      - { name: SRR1039516.tabular, bytes: 1178685, md5: '0b744d27cb3a54ef4462feb766b8d4ae' }
+      - { name: SRR1039517.tabular, bytes: 1180053, md5: '61dc417059843fcf7a6fc81cbeca0698' }
+      - { name: SRR1039520.tabular, bytes: 1176829, md5: '5f12f2df9f8ba8a4be7a8a0a73ca540c' }
+      - { name: SRR1039521.tabular, bytes: 1176903, md5: '702fa09811723c890a2acda2d2d25a2d' }
+  - name: Human gene annotation for GRCh37
+    url: https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz
+    version: '75'
+    owner: Ensembl
+    license: https://www.ensembl.org/info/about/legal/disclaimer.html
+    files:
+      - { name: Homo_sapiens.GRCh37.75.gtf.gz, bytes: 39344043, md5: '6e27c4907b260c726f99ea06616b9c4c' }
+      - { name: Homo_sapiens.GRCh37.75.gtf, bytes: 847928511, md5: '4b16a5c536f675b7c5d4aa272ce6536b' }
+files:
+  - path: files/airway-counts.zip
+    description: Eight gene count tables exported from the airway package with source information and license
+    owner: Bioconductor airway
+    version: '1.34.0'
+    sha256: 7752de5c085dd3aa82edfb01d91e95c19e6e9118548f9bbae3064bc2692e6fb9
+workflows:
+  - name: RNA-seq differential expression from a sample sheet of count tables
+    url: https://github.com/jmchilton/galaxy-field-guides/blob/49657cc6cc91ff33383c672955dda4580b42d71b/content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga
+    test: evals/airway-paired-rnaseq/airway-tests.yml
+    version: '4'
+    owner: Galaxy Field Guides
+upstream:
+  - url: https://github.com/galaxyproject/iwc/pull/1583
+    kind: pull_request
+    title: The IWC workflow that does the analysis, from a table of samples
+    status: merged
+    version: a80c138db007
+    owner: galaxyproject/iwc
+    checked: 2026-12-28
+    affects: []
+    workaround: Version 4 of the companion workflow embeds the earlier IWC revision a80c138 with DESeq2 +galaxy7 and two empty defaults. Retest both designs before switching to the merged workflow.
+  - url: https://github.com/galaxyproject/galaxy/pull/25348
+    kind: bug
+    title: A workflow stops if an optional text input with a validator has no value and no default
+    status: merged
+    version: 26.2.rc1
+    owner: galaxyproject/galaxy
+    checked: 2026-12-28
+    affects: []
+    workaround: The copy of the IWC workflow has empty defaults for these inputs. Readers see nothing of it.

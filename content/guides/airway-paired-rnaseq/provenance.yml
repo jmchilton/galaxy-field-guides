@@ -1,0 +1,89 @@
+guide: airway-paired-rnaseq
+agents:
+  - role: research
+    model: GPT-6
+    tool: Codex
+    skill: skills/research-and-outline
+    skill_version: 986e01b
+    date: '2026-12-28'
+  - role: exploratory-run
+    model: GPT-6
+    tool: Codex
+    skill: skills/exploratory-run
+    skill_version: 986e01b
+    date: '2026-12-28'
+  - role: draft
+    model: GPT-6
+    tool: Codex
+    skill: skills/draft-guide
+    skill_version: 986e01b
+    date: '2026-12-28'
+sources:
+  - title: Airway smooth muscle and dexamethasone, Himes et al. (2014)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4057123/
+    version: null
+    read: partial
+    used_for: Cell lines, treatment arms and CRISPLD2
+  - title: Airway study samples
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778
+    version: GSE52778
+    read: record
+    used_for: Run-to-line mapping and treatment arms
+  - title: Bioconductor airway vignette
+    url: https://bioconductor.org/packages/3.24/data/experiment/vignettes/airway/inst/doc/airway.html
+    version: 1.34.0
+    read: partial
+    used_for: Counting method and full matrix
+  - title: Focaloop E08
+    url: https://github.com/nekrut/focaloop/blob/649d2dae625c35718a387e03dc88aca73df39118/benchmarks/logan_panel/conditions/E08_human_airway_conditions.tsv
+    version: 649d2dae625c
+    read: full
+    used_for: Same eight samples and cell line comparison
+  - title: Human annotation
+    url: https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz
+    version: GRCh37.75
+    read: partial
+    used_for: Gene identifiers and annotation join
+  - title: Count workflow
+    url: https://github.com/jmchilton/galaxy-field-guides/blob/49657cc6cc91ff33383c672955dda4580b42d71b/content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga
+    version: '4'
+    read: partial
+    used_for: Workflow settings and sample check
+  - title: DESeq2 vignette
+    url: https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+    version: null
+    read: partial
+    used_for: Design, reference groups and adjusted P values
+existing_material:
+  searched:
+    - Galaxy Training Network
+    - Galaxy Hub
+    - Galaxy documentation
+    - Galaxy Help
+  date: '2026-12-28'
+  result:
+    The CHD1 lesson mentions pairing. Here the reader measures how omitting cell line changes the uncertainty for the
+    same gene.
+claims:
+  - text: CRISPLD2 normalized counts rise in all four cell lines.
+    section: What you can and can't conclude
+    support:
+      - kind: output
+        evidence: runs/airway-paired-rnaseq/2026-12-28-explore-1/state.json. Matched sample check and four ratios
+      - kind: independent
+        evidence: runs/airway-paired-rnaseq/2026-12-28-explore-1/findings.md
+      - kind: source
+        evidence: https://pmc.ncbi.nlm.nih.gov/articles/PMC4057123/
+  - text: Accounting for line reduces the standard error for this gene.
+    section: What you can and can't conclude
+    support:
+      - kind: output
+        evidence: runs/airway-paired-rnaseq/2026-12-28-explore-1/state.json. Two annotated result rows from the same counts
+      - kind: independent
+        evidence: runs/airway-paired-rnaseq/2026-12-28-explore-1/findings.md
+      - kind: source
+        evidence: https://github.com/nekrut/focaloop/blob/649d2dae625c35718a387e03dc88aca73df39118/benchmarks/logan_panel/conditions/E08_human_airway_conditions.tsv
+runs:
+  - 2026-12-28-explore-1
+reviews: []
+approval: null
