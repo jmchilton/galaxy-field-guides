@@ -1,0 +1,114 @@
+guide: notebook-to-workflow
+summary: >-
+  The guide's analysis of luminal cells, its Galaxy Notebook, the workflow made from it and the run on basal cells. The
+  learner tests the direction, writes the findings and corrects the report. Orbit runs the tools.
+turns:
+  - id: direction
+    says: |
+      I have tables of gene expression in mouse mammary glands, pregnant compared with lactating (Fu and others 2015). Make a new history called `Mammary gland: pregnancy to lactation` and import these two links into it, with these names:
+
+      - https://zenodo.org/records/2529926/files/limma-voom_normalised_counts as `Normalised counts`
+      - https://zenodo.org/records/2529926/files/limma-voom_luminalpregnant-luminallactate as `Differential expression table`
+
+      The logFC is pregnant minus lactating. Csn1s2b is a gene for a protein in milk, so I expect more of it in lactation. Show me its row. Does the sign fit, and how many times is the difference?
+    look:
+      - { what: gives the fold change, has: '8\.6' }
+      - { what: turns it into a ratio, has: '\b(3[89]\d|400)\b' }
+  - id: count
+    says: |
+      The direction fits. Now use the tools of this Galaxy server, not this computer, so that Galaxy records each step:
+
+      1. Filter (`Filter1`) the differential expression table with `c8<0.01`, 1 header line. Call the result `Significant genes`.
+      2. Compute (`Add_a_column1`, 2.1+galaxy0) `c4<0` on it, with a header line. The new column is called `Higher in lactation`.
+      3. Datamash (`datamash_ops`, 1.9+galaxy1) on that: group by column 9, sort the input, the input has a header, print the header, count column 9. Call the result `Genes by direction`.
+
+      How many genes pass, and how many go in each direction?
+    look:
+      - { what: counts the genes that pass, has: '1[, ]?610' }
+      - { what: counts those that are higher in lactation, has: '\b941\b' }
+  - id: top
+    says: |
+      Go on with the tools of this Galaxy server:
+
+      1. Sort (`sort1`) Significant genes by column 7, general numeric sort, ascending, 1 header line.
+      2. Select first (`Show beginning1`) 20 lines of that, with the header switched on. Call the result `Top 20 genes`.
+      3. Join two Datasets (`join1`): Top 20 genes on column 1 with Normalised counts on column 1. Don't keep the header lines separately.
+      4. Cut (`Cut1`) columns `c2,c12-c23` of that.
+      5. heatmap2 (`ggplot2_heatmap2`, 3.3.0+galaxy0) of that: no data transformation, z-scores on rows, no clustering, a gradient with 3 colors, output PNG. Call the result `Heatmap of top genes`.
+
+      Show me the 20 genes. In which samples is Csn1s2b highest, and can I tell from this heatmap whether the cells make more of Csn1s2b or of Egf? DG and DH are basal virgin, DI and DJ basal pregnant, DK and DL basal lactating, LA and LB luminal virgin, LC and LD luminal pregnant, LE and LF luminal lactating.
+    look:
+      - { what: shows the last of the 20 genes, has: 'Scd1' }
+      - { what: finds the highest samples, has: '\bLE\b[\s\S]*\bLF\b' }
+      - { what: says that rows have their own scale, has: "each (gene|row)|per[- ](gene|row)|row[- ]wise|within[- ](each )?(a )?(gene|row)|no[,. ]|can.t|cannot" }
+  - id: notebook
+    says: |
+      Make a Galaxy Notebook for this history, a page that belongs to it, with the title `Pregnancy to lactation`. Write in it:
+
+      - the question: Which genes change most clearly between late pregnancy and lactation?
+      - the data: Fu and others (2015), doi 10.1038/ncb3117, two mice in each group, pregnant minus lactating, so a negative logFC means higher in lactation
+      - the cutoff and what the 20 genes are
+      - which samples are which
+
+      Then show Genes by direction and Top 20 genes as tables, and Heatmap of top genes as an image, each with Galaxy's own directive for a dataset of the history, so that it stays linked to its result. End with a heading `## What I found` and my finding: "Of the 1,610 genes that pass, 941 are higher in lactation. Csn1s2b, a gene for a milk protein, changes most clearly."
+
+      Read the notebook back from Galaxy and show me its text.
+    teaches: [Record results and what they mean in a Galaxy Notebook]
+    look:
+      - { what: shows the finding, has: '941 are higher in lactation' }
+      - { what: links the results, has: 'history_dataset_as_table' }
+  - id: workflow
+    says: |
+      Turn the results in this notebook into a workflow called `Expression change report`. Galaxy can extract it: its API has pages/{id}/extraction_summary and workflows/extract. The workflow needs two inputs, called `Differential expression table` and `Normalised counts`, the eight tools, and the three results as labeled outputs with their names. Its report should be the notebook's text, showing the three results by the name of the output and not by a fixed dataset. Below `## What I found`, put only "Not written yet. Read the tables above first."
+
+      Show me the inputs, the steps and the report of the workflow. Why must my finding not stay in it?
+    teaches:
+      - 'Turn the results in a notebook into a workflow, and run it on a second dataset'
+    look:
+      - { what: "says why the finding can't stay", has: "luminal|this (data|run|analysis)|other data|new (data|run)|next run|stale|word for word|static|hard-?coded" }
+  - id: basal
+    says: |
+      Now the same question for basal cells. Import https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate as `Basal differential expression table` into the first history.
+
+      Before you run the workflow, show me which dataset goes into which input, and check with the link it came from that each is the right one and none is there twice. Then run it and send the results to a new history. Wait until all jobs have finished. How many genes pass, how many are higher in lactation, and which gene is first?
+    teaches:
+      - 'Turn the results in a notebook into a workflow, and run it on a second dataset'
+      - Check that each input of a workflow holds the right file
+    look:
+      - { what: shows what goes into the inputs, has: 'Basal differential expression table' }
+      - { what: counts those that are higher in lactation, has: '\b115\b' }
+      - { what: names the first gene, has: 'Igfbp6' }
+  - id: compare
+    says: |
+      Finish the report of this run. Make an edited copy that belongs to the run: a page made from the invocation, with invocation_id in Galaxy's API for pages. It has to show the three results of this run. Leave out "Not written yet", and write below `## What I found` how many basal genes pass, how many are higher in lactation, which gene changes most clearly, and one sentence that compares this with the luminal cells (1,610 and 941).
+
+      Then show me the whole report. For each sentence in it, tell me: does a new run refresh it, or was it typed? And can I conclude that basal cells change less than luminal cells?
+    teaches: ['Tell which parts of a report a new run refreshes, and correct the rest']
+    look:
+      - { what: gives the basal number, has: '\b274\b' }
+      - { what: tells typed from refreshed, has: 'refresh|typed|static|update' }
+      - { what: "doesn't conclude that basal cells change less", has: "\\bno\\b|can.?not|can.t|not (enough|support|by itself|alone)|doesn.t" }
+  - id: limits
+    says: |
+      Hmgcr passes the cutoff in luminal cells and not in basal cells. Look up its logFC and adjusted P value in both tables. Does it respond differently in the two?
+
+      Then write a section `## What we can and can't conclude` in notebook.md, with what these two lists show, and what they can't show about a gene that is in only one of them or in neither. Show me the section.
+    teaches: ['Tell which parts of a report a new run refreshes, and correct the rest']
+    look:
+      - { what: gives the basal value, has: '0\.012|0\.01[12]' }
+      - { what: "says that the lists can't show a difference", has: "same direction|can.?not|can.t|not (evidence|prove|show)|doesn.t|direct(ly)? (test|compar)|interaction" }
+  - id: largest
+    says: |
+      Of the basal genes that pass the cutoff, a colleague asks for the 20 that rise most from pregnancy to lactation. She wants the largest changes, not the smallest P values. Change the workflow so that it answers this, and run it on the basal cells, again into a new history. Then make an edited report for that run as before, in which every sentence is true, also those near the top. Correct the workflow's own report in the same way.
+
+      Tell me which step you changed, and the first three and the last of the 20 genes.
+    teaches:
+      - 'Turn the results in a notebook into a workflow, and run it on a second dataset'
+      - 'Tell which parts of a report a new run refreshes, and correct the rest'
+    look:
+      - { what: names the second gene, has: 'Tnni2' }
+      - { what: names the last gene, has: 'Tppp3' }
+      - { what: names the step, has: 'sort' }
+notebook:
+  - { what: has the section on the limits, has: "what we can and can.t conclude" }
+galaxy: { grade: true }

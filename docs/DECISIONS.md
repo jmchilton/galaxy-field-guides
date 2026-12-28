@@ -301,3 +301,9 @@ The job `deploy` in `check.yml` publishes the build that `check` tested, after `
 This can't tell whether the newest commit is the one that was read, so the skills ask for `--at`. We didn't make it required, because then people would copy `HEAD` into it without looking.
 
 `--run` always used `page_commit`, so it had no such gap. A replay refused to record itself while the guide had uncommitted changes. Now it does so for the embedded FAQs too.
+
+## A guide in Orbit is a list of messages, checked by the guide's own checker
+
+We want to know whether Orbit can teach the same science. A second set of expected results would drift away from the first, so `evals/<slug>/checks.py` grades Galaxy after a conversation as it does after clicks. The route names the guide's objectives in the guide's words, and `pnpm orbit check` finds one that was dropped. Answers are compared with patterns, not judged by another model: that is cheap and the same every time, but it can't tell a good explanation from a bad one. If people start to use these routes, a review by a person or an agent has to come first.
+
+Orbit runs in a container, because without a person it only works with its questions switched off.

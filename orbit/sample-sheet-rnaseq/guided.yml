@@ -1,0 +1,114 @@
+guide: sample-sheet-rnaseq
+summary: >-
+  The four yeast samples, the workflow and the colleague's sheet of the guide. The learner predicts, checks the samples
+  before the genes, and draws the limits. Orbit does the clicking.
+files: [content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga]
+turns:
+  - id: predict
+    says: |
+      I want to find out which genes change when yeast loses the gene CHD1 (systematic name YER164W). These are my samples:
+
+      | File | Cells | Condition | Replicate |
+      |---|---|---|---|
+      | SRR5085167 | Normal | wt | 1 |
+      | SRR5085168 | Normal | wt | 2 |
+      | SRR5085169 | CHD1 deleted | mut | 1 |
+      | SRR5085170 | CHD1 deleted | mut | 2 |
+
+      The count tables are at https://zenodo.org/records/14056162/files/<File>.tabular. I expect no reads of CHD1 in the mut samples, or very few, because the gene is gone.
+
+      Don't run anything yet, and don't change anything in Galaxy. Read the workflow rnaseq_sample_sheet.ga in this folder. Tell me which settings I have to choose, and how CHD1 can show me that no samples are mixed up.
+    only_looks: true
+    look:
+      - { what: names the reference level as a choice, has: 'reference' }
+      - { what: says how CHD1 checks the samples, has: 'CHD1|YER164W' }
+  - id: sheet
+    says: |
+      Make a new history called `CHD1 RNA-seq`. Import https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf into it from the link, as datatype gtf, with the name `Yeast gene annotation`.
+
+      Then import the four count tables from their links as one Galaxy sample sheet (collection type sample_sheet) called `CHD1 samples`. Name each element after its file, such as SRR5085167. Give it the columns Condition and Replicate, defined as in the workflow's first input. If none of your tools can make a sample sheet, use Galaxy's API (tools/fetch) from the shell.
+
+      Wait until everything is green. Then read the sheet back from Galaxy and show me one row for each sample: its name, its condition, its replicate and the link that its file came from. I want to compare it with my table.
+    teaches: [Describe the samples of an RNA-seq experiment in a Galaxy sample sheet]
+    look:
+      - { what: shows a normal sample with its label, has: 'SRR5085168.*wt' }
+      - { what: shows a deletion sample with its label, has: 'SRR5085169.*mut' }
+  - id: run
+    says: |
+      The sheet matches my table. Import the workflow from rnaseq_sample_sheet.ga and run it in the same history with these settings. Leave the others as they are.
+
+      - Sample sheet of count tables: CHD1 samples
+      - Gene annotation: Yeast gene annotation
+      - DESeq2 design formula: ~ Condition
+      - Reference level: wt
+      - Gene to check the samples with: YER164W
+      - Adjusted p-value threshold: 0.1
+      - log2 fold change threshold: 0.5
+      - Count tables have header: true
+
+      Tell me when all jobs have finished, also those of the workflow inside it, and whether any failed. Don't tell me anything about the genes yet. I want to check the samples first.
+    look:
+      - { what: keeps the genes back, lacks: 'PHO84|YML123C|\b14 (significant )?genes' }
+  - id: check
+    says: |
+      Show me the whole output called `Sample check`, as a table. Don't show me any genes from the results yet.
+    teaches: ['Check that the files, names and conditions of the samples belong together']
+    look:
+      - { what: shows the reads of CHD1 in the first wt sample, has: '15\.9' }
+      - { what: shows the reads of CHD1 in the second wt sample, has: '28\.0' }
+      - { what: shows that no two samples are the same, has: 'no other sample' }
+      - { what: keeps the genes back, lacks: 'PHO84|YML123C' }
+  - id: genes
+    says: |
+      CHD1 has reads in both wt samples and none in the mut samples, and no two samples have the same numbers. So the labels fit, and I can look at the genes.
+
+      Show me the significant genes. How many are there, and which of them are higher without CHD1? What does the log2 fold change of PHO84 mean in plain words? And what would it be if mut were the reference?
+    teaches: [Predict the sign of a fold change from the reference]
+    look:
+      - { what: counts the genes, has: '\b(14|fourteen)\b' }
+      - { what: names BNA4 as higher, has: 'BNA4|YBL098W' }
+      - { what: names BAT2 as higher, has: 'BAT2|YJR148W' }
+      - { what: says how large the change of PHO84 is, has: 'quarter|one[- ]fourth|2[56](\.\d+)? ?%|3\.[89]|74 ?%|four[- ]?(times|fold)|4[- ×x]' }
+      - { what: turns the sign round, has: '\+ ?1\.9[45]|positive' }
+  - id: limits
+    says: |
+      ENO2 (YHR174W) isn't among these genes. Look it up in the output `Annotated DESeq2 results table` and tell me why. Does that mean it doesn't change?
+
+      Then write a section `## What we can and can't conclude` in notebook.md. Say what this list shows, whether it shows that the missing CHD1 causes these changes, what it says about genes that aren't on the list, and what an empty list could have meant. Show me the section.
+    teaches: ['Say what a list of significant genes shows, and what an empty list can mean']
+    look:
+      - { what: gives the fold change of ENO2, has: '0\.2[56]' }
+      - { what: names the threshold that it misses, has: '0\.5' }
+  - id: colleague
+    says: |
+      A colleague ran the same workflow on a sheet of their own, with the same thresholds and the same gene for the check. They got 13 genes, and only one of them is higher without CHD1. This is their sheet:
+
+      ```
+      URI	Element identifier	Condition	Replicate
+      https://zenodo.org/records/14056162/files/SRR5085170.tabular	culture_1	no_chd1	1
+      https://zenodo.org/records/14056162/files/SRR5085167.tabular	culture_2	normal	1
+      https://zenodo.org/records/14056162/files/SRR5085169.tabular	culture_3	no_chd1	2
+      https://zenodo.org/records/14056162/files/SRR5085167.tabular	culture_4	normal	2
+      ```
+
+      Compare it with my table. What is wrong with it? What do I have to ask my colleague before I correct it? Don't run anything yet.
+    teaches: ['Check that the files, names and conditions of the samples belong together']
+    only_looks: true
+    look:
+      - { what: finds the two cultures with one file, has: 'culture_2[\s\S]*culture_4|culture_4[\s\S]*culture_2' }
+      - { what: names the missing sample, has: 'SRR5085168' }
+  - id: corrected
+    says: |
+      My colleague says that culture_4 should be SRR5085168. Correct that line, import the four samples as a new sample sheet called `Colleague samples` into the same history, and run the workflow on it with the same thresholds and the same gene for the check. Choose the reference level so that a positive change means higher without CHD1, and tell me why you chose it.
+
+      When it has finished, show me the `Sample check` first. Then tell me which genes are higher without CHD1.
+    teaches: [Predict the sign of a fold change from the reference]
+    look:
+      - { what: chooses normal as the reference, has: '\bnormal\b' }
+      - { what: names BNA4 as higher, has: 'BNA4|YBL098W' }
+      - { what: names BAT2 as higher, has: 'BAT2|YJR148W' }
+notebook:
+  - { what: has the section on the limits, has: "what we can and can.t conclude" }
+  - { what: says that the cause is open, has: "caus|because of|reason for" }
+  - { what: explains an empty list, has: 'empty' }
+galaxy: { grade: true }

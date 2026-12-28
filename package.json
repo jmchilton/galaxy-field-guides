@@ -24,6 +24,7 @@
     "vendored": "node scripts/vendored.mjs",
     "plant": "node scripts/plant.mjs",
     "reader": "node scripts/reader.mjs",
+    "orbit": "node scripts/orbit.mjs",
     "grade": "node scripts/grade.mjs",
     "test:workflow": "node scripts/test-workflow.mjs",
     "ottr": "node scripts/ottr.mjs",

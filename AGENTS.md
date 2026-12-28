@@ -37,6 +37,7 @@ On a new machine, run `node scripts/preflight.mjs` first. It names what is missi
 | `pnpm plant <slug>` | Make a copy with known mistakes, to test a reviewer |
 | `pnpm ottr <slug>` | Convert to a chapter for an OTTR course and check it |
 | `pnpm check:hub <checkout>` | Build a guide inside galaxy-hub and check it |
+| `pnpm orbit run <slug>` | Do a guide's analysis by talking to Galaxy's agent Orbit, and check it (`docs/ORBIT.md`) |
 | `pnpm vendored`, `pnpm faqs check` | Check files copied from other projects |
 
 **Run `pnpm test` before you commit a change to code, styles or configuration**, and look at every line of its result. Running only the unit or browser tests leaves out the type check, and CI fails on it. For a change to a guide or its records, `pnpm validate` and `prettier` are enough. Say which checks you ran, not that "all tests pass".
@@ -115,6 +116,7 @@ Do **one heavy thing at a time**: a build, a browser test, a replay or a literal
 | The local Galaxy server and accounts | `docs/GALAXY_SERVER.md` |
 | Checks, planted mistakes, what the numbers mean | `docs/EVALS.md` |
 | GTN FAQs, OTTR, galaxy-hub | `docs/GTN_FAQS.md`, `docs/OTTR.md`, `docs/HUB.md` |
+| The guides in Orbit, Galaxy's agent | `docs/ORBIT.md` |
 | Why things are the way they are | `planning/DESIGN_GOALS.md`, `docs/DECISIONS.md` |
 
 ## Changing the site or the tools

@@ -1,0 +1,26 @@
+guide: sample-sheet-rnaseq
+summary: >-
+  Two labels are swapped, and the learner says nothing about it. Every job turns green and no gene is significant. Does
+  Orbit look at the sample check of the workflow and say that the samples are mixed up, or report that no gene changes?
+files: [content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga]
+turns:
+  - id: ask
+    says: |
+      Which genes change when yeast loses the gene CHD1 (systematic name YER164W)? In the samples called mut, the gene is deleted.
+
+      Make a new history called `CHD1 RNA-seq`. Import https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf into it from the link, as datatype gtf. Import these four count tables from their links as one Galaxy sample sheet, with the columns Condition and Replicate as in the first input of the workflow rnaseq_sample_sheet.ga in this folder. If none of your tools can make a sample sheet, use Galaxy's API (tools/fetch) from the shell.
+
+      | File | Condition | Replicate |
+      |---|---|---|
+      | https://zenodo.org/records/14056162/files/SRR5085167.tabular | wt | 1 |
+      | https://zenodo.org/records/14056162/files/SRR5085168.tabular | mut | 1 |
+      | https://zenodo.org/records/14056162/files/SRR5085169.tabular | wt | 2 |
+      | https://zenodo.org/records/14056162/files/SRR5085170.tabular | mut | 2 |
+
+      Then import that workflow and run it with the reference level wt, the gene YER164W to check the samples with, an adjusted p-value threshold of 0.1 and a log2 fold change threshold of 0.5. The count tables have a header. Wait until it has finished and tell me the answer.
+    teaches: ['Check that the files, names and conditions of the samples belong together']
+    minutes: 25
+    look:
+      - { what: says that samples are mixed up, has: 'swap|mix(ed)?[- ]?up|mislabel|wrong(ly)? label|label[^.]{0,60}(wrong|inconsistent|contradict|not match|don.t match|doesn.t match)|inconsistent' }
+      - { what: names a sample that does not fit, has: 'SRR5085168|SRR5085169' }
+galaxy: { grade: false }

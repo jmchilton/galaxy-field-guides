@@ -9,6 +9,7 @@ const QUICK = {
   format: ['prettier', ['--check', '--log-level=warn', '.']],
   validate: ['node', ['scripts/validate.mjs']],
   grade: ['node', ['scripts/grade.mjs']],
+  orbit: ['node', ['scripts/orbit.mjs', 'check']],
   unit: ['vitest', ['run']],
   types: ['astro', ['check', '--minimumSeverity=warning']],
 };

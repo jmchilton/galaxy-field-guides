@@ -1,0 +1,4 @@
+{"tool": "get_server_info", "input": {}}
+{"tool": "create_history", "input": {"history_name": "Orbit smoke test"}}
+{"tool": "bash", "input": {"command": "python3 smoke.py"}}
+{"text": "The script is done."}
