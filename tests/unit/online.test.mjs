@@ -1,5 +1,31 @@
 import { describe, expect, test } from 'vitest';
-import { checkServer, checkUpstream } from '../../scripts/lib/online.mjs';
+import { checkLinks, checkServer, checkUpstream } from '../../scripts/lib/online.mjs';
+
+test('downloads on the same host run in sequence and fragments share a request', async () => {
+  const seen = [];
+  const get = async (url, options) => {
+    expect(options.json).toBe(false);
+    expect(options.headers?.Range).toBe(url === a ? 'bytes=0-0' : undefined);
+    seen.push(url);
+    await Promise.resolve();
+    seen.push('done');
+    return { ok: true, status: 200 };
+  };
+  const a = 'https://example.org/a.fastq.gz';
+  const b = 'https://example.org/b';
+  await checkLinks([a, a + '#top', b], get);
+  expect(seen).toEqual([a, 'done', b, 'done']);
+});
+
+test('retry refused connections three times at most and keep HTTP failures visible', async () => {
+  const urls = ['a', 'b', 'c'].map((name) => 'https://example.org/' + name);
+  const refused = 'ECONNREFUSED';
+  const statuses = [refused, 200, refused, refused, refused, refused, 404];
+  const get = async () => ({ status: statuses.shift() });
+  const answers = await checkLinks(urls, get, async () => {});
+  expect(answers.map((answer) => answer.status)).toEqual([200, refused, 404]);
+  expect(statuses).toEqual([]);
+});
 
 const depends = { galaxy: { minimum: '26.2' }, tools: [{ id: 'sort1', name: 'Sort', version: '1.2.0' }] };
 const server = { name: 'example', url: 'https://example.org/', status: 'expected', galaxy_version: '26.2.1' };

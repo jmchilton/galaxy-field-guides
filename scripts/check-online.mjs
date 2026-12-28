@@ -4,24 +4,28 @@
  * upstream bugs and pull requests, and links. Needs the network. Exits 1 if something would stop a reader.
  */
 import { listGuides, loadGuide } from '../src/lib/guides.mjs';
-import { checkServer, checkUpstream } from './lib/online.mjs';
+import { checkLinks, checkServer, checkUpstream } from './lib/online.mjs';
 
 const wanted = process.argv.slice(2);
 const slugs = listGuides().filter((slug) => !wanted.length || wanted.includes(slug));
 const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; field-guides-link-check)' };
 
 const cache = new Map();
-function get(url, { json = true } = {}) {
+function get(url, { json = true, headers: extra } = {}) {
   if (!cache.has(url)) {
     cache.set(
       url,
-      fetch(url, { headers, signal: AbortSignal.timeout(30_000) })
+      fetch(url, { headers: { ...headers, ...extra }, signal: AbortSignal.timeout(30_000) })
         .then(async (response) => {
           if (json) return { ok: response.ok, status: response.status, json: response.ok && (await response.json()) };
-          await response.body?.cancel();
+          if (response.status === 206 && response.headers.get('content-length') === '1') await response.arrayBuffer();
+          else await response.body?.cancel();
           return { ok: response.ok, status: response.status };
         })
-        .catch((error) => ({ ok: false, status: error.cause?.code ?? error.name }))
+        .catch((error) => {
+          cache.delete(url);
+          return { ok: false, status: error.cause?.code ?? error.name };
+        })
     );
   }
   return cache.get(url);
@@ -42,12 +46,7 @@ for (const slug of slugs) {
     ...(provenance?.sources ?? []).map((source) => source.url),
     ...depends.datasets.map((dataset) => dataset.url),
   ].filter((url) => /^https?:/.test(url));
-  const answers = await Promise.all(
-    [...new Set(links.map((url) => url.split('#')[0]))].map(async (url) => ({
-      url,
-      ...(await get(url, { json: false })),
-    }))
-  );
+  const answers = await checkLinks(links, get);
   const bad = [
     ...servers.flatMap((result) => result.problems),
     ...answers.filter((a) => !a.ok && !REFUSED.has(a.status)).map((a) => `${a.url} returned ${a.status}`),

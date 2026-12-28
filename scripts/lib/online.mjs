@@ -1,5 +1,31 @@
 /** Compares what a guide depends on with what is out there now. `get(url)` returns `{ ok, status, json }`. */
 import { atLeast } from '../../src/lib/versions.mjs';
+import { setTimeout as wait } from 'node:timers/promises';
+
+/** ENA can refuse simultaneous FASTQ downloads. Check one link at a time per host, keeping other hosts independent. */
+export async function checkLinks(links, get, pause = wait) {
+  const urls = new Set(links.map((url) => url.split('#')[0]));
+  const groups = Map.groupBy(urls, (url) => new URL(url).host);
+  const answers = await Promise.all(
+    Array.from(groups.values(), async (group) => {
+      const results = [];
+      for (const url of group) {
+        // Finish a one-byte read so the next mate can reuse the connection.
+        const options = { json: false };
+        if (url.endsWith('.fastq.gz')) options.headers = { Range: 'bytes=0-0' };
+        let result = await get(url, options);
+        for (const delay of [1000, 3000, 7000]) {
+          if (result.status !== 'ECONNREFUSED') break;
+          await pause(delay);
+          result = await get(url, options);
+        }
+        results.push({ url, ...result });
+      }
+      return results;
+    })
+  );
+  return answers.flat();
+}
 
 /**
  * The tools that a Galaxy doesn't have in exactly the version given. The question names the version, because a server
