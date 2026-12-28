@@ -1,0 +1,18 @@
+{
+  "workflow": "RNA-Seq Analysis: Paired-End Reads to Differential Expression",
+  "source": "https://github.com/mvdbeek/iwc/blob/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga",
+  "workflow_sha256": "1a70f1ddfa2e3e0d3dc299d2ec59dc628dd0cc1c997836eb16d747be59f05a60",
+  "test_sha256": "1b887f62a2c9fd98bc03e1ddd67d6f7e16bb6f639c1f64416b60a816aa952e8b",
+  "date": "2026-12-28",
+  "galaxy": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "planemo": "0.75.48",
+  "tests": [
+    {
+      "test": "workflow-under-test.ga_0",
+      "status": "success"
+    }
+  ]
+}
