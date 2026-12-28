@@ -40,7 +40,7 @@ maintainers: []
 
 Does copper exposure change how much _MtnA_ RNA you find in fly heads? A colleague finds 16 sequencing runs for eight samples. Before you compare them, you need to know which runs came from the same flies.
 
-[Everman and Macdonald](https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/) studied 96 strains of _Drosophila melanogaster_. You'll use adult female heads from four strains. Each sample pools heads from several flies. The researchers prepared one library of fragments from each sample and sequenced it twice.
+[Everman and Macdonald](https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/) studied 96 strains of _Drosophila melanogaster_. The adult females spent eight hours on food prepared with water (control) or 50 mM copper sulfate. You'll use four strains. For each strain and condition, the researchers pooled heads from three vials into one sample. They prepared one library per sample. The pool of libraries that included these eight was sequenced twice.
 
 You'll check the archive, take one run per library and follow _MtnA_ through a Galaxy workflow. You'll need a mouse or trackpad to edit the sample sheet. Allow extra time if transfers are slow or your server has a queue.
 
@@ -231,7 +231,7 @@ For these pooled heads, DESeq2 estimates a log₂ change of +2.98 with standard 
 
 A [0.05 adjusted P threshold](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html) aims to keep the expected fraction of false discoveries among genes called significant at or below 5%. The workflow also filters the displayed list by the size of the change. Absence from that list alone cannot establish that a gene stayed constant. The full table retains the estimate.
 
-[Figure 1 of the study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/) reports the same direction. The authors combined both sequencing runs and analysed many more strains and tissues with a different model. We chose this gene in advance and used one run per library from four strains. This small selection cannot tell us how copper changes RNA abundance, whether every fly responds or whether another tissue responds differently.
+[Figure 1 of the study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/) reports the same direction. The authors combined both runs of these libraries. Their study covered heads and guts from 96 strains and used a different model. We chose this gene in advance and used one run per library from four strains. This small selection cannot tell us how copper changes RNA abundance, whether every fly responds or whether another tissue responds differently.
 
 ## Use your own data
 

@@ -629,6 +629,10 @@ On a disposable server, start with one index in `rnastar_index2x_versioned`. App
 
 The [yeast pilot](../runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md) hit this with sacCer3. The wrapper gets the output dbkey from a data table. [FromDataTableOutputActionOption](https://github.com/galaxyproject/galaxy/blob/fe84c387a65/lib/galaxy/tool_util/parser/output_actions.py#L290-L320) saves its options on initialization. A fresh server process starting with the same two rows applied sacCer3 correctly. A server with the index already installed may never encounter this.
 
+## 42. A compressed Ensembl annotation triggers a type warning after a successful upload
+
+In the [airway pilot](../runs/airway-paired-rnaseq/2026-12-28-explore-1/findings.md), upload `Homo_sapiens.GRCh37.75.gtf.gz` through the workflow's gene annotation input with type `gtf`. Expand the green history item. Galaxy warns that the file does not appear to be of that type, yet shows the GRCh37.p13 header, about 2.9 million lines and nine columns. The uploaded content matched the decompressed source byte for byte. Both analyses succeeded. The guide gives checks specific to that file before the reader continues.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

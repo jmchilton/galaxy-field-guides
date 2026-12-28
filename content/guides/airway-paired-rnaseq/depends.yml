@@ -1,7 +1,11 @@
 guide: airway-paired-rnaseq
 galaxy:
   minimum: '26.2'
-  features: [ 'Build a sample sheet from a collection of uploaded tables', 'Its columns and values, shown in the workflow run form' ]
+  features:
+    [
+      'Build a sample sheet from a collection of uploaded tables',
+      'Its columns and values, shown in the workflow run form',
+    ]
 servers:
   - name: usegalaxy.org
     url: https://usegalaxy.org
@@ -33,15 +37,69 @@ tools:
   - { id: Filter1, name: 'Filter', version: '1.1.1', owner: Galaxy }
   - { id: join1, name: 'Join two Datasets', version: '2.1.3', owner: Galaxy }
   - { id: param_value_from_file, name: 'Parse parameter value', version: '0.1.0', owner: Galaxy }
-  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool, name: 'Text reformatting', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
-  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat, name: 'Concatenate datasets', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
-  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool, name: 'Text transformation', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
-  - { id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines, name: 'Create text file', version: '9.12+galaxy0', revision: '54b63b99ef63', owner: bgruening }
-  - { id: toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param, name: 'Compose text parameter value', version: '0.1.1', revision: 'e188c9826e0f', owner: IUC }
-  - { id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate, name: 'Annotate DESeq2/DEXSeq output tables', version: '1.1.0+galaxy1', revision: 'e81fbbea6e8f', owner: IUC }
-  - { id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2, name: 'DESeq2', version: '2.11.40.8+galaxy7', revision: '095a01a4dd52', owner: IUC }
-  - { id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2, name: 'heatmap2', version: '3.3.0+galaxy0', revision: '94f3fd9ade04', owner: IUC }
-  - { id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot, name: 'Volcano Plot', version: '4.0.5+galaxy0', revision: 'ac35afe595d4', owner: IUC }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_awk_tool,
+      name: 'Text reformatting',
+      version: '9.12+galaxy0',
+      revision: '54b63b99ef63',
+      owner: bgruening,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_cat,
+      name: 'Concatenate datasets',
+      version: '9.12+galaxy0',
+      revision: '54b63b99ef63',
+      owner: bgruening,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_sed_tool,
+      name: 'Text transformation',
+      version: '9.12+galaxy0',
+      revision: '54b63b99ef63',
+      owner: bgruening,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/bgruening/text_processing/tp_text_file_with_recurring_lines,
+      name: 'Create text file',
+      version: '9.12+galaxy0',
+      revision: '54b63b99ef63',
+      owner: bgruening,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/iuc/compose_text_param/compose_text_param,
+      name: 'Compose text parameter value',
+      version: '0.1.1',
+      revision: 'e188c9826e0f',
+      owner: IUC,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate,
+      name: 'Annotate DESeq2/DEXSeq output tables',
+      version: '1.1.0+galaxy1',
+      revision: 'e81fbbea6e8f',
+      owner: IUC,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2,
+      name: 'DESeq2',
+      version: '2.11.40.8+galaxy7',
+      revision: '095a01a4dd52',
+      owner: IUC,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2,
+      name: 'heatmap2',
+      version: '3.3.0+galaxy0',
+      revision: '94f3fd9ade04',
+      owner: IUC,
+    }
+  - {
+      id: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot,
+      name: 'Volcano Plot',
+      version: '4.0.5+galaxy0',
+      revision: 'ac35afe595d4',
+      owner: IUC,
+    }
 datasets:
   - name: Gene counts for eight airway samples exported by independent_check.py
     url: https://bioconductor.org/packages/3.24/data/experiment/src/contrib/airway_1.34.0.tar.gz

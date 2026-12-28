@@ -146,7 +146,7 @@ The analysis tool, DESeq2, fits a model to each gene. In `~ Replicate + Conditio
 
    The positive sign means more RNA in the dexamethasone group, because you made untreated the reference. The common estimate corresponds to about 6.2 times as much RNA (2<sup>2.63</sup>). The standard error measures uncertainty in the log2 estimate. A smaller standard error means a more precise estimate under the model.
 
-## 4. See what the line information buys you
+## 4. Compare the two estimates
 
 Imagine receiving the same eight tables with only the drug labels. You can reproduce that analysis by leaving the line codes in the sheet and omitting them from the formula.
 
@@ -181,7 +181,9 @@ DESeq2 tests for a difference from zero on the log2 scale. Applying a 0.05 cutof
 
 Start with one integer count table per biological sample. Check gene IDs, order, counting method and annotation release across all files. Set **Count tables have header** according to your first line. Use the original counts for DESeq2. Feeding it counts you already scaled changes the statistical model.
 
-Choose the reference and the check gene for your experiment. Use a paired formula only when the study records identify a shared source. The same line must have the same code throughout. With independent groups, use `~ Condition` if no other variables need accounting for. Stop if all samples of one treatment come from different sources than all controls and you need to separate treatment from source. The data cannot tell those effects apart. Choose the error threshold and smallest change of interest before looking at the results.
+Choose the reference and the check gene for your experiment. Use a paired formula only when the study records identify a shared source. The same line must have the same code throughout. With independent groups, use `~ Condition` if no other variables need accounting for.
+
+Check the processing dates too. If the lab processed every control on Monday and every treated sample on Tuesday, the data cannot separate the treatment effect from a day effect. Adding the day to the formula cannot fix that design. Choose the error threshold and smallest change of interest before looking at the results.
 
 > **Your turn:** A colleague kept all eight treatment labels correct. Four of the line codes are shown below. The other four rows match the original study. Each code still occurs once per treatment. Find and repair the two errors using the [study table](#s1.1). Explain why the normalized values alone cannot settle the pairing.
 >

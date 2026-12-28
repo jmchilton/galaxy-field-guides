@@ -15,25 +15,11 @@
 **Checked downloads**, SHA-256 below.
 
 - [Bioconductor 3.24 airway 1.34.0](https://bioconductor.org/packages/3.24/data/experiment/src/contrib/airway_1.34.0.tar.gz), LGPL package, 24,756,330 bytes, `e317068add8ee4e27089712e4c131dbee21452622781700fb08ce2a946e189bd`. The [vignette](https://bioconductor.org/packages/3.24/data/experiment/vignettes/airway/inst/doc/airway.html) describes STAR alignment and counting fragments against BioMart exons with summarizeOverlaps. The example BAMs are subsets.
-- [GRCh37 release 75 GTF](https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz), 39,344,043 bytes, `770f48d9aecd9bdecdf147fd141c23670b215bccbdbfa459048f45b02581c2ed`, [Ensembl terms](https://www.ensembl.org/info/about/legal/disclaimer.html). The set of exon gene IDs matches all 63,677 unique matrix IDs exactly. This supports annotation without proving identical exon boundaries. Import decompressed as GTF and verify the join on gene_id.
+- [GRCh37 release 75 GTF](https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz), 39,344,043 bytes, `770f48d9aecd9bdecdf147fd141c23670b215bccbdbfa459048f45b02581c2ed`, [Ensembl terms](https://www.ensembl.org/info/about/legal/disclaimer.html). The set of exon gene IDs matches all 63,677 unique matrix IDs exactly. This supports annotation without proving identical exon boundaries. Planemo used the decompressed GTF. The browser route used the compressed download. Both gave the expected gene name.
 
 **Independent calculation.** Python rdata on `airway/data/airway.RData` produced the [eight export checksums, sizes and raw counts](counts.tsv). For each of 18,870 genes positive in every sample, subtract its mean log count from each log count. Exponentiate each sample's median difference to get its size factor. Divide counts by those factors. CRISPLD2 dex/control ratios in the outline's order were 8.44, 6.35, 3.57 and 7.63. FKBP5 (ENSG00000096060) also rose in all four. These descriptive ratios give no P values.
 
-**Unverified R export** from the pinned package, run beside counts.tsv in an empty output directory on Linux. Check every hash before hosting.
-
-```r
-library(airway)
-data(airway)
-x <- SummarizedExperiment::assay(airway)
-m <- read.delim("counts.tsv")
-stopifnot(identical(paste0(colnames(x), ".tabular"), m$file),
-          nrow(x) == 63677L, !anyDuplicated(rownames(x)),
-          all(x >= 0), all(x == floor(x)), all(colSums(x) == m$sum_counts))
-for (i in seq_len(ncol(x))) {
-  d <- data.frame(gene_id = rownames(x), count = as.integer(x[, i]))
-  write.table(d, m$file[i], sep = "\t", quote = FALSE, row.names = FALSE)
-}
-```
+**Verified export and model check.** The [preparation script and instructions](../../../evals/airway-paired-rnaseq/README.md) reproduce the eight tables, compare each file with its checksum and check the annotation. A separate R script fitted both designs and checked that renaming the four lines left the matched result unchanged.
 
 ## Galaxy dependencies
 
