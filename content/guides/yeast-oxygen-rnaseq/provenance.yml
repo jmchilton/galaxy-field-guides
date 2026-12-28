@@ -1,93 +1,115 @@
 guide: yeast-oxygen-rnaseq
 agents:
-- role: research
-  model: GPT-6
-  tool: Codex
-  skill: skills/research-and-outline
-  skill_version: 986e01b
-  date: '2026-12-28'
-- role: exploratory-run
-  model: GPT-6
-  tool: Codex
-  skill: skills/exploratory-run
-  skill_version: 986e01b
-  date: '2026-12-28'
-- role: draft
-  model: GPT-6
-  tool: Codex
-  skill: skills/draft-guide
-  skill_version: 986e01b
-  date: '2026-12-28'
+  - role: research
+    model: GPT-6
+    tool: Codex
+    skill: skills/research-and-outline
+    skill_version: 986e01b
+    date: '2026-12-28'
+  - role: exploratory-run
+    model: GPT-6
+    tool: Codex
+    skill: skills/exploratory-run
+    skill_version: 986e01b
+    date: '2026-12-28'
+  - role: draft
+    model: GPT-6
+    tool: Codex
+    skill: skills/draft-guide
+    skill_version: 986e01b
+    date: '2026-12-28'
 sources:
-- title: Yeast lipid regulation, Degreif et al. (2017)
-  url: https://pubmed.ncbi.nlm.nih.gov/28323063/
-  version: null
-  read: abstract
-  used_for: Scope of the original study
-- title: GEO sample records
-  url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE94345
-  version: GSE94345
-  read: record
-  used_for: Strain, exposure duration, experimental units and analysis method
-- title: GEO short-term contrast
-  url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE94nnn/GSE94345/suppl/GSE94345_Budin_2017_processed.xlsx
-  version: GSE94345
-  read: partial
-  used_for: Column G, ANB1 and HEM13 in the first worksheet
-- title: Yeast gene annotation
-  url: https://zenodo.org/records/13987631
-  version: R64-1-1.113
-  read: record
-  used_for: Nuclear gene IDs and chrMito
-- title: UCSC yeast genome
-  url: https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/
-  version: sacCer3
-  read: record
-  used_for: Sequence names and lengths
-- title: Paired-end reads to differential expression
-  url: https://github.com/mvdbeek/iwc/blob/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga
-  version: 458316ed76bc
-  read: partial
-  used_for: Inputs, linked processing and embedded differential expression
-- title: Paired-end RNA-seq processing
-  url: https://github.com/iwc-workflows/rnaseq-pe/blob/v1.8/rnaseq-pe.ga
-  version: v1.8
-  read: partial
-  used_for: STAR, featureCounts and MultiQC
-- title: DESeq2 vignette
-  url: https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
-  version: null
-  read: partial
-  used_for: Design, reference groups and adjusted P values
+  - title: Yeast lipid regulation, Degreif et al. (2017)
+    url: https://pubmed.ncbi.nlm.nih.gov/28323063/
+    version: null
+    read: abstract
+    used_for: Scope of the original study
+  - title: GEO sample records
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE94345
+    version: GSE94345
+    read: record
+    used_for: Strain, exposure duration, experimental units and analysis method
+  - title: European Nucleotide Archive paired reads
+    url: https://www.ebi.ac.uk/ena/browser/view/PRJNA369411
+    version: PRJNA369411
+    read: record
+    used_for: FASTQ links, compressed sizes and checksums for both mates of all six runs
+  - title: GEO short-term contrast
+    url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE94nnn/GSE94345/suppl/GSE94345_Budin_2017_processed.xlsx
+    version: GSE94345
+    read: partial
+    used_for: Short exposure estimates for ANB1 and HEM13 from column G in the first worksheet
+  - title: Yeast gene annotation
+    url: https://zenodo.org/records/13987631
+    version: R64-1-1.113
+    read: record
+    used_for: Nuclear gene IDs and chrMito
+  - title: UCSC yeast genome
+    url: https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/
+    version: sacCer3
+    read: record
+    used_for: Sequence names and lengths
+  - title: Paired-end reads to differential expression
+    url: https://github.com/mvdbeek/iwc/blob/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga
+    version: 458316ed76bc
+    read: partial
+    used_for: Inputs, linked processing and embedded differential expression
+  - title: Paired-end RNA-seq processing
+    url: https://github.com/iwc-workflows/rnaseq-pe/blob/v1.8/rnaseq-pe.ga
+    version: v1.8
+    read: partial
+    used_for: STAR, featureCounts and MultiQC
+  - title: DESeq2 vignette
+    url: https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+    version: null
+    read: partial
+    used_for: Design, reference groups and adjusted P values
 existing_material:
   searched:
-  - Galaxy Training Network
-  - Galaxy Hub
-  - Galaxy documentation
-  - Galaxy Help
+    - Galaxy Training Network
+    - Galaxy Hub
+    - Galaxy documentation
+    - Galaxy Help
   date: '2026-12-28'
-  result: GTN teaches read processing and the existing CHD1 guide begins with counts. Here the reader reconciles mapping,
+  result:
+    GTN teaches read processing and the existing CHD1 guide begins with counts. Here the reader reconciles mapping,
     assignment and gene-level evidence in a new short-term comparison.
 claims:
-- text: The two nuclear genes have higher estimated relative RNA abundance under argon.
-  section: What you can and can't conclude
-  support:
-  - kind: output
-    evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/state.json. ANB1 and HEM13 in full results and normalized counts
-  - kind: independent
-    evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md
-  - kind: source
-    evidence: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE94nnn/GSE94345/suppl/GSE94345_Budin_2017_processed.xlsx
-- text: Mapping and assignment use different denominators.
-  section: What you can and can't conclude
-  support:
-  - kind: output
-    evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/state.json. MultiQC stats, STAR and six assignment summaries
-  - kind: independent
-    evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md
-  - kind: source
-    evidence: https://github.com/iwc-workflows/rnaseq-pe/blob/v1.8/rnaseq-pe.ga
+  - text: The six libraries support unstranded counting for nuclear genes.
+    section: 3. Set the comparison
+    support:
+      - kind: output
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/state.json. Forward and reverse sums for all six STAR gene count tables
+      - kind: independent
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md. Standalone STAR counts for one library per group
+  - text: The mitochondrial chromosome names differ between the gene annotation and the genome.
+    section: 3. Set the comparison
+    support:
+      - kind: source
+        evidence: https://zenodo.org/records/13987631
+      - kind: source
+        evidence: https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/
+      - kind: independent
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md. Nuclear sequence and chromosome name checks
+  - text: The two nuclear genes have higher estimated relative RNA abundance under argon.
+    section: What you can and can't conclude
+    support:
+      - kind: output
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/state.json. ANB1 and HEM13 in full results and normalized counts
+      - kind: independent
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md. Independent check on six libraries with unique 31-base matches
+      - kind: source
+        evidence: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE94nnn/GSE94345/suppl/GSE94345_Budin_2017_processed.xlsx
+  - text: Mapping and assignment use different denominators.
+    section: What you can and can't conclude
+    support:
+      - kind: output
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/state.json. MultiQC stats, STAR and six assignment summaries
+      - kind: independent
+        evidence: runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md
+      - kind: source
+        evidence: https://github.com/iwc-workflows/rnaseq-pe/blob/v1.8/rnaseq-pe.ga
 runs:
-- 2026-12-28-explore-1
+  - 2026-12-28-explore-1
 reviews: []
 approval: null

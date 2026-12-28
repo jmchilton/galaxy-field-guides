@@ -1,7 +1,167 @@
 guide: yeast-oxygen-rnaseq
 steps:
   - id: s1.1
+    labels: []
+    expected: Twelve files total 658,080,647 bytes. Each run has one _1.fastq.gz and one _2.fastq.gz file.
+    screenshot: null
+  - id: s1.2
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s1.3
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s1.4
     labels:
-      - TODO label
-    expected: "TODO: what the reader now sees, with a number or name they can compare."
+      - name: Create new history
+        icon: true
+      - name: Edit
+        icon: true
+      - Name
+      - Save
+    expected: null
+    screenshot: null
+  - id: s1.5
+    labels:
+      - Workflows
+      - Import
+      - Upload file
+      - Browse for a file
+    expected: 'A workflow card starts with “RNA-Seq Analysis: Paired-End Reads to Differential Expression”. The end of the name may be cut off.'
+    screenshot: null
+  - id: s2.1
+    labels:
+      - name: Run workflow
+        icon: true
+      - GTF file of annotation
+      - Upload
+      - Browse Files
+      - Start
+    expected: When the upload finishes, the annotation input holds yeast.gtf. You’re still on the form.
+    screenshot: null
+  - id: s2.2
+    labels:
+      - Upload
+      - Upload from Computer
+      - Browse Files
+    expected: 'The upload shows “12 file(s) selected” and “Total: 658.1 MB”.'
+    screenshot: null
+  - id: s2.3
+    labels:
+      - Create a collection from these files
+      - Collection Name
+      - Collection Type
+      - List of Pairs
+      - Pairing Preview
+    expected: null
+    screenshot: null
+  - id: s2.4
+    labels:
+      - Start
+      - Collection created
+    expected: The item says “a list with 6 fastqsanger.gz pairs”.
+    screenshot: null
+  - id: s2.5
+    labels:
+      - Workflows
+      - name: Run workflow
+        icon: true
+      - Sample sheet of paired-end reads
+      - Create
+      - An Existing Collection
+      - Next
+      - Name
+      - Fill sheet
+      - Identifier (Unique Name)
+      - Condition
+      - Replicate
+    expected: Runs ending in 175, 176 and 177 have air with 1, 2 and 3. Runs ending in 178, 179 and 180 have argon with 1, 2 and 3.
+    screenshot: null
+  - id: s2.6
+    labels:
+      - Collection Name
+      - Build
+    expected: 'The sample sheet input holds Yeast design. Wait for “Columns: Condition: air, argon · Replicate: 1, 2, 3”.'
+    screenshot: null
+  - id: s3.1
+    labels:
+      - GTF file of annotation
+      - Reference genome
+      - Yeast (sacCer3)
+      - Strandedness
+      - unstranded
+    expected: null
+    screenshot: null
+  - id: s3.2
+    labels:
+      - DESeq2 design formula
+      - Reference level
+      - Target level
+      - Model coefficient
+      - Forward adapter
+      - Reverse adapter
+      - Adjusted p-value threshold
+      - log2 fold change threshold
+      - Use featureCounts for generating count tables
+      - Generate additional QC reports
+      - Compute StringTie FPKM
+      - Compute Cufflinks FPKM
+    expected: null
+    screenshot: null
+  - id: s3.3
+    labels:
+      - Run Workflow
+      - Invoked Workflow
+      - Inputs
+    expected: Galaxy shows 26 of 26 steps and 170 of 170 jobs complete, with no failed jobs. Some optional tools are skipped.
+    screenshot: null
+  - id: s4.1
+    labels:
+      - Report
+      - Samples
+      - Workflow Invocations
+    expected: Below the sample table are Quality control and Differential expression. The report shows a short list called Significantly differentially expressed genes.
+    screenshot: null
+  - id: s4.2
+    labels:
+      - name: View
+        icon: true
+      - MultiQC stats
+      - Preview
+    expected: Column 12, fastp-filtering_result_passed_filter_reads, gives 2.037814 million reads. Column 4, star-total_reads, gives 1.018907 million pairs. Two reads make one pair.
+    screenshot: s4.2-qc.png
+  - id: s4.3
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s5.1
+    labels:
+      - Tools
+      - search tools
+      - Filter data on any column using simple expressions
+    expected: null
+    screenshot: null
+  - id: s5.2
+    labels:
+      - Filter
+      - Annotated DESeq2 results table
+      - With following condition
+      - Number of header lines to skip
+      - Run Tool
+    expected: null
+    screenshot: null
+  - id: s5.3
+    labels:
+      - name: View
+        icon: true
+      - Filter on dataset
+    expected: The preview has two lines and 13 columns. Under the header, the row begins with YJR047C and ends with ANB1.
+    screenshot: null
+  - id: s5.4
+    labels:
+      - DESeq2 Normalized Counts
+      - name: Download
+        icon: true
+    expected: null
     screenshot: null

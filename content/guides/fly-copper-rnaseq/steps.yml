@@ -2,6 +2,168 @@ guide: fly-copper-rnaseq
 steps:
   - id: s1.1
     labels:
-      - TODO label
-    expected: "TODO: what the reader now sees, with a number or name they can compare."
+      - Related Tracks
+      - Continue
+      - Sequencing Data
+      - ENA
+      - Enter Accession(s)
+    expected: null
+    screenshot: null
+  - id: s1.2
+    labels:
+      - Run, experiment, sample, or study accessions
+      - Continue
+    expected: Under Select Sequencing Runs you see “8 matching runs of 8”. The order can change.
+    screenshot: null
+  - id: s1.3
+    labels:
+      - Run Accession
+      - Sample Accession
+      - Add 8 Sequencing Runs
+      - Launch In Galaxy
+    expected: You see “8 Collections Selected” and “Paired-End Sequencing Data”.
+    screenshot: null
+  - id: s1.4
+    labels: []
+    expected: You have 16 files ending in .fastq.gz, totalling 379,468,409 bytes.
+    screenshot: null
+  - id: s1.5
+    labels: []
+    expected: The compressed annotation has 5,139,617 bytes. The extracted fly.gtf has 90,825,251 bytes.
+    screenshot: null
+  - id: s2.1
+    labels:
+      - { name: Edit, icon: true }
+      - Name
+      - Save
+    expected: null
+    screenshot: null
+  - id: s2.2
+    labels:
+      - Workflows
+      - Import
+      - Upload file
+    expected: A workflow card appears. Its title begins with “RNA-Seq Analysis” and includes “Paired-End Reads to Differential Expression”.
+    screenshot: null
+  - id: s2.3
+    labels:
+      - { name: Run workflow, icon: true }
+      - GTF file of annotation
+      - Upload
+      - Browse Files
+      - Start
+    expected: Your history contains fly.gtf. The workflow form has an input for a sample sheet of paired-end reads.
+    screenshot: null
+  - id: s2.4
+    labels:
+      - Upload
+      - Upload from Computer
+      - Browse Files
+    expected: null
+    screenshot: null
+  - id: s2.5
+    labels:
+      - Create a collection from these files
+      - Collection Name
+      - Collection Type
+      - List of Pairs
+      - Pairing Preview
+      - Forward
+      - Reverse
+    expected: The first pair contains both files for SRR25242300. The eighth contains both for SRR25242307.
+    screenshot: null
+  - id: s2.6
+    labels:
+      - Start
+      - Upload Progress
+      - Collection created
+    expected: Under Eight fly libraries you see “a list with 8 fastqsanger.gz pairs”.
+    screenshot: null
+  - id: s2.7
+    labels:
+      - Workflows
+      - { name: Run workflow, icon: true }
+      - Sample sheet of paired-end reads
+      - Create
+      - An Existing Collection
+      - Next
+    expected: A table shows eight run accessions, each once, under Identifier (Unique Name).
+    screenshot: null
+  - id: s2.8
+    labels:
+      - Identifier (Unique Name)
+      - Condition
+      - Replicate
+      - Batch_1
+      - Batch_2
+      - Batch_3
+    expected: null
+    screenshot: null
+  - id: s2.9
+    labels:
+      - Collection Name
+      - Build
+    expected: Galaxy reports “Sample sheet collection successfully created!” and the form holds Fly design.
+    screenshot: null
+  - id: s3.1
+    labels:
+      - GTF file of annotation
+      - Reference genome
+      - Strandedness
+    expected: null
+    screenshot: null
+  - id: s3.2
+    labels:
+      - DESeq2 design formula
+      - Reference level
+      - Use featureCounts for generating count tables
+      - Target level
+      - Model coefficient
+      - Forward adapter
+      - Reverse adapter
+      - Adjusted p-value threshold
+      - log2 fold change threshold
+      - Generate additional QC reports
+      - Compute StringTie FPKM
+      - Compute Cufflinks FPKM
+    expected: null
+    screenshot: null
+  - id: s3.3
+    labels:
+      - Run Workflow
+      - Invoked Workflow
+      - Inputs
+    expected: The test server showed 26 of 26 steps and 212 of 212 jobs complete. Some jobs can be skipped because you left optional analyses off.
+    screenshot: null
+  - id: s4.1
+    labels:
+      - Report
+      - Runtime Report
+      - Samples
+      - About this run
+    expected: Eight rows show the two conditions for each strain. The two unused batch columns are empty.
+    screenshot: s4.1-samples.png
+  - id: s4.2
+    labels:
+      - { name: View, icon: true }
+      - MultiQC stats
+      - Preview
+      - Sample
+    expected: Unique mapping ranges from about 92% to 96%. Each sample has about 0.74 to 1.06 million assigned fragments. For SRR25242300, 0.760309 means 760,309 assigned fragments.
+    screenshot: null
+  - id: s4.3
+    labels:
+      - { name: View, icon: true }
+      - Annotated DESeq2 results table
+      - GeneID
+      - log2(FC)
+      - StdErr
+      - P-adj
+    expected: The row has 13 fields. Chromosome is NT_033777.3 and Gene name is MtnA. Feature is NA because the annotation lacks gene biotypes. The numerical columns are still present.
+    screenshot: null
+  - id: s4.4
+    labels:
+      - DESeq2 Normalized Counts
+      - Download
+    expected: The first header cell is blank. Eight run accessions follow it. The MtnA row has one number per accession. The short preview can miss this row.
     screenshot: null
