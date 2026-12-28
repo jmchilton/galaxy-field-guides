@@ -53,16 +53,16 @@ The [study records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE94345)
 
 1. <a id="s1.1"></a>Save both FASTQ files in each row from the [European Nucleotide Archive](https://www.ebi.ac.uk/ena/browser/view/PRJNA369411) to one empty folder. Keep the `.fastq.gz` files compressed. Check the sizes in bytes in your file manager.
 
-   | Run        | Condition | Replicate |                                                                                                    R1, bytes |                                                                                                    R2, bytes |
-   | ---------- | --------- | --------: | -----------------------------------------------------------------------------------------------------------: | -----------------------------------------------------------------------------------------------------------: |
-   | SRR5220175 | air       |         1 | [SRR5220175 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/005/SRR5220175/SRR5220175_1.fastq.gz) 45,902,503 | [SRR5220175 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/005/SRR5220175/SRR5220175_2.fastq.gz) 47,457,205 |
-   | SRR5220176 | air       |         2 | [SRR5220176 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/006/SRR5220176/SRR5220176_1.fastq.gz) 47,776,385 | [SRR5220176 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/006/SRR5220176/SRR5220176_2.fastq.gz) 49,545,888 |
-   | SRR5220177 | air       |         3 | [SRR5220177 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/007/SRR5220177/SRR5220177_1.fastq.gz) 52,795,660 | [SRR5220177 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/007/SRR5220177/SRR5220177_2.fastq.gz) 55,659,058 |
-   | SRR5220178 | argon     |         1 | [SRR5220178 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/008/SRR5220178/SRR5220178_1.fastq.gz) 68,590,831 | [SRR5220178 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/008/SRR5220178/SRR5220178_2.fastq.gz) 70,308,066 |
-   | SRR5220179 | argon     |         2 | [SRR5220179 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/009/SRR5220179/SRR5220179_1.fastq.gz) 58,435,611 | [SRR5220179 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/009/SRR5220179/SRR5220179_2.fastq.gz) 60,854,542 |
-   | SRR5220180 | argon     |         3 | [SRR5220180 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/000/SRR5220180/SRR5220180_1.fastq.gz) 49,335,795 | [SRR5220180 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/000/SRR5220180/SRR5220180_2.fastq.gz) 51,419,103 |
+   | Run        |                                                                                                      R1, bytes |                                                                                                      R2, bytes |
+   | ---------- | -------------------------------------------------------------------------------------------------------------: | -------------------------------------------------------------------------------------------------------------: |
+   | SRR5220175 | [SRR5220175 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/005/SRR5220175/SRR5220175_1.fastq.gz) · 45,902,503 | [SRR5220175 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/005/SRR5220175/SRR5220175_2.fastq.gz) · 47,457,205 |
+   | SRR5220176 | [SRR5220176 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/006/SRR5220176/SRR5220176_1.fastq.gz) · 47,776,385 | [SRR5220176 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/006/SRR5220176/SRR5220176_2.fastq.gz) · 49,545,888 |
+   | SRR5220177 | [SRR5220177 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/007/SRR5220177/SRR5220177_1.fastq.gz) · 52,795,660 | [SRR5220177 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/007/SRR5220177/SRR5220177_2.fastq.gz) · 55,659,058 |
+   | SRR5220178 | [SRR5220178 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/008/SRR5220178/SRR5220178_1.fastq.gz) · 68,590,831 | [SRR5220178 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/008/SRR5220178/SRR5220178_2.fastq.gz) · 70,308,066 |
+   | SRR5220179 | [SRR5220179 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/009/SRR5220179/SRR5220179_1.fastq.gz) · 58,435,611 | [SRR5220179 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/009/SRR5220179/SRR5220179_2.fastq.gz) · 60,854,542 |
+   | SRR5220180 | [SRR5220180 R1](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/000/SRR5220180/SRR5220180_1.fastq.gz) · 49,335,795 | [SRR5220180 R2](https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR522/000/SRR5220180/SRR5220180_2.fastq.gz) · 51,419,103 |
 
-   Keep this table or [samples.tsv](files/samples.tsv) handy for the sample sheet. The tab-separated file collects the same links and labels.
+   Save [samples.tsv](files/samples.tsv) if you want the download links and sample labels together in a tab-separated file.
 
    > **Expected result:** Twelve files total 658,080,647 bytes. Each run has one `_1.fastq.gz` and one `_2.fastq.gz` file.
 
@@ -106,7 +106,16 @@ Galaxy can carry all twelve files through the workflow as one collection. You’
 
 5. <a id="s2.5"></a>Go back to **Workflows** and click the triangle (**Run workflow**) on the same card. Under **Sample sheet of paired-end reads**, click **Create**, choose **An Existing Collection** and click **Next**. In the dialog under **Name**, select `Six yeast libraries`.
 
-   In **Fill sheet**, match each **Identifier (Unique Name)** to [the download table](#s1.1). Double-click the **Condition** cell, type `air` or `argon`, press Tab, type the **Replicate** number and press Enter. Repeat for each row. Leave all three batch columns empty.
+   In **Fill sheet**, match each **Identifier (Unique Name)** to the table below. Double-click the **Condition** cell, type `air` or `argon`, press Tab, type the **Replicate** number and press Enter. Repeat for each row. Leave all three batch columns empty.
+
+   | Run        | Condition | Replicate |
+   | ---------- | --------- | --------: |
+   | SRR5220175 | air       |         1 |
+   | SRR5220176 | air       |         2 |
+   | SRR5220177 | air       |         3 |
+   | SRR5220178 | argon     |         1 |
+   | SRR5220179 | argon     |         2 |
+   | SRR5220180 | argon     |         3 |
 
    > **Expected result:** Runs ending in 175, 176 and 177 have `air` with 1, 2 and 3. Runs ending in 178, 179 and 180 have `argon` with 1, 2 and 3.
 
@@ -152,7 +161,7 @@ STAR maps the reads to the genome. The next tool, featureCounts, counts fragment
 
 Before reading a gene result, check who was compared and what fraction of each library contributed to the counts.
 
-1. <a id="s4.1"></a>Open **Report** when the run finishes. Under **Samples**, check the six run IDs against [step 1.1](#s1.1). Each culture should appear once, with three rows for `air` and three for `argon`. If you left this page, open **Workflow Invocations** on the left and choose the run by its workflow name.
+1. <a id="s4.1"></a>Open **Report** when the run finishes. Under **Samples**, check the six run IDs and their conditions against [step 2.5](#s2.5). Each culture should appear once, with three rows for `air` and three for `argon`. If you left this page, open **Workflow Invocations** on the left and choose the run by its workflow name.
 
    > **Expected result:** Below the sample table are **Quality control** and **Differential expression**. The report shows a short list called **Significantly differentially expressed genes**.
 
