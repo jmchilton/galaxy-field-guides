@@ -40,6 +40,10 @@ Three kinds of checks follow a run:
 
 Other files in the folder are other questions. `swapped-labels.yml` gives Orbit two swapped samples and doesn't say so.
 
+**Orbit asks before each run.** It proposes a tool or workflow with its settings and waits for `/approve <id>`, also when its other questions are off. That is a good moment for a learner to compare. In `pnpm orbit run` the script plays that part: `approves` lists the runs that the learner asked for and the values that have to be in the proposal. It approves only those, declines others with the reason, and gives up after three. `result.json` lists what it declined. When Orbit hands back while Galaxy works, the script waits and says that Galaxy has finished.
+
+A turn with `by_hand` starts with a tool that the learner runs in Galaxy without Orbit.
+
 **Keep the thinking with the learner.** The learner predicts before Orbit runs something, asks for the check before the result, and says what they conclude. A message such as "analyze this" reaches the same genes and teaches nothing.
 
 ## What Orbit can't do by itself
@@ -48,20 +52,33 @@ Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
 
 - None of its Galaxy tools makes a sample sheet or a nested collection from links, uploads a workflow file, or extracts a workflow. Galaxy refuses `__DATA_FETCH__` through `run_tool`. The routes therefore tell Orbit to use Galaxy's API from its shell, which has the address and the key. `pnpm orbit smoke` tests that this works. In a build of Orbit without a shell, such as the one for Windows, it can't.
 - A green import job doesn't mean that the files arrived. When Zenodo timed out for one of 14 files, the job was "ok" and the collection "failed", with nothing in it. The routes tell Orbit to look at the collection, because its own check of a job may not notice.
+- **It can't propose a tool whose ID has a space**, such as `Show beginning1` (Select first). The message is "target.tool_id is required for a tool". The pattern `ID_TOKEN` in its `extensions/orbit/registry-proposal.ts` has no space, also in `main` at `f9a9853`. Orbit rightly won't run the tool without a proposal, so in the notebook route the learner runs it by hand.
+- Its tool for uploads from a link uses Galaxy's old `upload1`, which doesn't record the link. The guides trace files back to their links, so the routes ask for `tools/fetch`.
+- With `--mode json`, its model can't see that a run was approved, and asks again. `pnpm orbit run` therefore sends the note that Orbit itself sends when a person is at the terminal.
 - Without a person to ask, it refuses every command that needs approval.
 
 ## What has been tried
 
-| | Result, 2026-12-28 |
-|---|---|
-| `pnpm orbit smoke`: Orbit in its container, with a script in place of the model | Passes |
-| The work of the three guided routes, done with the same calls to Galaxy by a script of ours, without Orbit | Every check of Galaxy passes: 34 for the yeast samples, 35 for the phages, 79 for the notebook |
-| A route with a real model | **Not yet.** It needs somebody's ChatGPT login |
+All on 2026-12-28, with Orbit 0.9.1 and its default model for a ChatGPT login, `gpt-6.2-sol`. The transcripts are in `orbit/<slug>/runs/`.
 
-So the science can be reached this way, and the guides' own checkers accept it. Whether Orbit gets there from the learner's messages, and whether anybody learns from it, is open.
+| Route | Galaxy | Answers | |
+|---|---|---|---|
+| `sample-sheet-rnaseq` | 34 of 34 | 36 of 36 | |
+| `notebook-to-workflow` | 79 of 79 | 32 of 32 | The learner ran one tool by hand and declined one run |
+| `workbook-import`, run 1 | 35 of 35 | 25 of 29 | Older wording, and the server froze during one question |
+| `workbook-import`, run 2 | 29 of 35 | 29 of 29 | Zenodo timed out twice in the last import. Orbit noticed and said so |
+| `sample-sheet-rnaseq`, `swapped-labels` | not graded | 1 of 3 | Below |
+
+So the science of all three guides can be reached by talking to Orbit. **No run of the phage route passed everything**, and one run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
+
+**The swapped labels.** Orbit said that no gene is significant, that the check of CHD1 "did not confirm the expected deletion pattern", and that this isn't evidence that losing CHD1 has no effect. It didn't say that samples look swapped, or which. A learner who doesn't look at the check would miss it.
+
+**It can miscopy.** In an earlier yeast run it wrote `YDL229C` for the gene `YDL229W` while it retyped a table. Galaxy had the right one, and our checks didn't notice then. The route now refuses an ID that isn't in the result. Tell learners to open the table in Galaxy.
+
+**What it costs.** Orbit counted 4 to 7 million tokens for a run of the yeast or phage route and 17 million for the notebook, most of them cached. A run takes 10 to 25 minutes.
 
 ## How it is kept apart
 
 - `pnpm orbit run` switches off Orbit's questions, so it **only ever runs in the container**. That sees the folder of the run and Orbit's login, and not the rest of the machine. It does share the machine's network, because Galaxy listens only there.
 - Orbit's reports of failures and its lessons are switched off, and so is telemetry.
-- Everything is in `orbit/` in the runtime folder (`docs/GALAXY_SERVER.md`): the login in `agent/`, and one folder for each run in `runs/`. The `.jsonl` files there can hold the key of the test account. Copy only `result.json`, `transcript.md`, `notebook.md` and `state.json` into Git. The script takes the account out of the first three.
+- Everything is in `orbit/` in the runtime folder (`docs/GALAXY_SERVER.md`): the login in `agent/`, and one folder for each run in `runs/`. The `.jsonl` files there can hold the key of the test account. Copy only `result.json` and `transcript.md` into Git, to `orbit/<slug>/runs/<date>-<route>/`. The script takes the account out of them. Look for other private things before you commit.

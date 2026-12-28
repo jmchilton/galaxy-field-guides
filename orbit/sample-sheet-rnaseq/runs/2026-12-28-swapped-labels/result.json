@@ -1,0 +1,38 @@
+{
+  "guide": "sample-sheet-rnaseq",
+  "route": "swapped-labels",
+  "date": "2026-12-28",
+  "orbit": "0.9.1",
+  "galaxy": [],
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "ask",
+      "seconds": 250,
+      "calls": 36,
+      "failed_calls": 1,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1468839,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "ask: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "ask: says that samples are mixed up",
+      "passed": false,
+      "detail": "nothing fits swap|mix(ed)?[- ]?up|mislabel|wrong(ly)? label|label[^.]{0,60}(wrong|inconsistent|contradict|not match|don.t match|doesn.t match)|inconsistent"
+    },
+    {
+      "check": "ask: names a sample that does not fit",
+      "passed": false,
+      "detail": "nothing fits SRR5085168|SRR5085169"
+    }
+  ]
+}

@@ -19,10 +19,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  FINISHED,
   IMAGE,
   ORBIT_VERSION,
+  approve,
   checkLearning,
   containerArgs,
+  decline,
+  joinSteps,
+  notStarted,
+  objection,
+  proposals,
   readEvents,
   readRoute,
   redact,
@@ -87,7 +94,11 @@ function orbit(run, args, { minutes = 5, env = {} } = {}) {
   );
   let output = '';
   let errors = '';
-  child.stdout.on('data', (data) => (output += data));
+  let looked = Date.now();
+  child.stdout.on('data', (data) => {
+    output += data;
+    if (data.includes('"tool_execution_end"')) looked = Date.now();
+  });
   child.stderr.on('data', (data) => (errors += data));
   return new Promise((resolve) => {
     let late = false;
@@ -97,18 +108,45 @@ function orbit(run, args, { minutes = 5, env = {} } = {}) {
     }, minutes * 60_000);
     child.on('close', (code) => {
       clearTimeout(timer);
-      resolve({ code, output, errors, late });
+      resolve({ code, output, errors, late, looked });
     });
   });
 }
 
-/** A learner reads a result only when it is green, so wait until nothing of this account is running. */
-async function untilQuiet({ url, api_key }, minutes = 15) {
-  const get = async (where) => {
-    const answer = await fetch(`${url}/api/${where}`, { headers: { 'x-api-key': api_key } });
-    if (!answer.ok) throw new Error(`Galaxy answered ${answer.status} to ${where}`);
-    return answer.json();
-  };
+async function askGalaxy({ url, api_key }, where, method = 'GET', body) {
+  const headers = { 'x-api-key': api_key, 'content-type': 'application/json' };
+  const answer = await fetch(`${url}/api/${where}`, { method, headers, body: body && JSON.stringify(body) });
+  if (!answer.ok) throw new Error(`Galaxy answered ${answer.status} to ${method} ${where}: ${await answer.text()}`);
+  return answer.json();
+}
+
+/** What the learner runs in Galaxy without Orbit. Returns what went wrong, or nothing. */
+async function byHand(account, { history, tool, datasets, settings, result }) {
+  const found = (await askGalaxy(account, 'histories')).find(({ name }) => name === history);
+  if (!found) return `there is no history called ${history}`;
+  const contents = await askGalaxy(account, `histories/${found.id}/contents?v=dev&limit=500`);
+  const inputs = { ...settings };
+  for (const [input, name] of Object.entries(datasets)) {
+    const dataset = contents.findLast((item) => item.name === name && !item.deleted);
+    if (!dataset) return `the history has no dataset called ${name}`;
+    inputs[input] = { src: 'hda', id: dataset.id };
+  }
+  const { outputs } = await askGalaxy(account, 'tools', 'POST', { history_id: found.id, tool_id: tool, inputs });
+  if ((await untilQuiet(account, Date.now())) === 'late') return `${tool} took more than 15 minutes`;
+  const output = `histories/${found.id}/contents/datasets/${outputs[0].id}`;
+  await askGalaxy(account, output, 'PUT', { name: result });
+  const { state } = await askGalaxy(account, output);
+  return state === 'ok' ? '' : `${tool} ended as ${state}`;
+}
+
+/**
+ * A learner reads a result only when it is green, so wait until nothing of this account is running.
+ * `looked` is when Orbit last used a tool.
+ * Returns 'finished' if a job has changed since then, so that Orbit can't know its end, 'late' if one is still running,
+ * and otherwise 'idle'.
+ */
+async function untilQuiet(account, looked, minutes = 15) {
+  const get = (where) => askGalaxy(account, where);
   const busy = ['new', 'resubmitted', 'upload', 'waiting', 'queued', 'running']
     .map((state) => `state=${state}`)
     .join('&');
@@ -120,9 +158,54 @@ async function untilQuiet({ url, api_key }, minutes = 15) {
       get('invocations?include_terminal=false&limit=1'),
     ]).catch(() => null);
     quiet = found?.every((list) => list.length === 0) ? quiet + 1 : 0;
-    if (quiet === 2) return true;
+    if (quiet < 2) continue;
+    const last = await get('jobs?limit=1&order_by=update_time').catch(() => null);
+    if (last) return last.some((job) => Date.parse(`${job.update_time}Z`) > looked) ? 'finished' : 'idle';
   }
-  return false;
+  return 'late';
+}
+
+/**
+ * One message of a route and what follows from it. Orbit starts no run by itself: it proposes one, and the learner
+ * compares it with what they asked for and approves it. Then Orbit hands back until Galaxy has finished.
+ */
+async function takeTurn(run, { id, says, minutes, approves, only_looks, by_hand }, { model, first }) {
+  const steps = [];
+  const trouble = by_hand && (await byHand(run.account, by_hand).catch(({ message }) => message));
+  if (trouble) return [{ ...readEvents(''), learner: says, errors: [`The learner's own step failed: ${trouble}`] }];
+  let messages = [says];
+  let approved = [];
+  while (messages && steps.length < 30) {
+    const args = turnArgs({ messages, model, first: first && !steps.length });
+    const { code, output, errors, late, looked } = await orbit(run, args, { minutes });
+    const name = path.join(run.folder, `${id}${steps.length ? `-${steps.length + 1}` : ''}`);
+    fs.writeFileSync(`${name}.jsonl`, output);
+    fs.writeFileSync(`${name}.errors.txt`, errors);
+    const step = { learner: messages.join('\n\n'), ...readEvents(output) };
+    steps.push(step);
+    if (late) step.errors.push(`it took more than ${minutes} minutes`);
+    else if (code !== 0 && !step.errors.length)
+      step.errors.push(`Orbit ended with code ${code}: ${errors.trim().slice(-300)}`);
+    const galaxy = await untilQuiet(run.account, looked);
+    if (galaxy === 'late') step.errors.push('Galaxy was still working 15 minutes later');
+    if (approved.length) {
+      const log = fs.readFileSync(path.join(run.folder, 'work/activity.jsonl'), 'utf8');
+      step.errors.push(...[notStarted(approved, log, step.calls)].filter(Boolean));
+    }
+    const proposed = only_looks ? [] : proposals(step.calls);
+    const good = proposed.filter((proposal) => !objection(approves, proposal));
+    step.declined = proposed.map((proposal) => objection(approves, proposal)).filter(Boolean);
+    if (steps.flatMap(({ declined }) => declined).length > 3) step.errors.push('the learner declined more than 3 runs');
+    if (step.errors.length) break;
+    // Orbit hands back while Galaxy works, after a run that was approved and also after an import
+    const goOn = approved.length || galaxy === 'finished' ? [FINISHED] : null;
+    approved = good.map((proposal) => proposal.id);
+    messages = proposed.length
+      ? [...approve(approved), ...(step.declined.length ? [decline(step.declined)] : [])]
+      : goOn;
+  }
+  if (messages && steps.length === 30) steps.at(-1).errors.push('there was no end after 30 messages');
+  return steps;
 }
 
 /** evals/<slug>/checks.py on Galaxy itself (--account) or on a saved state (--state). */
@@ -171,7 +254,22 @@ const commands = {
     // Orbit's own command stops when nobody is signed in, so this asks Pi, which it is built on, for the login
     const pi =
       '/usr/local/lib/node_modules/@galaxyproject/orbit/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js';
-    const args = ['run', '--rm', '-it', '--user', USER, '-e', 'HOME=/home/node', '-e', 'PI_TELEMETRY=0'];
+    // Pi asks for a terminal, which some prompts, such as the one of Claude Code, don't have. Docker can make one,
+    // and reading isn't needed: the code is entered on OpenAI's page
+    const terminal = process.stdin.isTTY ? '-it' : '-t';
+    const args = [
+      'run',
+      '--rm',
+      terminal,
+      '--name',
+      'gfg-orbit-login',
+      '--user',
+      USER,
+      '-e',
+      'HOME=/home/node',
+      '-e',
+      'PI_TELEMETRY=0',
+    ];
     args.push(
       '-v',
       `${AGENT}:/home/node/.pi/agent`,
@@ -221,7 +319,7 @@ const commands = {
     // Orbit wants some key before it starts. With a script it stops every request to a real model
     const env = { ORBIT_MODEL_SCRIPT: 'smoke.jsonl', OPENAI_API_KEY: 'not-a-key' };
     fs.rmSync(path.join(run.folder, 'orbit/config.json'));
-    const { output, errors, late } = await orbit(run, turnArgs({ says: 'Go through the script.', first: true }), {
+    const { output, errors, late } = await orbit(run, turnArgs({ messages: ['Go through the script.'], first: true }), {
       env,
     });
     fs.writeFileSync(path.join(run.folder, 'events.jsonl'), output);
@@ -275,22 +373,14 @@ const commands = {
     const run = prepare(`${slug}-${name}`, route.files);
     console.log(`Run ${run.folder}`);
     const turns = [];
-    for (const { id, says, minutes } of route.turns) {
+    for (const wanted of route.turns) {
+      const { id } = wanted;
       const started = Date.now();
-      const { code, output, errors, late } = await orbit(run, turnArgs({ says, model, first: !turns.length }), {
-        minutes,
-      });
-      fs.writeFileSync(path.join(run.folder, `${id}.jsonl`), output);
-      fs.writeFileSync(path.join(run.folder, `${id}.errors.txt`), errors);
-      const turn = { id, ...readEvents(output) };
-      if (late) turn.errors.push(`it took more than ${minutes} minutes`);
-      else if (code !== 0 && !turn.errors.length)
-        turn.errors.push(`Orbit ended with code ${code}: ${errors.trim().slice(-300)}`);
-      if (!(await untilQuiet(run.account))) turn.errors.push('Galaxy was still working 15 minutes later');
+      const turn = joinSteps(id, await takeTurn(run, wanted, { model, first: !turns.length }));
       turn.seconds = Math.round((Date.now() - started) / 1000);
       turns.push(turn);
       console.log(
-        `${id}: ${turn.seconds} s, ${turn.calls.length} calls${turn.errors.length ? `, ERROR ${turn.errors.join('. ')}` : ''}`
+        `${id}: ${turn.seconds} s, ${turn.steps.length} messages, ${turn.calls.length} calls${turn.declined.length ? `, declined ${turn.declined.length}` : ''}${turn.errors.length ? `, ERROR ${turn.errors.join('. ')}` : ''}`
       );
       // Without an answer the next message makes no sense
       if (turn.errors.length || id === until) break;
@@ -328,11 +418,13 @@ const commands = {
     report(folder, {
       ...about,
       models: [...new Set(turns.flatMap(({ models }) => models))],
-      turns: turns.map(({ id, seconds, calls, tokens, errors }) => ({
+      turns: turns.map(({ id, seconds, calls, tokens, errors, steps, declined }) => ({
         id,
         seconds,
         calls: calls.length,
         failed_calls: calls.filter(({ failed }) => failed).length,
+        messages: steps?.length,
+        declined,
         tokens,
         errors,
       })),

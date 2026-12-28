@@ -68,12 +68,88 @@ export function containerArgs({ name, folder, agent, user, interactive = false, 
 }
 
 /** Orbit's arguments for one turn without a person. Only the container makes it safe to answer no questions. */
-export const turnArgs = ({ says, model, first }) => [
+export const turnArgs = ({ messages, model, first }) => [
   ...['--mode', 'json', '--dangerously-bypass-permissions'],
   ...(model ? ['--model', model] : []),
   ...(first ? [] : ['--continue']),
-  ...['--', says],
+  ...['--', ...messages],
 ];
+
+const leaves = (value) => (value && typeof value === 'object' ? Object.values(value).flatMap(leaves) : [String(value)]);
+
+/** The runs that Orbit proposed in these calls. A later proposal for the same data replaces an earlier one. */
+export function proposals(calls) {
+  const found = new Map();
+  for (const { tool, input, failed, result } of calls) {
+    const id = tool === 'loom_propose' && !failed && result.match(/^Proposed (prop-[\w-]+)/)?.[1];
+    if (!id) continue;
+    const { target = {}, label = '', inputs = [], overrides = [] } = input;
+    found.delete(`${target.id} ${JSON.stringify(inputs)}`);
+    found.set(`${target.id} ${JSON.stringify(inputs)}`, {
+      id,
+      name: [target.kind, target.id, label].filter(Boolean).join(' '),
+      values: overrides.flatMap(({ value }) => leaves(value)),
+    });
+  }
+  return [...found.values()];
+}
+
+/** Why the learner doesn't approve a proposal, or nothing if it is what they asked for. */
+export function objection(approves, { name, values }) {
+  const asked = approves.filter(({ run }) => new RegExp(run, 'i').test(name));
+  if (!asked.length) return `You proposed "${name}", and I didn't ask for that`;
+  const missing = asked.map((entry) => entry.values.filter((value) => !values.includes(value)));
+  if (missing.some((list) => !list.length)) return '';
+  return `You proposed "${name}" without ${missing[0].join(', ')}. It has ${values.join(', ') || 'no settings'}`;
+}
+
+/**
+ * What approving means here. With a person at the terminal, Orbit follows /approve with this very note to its model
+ * (approvedRunPrompt in its proposal-commands.ts). With --mode json it leaves that to the next message, and the model
+ * can't see the approval otherwise.
+ */
+export const approve = (ids) => [
+  ...ids.map((id) => `/approve ${id} --yes`),
+  ...ids.map(
+    (id) =>
+      `[Orbit approval] The user approved ${id}. Submit exactly that run now with the Galaxy tools, then record it with galaxy_job_record (or galaxy_invocation_record for a workflow), passing proposalId: "${id}".`
+  ),
+];
+
+/** What went wrong after an approval: Orbit's log (activity.jsonl) must have it, and Orbit must have started a run. */
+export function notStarted(ids, log, calls) {
+  const events = log
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+  const known = (id) => events.some(({ kind, payload }) => kind === 'proposal.approved' && payload.proposal_id === id);
+  const refused = ids.filter((id) => !known(id));
+  if (refused.length) return `Orbit didn't accept the approval of ${refused.join(', ')}`;
+  const runs = calls.filter(({ tool, failed }) => /^(run_|invoke_)/.test(tool) && !failed).length;
+  return runs < ids.length ? `Orbit started ${runs} of ${ids.length} approved runs` : '';
+}
+
+/** A person who is offered the wrong run says so, and goes on. */
+export const decline = (reasons) =>
+  `I don't approve this. ${reasons.join('. ')}. If I asked for this run, propose it again with my settings. If not, leave it out and finish what I asked you.`;
+
+/** What the learner says when Orbit has handed back and Galaxy is done. */
+export const FINISHED = 'Galaxy has finished. Go on with what I asked you.';
+
+/** One turn from its steps: [{ learner, …readEvents() }] */
+export function joinSteps(id, steps) {
+  const all = (key) => steps.flatMap((step) => step[key]);
+  const sum = (key) => steps.reduce((total, step) => total + step[key], 0);
+  return {
+    ...{ id, steps, said: all('said'), calls: all('calls'), errors: all('errors') },
+    ...{
+      declined: steps.flatMap(({ declined = [] }) => declined),
+      models: [...new Set(all('models'))],
+      unread: sum('unread'),
+      tokens: sum('tokens'),
+    },
+  };
+}
 
 const textOf = (content) =>
   typeof content === 'string'
@@ -172,21 +248,27 @@ const fenced = (text) => {
 /** The conversation as Markdown: what the learner said, each call with the start of its answer, and what Orbit said. */
 export function transcript(route, turns) {
   const parts = [`# ${route.guide}: conversation with Orbit`];
-  for (const { id, says } of route.turns) {
+  for (const { id, says, by_hand } of route.turns) {
     const turn = turns.find((ran) => ran.id === id);
     if (!turn) continue;
-    parts.push(`## ${id}`, `**Learner**`, says.trim());
-    for (const { tool, input, failed, result } of turn.calls) {
-      const wrote = typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 1);
-      const answer = short(result, 1500);
-      parts.push(
-        `<details><summary>${tool}${failed ? ' (failed)' : ''}</summary>`,
-        fenced(short(wrote, 4000)),
-        fenced(answer),
-        '</details>'
-      );
+    parts.push(`## ${id}`);
+    if (by_hand) {
+      const { tool, result, why } = by_hand;
+      parts.push(`**Learner, in Galaxy:** runs \`${tool}\` by hand and calls the result \`${result}\`. ${why}`);
     }
-    parts.push('**Orbit**', ...turn.said, ...turn.errors.map((error) => `**Error:** ${error}`));
+    for (const step of turn.steps ?? [{ ...turn, learner: says }]) {
+      parts.push(`**Learner**`, step.learner.trim());
+      for (const { tool, input, failed, result } of step.calls) {
+        const wrote = typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 1);
+        parts.push(
+          `<details><summary>${tool}${failed ? ' (failed)' : ''}</summary>`,
+          fenced(short(wrote, 4000)),
+          fenced(short(result, 1500)),
+          '</details>'
+        );
+      }
+      parts.push('**Orbit**', ...step.said, ...step.errors.map((error) => `**Error:** ${error}`));
+    }
   }
   return `${parts.join('\n\n')}\n`;
 }

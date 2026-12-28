@@ -1,0 +1,662 @@
+{
+  "guide": "notebook-to-workflow",
+  "route": "guided",
+  "date": "2026-12-28",
+  "orbit": "0.9.1",
+  "galaxy": [
+    {
+      "check": "analysis: the history exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: Differential expression table is the right file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: Normalised counts is the right file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: Genes by direction is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: Top 20 genes is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: Heatmap of top genes is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: genes in each direction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: the 20 genes, in order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: the heatmap was made from Top 20 genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: the heatmap was made from the expression values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: Genes by direction and Top 20 genes share one filtered table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: the results start from the luminal table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: columns of the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: values of the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: scaled within each gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: samples stay in the order of the file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: the heatmap is a PNG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "analysis: the heatmap isn't empty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: it exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: shows two tables and the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: each is the newest result of that name",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: holds the reader's own finding",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "workflow: it exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "workflow: inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "workflow: tools",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "workflow: every step is connected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "workflow: labelled outputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "report template: shows the three results by name",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "report template: has no fixed dataset",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "report template: has no luminal finding",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the workflow was run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: its results are in a history of their own",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: jobs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: input Differential expression table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: input Normalised counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Genes by direction is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Top 20 genes is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Heatmap of top genes is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: genes in each direction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the 20 genes, in order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the heatmap was made from Top 20 genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the heatmap was made from the expression values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Genes by direction and Top 20 genes share one filtered table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the results start from the basal table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: columns of the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: values of the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: scaled within each gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: samples stay in the order of the file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the heatmap is a PNG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the heatmap isn't empty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the report shows the three results of this run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "write-up: doesn't say that basal cells change less",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "write-up: the run has an edited report",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "write-up: it shows the three results of this run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "write-up: gives a basal number",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "write-up: the old sentences are gone",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "write-up: luminal numbers are called luminal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: a workflow that sorts by the change was run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: Genes by direction is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: Top 20 genes is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: Heatmap of top genes is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: genes in each direction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the 20 genes, in order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the heatmap was made from Top 20 genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the heatmap was made from the expression values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: Genes by direction and Top 20 genes share one filtered table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the results start from the basal table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: columns of the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: values of the heatmap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: scaled within each gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: samples stay in the order of the file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the heatmap is a PNG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the heatmap isn't empty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final report: the run has an edited report",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final report: it shows the three results of this run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final report: gives a basal number",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final report: the old sentences are gone",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final report: luminal numbers are called luminal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final report: doesn't say that the genes have the smallest P values",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "direction",
+      "seconds": 78,
+      "calls": 13,
+      "failed_calls": 1,
+      "messages": 1,
+      "declined": [],
+      "tokens": 407349,
+      "errors": []
+    },
+    {
+      "id": "count",
+      "seconds": 209,
+      "calls": 40,
+      "failed_calls": 0,
+      "messages": 5,
+      "declined": [],
+      "tokens": 1702842,
+      "errors": []
+    },
+    {
+      "id": "sort",
+      "seconds": 100,
+      "calls": 14,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 924538,
+      "errors": []
+    },
+    {
+      "id": "top",
+      "seconds": 265,
+      "calls": 43,
+      "failed_calls": 1,
+      "messages": 5,
+      "declined": [],
+      "tokens": 3101923,
+      "errors": []
+    },
+    {
+      "id": "notebook",
+      "seconds": 45,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 368930,
+      "errors": []
+    },
+    {
+      "id": "workflow",
+      "seconds": 131,
+      "calls": 14,
+      "failed_calls": 0,
+      "messages": 2,
+      "declined": [
+        "You proposed \"workflow cf6d5d1011641da2 Verify the extracted Expression change report workflow\", and I didn't ask for that"
+      ],
+      "tokens": 1734215,
+      "errors": []
+    },
+    {
+      "id": "basal",
+      "seconds": 173,
+      "calls": 21,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 2917595,
+      "errors": []
+    },
+    {
+      "id": "compare",
+      "seconds": 56,
+      "calls": 8,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 1187503,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 54,
+      "calls": 6,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 961166,
+      "errors": []
+    },
+    {
+      "id": "largest",
+      "seconds": 249,
+      "calls": 22,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 3399792,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "direction: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "direction: gives the fold change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "direction: turns it into a ratio",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "count: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "count: counts the genes that pass",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "count: counts those that are higher in lactation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sort: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "top: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "top: shows the last of the 20 genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "top: finds the highest samples",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "top: says that rows have their own scale",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "notebook: shows the finding",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: links the results",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "workflow: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "workflow: says why the finding can't stay",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "basal: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "basal: shows what goes into the inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "basal: counts those that are higher in lactation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "basal: names the first gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "compare: gives the basal number",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: tells typed from refreshed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: doesn't conclude that basal cells change less",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: gives the basal value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says that the lists can't show a difference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "largest: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "largest: names the second gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "largest: names the last gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "largest: names the step",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

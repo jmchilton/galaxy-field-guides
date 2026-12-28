@@ -15,7 +15,7 @@ Where things go. Change this file when you move something.
 | `content/gtn-faqs/` | FAQs copied from the GTN by `pnpm faqs`. Appears with the first one |
 | `data/gtn.json` | Names and titles from the GTN, written by `pnpm sync:gtn` |
 | `evals/<slug>/` | Galaxy state checks, planted mistakes and held-out variants. Never linked from the page |
-| `orbit/<slug>/` | What a learner says to Orbit to do the guide there, and what must come back. See `docs/ORBIT.md` |
+| `orbit/<slug>/` | What a learner says to Orbit to do the guide there, and what must come back. Results and transcripts are in `runs/`. See `docs/ORBIT.md` |
 | `replays/<slug>/` | Scripts that repeat a passing run and take screenshots |
 | `runs/<slug>/<run-id>/` | Evidence from a run: `run.yml`, findings, departures, state as JSON. Large files stay out of Git |
 | `runs/<slug>/reviews/` | Review reports |

@@ -4,8 +4,14 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
 import {
+  approve,
   checkLearning,
   containerArgs,
+  decline,
+  joinSteps,
+  notStarted,
+  objection,
+  proposals,
   readEvents,
   readRoute,
   redact,
@@ -122,6 +128,79 @@ describe('the learning checks', () => {
   it('notice an empty notebook', () => expect(failed(good, '')).toEqual(['notebook: has the limits']));
 });
 
+describe('a proposed run', () => {
+  const propose = (id, values, { failed = false, result = `Proposed prop-${id}. Show the user` } = {}) => ({
+    ...{ tool: 'loom_propose', failed, result },
+    input: {
+      label: 'Compare',
+      target: { kind: 'workflow', id: 'w1' },
+      inputs: [{ slot: '0', src: 'hdca', id: 'c1' }],
+      overrides: values.map((value, i) => ({ param: String(i), value, rationale: 'instead of mut' })),
+    },
+  });
+  const approves = [{ run: '^workflow', values: ['wt', '0.1', 'true'] }];
+  const judged = (...calls) => proposals(calls).map((proposal) => [proposal.id, objection(approves, proposal)]);
+
+  it('is approved with the settings that the learner gave, also inside others', () => {
+    expect(judged(propose('a', ['wt', 0.1, { header: [true] }]))).toEqual([['prop-a', '']]);
+  });
+
+  it('is not approved with another value, even if the right one is in its explanation', () => {
+    const [[, why]] = judged(propose('a', ['mut', 0.1, true]));
+    expect(why).toContain('without wt');
+  });
+
+  it('is not approved if nobody asked for it', () => {
+    expect(objection([{ run: 'Filter1', values: [] }], proposals([propose('a', [])])[0])).toContain("didn't ask for");
+    expect(objection([], proposals([propose('a', [])])[0])).toContain("didn't ask for");
+  });
+
+  it('is declined with the reason', () => {
+    expect(decline([objection([], proposals([propose('a', [])])[0])])).toMatch(/don't approve.*w1.*didn't ask.*finish/);
+  });
+
+  it('replaces an earlier one for the same data, and a refused one is none', () => {
+    const refused = propose('c', [], { failed: true, result: 'Not proposed' });
+    expect(judged(propose('a', ['mut', 0.1, true]), propose('b', ['wt', 0.1, true]), refused)).toEqual([
+      ['prop-b', ''],
+    ]);
+  });
+});
+
+describe('an approval', () => {
+  const log = `${JSON.stringify({ kind: 'proposal.approved', payload: { proposal_id: 'prop-a' } })}\n`;
+  const started = { tool: 'run_tool', failed: false };
+
+  it('names the run to Orbit and to its model', () => {
+    const [command, note] = approve(['prop-a']);
+    expect(command).toBe('/approve prop-a --yes');
+    expect(note).toContain('proposalId: "prop-a"');
+  });
+
+  it('is fine if Orbit recorded it and started the run', () => expect(notStarted(['prop-a'], log, [started])).toBe(''));
+
+  it.each([
+    ['Orbit did not record it', ['prop-b'], [started], "didn't accept the approval of prop-b"],
+    ['nothing was started', ['prop-a'], [{ tool: 'read', failed: false }], 'started 0 of 1'],
+    ['the start failed', ['prop-a'], [{ tool: 'invoke_workflow', failed: true }], 'started 0 of 1'],
+  ])('is an error if %s', (_, ids, calls, message) => expect(notStarted(ids, log, calls)).toContain(message));
+});
+
+it('the steps of a turn count together, and the transcript shows each', () => {
+  const step = (learner, said) => ({ ...readEvents(lines(EVENTS)), learner, said: [said] });
+  const turn = joinSteps('run', [step('Run it.', 'May I?'), step('/approve prop-a --yes', '14 genes')]);
+  expect(turn).toMatchObject({ said: ['May I?', '14 genes'], tokens: 10, models: ['openai-codex/m'] });
+  expect(turn.calls).toHaveLength(2);
+  expect(transcript(ROUTE, [turn])).toMatch(/Run it\.[\s\S]*May I\?[\s\S]*\/approve prop-a --yes[\s\S]*14 genes/);
+});
+
+it('the transcript says what the learner did by hand', () => {
+  const by_hand = { tool: 'Show beginning1', result: 'Top 20 genes', why: "Orbit can't." };
+  const route = { ...ROUTE, turns: [{ ...ROUTE.turns[0], by_hand }] };
+  const text = transcript(route, [{ id: 'look', said: ['Fine.'], calls: [], errors: [] }]);
+  expect(text).toContain("runs `Show beginning1` by hand and calls the result `Top 20 genes`. Orbit can't.");
+});
+
 it('a skipped check has to exist', () => {
   const checks = [{ check: 'a' }, { check: 'b' }];
   expect(withoutSkipped(checks, [{ check: 'a', why: 'x' }])).toEqual([{ check: 'b' }]);
@@ -143,10 +222,10 @@ describe('the container', () => {
 
   it('asks no questions only in a run without a person', () => {
     expect(args.join(' ')).not.toContain('bypass');
-    expect(turnArgs({ says: '- Run it', first: false }).join(' ')).toMatch(
+    expect(turnArgs({ messages: ['- Run it'], first: false }).join(' ')).toMatch(
       /bypass-permissions --continue -- - Run it$/
     );
-    expect(turnArgs({ says: 'a', first: true })).not.toContain('--continue');
+    expect(turnArgs({ messages: ['a'], first: true })).not.toContain('--continue');
   });
 });
 

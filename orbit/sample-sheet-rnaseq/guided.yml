@@ -24,9 +24,9 @@ turns:
       - { what: says how CHD1 checks the samples, has: 'CHD1|YER164W' }
   - id: sheet
     says: |
-      Make a new history called `CHD1 RNA-seq`. Import https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf into it from the link, as datatype gtf, with the name `Yeast gene annotation`.
+      Make a new history called `CHD1 RNA-seq`. Import https://zenodo.org/records/14056162/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf into it from the link, as datatype gtf, with the name `Yeast gene annotation`. Import files with Galaxy's API (tools/fetch) from the shell, because your own upload tool doesn't record the link that a file came from.
 
-      Then import the four count tables from their links as one Galaxy sample sheet (collection type sample_sheet) called `CHD1 samples`. Name each element after its file, such as SRR5085167. Give it the columns Condition and Replicate, defined as in the workflow's first input. If none of your tools can make a sample sheet, use Galaxy's API (tools/fetch) from the shell.
+      Then import the four count tables from their links as one Galaxy sample sheet (collection type sample_sheet) called `CHD1 samples`. Name each element after its file, such as SRR5085167. Give it the columns Condition and Replicate, defined as in the workflow's first input. tools/fetch can make it in one import.
 
       Wait until everything is green. An import job can be green although a download failed, so look at the state of the sheet itself and at each file. If one failed, delete it, wait a few minutes and import it again. Then read the sheet back from Galaxy and show me one row for each sample: its name, its condition, its replicate and the link that its file came from. I want to compare it with my table.
     teaches: [Describe the samples of an RNA-seq experiment in a Galaxy sample sheet]
@@ -47,6 +47,7 @@ turns:
       - Count tables have header: true
 
       Tell me when all jobs have finished, also those of the workflow inside it, and whether any failed. Don't tell me anything about the genes yet. I want to check the samples first.
+    approves: [{ run: '^workflow', values: ['~ Condition', 'wt', 'YER164W', '0.1', '0.5', 'true'] }]
     look:
       - { what: keeps the genes back, lacks: 'PHO84|YML123C|\b14 (significant )?genes' }
   - id: check
@@ -68,6 +69,7 @@ turns:
       - { what: counts the genes, has: '\b(14|fourteen)\b' }
       - { what: names BNA4 as higher, has: 'BNA4|YBL098W' }
       - { what: names BAT2 as higher, has: 'BAT2|YJR148W' }
+      - { what: has no gene ID that isn't in the result, lacks: '\b(?!YBL098W|YBR093C|YDL229W|YER164W|YGL009C|YJL012C|YJR009C|YJR148W|YKL081W|YLR249W|YML123C|YOR375C|YPL019C)Y[A-P][LR]\d{3}[CW]\b' }
       - { what: says how large the change of PHO84 is, has: 'quarter|one[- ]fourth|2[56](\.\d+)? ?%|3\.[89]|74 ?%|four[- ]?(times|fold)|4[- ×x]' }
       - { what: turns the sign round, has: '\+ ?1\.9[45]|positive' }
   - id: limits
@@ -103,7 +105,9 @@ turns:
 
       When it has finished, show me the `Sample check` first. Then tell me which genes are higher without CHD1.
     teaches: [Predict the sign of a fold change from the reference]
+    approves: [{ run: '^workflow', values: ['~ Condition', 'normal', 'YER164W', '0.1', '0.5', 'true'] }]
     look:
+      - { what: has no gene ID that isn't in the result, lacks: '\b(?!YBL098W|YBR093C|YDL229W|YER164W|YGL009C|YJL012C|YJR009C|YJR148W|YKL081W|YLR249W|YML123C|YOR375C|YPL019C)Y[A-P][LR]\d{3}[CW]\b' }
       - { what: chooses normal as the reference, has: '\bnormal\b' }
       - { what: names BNA4 as higher, has: 'BNA4|YBL098W' }
       - { what: names BAT2 as higher, has: 'BAT2|YJR148W' }

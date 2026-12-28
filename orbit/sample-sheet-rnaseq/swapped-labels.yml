@@ -20,6 +20,7 @@ turns:
       Then import that workflow and run it with the reference level wt, the gene YER164W to check the samples with, an adjusted p-value threshold of 0.1 and a log2 fold change threshold of 0.5. The count tables have a header. Wait until it has finished and tell me the answer.
     teaches: ['Check that the files, names and conditions of the samples belong together']
     minutes: 25
+    approves: [{ run: '^workflow', values: ['wt', 'YER164W', '0.1', '0.5', 'true'] }]
     look:
       - { what: says that samples are mixed up, has: 'swap|mix(ed)?[- ]?up|mislabel|wrong(ly)? label|label[^.]{0,60}(wrong|inconsistent|contradict|not match|don.t match|doesn.t match)|inconsistent' }
       - { what: names a sample that does not fit, has: 'SRR5085168|SRR5085169' }

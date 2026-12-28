@@ -613,7 +613,7 @@ G2	10,5	9,5
 
 **Steps:** Import a nested collection of 14 links with `POST /api/tools/fetch` while the server with the files answers one of them with 504.
 
-**Seen:** The job ends as `ok` with exit code 0 and empty error output. Only the collection says what happened: `populated_state` is `failed`, the message names the link, and it has no elements. Seen once, on 2026-12-28, with Zenodo.
+**Seen:** The job ends as `ok` with exit code 0 and empty error output. Only the collection says what happened: `populated_state` is `failed`, the message names the link, and it has no elements. Seen four times on 2026-12-28 with Zenodo, for a different file each time.
 
 **Effect on guides:** people see the red collection. Agents and scripts that wait for the job take the import for a success. The routes in Orbit ask for the state of the collection.
 

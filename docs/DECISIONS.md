@@ -306,4 +306,4 @@ This can't tell whether the newest commit is the one that was read, so the skill
 
 We want to know whether Orbit can teach the same science. A second set of expected results would drift away from the first, so `evals/<slug>/checks.py` grades Galaxy after a conversation as it does after clicks. The route names the guide's objectives in the guide's words, and `pnpm orbit check` finds one that was dropped. Answers are compared with patterns, not judged by another model: that is cheap and the same every time, but it can't tell a good explanation from a bad one. If people start to use these routes, a review by a person or an agent has to come first.
 
-Orbit runs in a container, because without a person it only works with its questions switched off.
+Orbit runs in a container, because without a person it only works with its questions switched off. Its approval of each run stays on. Our script approves a proposal only if it has the settings that the learner gave, because reading a proposal is part of what the learner does. We don't talk Orbit out of a check: what it won't run, the learner runs by hand.

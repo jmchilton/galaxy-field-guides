@@ -43,13 +43,14 @@ turns:
       3. MultiQC 1.35+galaxy8 on the RawData collection of FastQC.
 
       Wait until everything is green. Then show me the average GC content of each of the 14 files. Don't interpret it yet. I'll compare it with the published genomes: RYC 39.0%, CKB-S1 61.4% and CKB-S2 46.0%.
+    approves: [{ run: '__FLATTEN__' }, { run: '/fastqc/' }, { run: '/multiqc/' }]
     look:
       - { what: shows the GC content of 6-LMG, has: '6-LMG[^\n]*\b(48|50)\b' }
       - { what: shows the GC content of 7-LMG, has: '7-LMG[^\n]*\b(61|65)\b' }
       - { what: shows the GC content of an RYC library, has: 'B-VC[^\n]*\b(39|40)\b' }
   - id: spread
     says: |
-      The RYC libraries agree with each other and with their genome. Both files of 6-LMG are too high, and so is the reverse file of 7-LMG. An average can hide a mixture. Look at the distribution, "Per sequence GC content" in FastQC's RawData, for all 14 files. For each file, where is the main hump, and is there a second one that is higher than 1% of the reads? What does that say about 6-LMG and 7-LMG?
+      The RYC libraries agree with each other and with their genome. Both files of 6-LMG are too high, and so is the reverse file of 7-LMG. An average can hide a mixture. Look at the distribution, "Per sequence GC content" in FastQC's RawData, for all 14 files. For each file, where is the main hump, and is there a second one that is higher than 1%? Give the height as MultiQC plots it, as a share of all values in that file's distribution. What does that say about 6-LMG and 7-LMG?
     teaches: [Compare GC content across libraries and recognize one that may be a mixture]
     look:
       - { what: finds the main hump of 6-LMG, has: '\b4[5-8] ?%?' }

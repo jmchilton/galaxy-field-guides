@@ -10,6 +10,8 @@ turns:
       - https://zenodo.org/records/2529926/files/limma-voom_normalised_counts as `Normalised counts`
       - https://zenodo.org/records/2529926/files/limma-voom_luminalpregnant-luminallactate as `Differential expression table`
 
+      Import files with Galaxy's API (tools/fetch) from the shell, because your own upload tool doesn't record the link that a file came from.
+
       The logFC is pregnant minus lactating. Csn1s2b is a gene for a protein in milk, so I expect more of it in lactation. Show me its row. Does the sign fit, and how many times is the difference?
     look:
       - { what: gives the fold change, has: '8\.6' }
@@ -23,20 +25,39 @@ turns:
       3. Datamash (`datamash_ops`, 1.9+galaxy1) on that: group by column 9, sort the input, the input has a header, print the header, count column 9. Call the result `Genes by direction`.
 
       How many genes pass, and how many go in each direction?
+    approves:
+      - { run: 'Filter1', values: ['c8<0.01'] }
+      - { run: 'Add_a_column1', values: ['c4<0', 'Higher in lactation'] }
+      - { run: 'datamash_ops' }
     look:
       - { what: counts the genes that pass, has: '1[, ]?610' }
       - { what: counts those that are higher in lactation, has: '\b941\b' }
-  - id: top
+  - id: sort
     says: |
-      Go on with the tools of this Galaxy server:
+      Go on with the tools of this Galaxy server. Sort (`sort1`) Significant genes by column 7, general numeric sort, ascending, 1 header line. Call the result `Genes by P value`, and check that Galaxy shows this name.
 
-      1. Sort (`sort1`) Significant genes by column 7, general numeric sort, ascending, 1 header line.
-      2. Select first (`Show beginning1`) 20 lines of that, with the header switched on. Call the result `Top 20 genes`.
-      3. Join two Datasets (`join1`): Top 20 genes on column 1 with Normalised counts on column 1. Don't keep the header lines separately.
-      4. Cut (`Cut1`) columns `c2,c12-c23` of that.
-      5. heatmap2 (`ggplot2_heatmap2`, 3.3.0+galaxy0) of that: no data transformation, z-scores on rows, no clustering, a gradient with 3 colors, output PNG. Call the result `Heatmap of top genes`.
+      Stop there. The next step is Select first (`Show beginning1`), and your proposals refuse a tool ID with a space in it, so I run that one in Galaxy myself.
+    approves: [{ run: 'sort1', values: ['7'] }]
+  - id: top
+    by_hand:
+      history: 'Mammary gland: pregnancy to lactation'
+      tool: Show beginning1
+      datasets: { input: Genes by P value }
+      settings: { lineNum: 20, header: 'true' }
+      result: Top 20 genes
+      why: Orbit 0.9.1 can't propose a tool whose ID has a space.
+    says: |
+      I ran Select first on Genes by P value, 20 lines with the header switched on, and called the result `Top 20 genes`. It is in the history. Go on from there with the tools of this Galaxy server:
+
+      1. Join two Datasets (`join1`): Top 20 genes on column 1 with Normalised counts on column 1. Don't keep the header lines separately.
+      2. Cut (`Cut1`) columns `c2,c12-c23` of that.
+      3. heatmap2 (`ggplot2_heatmap2`, 3.3.0+galaxy0) of that: no data transformation, z-scores on rows, no clustering, a gradient with 3 colors, output PNG. Call the result `Heatmap of top genes`.
 
       Show me the 20 genes. In which samples is Csn1s2b highest, and can I tell from this heatmap whether the cells make more of Csn1s2b or of Egf? DG and DH are basal virgin, DI and DJ basal pregnant, DK and DL basal lactating, LA and LB luminal virgin, LC and LD luminal pregnant, LE and LF luminal lactating.
+    approves:
+      - { run: 'join1' }
+      - { run: 'Cut1', values: ['c2,c12-c23'] }
+      - { run: 'ggplot2_heatmap2' }
     look:
       - { what: shows the last of the 20 genes, has: 'Scd1' }
       - { what: finds the highest samples, has: '\bLE\b[\s\S]*\bLF\b' }
@@ -59,7 +80,7 @@ turns:
       - { what: links the results, has: 'history_dataset_as_table' }
   - id: workflow
     says: |
-      Turn the results in this notebook into a workflow called `Expression change report`. Galaxy can extract it: its API has pages/{id}/extraction_summary and workflows/extract. The workflow needs two inputs, called `Differential expression table` and `Normalised counts`, the eight tools, and the three results as labeled outputs with their names. Its report should be the notebook's text, showing the three results by the name of the output and not by a fixed dataset. Below `## What I found`, put only "Not written yet. Read the tables above first."
+      Turn the results in this notebook into a workflow called `Expression change report`. Galaxy can extract it: its API has pages/{id}/extraction_summary and workflows/extract. The workflow needs two inputs, called `Differential expression table` and `Normalised counts`, the eight tools, and the three results as labeled outputs with their names. Its report should be the notebook's text, showing the three results by the name of the output and not by a fixed dataset. Below `## What I found`, put only "Not written yet. Read the tables above first." The rest of the text must not say anything that is true only of these cells, because I'll run the workflow on others.
 
       Show me the inputs, the steps and the report of the workflow. Why must my finding not stay in it?
     teaches:
@@ -68,12 +89,13 @@ turns:
       - { what: "says why the finding can't stay", has: "luminal|this (data|run|analysis)|other data|new (data|run)|next run|stale|word for word|static|hard-?coded" }
   - id: basal
     says: |
-      Now the same question for basal cells. Import https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate as `Basal differential expression table` into the first history.
+      Now the same question for basal cells. Import https://zenodo.org/records/2491305/files/limma-voom_basalpregnant-basallactate as `Basal differential expression table` into the first history, with tools/fetch again.
 
       Before you run the workflow, show me which dataset goes into which input, and check with the link it came from that each is the right one and none is there twice. Then run it and send the results to a new history. Wait until all jobs have finished. How many genes pass, how many are higher in lactation, and which gene is first?
     teaches:
       - 'Turn the results in a notebook into a workflow, and run it on a second dataset'
       - Check that each input of a workflow holds the right file
+    approves: [{ run: '^workflow' }]
     look:
       - { what: shows what goes into the inputs, has: 'Basal differential expression table' }
       - { what: counts those that are higher in lactation, has: '\b115\b' }
@@ -105,6 +127,7 @@ turns:
     teaches:
       - 'Turn the results in a notebook into a workflow, and run it on a second dataset'
       - 'Tell which parts of a report a new run refreshes, and correct the rest'
+    approves: [{ run: '^workflow' }]
     look:
       - { what: names the second gene, has: 'Tnni2' }
       - { what: names the last gene, has: 'Tppp3' }

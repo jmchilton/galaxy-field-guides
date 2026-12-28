@@ -27,10 +27,21 @@ export const routeSchema = z.strictObject({
       z.strictObject({
         id: text.regex(/^[a-z][a-z0-9-]*$/),
         says: text,
+        // A tool that the learner runs in Galaxy before this message, because Orbit can't. `datasets` names inputs by
+        // the name of a dataset in the history, `result` is what the learner calls the output
+        by_hand: z
+          .strictObject({
+            ...{ history: text, tool: text, datasets: z.record(text, text), result: text, why: text },
+            settings: z.record(text, z.union([z.string(), z.number(), z.boolean()])).default({}),
+          })
+          .optional(),
         // Objectives of the guide, word for word
         teaches: z.array(text).default([]),
         // Orbit may only look in this turn. A call to one of the tools that change Galaxy fails the check
         only_looks: z.boolean().default(false),
+        // Orbit proposes each run and waits for the learner's /approve. These are the runs that the learner asked for:
+        // `run` is found in the kind, ID and label of the proposal, and each value has to be one of its settings
+        approves: z.array(z.strictObject({ run: pattern, values: z.array(text).default([]) })).default([]),
         look: z.array(look).default([]),
         minutes: z.number().positive().max(60).default(15),
       })
