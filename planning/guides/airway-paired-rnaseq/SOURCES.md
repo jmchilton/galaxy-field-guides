@@ -47,4 +47,4 @@ Public metadata on 2026-12-28 from `/api/version`, `/api/configuration`, `/api/t
 | usegalaxy.eu     | 26.1.3.dev0 | Dec 21      | +7 and +8, lacks 26.2 paste interface   |
 | usegalaxy.org.au | 26.1.3.dev0 | Nov 30      | +6, both conversion tools absent        |
 
-**Unverified.** Public execution, stable count URLs, reuse terms for derived files, timings and results. Test the actual form and report before recommending a server.
+The [browser pilot](../../../runs/airway-paired-rnaseq/2026-12-28-explore-1/findings.md) resolved the local upload, comparison, timing and annotation questions. The eight columns are available together in the [downloadable archive](../../../content/guides/airway-paired-rnaseq/files/airway-counts.zip), with attribution and the package license. The public deployment is untested.

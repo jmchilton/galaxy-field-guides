@@ -1,0 +1,71 @@
+id: 2026-12-28-explore-1
+guide: airway-paired-rnaseq
+kind: exploratory
+date: 2026-12-28
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: GPT-6, tool: Codex, skill: skills/exploratory-run}
+access: [outline, browser, guide-links, guide-files, galaxy-api, galaxy-source]
+result: pass
+summary: The browser imported the eight packaged tables and compressed GTF. Matched and unmatched fits used the same sheet and annotation. Omitting line increased the standard error of the CRISPLD2 estimate while preserving normalized counts by sample.
+checks:
+  - {check: Two analyses, passed: true}
+  - {check: "Same history, workflow, sheet and GTF", passed: true}
+  - {check: Distinct fits and results, passed: true}
+  - {check: Sample sheet has eight accessions, passed: true}
+  - {check: Sample sheet has the correct files by SHA-256, passed: true}
+  - {check: Sheet columns, passed: true}
+  - {check: Conditions and line codes by accession, passed: true}
+  - {check: GRCh37 release 75 GTF by SHA-256, passed: true}
+  - {check: Matched finished, passed: true}
+  - {check: Matched formula and reference, passed: true}
+  - {check: Matched DESeq2 fitted the intended contrast, passed: true}
+  - {check: Matched headers and check gene, passed: true}
+  - {check: Matched cutoffs, passed: true}
+  - {check: Matched conversions used the chosen sheet, passed: true}
+  - {check: Matched DESeq2 received the converted collection, passed: true}
+  - {check: Matched DESeq2 collection has eight accessions, passed: true}
+  - {check: Matched DESeq2 collection has the correct files by SHA-256, passed: true}
+  - {check: Matched DESeq2 used those files and descriptions, passed: true}
+  - {check: Matched annotation belongs to this fit, passed: true}
+  - {check: Matched produced Sample sheet table, passed: true}
+  - {check: Matched produced Sample check, passed: true}
+  - {check: Matched produced DESeq2 Normalized Counts, passed: true}
+  - {check: Matched produced Annotated DESeq2 results table, passed: true}
+  - {check: Matched produced Significantly differentially expressed genes, passed: true}
+  - {check: Matched rows in Sample sheet table, passed: true}
+  - {check: Matched rows in Sample check, passed: true}
+  - {check: Matched normalized CRISPLD2 counts, passed: true}
+  - {check: Matched full annotated CRISPLD2 result, passed: true}
+  - {check: Matched filtered list contains the same result, passed: true}
+  - {check: Matched report links to this analysis, passed: true}
+  - {check: Unmatched finished, passed: true}
+  - {check: Unmatched formula and reference, passed: true}
+  - {check: Unmatched DESeq2 fitted the intended contrast, passed: true}
+  - {check: Unmatched headers and check gene, passed: true}
+  - {check: Unmatched cutoffs, passed: true}
+  - {check: Unmatched conversions used the chosen sheet, passed: true}
+  - {check: Unmatched DESeq2 received the converted collection, passed: true}
+  - {check: Unmatched DESeq2 collection has eight accessions, passed: true}
+  - {check: Unmatched DESeq2 collection has the correct files by SHA-256, passed: true}
+  - {check: Unmatched DESeq2 used those files and descriptions, passed: true}
+  - {check: Unmatched annotation belongs to this fit, passed: true}
+  - {check: Unmatched produced Sample sheet table, passed: true}
+  - {check: Unmatched produced Sample check, passed: true}
+  - {check: Unmatched produced DESeq2 Normalized Counts, passed: true}
+  - {check: Unmatched produced Annotated DESeq2 results table, passed: true}
+  - {check: Unmatched produced Significantly differentially expressed genes, passed: true}
+  - {check: Unmatched rows in Sample sheet table, passed: true}
+  - {check: Unmatched rows in Sample check, passed: true}
+  - {check: Unmatched normalized CRISPLD2 counts, passed: true}
+  - {check: Unmatched full annotated CRISPLD2 result, passed: true}
+  - {check: Unmatched filtered list contains the same result, passed: true}
+  - {check: Unmatched report links to this analysis, passed: true}
+workflows:
+  - {name: "RNA-seq differential expression from a sample sheet of count tables", version: "4", invocation: 5dd6d6b793402307}
+  - {name: "RNA-seq differential expression from a sample sheet of count tables", version: "4", invocation: 76c9454722653f45}
+timings:
+  - {step: s3.3, seconds: 249, note: Matched model from invocation to completion}
+  - {step: s4.2, seconds: 241, note: Second model with the same sheet and GTF}
+departures: []

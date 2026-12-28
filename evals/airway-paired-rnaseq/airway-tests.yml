@@ -1,0 +1,181 @@
+# Version 4 of rnaseq_sample_sheet.ga from sample-sheet-rnaseq.
+# Prepare test-data with independent_check.py --prepare. See README.md.
+# The sample checks come from independent_check.py and the model estimates from fit.R.
+# Each row in the sheet supplies Condition, then Replicate.
+- doc: Estimate dex versus untreated within each cell line
+  job:
+    Sample sheet of count tables:
+      class: Collection
+      collection_type: sample_sheet
+      rows:
+        SRR1039508: [untreated, 1]
+        SRR1039509: [dex, 1]
+        SRR1039512: [untreated, 2]
+        SRR1039513: [dex, 2]
+        SRR1039516: [untreated, 3]
+        SRR1039517: [dex, 3]
+        SRR1039520: [untreated, 4]
+        SRR1039521: [dex, 4]
+      elements:
+        - { class: File, identifier: SRR1039508, path: test-data/SRR1039508.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039509, path: test-data/SRR1039509.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039512, path: test-data/SRR1039512.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039513, path: test-data/SRR1039513.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039516, path: test-data/SRR1039516.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039517, path: test-data/SRR1039517.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039520, path: test-data/SRR1039520.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039521, path: test-data/SRR1039521.tabular, filetype: tabular }
+    Gene annotation: { class: File, path: test-data/Homo_sapiens.GRCh37.75.gtf, filetype: gtf }
+    DESeq2 design formula: "~ Replicate + Condition"
+    Reference level: untreated
+    Gene to check the samples with: ENSG00000103196
+    Adjusted p-value threshold: 0.05
+    log2 fold change threshold: 1.0
+    Count tables have header: true
+  outputs:
+    Sample sheet table:
+      asserts:
+        - { that: has_n_lines, n: 9 }
+        - { that: has_line, line: "sample\tCondition\tReplicate" }
+        - { that: has_line, line: "SRR1039508\tuntreated\t1" }
+        - { that: has_line, line: "SRR1039509\tdex\t1" }
+        - { that: has_line, line: "SRR1039512\tuntreated\t2" }
+        - { that: has_line, line: "SRR1039513\tdex\t2" }
+        - { that: has_line, line: "SRR1039516\tuntreated\t3" }
+        - { that: has_line, line: "SRR1039517\tdex\t3" }
+        - { that: has_line, line: "SRR1039520\tuntreated\t4" }
+        - { that: has_line, line: "SRR1039521\tdex\t4" }
+    Sample check:
+      asserts:
+        - { that: has_n_lines, n: 9 }
+        - { that: has_line, line: "sample\tCondition\tnormalized reads of ENSG00000103196\tsame numbers as" }
+        - { that: has_line, line: "SRR1039508\tuntreated\t762.0\tno other sample" }
+        - { that: has_line, line: "SRR1039509\tdex\t6431.8\tno other sample" }
+        - { that: has_line, line: "SRR1039512\tuntreated\t989.4\tno other sample" }
+        - { that: has_line, line: "SRR1039513\tdex\t6284.6\tno other sample" }
+        - { that: has_line, line: "SRR1039516\tuntreated\t753.2\tno other sample" }
+        - { that: has_line, line: "SRR1039517\tdex\t2689.7\tno other sample" }
+        - { that: has_line, line: "SRR1039520\tuntreated\t781.9\tno other sample" }
+        - { that: has_line, line: "SRR1039521\tdex\t5963.9\tno other sample" }
+    Annotated DESeq2 results table:
+      asserts:
+        - that: has_text_matching
+          expression: "ENSG00000103196\t[0-9.]+\t2[.]6312[0-9]*\t0[.]1796[0-9]*\t[^\\t\\n]+\t[^\\t\\n]+\t4[.]72[0-9]*e-46\t[^\\n]*\tCRISPLD2"
+- doc: Omit cell line from the model on the same eight samples
+  job:
+    Sample sheet of count tables:
+      class: Collection
+      collection_type: sample_sheet
+      rows:
+        SRR1039508: [untreated, 1]
+        SRR1039509: [dex, 1]
+        SRR1039512: [untreated, 2]
+        SRR1039513: [dex, 2]
+        SRR1039516: [untreated, 3]
+        SRR1039517: [dex, 3]
+        SRR1039520: [untreated, 4]
+        SRR1039521: [dex, 4]
+      elements:
+        - { class: File, identifier: SRR1039508, path: test-data/SRR1039508.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039509, path: test-data/SRR1039509.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039512, path: test-data/SRR1039512.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039513, path: test-data/SRR1039513.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039516, path: test-data/SRR1039516.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039517, path: test-data/SRR1039517.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039520, path: test-data/SRR1039520.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039521, path: test-data/SRR1039521.tabular, filetype: tabular }
+    Gene annotation: { class: File, path: test-data/Homo_sapiens.GRCh37.75.gtf, filetype: gtf }
+    DESeq2 design formula: "~ Condition"
+    Reference level: untreated
+    Gene to check the samples with: ENSG00000103196
+    Adjusted p-value threshold: 0.05
+    log2 fold change threshold: 1.0
+    Count tables have header: true
+  outputs:
+    Sample sheet table:
+      asserts:
+        - { that: has_n_lines, n: 9 }
+        - { that: has_line, line: "sample\tCondition\tReplicate" }
+        - { that: has_line, line: "SRR1039508\tuntreated\t1" }
+        - { that: has_line, line: "SRR1039509\tdex\t1" }
+        - { that: has_line, line: "SRR1039512\tuntreated\t2" }
+        - { that: has_line, line: "SRR1039513\tdex\t2" }
+        - { that: has_line, line: "SRR1039516\tuntreated\t3" }
+        - { that: has_line, line: "SRR1039517\tdex\t3" }
+        - { that: has_line, line: "SRR1039520\tuntreated\t4" }
+        - { that: has_line, line: "SRR1039521\tdex\t4" }
+    Sample check:
+      asserts:
+        - { that: has_n_lines, n: 9 }
+        - { that: has_line, line: "sample\tCondition\tnormalized reads of ENSG00000103196\tsame numbers as" }
+        - { that: has_line, line: "SRR1039508\tuntreated\t762.0\tno other sample" }
+        - { that: has_line, line: "SRR1039509\tdex\t6431.8\tno other sample" }
+        - { that: has_line, line: "SRR1039512\tuntreated\t989.4\tno other sample" }
+        - { that: has_line, line: "SRR1039513\tdex\t6284.6\tno other sample" }
+        - { that: has_line, line: "SRR1039516\tuntreated\t753.2\tno other sample" }
+        - { that: has_line, line: "SRR1039517\tdex\t2689.7\tno other sample" }
+        - { that: has_line, line: "SRR1039520\tuntreated\t781.9\tno other sample" }
+        - { that: has_line, line: "SRR1039521\tdex\t5963.9\tno other sample" }
+    Annotated DESeq2 results table:
+      asserts:
+        - that: has_text_matching
+          expression: "ENSG00000103196\t[0-9.]+\t2[.]7005[0-9]*\t0[.]2610[0-9]*\t[^\\t\\n]+\t[^\\t\\n]+\t2[.]23[0-9]*e-22\t[^\\n]*\tCRISPLD2"
+- doc: Changing the four line codes preserves the matched estimate
+  job:
+    Sample sheet of count tables:
+      class: Collection
+      collection_type: sample_sheet
+      rows:
+        SRR1039508: [untreated, 3]
+        SRR1039509: [dex, 3]
+        SRR1039512: [untreated, 1]
+        SRR1039513: [dex, 1]
+        SRR1039516: [untreated, 4]
+        SRR1039517: [dex, 4]
+        SRR1039520: [untreated, 2]
+        SRR1039521: [dex, 2]
+      elements:
+        - { class: File, identifier: SRR1039508, path: test-data/SRR1039508.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039509, path: test-data/SRR1039509.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039512, path: test-data/SRR1039512.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039513, path: test-data/SRR1039513.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039516, path: test-data/SRR1039516.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039517, path: test-data/SRR1039517.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039520, path: test-data/SRR1039520.tabular, filetype: tabular }
+        - { class: File, identifier: SRR1039521, path: test-data/SRR1039521.tabular, filetype: tabular }
+    Gene annotation: { class: File, path: test-data/Homo_sapiens.GRCh37.75.gtf, filetype: gtf }
+    DESeq2 design formula: "~ Replicate + Condition"
+    Reference level: untreated
+    Gene to check the samples with: ENSG00000103196
+    Adjusted p-value threshold: 0.05
+    log2 fold change threshold: 1.0
+    Count tables have header: true
+  outputs:
+    Sample sheet table:
+      asserts:
+        - { that: has_n_lines, n: 9 }
+        - { that: has_line, line: "sample\tCondition\tReplicate" }
+        - { that: has_line, line: "SRR1039508\tuntreated\t3" }
+        - { that: has_line, line: "SRR1039509\tdex\t3" }
+        - { that: has_line, line: "SRR1039512\tuntreated\t1" }
+        - { that: has_line, line: "SRR1039513\tdex\t1" }
+        - { that: has_line, line: "SRR1039516\tuntreated\t4" }
+        - { that: has_line, line: "SRR1039517\tdex\t4" }
+        - { that: has_line, line: "SRR1039520\tuntreated\t2" }
+        - { that: has_line, line: "SRR1039521\tdex\t2" }
+    Sample check:
+      asserts:
+        - { that: has_n_lines, n: 9 }
+        - { that: has_line, line: "sample\tCondition\tnormalized reads of ENSG00000103196\tsame numbers as" }
+        - { that: has_line, line: "SRR1039508\tuntreated\t762.0\tno other sample" }
+        - { that: has_line, line: "SRR1039509\tdex\t6431.8\tno other sample" }
+        - { that: has_line, line: "SRR1039512\tuntreated\t989.4\tno other sample" }
+        - { that: has_line, line: "SRR1039513\tdex\t6284.6\tno other sample" }
+        - { that: has_line, line: "SRR1039516\tuntreated\t753.2\tno other sample" }
+        - { that: has_line, line: "SRR1039517\tdex\t2689.7\tno other sample" }
+        - { that: has_line, line: "SRR1039520\tuntreated\t781.9\tno other sample" }
+        - { that: has_line, line: "SRR1039521\tdex\t5963.9\tno other sample" }
+    Annotated DESeq2 results table:
+      asserts:
+        - that: has_text_matching
+          expression: "ENSG00000103196\t[0-9.]+\t2[.]6312[0-9]*\t0[.]1796[0-9]*\t[^\\t\\n]+\t[^\\t\\n]+\t4[.]72[0-9]*e-46\t[^\\n]*\tCRISPLD2"
