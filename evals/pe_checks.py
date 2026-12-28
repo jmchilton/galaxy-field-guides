@@ -302,6 +302,8 @@ def run_checks(state, spec, stages=None):
         check_processing(c, state, run, spec, manifest)
     if "results" in stages:
         check_results(c, state, run, spec)
+        if "check_extracts" in spec:
+            spec["check_extracts"](c, state, run)
     return c
 
 
