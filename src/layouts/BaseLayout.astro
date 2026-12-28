@@ -106,11 +106,12 @@ const feeds = [{ title: SITE.name, path: '/' }, ...(feed ? [feed] : [])];
     <footer class="focus-scope-dark mt-12 bg-chrome text-meta text-chrome-meta" data-print="hide">
       <div class="mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-3 px-4 py-6 sm:px-6">
         <p class="mr-auto max-w-md">
-          Written by AI agents. A person approves each guide before it is published. Text is
+          Text is
           <a class="underline hover:text-accent-gold" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
           code is MIT.
         </p>
         <ul class="flex flex-wrap gap-x-5 gap-y-2">
+          <li><a class="underline hover:text-accent-gold" href={sitePath('/about/')}>How we make guides</a></li>
           <li><a class="underline hover:text-accent-gold" href={sitePath('/feeds/')}>Feeds and data</a></li>
           <li><a class="underline hover:text-accent-gold" href="https://galaxyproject.org/">Galaxy Project</a></li>
           <li>

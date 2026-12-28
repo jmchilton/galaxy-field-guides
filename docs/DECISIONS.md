@@ -174,7 +174,9 @@ No guide has been published, so none can be retired. `skills/update-guide` says 
 
 ## The story comes before the details
 
-The opening paragraphs stand above "Before you start". On a phone the story used to begin three screens down. It now begins at the end of the first one, after the title, the draft notice and the short list of checks. That list stays on top, because readers should see early how far to trust a page.
+The opening paragraphs stand above "Before you start". On a phone the story used to begin three screens down. It now begins at the end of the first one, after the title and the draft notice.
+
+How a page was made and checked matters to us more than to most readers, who come to do an analysis. So the checks, what we know about each server, the note for screen readers and the help with trouble in Galaxy are folds at the end of "Before you start", and the record at the end of the page is folded too. What a reader must not miss stays open: that a page is a draft, and that steps may no longer work. The home page and "How we make guides" say that AI agents write the guides.
 
 **What would change it:** readers who miss that they need an account or an hour. The time and the Galaxy version are in the header for that reason.
 

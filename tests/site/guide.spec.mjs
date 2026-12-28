@@ -9,6 +9,7 @@ const tick = (page, id) => page.locator(`input[data-step="${id}"]`);
 test('the page says who approved it, and shows what the evidence supports', async ({ page }) => {
   await page.goto(GUIDE);
   const about = page.getByRole('region', { name: 'About this guide' });
+  await about.getByText('How it was checked').click();
   await expect(about).toContainText('Fixture Person approved this version and is responsible for it.');
   await expect(about).toContainText('literal run on Galaxy 26.2.0: passed');
   await expect(about.getByRole('link', { name: 'science review' })).toHaveAttribute(
@@ -18,10 +19,9 @@ test('the page says who approved it, and shows what the evidence supports', asyn
   await expect(about).toContainText('Version 1.0. Written by AI agents, approved by Fixture Person.');
   const before = page.getByRole('region', { name: 'Before you start' });
   await expect(before).toContainText('An agent finished this guide here');
-  const reader = before.getByRole('heading', { name: 'If you use a screen reader', level: 3 });
-  await expect(reader.locator('xpath=following-sibling::*[1]')).toHaveText(/begins with a message until it is done/);
-  const trouble = before.getByRole('heading', { name: 'If something goes wrong in Galaxy', level: 3 });
-  const notes = trouble.locator('xpath=following-sibling::*').locator('p');
+  const fold = (title) => before.locator('details').filter({ has: page.getByText(title, { exact: true }) });
+  await expect(fold('If you use a screen reader').locator('p')).toHaveText(/begins with a message until it is done/);
+  const notes = fold('If something goes wrong in Galaxy').locator('p');
   await expect(notes).toHaveText([
     /click its name to see why\. "Failed to fetch" with the number 504 .* do the step again, unless the step says otherwise\.\s*$/,
     /click Tools on the left and History at the top right to close these panels\.\s*$/,
@@ -29,6 +29,27 @@ test('the page says who approved it, and shows what the evidence supports', asyn
 
   await page.goto('guides/draft-guide/');
   await expect(page.getByRole('region', { name: 'About this guide' })).not.toContainText('approved by');
+});
+
+test('how the page was made stays closed until somebody asks, but warnings show', async ({ page }) => {
+  await page.goto(GUIDE);
+  const before = page.getByRole('region', { name: 'Before you start' });
+  const about = page.getByRole('region', { name: 'About this guide' });
+  const status = 'Followed by an agent on Galaxy 26.2.0';
+  await expect(page.getByText(status).filter({ visible: true })).toHaveCount(0);
+  for (const region of [before, about]) {
+    for (const fold of await region.locator('details').all()) await expect(fold).not.toHaveAttribute('open');
+  }
+  const summary = before.locator('summary', { hasText: 'How this guide was made and checked' });
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(before.getByText(status)).toBeVisible();
+  await expect(before.getByText('Written by AI agents, approved by Fixture Person.')).toBeVisible();
+  await expect(page.getByRole('contentinfo')).not.toContainText('AI agents');
+
+  await page.goto('guides/draft-guide/');
+  await expect(page.getByText('This is a draft.')).toBeVisible();
+  await expect(page.locator('.page-header')).not.toContainText('Draft started');
 });
 
 for (const javaScriptEnabled of [true, false]) {
@@ -39,6 +60,7 @@ for (const javaScriptEnabled of [true, false]) {
     await page.goto(GUIDE);
     const about = page.getByRole('region', { name: 'About this guide' });
     const earlier = about.getByText('passed with departures. The steps have changed since');
+    await about.getByText('Runs in Galaxy', { exact: true }).click();
     await expect(earlier).toBeHidden();
     await about.getByText('2 other runs: 1 passed with departures, 1 passed').click();
     await expect(earlier).toBeVisible();

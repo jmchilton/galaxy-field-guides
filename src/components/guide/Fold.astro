@@ -1,0 +1,35 @@
+---
+/** Something that most readers don't need. Closed until somebody opens it, and open on paper. */
+interface Props {
+  title: string;
+  /** What paper does with it, if it shouldn't print open. */
+  print?: 'hide' | 'closed';
+}
+const { title, print } = Astro.props;
+---
+
+<details class="fold" data-print={print}>
+  <summary>{title}</summary>
+  <div class="fold__body"><slot /></div>
+</details>
+
+<style>
+  .fold {
+    border-top: 1px solid var(--gx-line);
+  }
+
+  .fold > summary {
+    padding: 0.625rem 0;
+    color: var(--gx-link);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fold > summary:hover {
+    text-decoration: underline;
+  }
+
+  .fold__body {
+    padding: 0.125rem 0 1rem 1.125rem;
+  }
+</style>

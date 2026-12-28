@@ -6,7 +6,6 @@ import BeforeYouStart from '../../../components/guide/BeforeYouStart.astro';
 import GuideProgress from '../../../components/guide/GuideProgress.vue';
 import GuideText from '../../../components/guide/GuideText.astro';
 import LinkList from '../../../components/guide/LinkList.astro';
-import StatusList from '../../../components/guide/StatusList.astro';
 import TableOfContents from '../../../components/guide/TableOfContents.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { guideJsonLd } from '../../../lib/json-ld';
@@ -21,7 +20,6 @@ import {
   topics,
   updated,
 } from '../../../lib/site-data';
-import { briefStatuses } from '../../../lib/status.mjs';
 import { sitePath } from '../../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -72,10 +70,10 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
           <dt>Galaxy version</dt>
           <dd>{depends.galaxy.minimum} or later</dd>
         </div>
-        <div>
-          <dt>{data.draft ? 'Draft started' : 'Updated'}</dt>
+        {!data.draft && <div>
+          <dt>Updated</dt>
           <dd>{formatDate(updated(guide))}</dd>
-        </div>
+        </div>}
       </dl>
       <p class="mt-3 hidden text-meta print:block">{absolute(guide.url)}</p>
     </PageHeader>
@@ -96,12 +94,6 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
       </div>
 
       <div class="min-w-0">
-        <div class="mb-6">
-          <StatusList items={briefStatuses(guide)} brief />
-          <p class="mt-2 text-meta" data-print="hide">
-            <a class="link" href="#about-this-guide">How this guide was made and checked</a>
-          </p>
-        </div>
         <GuideText>
           <Content />
           <Fragment slot="between">
