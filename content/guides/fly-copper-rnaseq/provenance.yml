@@ -1,0 +1,88 @@
+guide: fly-copper-rnaseq
+agents:
+- role: research
+  model: GPT-6
+  tool: Codex
+  skill: skills/research-and-outline
+  skill_version: 986e01b
+  date: '2026-12-28'
+- role: exploratory-run
+  model: GPT-6
+  tool: Codex
+  skill: skills/exploratory-run
+  skill_version: 986e01b
+  date: '2026-12-28'
+- role: draft
+  model: GPT-6
+  tool: Codex
+  skill: skills/draft-guide
+  skill_version: 986e01b
+  date: '2026-12-28'
+sources:
+- title: Fly responses to copper, Everman and Macdonald (2024)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/
+  version: null
+  read: partial
+  used_for: Tissue, strains, resequencing, full study design and Figure 1
+- title: ENA run and sample identities
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJNA993605
+  version: PRJNA993605
+  read: record
+  used_for: Eight runs and their second sequencing runs
+- title: BRC Analytics Custom Analysis
+  url: https://brc-analytics.org/data/assemblies/GCF_000001215_4/analyze/custom
+  version: v0.37.0-784b9b2
+  read: record
+  used_for: Accession search and paired layout
+- title: NCBI RefSeq annotation hosted by UCSC
+  url: https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/215/GCF_000001215.4/genes/GCF_000001215.4_Release_6_plus_ISO1_MT.ncbiRefSeq.gtf.gz
+  version: GCF_000001215.4
+  read: partial
+  used_for: MtnA exons and reference names
+- title: Paired-end reads to differential expression
+  url: https://github.com/mvdbeek/iwc/blob/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga
+  version: 458316ed76bc
+  read: partial
+  used_for: Inputs, linked processing and embedded differential expression
+- title: Paired-end RNA-seq processing
+  url: https://github.com/iwc-workflows/rnaseq-pe/blob/v1.8/rnaseq-pe.ga
+  version: v1.8
+  read: partial
+  used_for: STAR, featureCounts and MultiQC
+- title: DESeq2 vignette
+  url: https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+  version: null
+  read: partial
+  used_for: Design, reference groups and adjusted P values
+existing_material:
+  searched:
+  - Galaxy Training Network
+  - Galaxy Hub
+  - Galaxy documentation
+  - Galaxy Help
+  date: '2026-12-28'
+  result: The GTN reference tutorial uses fly data. Here the reader distinguishes read mates, resequencing and a matched design
+    in the same workflow.
+claims:
+- text: MtnA is higher under copper in all four matched strains.
+  section: What you can and can't conclude
+  support:
+  - kind: output
+    evidence: runs/fly-copper-rnaseq/2026-12-28-explore-1/state.json. Annotated MtnA row and eight normalized counts
+  - kind: independent
+    evidence: runs/fly-copper-rnaseq/2026-12-28-explore-1/findings.md
+  - kind: source
+    evidence: https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/
+- text: Eight selected libraries give four comparisons. Resequencing one pool adds no strain.
+  section: What you can and can't conclude
+  support:
+  - kind: output
+    evidence: runs/fly-copper-rnaseq/2026-12-28-explore-1/state.json. Run identifiers and strain blocks
+  - kind: independent
+    evidence: runs/fly-copper-rnaseq/2026-12-28-explore-1/findings.md
+  - kind: source
+    evidence: https://www.ebi.ac.uk/ena/browser/view/PRJNA993605
+runs:
+- 2026-12-28-explore-1
+reviews: []
+approval: null

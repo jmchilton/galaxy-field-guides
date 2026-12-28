@@ -1,0 +1,187 @@
+- doc: Copper versus control within four strains
+  job:
+    Sample sheet of paired-end reads:
+      class: Collection
+      collection_type: sample_sheet:paired
+      rows:
+        SRR25242300:
+        - control
+        - 1
+        - S22325
+        - null
+        - null
+        SRR25242301:
+        - copper
+        - 1
+        - S22325
+        - null
+        - null
+        SRR25242302:
+        - control
+        - 2
+        - S22318
+        - null
+        - null
+        SRR25242303:
+        - copper
+        - 2
+        - S22318
+        - null
+        - null
+        SRR25242304:
+        - control
+        - 3
+        - S22273
+        - null
+        - null
+        SRR25242305:
+        - copper
+        - 3
+        - S22273
+        - null
+        - null
+        SRR25242306:
+        - control
+        - 4
+        - S22255
+        - null
+        - null
+        SRR25242307:
+        - copper
+        - 4
+        - S22255
+        - null
+        - null
+      elements:
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242300
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242300_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242300_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242301
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242301_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242301_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242302
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242302_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242302_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242303
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242303_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242303_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242304
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242304_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242304_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242305
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242305_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242305_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242306
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242306_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242306_2.fastq.gz
+          filetype: fastqsanger.gz
+      - class: Collection
+        collection_type: paired
+        identifier: SRR25242307
+        elements:
+        - class: File
+          identifier: forward
+          path: test-data/SRR25242307_1.fastq.gz
+          filetype: fastqsanger.gz
+        - class: File
+          identifier: reverse
+          path: test-data/SRR25242307_2.fastq.gz
+          filetype: fastqsanger.gz
+    GTF file of annotation:
+      class: File
+      path: test-data/fly.gtf
+      filetype: gtf
+    GTF with regions to exclude from FPKM normalization with Cufflinks: null
+    Reference genome: GCF_000001215.4
+    DESeq2 design formula: ~ Batch_1 + Condition
+    Reference level: control
+    Forward adapter: ''
+    Reverse adapter: ''
+    Strandedness: stranded - reverse
+    Adjusted p-value threshold: 0.05
+    log2 fold change threshold: 1
+    Generate additional QC reports: false
+    Use featureCounts for generating count tables: true
+    Compute Cufflinks FPKM: false
+    Compute StringTie FPKM: false
+  outputs:
+    Sample sheet table:
+      asserts:
+      - that: has_n_lines
+        n: 9
+      - that: has_text
+        text: SRR25242307
+    Annotated DESeq2 results table:
+      asserts:
+      - that: has_text_matching
+        expression: MtnA\t66[0-9.]+\t2[.]98[0-9]+\t0[.]16[0-9]+\t[^\n]+\tNT_033777[.]3\t[^\n]+\tNA\tMtnA
+    MultiQC stats:
+      asserts:
+      - that: has_text
+        text: SRR25242300
+    DESeq2 Normalized Counts:
+      asserts:
+      - that: has_text_matching
+        expression: MtnA\t98[.]2[0-9]*\t611[.]4[0-9]*\t125[.]8[0-9]*\t1363[.]3[0-9]*

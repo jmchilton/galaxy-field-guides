@@ -1,0 +1,9 @@
+URI 1 (forward)	URI 2 (reverse)	Element identifier	Condition	Replicate	Batch_1	Batch_2	Batch_3
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/000/SRR25242300/SRR25242300_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/000/SRR25242300/SRR25242300_2.fastq.gz	SRR25242300	control	1	S22325		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/001/SRR25242301/SRR25242301_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/001/SRR25242301/SRR25242301_2.fastq.gz	SRR25242301	copper	1	S22325		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/002/SRR25242302/SRR25242302_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/002/SRR25242302/SRR25242302_2.fastq.gz	SRR25242302	control	2	S22318		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/003/SRR25242303/SRR25242303_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/003/SRR25242303/SRR25242303_2.fastq.gz	SRR25242303	copper	2	S22318		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/004/SRR25242304/SRR25242304_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/004/SRR25242304/SRR25242304_2.fastq.gz	SRR25242304	control	3	S22273		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/005/SRR25242305/SRR25242305_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/005/SRR25242305/SRR25242305_2.fastq.gz	SRR25242305	copper	3	S22273		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/006/SRR25242306/SRR25242306_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/006/SRR25242306/SRR25242306_2.fastq.gz	SRR25242306	control	4	S22255		
+https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/007/SRR25242307/SRR25242307_1.fastq.gz	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR252/007/SRR25242307/SRR25242307_2.fastq.gz	SRR25242307	copper	4	S22255		

@@ -1,0 +1,7 @@
+guide: fly-copper-rnaseq
+steps:
+  - id: s1.1
+    labels:
+      - TODO label
+    expected: "TODO: what the reader now sees, with a number or name they can compare."
+    screenshot: null

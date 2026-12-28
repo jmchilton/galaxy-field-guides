@@ -1,6 +1,6 @@
 # Fly heads and copper
 
-Checked 2026-12-28. No Galaxy run yet.
+Checked 2026-12-28. See the [Galaxy pilot](../../../runs/fly-copper-rnaseq/2026-12-28-explore-1/findings.md) for the local test.
 
 ## What the guide adds
 
@@ -37,4 +37,4 @@ Counted MD5-verified R1 reads whose first 31 bases match exactly anywhere on the
 
 ## Workflow
 
-Read [IWC #1584 at 458316e](https://github.com/mvdbeek/iwc/tree/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de) and inspected the [draft file](https://raw.githubusercontent.com/mvdbeek/iwc/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga). Galaxy 26.1+ resolves linked rnaseq-pe v1.8. The embedded differential expression step requests DESeq2 2.11.40.8+galaxy7 and deg_annotate 1.1.0+galaxy1 with exon features. [Server checks](../../rnaseq-options.md) cover availability. Public launch, successful annotation, strand, runtime, effect estimates and significance remain unverified.
+Read [IWC #1584 at 458316e](https://github.com/mvdbeek/iwc/tree/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de) and inspected the [draft file](https://raw.githubusercontent.com/mvdbeek/iwc/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga). Galaxy 26.1+ resolves linked rnaseq-pe v1.8. The embedded differential expression step requests DESeq2 2.11.40.8+galaxy7 and deg_annotate 1.1.0+galaxy1 with exon features. [Server checks](../../rnaseq-options.md) cover availability. The pilot resolved annotation, strand, runtime and model results locally. It did not launch against a public server.

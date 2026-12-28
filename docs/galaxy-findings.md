@@ -617,6 +617,12 @@ G2	10,5	9,5
 
 **Effect on guides:** people see the red collection. Agents and scripts that wait for the job take the import for a success. The routes in Orbit ask for the state of the collection.
 
+**Also seen in a browser** on 2026-12-28 during the [fly pilot](../runs/fly-copper-rnaseq/2026-12-28-explore-1/findings.md). Pasted Table previewed eight pairs correctly. An ENA transfer ended with IncompleteRead. The fetch job succeeded but the collection showed zero pairs and “Failed to fetch collection element(s)”. Local upload of verified files worked.
+
+## 40. Editing a paired sheet with an existing collection
+
+In the fly run, single-clicking a Condition cell before typing could lose the edit. Double-clicking, typing the condition, using Tab for Replicate and Batch_1, then Enter kept all values. Check the visible rows before Build and compare the exported table afterwards. A complete keyboard-only route still needs testing.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

@@ -1,0 +1,72 @@
+id: 2026-12-28-explore-1
+guide: fly-copper-rnaseq
+kind: exploratory
+date: 2026-12-28
+page_commit: null
+galaxy: {version: 26.2.rc1, commit: fe84c387a65, server: local}
+account: fresh
+agent: {model: GPT-6, tool: Codex, skill: skills/exploratory-run}
+access: [outline, browser, guide-links, guide-files, galaxy-api, galaxy-source]
+result: pass
+summary: An ENA transfer failed in the pasted sheet. Uploading verified files and building the sheet from the paired collection worked. The report and downloaded normalized counts show higher MtnA in all four copper samples than in their matched controls.
+checks:
+  - {check: Paired-end differential expression workflow was started, passed: true}
+  - {check: Sample sheet contains each pair exactly once, passed: true}
+  - {check: "Sample sheet mate order, sizes and MD5s match ENA", passed: true}
+  - {check: Sample sheet columns, passed: true}
+  - {check: "Sample conditions, replicates and blocks", passed: true}
+  - {check: Reference annotation matches by content, passed: true}
+  - {check: Reference genome, passed: true}
+  - {check: Strandedness, passed: true}
+  - {check: DESeq2 design formula, passed: true}
+  - {check: Reference level, passed: true}
+  - {check: Use featureCounts for generating count tables, passed: true}
+  - {check: Generate additional QC reports, passed: true}
+  - {check: Compute Cufflinks FPKM, passed: true}
+  - {check: Compute StringTie FPKM, passed: true}
+  - {check: Target level left blank, passed: true}
+  - {check: Model coefficient left blank, passed: true}
+  - {check: Forward adapter left blank, passed: true}
+  - {check: Reverse adapter left blank, passed: true}
+  - {check: Adjusted p-value threshold, passed: true}
+  - {check: log2 fold change threshold, passed: true}
+  - {check: Processing input contains each pair exactly once, passed: true}
+  - {check: "Processing input mate order, sizes and MD5s match ENA", passed: true}
+  - {check: Processing uses this history and annotation, passed: true}
+  - {check: "One fastp, STAR and featureCounts job per library", passed: true}
+  - {check: Both trimmed mates reach STAR with the same reference, passed: true}
+  - {check: STAR gene counts support the strand choice, passed: true}
+  - {check: Each alignment reaches featureCounts with this annotation and strand, passed: true}
+  - {check: Selected counts come from the right featureCounts job, passed: true}
+  - {check: "MultiQC used all fastp, STAR and featureCounts outputs", passed: true}
+  - {check: Processing output matches MultiQC stats, passed: true}
+  - {check: Processing output matches MultiQC HTML report, passed: true}
+  - {check: Processing output matches Counts Table, passed: true}
+  - {check: MultiQC stats comes from the active report job, passed: true}
+  - {check: MultiQC html_report comes from the active report job, passed: true}
+  - {check: MultiQC HTML report is available, passed: true}
+  - {check: MultiQC stats are available, passed: true}
+  - {check: MultiQC covers exactly the selected runs, passed: true}
+  - {check: "Archive, trimming, mapping and assignment agree by library", passed: true}
+  - {check: Newest invocation finished, passed: true}
+  - {check: Count tables reached differential analysis, passed: true}
+  - {check: Sample sheet reached differential analysis, passed: true}
+  - {check: Gene annotation reached differential analysis, passed: true}
+  - {check: DESeq2 Normalized Counts belongs to this differential analysis, passed: true}
+  - {check: Annotated DESeq2 results table belongs to this differential analysis, passed: true}
+  - {check: Exported design preserves every row, passed: true}
+  - {check: "DESeq2 actually used the requested formula, reference and sample table", passed: true}
+  - {check: Normalized counts come from this DESeq2 job, passed: true}
+  - {check: All counts reach DESeq2, passed: true}
+  - {check: MtnA survives annotation unchanged, passed: true}
+  - {check: MtnA has the expected annotation, passed: true}
+  - {check: MtnA has one normalized count per run, passed: true}
+  - {check: MtnA normalized counts match baseMean, passed: true}
+  - {check: MtnA has a positive estimate and adjusted P below 0.05, passed: true}
+  - {check: MtnA normalized counts agree by accession, passed: true}
+  - {check: MtnA increases in each matched strain, passed: true}
+workflows:
+  - {name: "RNA-Seq Analysis: Paired-End Reads to Differential Expression", version: "458316ed76bc", invocation: 24d173348baa2310}
+timings:
+  - {step: s3.3, seconds: 1202, note: From invocation to last job update with three local job slots and a prepared STAR index}
+departures: []
