@@ -11,6 +11,9 @@ The [Galaxy Training Network](https://training.galaxyproject.org/) has hundreds 
 | [From a lab spreadsheet to organized data: checking seven phage libraries](https://jmchilton.github.io/galaxy-field-guides/guides/workbook-import/) | Turn a spreadsheet of links into a named, paired and grouped collection, and find the library that may be a mixture | 1 hour | Draft |
 | [One analysis, two cell types: from a Galaxy Notebook to a report you can run again](https://jmchilton.github.io/galaxy-field-guides/guides/notebook-to-workflow/) | Analyze one cell type in a Galaxy Notebook, turn it into a workflow, and run that on a second cell type | 2 hours | Draft |
 | [Which genes change when yeast loses CHD1? RNA-seq from a sample sheet](https://jmchilton.github.io/galaxy-field-guides/guides/sample-sheet-rnaseq/) | Describe four samples in a sample sheet, run one RNA-seq workflow, and catch samples that were mixed up | 1 hour | Draft |
+| [Does copper change MtnA expression in fly heads?](https://jmchilton.github.io/galaxy-field-guides/guides/fly-copper-rnaseq/) | Distinguish read mates, repeat sequencing and four matched strains using BRC Analytics and Galaxy | 1 hour 30 minutes | Draft |
+| [Is ANB1 RNA more abundant in yeast after 90 minutes under argon?](https://jmchilton.github.io/galaxy-field-guides/guides/yeast-oxygen-rnaseq/) | Follow six libraries from FASTQ to gene counts and explain the difference between mapping and assignment | 1 hour 15 minutes | Draft |
+| [How does matching airway cells change the estimate for CRISPLD2?](https://jmchilton.github.io/galaxy-field-guides/guides/airway-paired-rnaseq/) | Fit two models to the same eight count tables and compare the uncertainty in a treatment effect | 1 hour | Draft |
 
 ## Run it
 

@@ -127,7 +127,9 @@ Galaxy can carry all twelve files through the workflow as one collection. You’
 
 STAR maps the reads to the genome. The next tool, featureCounts, counts fragments that can be assigned to genes. DESeq2 then compares counts across cultures. Its design formula names the variables to use, and its reference sets the direction of the comparison.
 
-1. <a id="s3.1"></a>Check that **GTF file of annotation** still holds `yeast.gtf`. Under **Reference genome** choose **Yeast (sacCer3)**, even if you selected it before reopening the form. Set **Strandedness** to **unstranded**.
+1. <a id="s3.1"></a>Check that **GTF file of annotation** still holds `yeast.gtf`. Under **Reference genome** search for `sacCer3` and select the matching yeast entry, even if you selected it before reopening the form. Set **Strandedness** to **unstranded**.
+
+   The US server lists `Yeast (Saccharomyces cerevisiae): sacCer3`. Some servers shorten this to `Yeast (sacCer3)`. Check the assembly code.
 
    In these libraries, counting only fragments in one orientation gives about as many as counting only the other. For example, STAR counted 241,644 and 240,259 in the two directions for SRR5220175. All six libraries show this balance. The unstranded setting accepts both orientations.
 

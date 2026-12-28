@@ -17,3 +17,5 @@ Custom Analysis → Configure Inputs → Related Tracks → Continue → None se
 - Report → Runtime Report → Samples, Quality control, Differential expression, Significantly differentially expressed genes, Volcano plot, Heatmap of the significantly differentially expressed genes, More results, About this run.
 - History eye (View) on MultiQC stats → Preview. Check the row with Sample and featurecounts-Assigned. The values in that column are in millions. View on Annotated DESeq2 results table → Preview. GeneID, Base mean, log2(FC), StdErr, Wald-Stats, P-value, P-adj and genomic annotation. In the history click the name DESeq2 Normalized Counts → Download (size). The downloaded tabular file starts with a blank cell and eight SRR identifiers. Search the complete file for MtnA in a text editor.
 - Return via Workflow Invocations → the RNA-Seq Analysis entry → Report. Opening the side panel again closes it.
+
+On 28 December 2026 the [US server STAR options](https://usegalaxy.org/api/tools/toolshed.g2.bx.psu.edu/repos/iuc/rgrnastar/rna_star/2.7.11b+galaxy1?io_details=true) showed the longer name used in step 3.1. The pilot used the same assembly code with a shorter label.

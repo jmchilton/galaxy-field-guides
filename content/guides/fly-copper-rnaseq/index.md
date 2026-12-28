@@ -165,7 +165,9 @@ Galaxy groups the two read files from one run into a pair. Later, DESeq2 will co
 
 Strains can differ in their usual RNA levels. The formula below lets each strain have its own baseline and estimates one copper effect across strains.
 
-1. <a id="s3.1"></a>Check that **GTF file of annotation** holds `fly.gtf`. For **Reference genome** choose `Drosophila melanogaster (GCF_000001215.4)`. Set **Strandedness** to `stranded - reverse`. The first read comes from the strand opposite the RNA in [this library protocol](https://www.ebi.ac.uk/ena/browser/view/SRX20988696). In the test run, STAR counted at least 14 times as many fragments in the reverse direction as in the forward direction for every library.
+1. <a id="s3.1"></a>Check that **GTF file of annotation** holds `fly.gtf`. For **Reference genome** search for `GCF_000001215.4` and select the matching fly entry. Set **Strandedness** to `stranded - reverse`. The first read comes from the strand opposite the RNA in [this library protocol](https://www.ebi.ac.uk/ena/browser/view/SRX20988696). In the test run, STAR counted at least 14 times as many fragments in the reverse direction as in the forward direction for every library.
+
+   The US server lists `Drosophila melanogaster (GCF_000001215.4_Release_6_plus_ISO1_MT)`. Some servers shorten this to `Drosophila melanogaster (GCF_000001215.4)`. Check the assembly code.
 
    > **Warning:** Stop if the exact index is missing. The fly index called `dm6` uses different chromosome names from this annotation. Reads could map successfully while the counter fails to find the genes.
 
