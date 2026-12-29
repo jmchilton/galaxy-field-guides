@@ -204,7 +204,7 @@ You should see a log2 fold change of about 5.26, a standard error of 0.46 and an
 >
 > There is more. The reference is `air` and the sign is positive, and the counts agree:
 >
-> | | Culture 1 | Culture 2 | Culture 3 |
+> | Condition | Culture 1 | Culture 2 | Culture 3 |
 > |---|---:|---:|---:|
 > | Air | 3.26 | 1.09 | 8.10 |
 > | Argon | 180.82 | 132.17 | 173.93 |

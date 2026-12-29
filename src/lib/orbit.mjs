@@ -32,12 +32,26 @@ export const wording = ({ turns }) =>
 
 const MESSAGE = /^([> ]*)```orbit\n\1(\S+)\n\1```$/gm;
 
-/** What is wrong with a page: every message has to be there once, in the order in which it was tested. */
+/** The first rows of tables in which a cell is empty. A screen reader says these names with each value. */
+function namelessColumns(markdown) {
+  const lines = markdown.split('\n').map((line) => line.replace(/^[> ]*/, '').trim());
+  const isRule = (line = '') => /^\|[-:| ]+\|$/.test(line);
+  return lines.filter((line, i) => isRule(lines[i + 1]) && /\| *\|/.test(line));
+}
+
+/**
+ * What is wrong with a page: every message has to be there once, in the order in which it was tested, and every column
+ * of a table needs a name.
+ */
 export function pageProblems(markdown, route) {
+  const nameless = namelessColumns(markdown).map((row) => `a column has no name in the table ${row}`);
   const shown = [...markdown.matchAll(MESSAGE)].map((match) => match[2]);
   const wanted = route.turns.map(({ id }) => id);
-  if (shown.join() === wanted.join()) return [];
-  return [`the page shows the messages ${shown.join(', ') || '(none)'}, but the route has ${wanted.join(', ')}`];
+  if (shown.join() === wanted.join()) return nameless;
+  return [
+    ...nameless,
+    `the page shows the messages ${shown.join(', ') || '(none)'}, but the route has ${wanted.join(', ')}`,
+  ];
 }
 
 /** Puts the learner's messages in the page, so that readers get the very words that were tested. */

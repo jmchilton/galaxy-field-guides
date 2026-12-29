@@ -327,6 +327,17 @@ describe('the page for readers', () => {
       expect(pageProblems(page(...ids), route), ids.join()).toHaveLength(1);
   });
 
+  it('gives every column of a table a name', () => {
+    const page = (header, indent = '') =>
+      [
+        ...['look', 'run', 'end'].map((id) => fence(id)),
+        `${indent}${header}\n${indent}|---|--:|\n${indent}| a | |`,
+      ].join('\n\n');
+    expect(pageProblems(page('| Gene | Count |'), route)).toEqual([]);
+    for (const [header, indent] of [['| | Count |'], ['| Gene |  |'], ['| | Count |', '> > ']])
+      expect(pageProblems(page(header, indent), route)).toEqual([`a column has no name in the table ${header}`]);
+  });
+
   it('puts in the words of the route, also inside a box', () => {
     expect(withMessages(`A\n\n${fence('look')}\n\nB`, route)).toBe(
       'A\n\n<p class="fg-say">Say to Orbit</p>\n\n````text\nLook at the samples.\n````\n\nB'

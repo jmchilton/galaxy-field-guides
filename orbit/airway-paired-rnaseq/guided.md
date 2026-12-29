@@ -169,7 +169,7 @@ second
 > <details>
 > <summary>Solution</summary>
 >
-> | | `~ Replicate + Condition` | `~ Condition` |
+> | Result | `~ Replicate + Condition` | `~ Condition` |
 > |---|---|---|
 > | log2 fold change | 2.63 | 2.70 |
 > | Standard error | 0.180 | 0.261 |
