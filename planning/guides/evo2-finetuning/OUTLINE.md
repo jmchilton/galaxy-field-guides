@@ -7,6 +7,14 @@ training steps, and a second GPU job that reopened the trained checkpoint
 for one update. No reader-facing Galaxy history or biological score has
 been checked for this guide.
 
+**Reader pilot, 2026-12-29.** The isolated Galaxy 26.2.rc1 accepted the pinned
+Format 2 workflow and byte-verified S288C FASTA. The browser submitted two
+training steps with micro-batch size one. The preparation and conversion jobs
+both failed on CUDA initialization error 999. The training and reuse jobs were
+paused. No validation-loss value, indexed split counts, or reopened archive is
+available from this invocation. The GPU owner reproduced the CUDA failure
+outside Galaxy. [Run evidence](../../../runs/evo2-finetuning/2026-12-29-explore-1/findings.md)
+
 ## 1. Question and reader
 
 **Question:** Can I fine-tune the Evo2 1B checkpoint on my available GPU in

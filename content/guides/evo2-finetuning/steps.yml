@@ -1,0 +1,6 @@
+guide: evo2-finetuning
+steps:
+  - id: s1.1
+    labels: []
+    expected: The reference accession is GCF_000146045.2 and the strain is S288C.
+    screenshot: null

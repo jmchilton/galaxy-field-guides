@@ -1,0 +1,889 @@
+{
+ "format": 1,
+ "galaxy_version": "26.2.rc1",
+ "histories": [
+  {
+   "id": "14bf8b680f48ebe1",
+   "name": "Evo2 S288C reader exploration",
+   "datasets": [
+    {
+     "id": "9896599a2a84223c",
+     "number": 1,
+     "name": "GCF_000146045.2_R64_genomic.fna.gz",
+     "state": "ok",
+     "ext": "fasta.gz",
+     "bytes": 3843460,
+     "visible": true,
+     "deleted": false,
+     "source": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz",
+     "job": "9896599a2a84223c"
+    },
+    {
+     "id": "14bf8b680f48ebe1",
+     "number": 2,
+     "name": "GCF_000146045.2_R64_genomic.fna.gz",
+     "state": "ok",
+     "ext": "fasta",
+     "bytes": 12310392,
+     "visible": true,
+     "deleted": false,
+     "source": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz",
+     "job": "14bf8b680f48ebe1"
+    },
+    {
+     "id": "f59721af88ad6074",
+     "number": 3,
+     "name": "Evo2 1B NeMo2 checkpoint",
+     "state": "error",
+     "ext": "tar",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "f59721af88ad6074"
+    },
+    {
+     "id": "7227f7d608f6a45f",
+     "number": 4,
+     "name": "Evo2 checkpoint source",
+     "state": "error",
+     "ext": "json",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "f59721af88ad6074"
+    },
+    {
+     "id": "78eb42cf3befd181",
+     "number": 5,
+     "name": "Evo2 indexed data on dataset 2",
+     "state": "error",
+     "ext": "tar",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "7227f7d608f6a45f"
+    },
+    {
+     "id": "609ee12df2215af3",
+     "number": 6,
+     "name": "Evo2 preprocessing manifest on dataset 2",
+     "state": "error",
+     "ext": "json",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "7227f7d608f6a45f"
+    },
+    {
+     "id": "b48249ca7123e729",
+     "number": 7,
+     "name": "Fine-tuned Evo2 checkpoint on dataset 3 and 5",
+     "state": "paused",
+     "ext": "tar",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "78eb42cf3befd181"
+    },
+    {
+     "id": "1376f76300588f05",
+     "number": 8,
+     "name": "Evo2 training metrics on dataset 3 and 5",
+     "state": "paused",
+     "ext": "tabular",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "78eb42cf3befd181"
+    },
+    {
+     "id": "d0a1bf72cc7c7706",
+     "number": 9,
+     "name": "Evo2 resolved training command on dataset 3 and 5",
+     "state": "paused",
+     "ext": "txt",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "78eb42cf3befd181"
+    },
+    {
+     "id": "74086d7b787a920d",
+     "number": 10,
+     "name": "Evo2 checkpoint reuse metrics on dataset 5 and 7",
+     "state": "paused",
+     "ext": "tabular",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "609ee12df2215af3"
+    },
+    {
+     "id": "cb4937b62adb6ccc",
+     "number": 11,
+     "name": "Evo2 checkpoint reuse command on dataset 5 and 7",
+     "state": "paused",
+     "ext": "txt",
+     "bytes": 0,
+     "visible": true,
+     "deleted": false,
+     "source": null,
+     "job": "609ee12df2215af3"
+    }
+   ],
+   "collections": []
+  }
+ ],
+ "jobs": {
+  "7227f7d608f6a45f": {
+   "tool": "evo2_prepare",
+   "state": "error",
+   "exit_code": 1,
+   "history": "14bf8b680f48ebe1",
+   "created": "2026-12-29T18:01:31.624838",
+   "parameters": {
+    "nnn_filter": "false",
+    "seed": "12342",
+    "test_split": "0.05",
+    "valid_split": "0.05"
+   },
+   "inputs": {
+    "fasta": {
+     "src": "hda",
+     "id": "14bf8b680f48ebe1"
+    }
+   },
+   "outputs": {
+    "indexed_data": {
+     "src": "hda",
+     "id": "78eb42cf3befd181"
+    },
+    "manifest": {
+     "src": "hda",
+     "id": "609ee12df2215af3"
+    }
+   },
+   "output_collections": {}
+  },
+  "609ee12df2215af3": {
+   "tool": "evo2_probe",
+   "state": "paused",
+   "exit_code": null,
+   "history": "14bf8b680f48ebe1",
+   "created": "2026-12-29T18:01:31.815948",
+   "parameters": {},
+   "inputs": {
+    "indexed_data": {
+     "src": "hda",
+     "id": "78eb42cf3befd181"
+    },
+    "checkpoint": {
+     "src": "hda",
+     "id": "b48249ca7123e729"
+    }
+   },
+   "outputs": {
+    "metrics": {
+     "src": "hda",
+     "id": "74086d7b787a920d"
+    },
+    "resolved_command": {
+     "src": "hda",
+     "id": "cb4937b62adb6ccc"
+    }
+   },
+   "output_collections": {}
+  },
+  "f59721af88ad6074": {
+   "tool": "evo2_convert",
+   "state": "error",
+   "exit_code": 1,
+   "history": "14bf8b680f48ebe1",
+   "created": "2026-12-29T18:01:31.580939",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "checkpoint": {
+     "src": "hda",
+     "id": "f59721af88ad6074"
+    },
+    "manifest": {
+     "src": "hda",
+     "id": "7227f7d608f6a45f"
+    }
+   },
+   "output_collections": {}
+  },
+  "78eb42cf3befd181": {
+   "tool": "evo2_train",
+   "state": "paused",
+   "exit_code": null,
+   "history": "14bf8b680f48ebe1",
+   "created": "2026-12-29T18:01:31.662578",
+   "parameters": {
+    "grad_acc_batches": "4",
+    "learning_rate": "1.5e-05",
+    "max_steps": "2",
+    "micro_batch_size": "1",
+    "seed": "1234",
+    "seq_length": "8192"
+   },
+   "inputs": {
+    "indexed_data": {
+     "src": "hda",
+     "id": "78eb42cf3befd181"
+    },
+    "checkpoint": {
+     "src": "hda",
+     "id": "f59721af88ad6074"
+    }
+   },
+   "outputs": {
+    "trained_checkpoint": {
+     "src": "hda",
+     "id": "b48249ca7123e729"
+    },
+    "metrics": {
+     "src": "hda",
+     "id": "1376f76300588f05"
+    },
+    "resolved_command": {
+     "src": "hda",
+     "id": "d0a1bf72cc7c7706"
+    }
+   },
+   "output_collections": {}
+  },
+  "14bf8b680f48ebe1": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": null,
+   "history": "14bf8b680f48ebe1",
+   "created": "2026-12-29T18:00:34.830113",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "14bf8b680f48ebe1"
+    }
+   },
+   "output_collections": {}
+  },
+  "9896599a2a84223c": {
+   "tool": "__DATA_FETCH__",
+   "state": "ok",
+   "exit_code": null,
+   "history": "14bf8b680f48ebe1",
+   "created": "2026-12-29T17:56:21.869257",
+   "parameters": {},
+   "inputs": {},
+   "outputs": {
+    "output0": {
+     "src": "hda",
+     "id": "9896599a2a84223c"
+    }
+   },
+   "output_collections": {}
+  }
+ },
+ "invocations": {
+  "9896599a2a84223c": {
+   "workflow": "9896599a2a84223c",
+   "history": "14bf8b680f48ebe1",
+   "state": "completed",
+   "created": "2026-12-29T18:01:30.907250",
+   "messages": [],
+   "inputs": [
+    {
+     "label": "Genome FASTA",
+     "src": "hda",
+     "id": "14bf8b680f48ebe1"
+    }
+   ],
+   "parameters": {
+    "Training steps": "2",
+    "Micro batch size": "1"
+   },
+   "outputs": {
+    "Starting checkpoint": {
+     "src": "hda",
+     "id": "f59721af88ad6074"
+    },
+    "Checkpoint source manifest": {
+     "src": "hda",
+     "id": "7227f7d608f6a45f"
+    },
+    "Indexed training data": {
+     "src": "hda",
+     "id": "78eb42cf3befd181"
+    },
+    "Preprocessing manifest": {
+     "src": "hda",
+     "id": "609ee12df2215af3"
+    },
+    "Fine-tuned checkpoint": {
+     "src": "hda",
+     "id": "b48249ca7123e729"
+    },
+    "Training metrics": {
+     "src": "hda",
+     "id": "1376f76300588f05"
+    },
+    "Training command": {
+     "src": "hda",
+     "id": "d0a1bf72cc7c7706"
+    },
+    "Checkpoint reuse metrics": {
+     "src": "hda",
+     "id": "74086d7b787a920d"
+    },
+    "Checkpoint reuse command": {
+     "src": "hda",
+     "id": "cb4937b62adb6ccc"
+    }
+   },
+   "steps": [
+    {
+     "index": 0,
+     "label": "Genome FASTA",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {
+      "output": {
+       "src": "hda",
+       "id": "14bf8b680f48ebe1"
+      }
+     }
+    },
+    {
+     "index": 1,
+     "label": "Training steps",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {}
+    },
+    {
+     "index": 2,
+     "label": "Micro batch size",
+     "state": "scheduled",
+     "jobs": [],
+     "outputs": {}
+    },
+    {
+     "index": 3,
+     "label": "convert",
+     "state": "scheduled",
+     "jobs": [
+      "f59721af88ad6074"
+     ],
+     "outputs": {
+      "checkpoint": {
+       "src": "hda",
+       "id": "f59721af88ad6074"
+      },
+      "manifest": {
+       "src": "hda",
+       "id": "7227f7d608f6a45f"
+      }
+     }
+    },
+    {
+     "index": 4,
+     "label": "prepare",
+     "state": "scheduled",
+     "jobs": [
+      "7227f7d608f6a45f"
+     ],
+     "outputs": {
+      "indexed_data": {
+       "src": "hda",
+       "id": "78eb42cf3befd181"
+      },
+      "manifest": {
+       "src": "hda",
+       "id": "609ee12df2215af3"
+      }
+     }
+    },
+    {
+     "index": 5,
+     "label": "train",
+     "state": "scheduled",
+     "jobs": [
+      "78eb42cf3befd181"
+     ],
+     "outputs": {
+      "trained_checkpoint": {
+       "src": "hda",
+       "id": "b48249ca7123e729"
+      },
+      "metrics": {
+       "src": "hda",
+       "id": "1376f76300588f05"
+      },
+      "resolved_command": {
+       "src": "hda",
+       "id": "d0a1bf72cc7c7706"
+      }
+     }
+    },
+    {
+     "index": 6,
+     "label": "probe",
+     "state": "scheduled",
+     "jobs": [
+      "609ee12df2215af3"
+     ],
+     "outputs": {
+      "metrics": {
+       "src": "hda",
+       "id": "74086d7b787a920d"
+      },
+      "resolved_command": {
+       "src": "hda",
+       "id": "cb4937b62adb6ccc"
+      }
+     }
+    }
+   ],
+   "report": {
+    "title": "Prepare FASTA and fine-tune Evo2 1B (imported from uploaded file)",
+    "markdown": "\n# Workflow Execution Summary of Prepare FASTA and fine-tune Evo2 1B (imported from uploaded file)\n\n## Workflow Inputs\n```galaxy\ninvocation_inputs(invocation_id=9896599a2a84223c)\n```\n\n## Workflow Outputs\n```galaxy\ninvocation_outputs(invocation_id=9896599a2a84223c)\n```\n\n## Workflow\n```galaxy\nworkflow_display(invocation_id=9896599a2a84223c)\n```\n",
+    "shows": [
+     {
+      "directive": "invocation_inputs",
+      "arguments": {
+       "invocation_id": "9896599a2a84223c"
+      }
+     },
+     {
+      "directive": "invocation_outputs",
+      "arguments": {
+       "invocation_id": "9896599a2a84223c"
+      }
+     },
+     {
+      "directive": "workflow_display",
+      "arguments": {
+       "invocation_id": "9896599a2a84223c"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "workflows": {
+  "9896599a2a84223c": {
+   "name": "Prepare FASTA and fine-tune Evo2 1B (imported from uploaded file)",
+   "version": 0,
+   "uuid": "1bdc0c77-09d1-4a0e-a63d-4a9104d5f60e",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_input",
+     "label": "Genome FASTA",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "format": [
+       "fasta"
+      ],
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "parameter_input",
+     "label": "Training steps",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 100,
+      "validators": [],
+      "parameter_type": "integer",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "parameter_input",
+     "label": "Micro batch size",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 2,
+      "validators": [],
+      "parameter_type": "integer",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 3,
+     "type": "tool",
+     "label": "convert",
+     "tool": "evo2_convert",
+     "version": "2.7.1+galaxy0",
+     "settings": {},
+     "connections": {},
+     "outputs": [
+      {
+       "name": "checkpoint",
+       "label": "Starting checkpoint"
+      },
+      {
+       "name": "manifest",
+       "label": "Checkpoint source manifest"
+      }
+     ]
+    },
+    {
+     "index": 4,
+     "type": "tool",
+     "label": "prepare",
+     "tool": "evo2_prepare",
+     "version": "2.7.1+galaxy0",
+     "settings": {
+      "fasta": {
+       "__class__": "ConnectedValue"
+      },
+      "nnn_filter": false,
+      "seed": "12342",
+      "test_split": "0.05",
+      "valid_split": "0.05"
+     },
+     "connections": {
+      "fasta": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "indexed_data",
+       "label": "Indexed training data"
+      },
+      {
+       "name": "manifest",
+       "label": "Preprocessing manifest"
+      }
+     ]
+    },
+    {
+     "index": 5,
+     "type": "tool",
+     "label": "train",
+     "tool": "evo2_train",
+     "version": "2.7.1+galaxy1",
+     "settings": {
+      "checkpoint": {
+       "__class__": "ConnectedValue"
+      },
+      "grad_acc_batches": "4",
+      "indexed_data": {
+       "__class__": "ConnectedValue"
+      },
+      "learning_rate": "1.5e-05",
+      "max_steps": {
+       "__class__": "ConnectedValue"
+      },
+      "micro_batch_size": {
+       "__class__": "ConnectedValue"
+      },
+      "seed": "1234",
+      "seq_length": "8192"
+     },
+     "connections": {
+      "checkpoint": {
+       "id": 3,
+       "output_name": "checkpoint"
+      },
+      "indexed_data": {
+       "id": 4,
+       "output_name": "indexed_data"
+      },
+      "max_steps": {
+       "id": 1,
+       "output_name": "output"
+      },
+      "micro_batch_size": {
+       "id": 2,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "trained_checkpoint",
+       "label": "Fine-tuned checkpoint"
+      },
+      {
+       "name": "metrics",
+       "label": "Training metrics"
+      },
+      {
+       "name": "resolved_command",
+       "label": "Training command"
+      }
+     ]
+    },
+    {
+     "index": 6,
+     "type": "tool",
+     "label": "probe",
+     "tool": "evo2_probe",
+     "version": "2.7.1+galaxy1",
+     "settings": {
+      "checkpoint": {
+       "__class__": "ConnectedValue"
+      },
+      "indexed_data": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "checkpoint": {
+       "id": 5,
+       "output_name": "trained_checkpoint"
+      },
+      "indexed_data": {
+       "id": 4,
+       "output_name": "indexed_data"
+      }
+     },
+     "outputs": [
+      {
+       "name": "metrics",
+       "label": "Checkpoint reuse metrics"
+      },
+      {
+       "name": "resolved_command",
+       "label": "Checkpoint reuse command"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": null,
+    "shows": []
+   }
+  }
+ },
+ "saved_workflows": [
+  {
+   "name": "Prepare FASTA and fine-tune Evo2 1B (imported from uploaded file)",
+   "version": 0,
+   "uuid": "1bdc0c77-09d1-4a0e-a63d-4a9104d5f60e",
+   "steps": [
+    {
+     "index": 0,
+     "type": "data_input",
+     "label": "Genome FASTA",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "optional": false,
+      "format": [
+       "fasta"
+      ],
+      "tag": null
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 1,
+     "type": "parameter_input",
+     "label": "Training steps",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 100,
+      "validators": [],
+      "parameter_type": "integer",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 2,
+     "type": "parameter_input",
+     "label": "Micro batch size",
+     "tool": null,
+     "version": null,
+     "settings": {
+      "default": 2,
+      "validators": [],
+      "parameter_type": "integer",
+      "optional": false
+     },
+     "connections": {},
+     "outputs": []
+    },
+    {
+     "index": 3,
+     "type": "tool",
+     "label": "convert",
+     "tool": "evo2_convert",
+     "version": "2.7.1+galaxy0",
+     "settings": {},
+     "connections": {},
+     "outputs": [
+      {
+       "name": "checkpoint",
+       "label": "Starting checkpoint"
+      },
+      {
+       "name": "manifest",
+       "label": "Checkpoint source manifest"
+      }
+     ]
+    },
+    {
+     "index": 4,
+     "type": "tool",
+     "label": "prepare",
+     "tool": "evo2_prepare",
+     "version": "2.7.1+galaxy0",
+     "settings": {
+      "fasta": {
+       "__class__": "ConnectedValue"
+      },
+      "nnn_filter": false,
+      "seed": "12342",
+      "test_split": "0.05",
+      "valid_split": "0.05"
+     },
+     "connections": {
+      "fasta": {
+       "id": 0,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "indexed_data",
+       "label": "Indexed training data"
+      },
+      {
+       "name": "manifest",
+       "label": "Preprocessing manifest"
+      }
+     ]
+    },
+    {
+     "index": 5,
+     "type": "tool",
+     "label": "train",
+     "tool": "evo2_train",
+     "version": "2.7.1+galaxy1",
+     "settings": {
+      "checkpoint": {
+       "__class__": "ConnectedValue"
+      },
+      "grad_acc_batches": "4",
+      "indexed_data": {
+       "__class__": "ConnectedValue"
+      },
+      "learning_rate": "1.5e-05",
+      "max_steps": {
+       "__class__": "ConnectedValue"
+      },
+      "micro_batch_size": {
+       "__class__": "ConnectedValue"
+      },
+      "seed": "1234",
+      "seq_length": "8192"
+     },
+     "connections": {
+      "checkpoint": {
+       "id": 3,
+       "output_name": "checkpoint"
+      },
+      "indexed_data": {
+       "id": 4,
+       "output_name": "indexed_data"
+      },
+      "max_steps": {
+       "id": 1,
+       "output_name": "output"
+      },
+      "micro_batch_size": {
+       "id": 2,
+       "output_name": "output"
+      }
+     },
+     "outputs": [
+      {
+       "name": "trained_checkpoint",
+       "label": "Fine-tuned checkpoint"
+      },
+      {
+       "name": "metrics",
+       "label": "Training metrics"
+      },
+      {
+       "name": "resolved_command",
+       "label": "Training command"
+      }
+     ]
+    },
+    {
+     "index": 6,
+     "type": "tool",
+     "label": "probe",
+     "tool": "evo2_probe",
+     "version": "2.7.1+galaxy1",
+     "settings": {
+      "checkpoint": {
+       "__class__": "ConnectedValue"
+      },
+      "indexed_data": {
+       "__class__": "ConnectedValue"
+      }
+     },
+     "connections": {
+      "checkpoint": {
+       "id": 5,
+       "output_name": "trained_checkpoint"
+      },
+      "indexed_data": {
+       "id": 4,
+       "output_name": "indexed_data"
+      }
+     },
+     "outputs": [
+      {
+       "name": "metrics",
+       "label": "Checkpoint reuse metrics"
+      },
+      {
+       "name": "resolved_command",
+       "label": "Checkpoint reuse command"
+      }
+     ]
+    }
+   ],
+   "report": {
+    "markdown": null,
+    "shows": []
+   }
+  }
+ ],
+ "pages": []
+}

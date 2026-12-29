@@ -1,0 +1,31 @@
+guide: evo2-finetuning
+agents:
+  - { role: exploratory-run, model: GPT-6, tool: Codex, skill: skills/exploratory-run, skill_version: null, date: 2026-12-29 }
+sources:
+  - title: NVIDIA BioNeMo 2.7.1 Evo2 fine-tuning tutorial
+    url: https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/
+    version: '2.7.1'
+    read: partial
+    used_for: Checkpoint conversion, training context, and limits of a short run.
+  - title: S288C reference BioProject PRJNA128
+    url: https://www.ncbi.nlm.nih.gov/bioproject/128/
+    version: GCF_000146045.2
+    read: record
+    used_for: Yeast reference identity and provenance.
+  - title: Pinned Arc Institute Evo2 1B model revision
+    url: https://huggingface.co/arcinstitute/savanna_evo2_1b_base/tree/7217626d9f843e1830a5de1f5209c046570b6856
+    version: 7217626d9f843e1830a5de1f5209c046570b6856
+    read: record
+    used_for: Starting checkpoint provenance and license.
+existing_material:
+  searched: [Galaxy Training Network, Galaxy Project documentation, Galaxy Help]
+  date: 2026-12-28
+  result: The GTN fine-tuning lesson covers general concepts. This draft focuses on the BioNeMo Evo2 Galaxy jobs and a checkpoint reuse check.
+claims:
+  - text: A short training run alone cannot establish quality on a downstream biological task.
+    section: What you can and can't conclude
+    support:
+      - { kind: source, evidence: 'https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/' }
+runs: [2026-12-29-explore-1]
+reviews: []
+approval: null

@@ -1,0 +1,38 @@
+guide: evo2-finetuning
+galaxy:
+  minimum: '26.1'
+  features:
+    - GPU destination that can run the BioNeMo Framework 2.7.1 container
+    - Galaxy tar datasets for indexed data and NeMo2 checkpoints
+servers: []
+tools:
+  - { id: evo2_prepare, name: Evo2 prepare FASTA, version: 2.7.1+galaxy0, owner: Galaxy Project }
+  - { id: evo2_convert, name: Evo2 convert checkpoint, version: 2.7.1+galaxy0, owner: Galaxy Project }
+  - { id: evo2_train, name: Evo2 fine-tune, version: 2.7.1+galaxy1, owner: Galaxy Project }
+  - { id: evo2_probe, name: Evo2 checkpoint reuse probe, version: 2.7.1+galaxy1, owner: Galaxy Project }
+datasets:
+  - name: Saccharomyces cerevisiae S288C reference FASTA
+    url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz
+    version: GCF_000146045.2
+    owner: NCBI RefSeq and Saccharomyces Genome Database
+    license: Public source link. Reuse terms for the deposited FASTA are unverified.
+    files:
+      - { name: GCF_000146045.2_R64_genomic.fna.gz, bytes: 3843460, md5: 88c38b957b721dfc50e6c4df03b6242e }
+  - name: Arc Institute Savanna Evo2 1B base checkpoint
+    url: https://huggingface.co/arcinstitute/savanna_evo2_1b_base/tree/7217626d9f843e1830a5de1f5209c046570b6856
+    version: 7217626d9f843e1830a5de1f5209c046570b6856
+    owner: Arc Institute
+    license: Apache-2.0
+files:
+  - path: files/evo2-finetuning.gxwf.yml
+    description: Pinned Galaxy lab workflow for preparation, conversion, training, and a checkpoint reuse probe.
+    version: '0.1'
+    owner: Galaxy Project
+    sha256: fe7434a9666b2c331143ce950ec43cb3ba14ce46bc1adfaf4bf721a842c68900
+workflows:
+  - name: Prepare FASTA and fine-tune Evo2 1B
+    path: files/evo2-finetuning.gxwf.yml
+    test: evals/evo2-finetuning/evo2-finetuning-tests.yml
+    version: '0.1'
+    owner: Galaxy Project
+upstream: []

@@ -1,0 +1,44 @@
+id: 2026-12-29-explore-1
+guide: evo2-finetuning
+kind: exploratory
+date: 2026-12-29
+page_commit: null
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65aa249dfb8adf522ada0bf52cb0323
+  server: local
+account: fresh
+agent: {model: GPT-6, tool: Codex, skill: skills/exploratory-run}
+access: [outline, guide-files, browser, galaxy-source, galaxy-api]
+result: fail
+summary: The pinned workflow imported and submitted with verified S288C FASTA, two training steps and a micro-batch size of one. CUDA initialization failed in conversion and preparation. Training and checkpoint reuse were paused.
+checks: []
+tools:
+  - {id: evo2_convert, version: 2.7.1+galaxy0}
+  - {id: evo2_prepare, version: 2.7.1+galaxy0}
+  - {id: evo2_train, version: 2.7.1+galaxy1}
+  - {id: evo2_probe, version: 2.7.1+galaxy1}
+workflows:
+  - {name: Prepare FASTA and fine-tune Evo2 1B, version: '0.1', invocation: 9896599a2a84223c}
+timings:
+  - {step: null, seconds: 38.1, note: Conversion job creation to final error update including queue time.}
+  - {step: null, seconds: 53.5, note: Preparation job creation to final error update including queue time.}
+departures:
+  - step: null
+    printed: Use the ordinary Galaxy registration form.
+    happened: The direct registration URL returned to Login. The in-app Register here link opened the self-registration form.
+    class: galaxy
+    resolved: true
+    resolution: Started from Login and used Register here.
+  - step: null
+    printed: Obtain the pinned reference in plain fasta format.
+    happened: Auto-detect kept the URL upload as fasta.gz.
+    class: galaxy
+    resolved: true
+    resolution: Selected fasta explicitly in the upload dialog. The result matched the independently decompressed SHA-256.
+  - step: null
+    printed: The workflow runs preparation and conversion before training and checkpoint reuse.
+    happened: Both initial tool jobs exited 1 on CUDA initialization error 999. Both downstream jobs were paused.
+    class: environment
+    resolved: false
+    resolution: null
