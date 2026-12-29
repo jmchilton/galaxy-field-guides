@@ -5,6 +5,9 @@ galaxy:
   config_dir: "@CONFIG@"
   data_dir: "@DATA@"
   tool_config_file: "@ROOT@/lib/galaxy/config/sample/tool_conf.xml.sample,@GITHUB_TOOLS@"
+  tool_data_table_config_path:
+    - "@GENOME_TABLES@"
+    - "@ROOT@/lib/galaxy/config/sample/tool_data_table_conf.xml.sample"
   database_connection: "postgresql:///galaxy?host=@PGSOCKET@"
   galaxy_infrastructure_url: "@URL@"
   id_secret: "@ID_SECRET@"
@@ -32,6 +35,7 @@ galaxy:
           docker_sudo: false
           docker_net: none
           docker_memory: 4g
+          docker_volumes: "$defaults,@GENOMES@:ro"
     limits:
       - type: environment_total_concurrent_jobs
         id: docker

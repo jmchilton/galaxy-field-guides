@@ -1,0 +1,16 @@
+# Genomes that `server.py install-genome <key>` indexes for RNA STAR. See docs/GALAXY_SERVER.md.
+# `name` is what usegalaxy.org lists. `index` holds the settings for a small genome. The indexes hold no genes.
+star: quay.io/biocontainers/star:2.7.11b--h43eeafb_3
+index_version: 2.7.4a # What RNA STAR 2.7.11b asks for in rnastar_index2x_versioned
+genomes:
+  GCF_000001215.4: # fly-copper-rnaseq. The chromosome names of dm6 are different
+    name: Drosophila melanogaster (GCF_000001215.4_Release_6_plus_ISO1_MT)
+    url: https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/215/GCF_000001215.4/GCF_000001215.4.fa.gz
+    md5: c3226c7ab0057297fa9f42d5a3b952f8
+    index: { genomeSAindexNbases: 12, genomeChrBinNbits: 16 }
+  sacCer3: # yeast-oxygen-rnaseq
+    name: 'Yeast (Saccharomyces cerevisiae): sacCer3'
+    url: https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.fa.gz
+    # UCSC lists no checksum for this file. On 2026-12-29 its 17 sequences were those of its chromFa.tar.gz
+    md5: 4a2c1e56c14eb8b0e2fac3992a7260ed
+    index: { genomeSAindexNbases: 10, genomeChrBinNbits: 18 }

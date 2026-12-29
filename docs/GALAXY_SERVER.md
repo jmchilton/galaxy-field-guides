@@ -28,6 +28,7 @@ Everything Galaxy writes is outside this repository, in `~/projects/galaxy-field
 | `galaxy/`, `galaxy-fixes/` | Git worktrees of the Galaxy clone in `~/projects/repositories/galaxy`, or of `galaxy-clone/` here if there is none |
 | `data/` | Datasets and job files |
 | `pgdata/`, `postgres/` | The database and its program |
+| `genomes/` | Genomes and their indexes |
 | `config/`, `secrets.json` | Configuration and the admin key. Never copy these into Git |
 | `accounts/` | One private file per account, with its password and API key |
 | `logs/` | One Galaxy log per start |
@@ -94,6 +95,20 @@ They get the same IDs and the same files as from the Tool Shed. The script finds
 The first job of a tool downloads its Docker image, which can take minutes. Run each tool once before you time anything.
 
 **Check the size of the images first**, because the disk is small and Docker's images are shared. The job logs of an earlier run name them. For an IWC workflow, that is the Planemo report in a comment on its pull request. `docker images` shows which ones are here. For the others, `https://quay.io/v2/biocontainers/<name>/manifests/<tag>` lists the layers with their compressed sizes, if you send the header `Accept: application/vnd.docker.distribution.manifest.v2+json`. On disk an image takes about four times as much.
+
+## Genomes
+
+Workflows that map reads need an index of the genome. The guides `fly-copper-rnaseq` and `yeast-oxygen-rnaseq` use RNA STAR:
+
+```sh
+uv run scripts/galaxy/server.py install-genome GCF_000001215.4   # fly, four minutes, 1.6 GB on disk
+uv run scripts/galaxy/server.py install-genome sacCer3           # yeast, ten seconds
+uv run scripts/galaxy/server.py stop && uv run scripts/galaxy/server.py start
+```
+
+`scripts/galaxy/genomes.yml` holds the source, the checksum and the settings of each. The indexes are in `genomes/` in the runtime folder, and Galaxy's jobs can read that folder.
+
+**Restart Galaxy after you add one.** Without that the genome is in the form and the mapping works, but Galaxy doesn't note the genome on the results, and later jobs fail with "Unspecified genome build".
 
 ## With the unreleased workbook fixes
 

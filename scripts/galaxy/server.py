@@ -10,6 +10,8 @@
 
 import argparse
 import getpass
+import gzip
+import hashlib
 import json
 import os
 import re
@@ -45,9 +47,11 @@ CONFIG = RUNTIME / "config"
 DATA = RUNTIME / "data"
 LOGS = RUNTIME / "logs"
 ACCOUNTS = RUNTIME / "accounts"
+GENOMES = RUNTIME / "genomes"  # one folder for each indexed genome
 PG = RUNTIME / "postgres/bin"
 PGDATA = RUNTIME / "pgdata"
 GITHUB_TOOLS = CONFIG / "github_tools.xml"  # tools read from a Git checkout instead of the Tool Shed
+GENOME_TABLES = CONFIG / "genome_tables.xml"  # where Galaxy finds the indexed genomes
 SECRETS = RUNTIME / "secrets.json"
 STATE = RUNTIME / "server.json"  # what is running now
 PANEL_SECTION = "Field guides"
@@ -111,11 +115,34 @@ def write_config():
         "@URL@": URL,
         "@ROOT@": str(ROOTS["release"]),
         "@GITHUB_TOOLS@": str(GITHUB_TOOLS),
+        "@GENOME_TABLES@": str(GENOME_TABLES),
+        "@GENOMES@": str(GENOMES),
     }.items():
         template = template.replace(name, value)
     write_private(CONFIG / "galaxy.yml", template)
     if not GITHUB_TOOLS.exists():
         GITHUB_TOOLS.write_text("<toolbox/>\n")
+    write_genome_tables()
+
+
+def write_genome_tables():
+    """Galaxy reads these when it starts. A genome added later appears in the forms, but its results get no build."""
+    known = yaml.safe_load((Path(__file__).parent / "genomes.yml").read_text())
+    ready = {key: genome for key, genome in known["genomes"].items() if (GENOMES / key).exists()}
+    GENOMES.mkdir(parents=True, exist_ok=True)
+    tables = ElementTree.Element("tables")
+    for table, columns, row in [
+        ("rnastar_index2x_versioned", "value, dbkey, name, path, with_gene_model, version",
+         lambda key, name: [key, key, name, GENOMES / key / "star", 0, known["index_version"]]),
+        ("__dbkeys__", "value, name, len_path", lambda key, name: [key, name, GENOMES / key / "chrom.sizes"]),
+    ]:
+        file = CONFIG / f"{table}.loc"
+        file.write_text("".join("\t".join(map(str, row(key, genome["name"]))) + "\n" for key, genome in ready.items()))
+        element = ElementTree.SubElement(tables, "table", name=table, comment_char="#", allow_duplicate_entries="False")
+        ElementTree.SubElement(element, "columns").text = columns
+        ElementTree.SubElement(element, "file", path=str(file))
+    ElementTree.indent(tables)
+    ElementTree.ElementTree(tables).write(GENOME_TABLES)
 
 
 def worktree(variant):
@@ -433,6 +460,37 @@ def tool_present(tool, key, wait=0):
         time.sleep(2)
 
 
+# --- genomes ---------------------------------------------------------------------
+
+
+def cmd_install_genome(args):
+    """Download a genome and index it for RNA STAR, in a folder that gets its name only when everything is there."""
+    known = yaml.safe_load((Path(__file__).parent / "genomes.yml").read_text())
+    if args.key not in known["genomes"]:
+        die(f"genomes.yml has no {args.key}, only {', '.join(known['genomes'])}")
+    if (GENOMES / args.key).exists():
+        print(f"{args.key} is already indexed")
+        return
+    genome = known["genomes"][args.key]
+    part = GENOMES / f"{args.key}.part"
+    shutil.rmtree(part, ignore_errors=True)
+    (part / "star").mkdir(parents=True)
+    print(f"Downloading {genome['url']}")
+    with urllib.request.urlopen(genome["url"], timeout=120) as response:
+        packed = response.read()
+    if (found := hashlib.md5(packed).hexdigest()) != genome["md5"]:
+        die(f"the download has the MD5 {found}, not {genome['md5']}")
+    (part / "genome.fa").write_bytes(gzip.decompress(packed))
+    print("Indexing it. This takes up to four minutes and about 4 GB of memory")
+    settings = [text for name, value in genome["index"].items() for text in (f"--{name}", value)]
+    run("docker", "run", "--rm", "--network", "none", "--memory", "5g", "--user", f"{os.getuid()}:{os.getgid()}",
+        "-v", f"{part}:/genome", "-w", "/genome", known["star"], "STAR", "--runMode", "genomeGenerate", "--runThreadN", 2,
+        "--genomeDir", "star", "--genomeFastaFiles", "genome.fa", *settings, stdout=subprocess.DEVNULL)
+    shutil.copy(part / "star/chrNameLength.txt", part / "chrom.sizes")
+    part.rename(GENOMES / args.key)
+    print(f"{args.key} is indexed. " + ("Restart Galaxy to use it: `stop`, then `start`" if running() else "Galaxy finds it at the next start"))
+
+
 # --- accounts -----------------------------------------------------------------
 
 
@@ -468,6 +526,9 @@ def main():
     tools.add_argument("--from-github", metavar="[OWNER/REPOSITORY@]COMMIT", action="append",
                        help="load them from this commit instead of the Tool Shed, by default of tools-iuc. Can be repeated")
     tools.set_defaults(func=cmd_install_tools)
+    genome = commands.add_parser("install-genome", help="index a genome from genomes.yml for RNA STAR")
+    genome.add_argument("key", help="the genome's name in Galaxy, such as sacCer3")
+    genome.set_defaults(func=cmd_install_genome)
     account = commands.add_parser("new-account", help="create a fresh account; prints the file with its password and API key")
     account.add_argument("label", help="short name for the run")
     account.set_defaults(func=cmd_new_account)
