@@ -81,8 +81,10 @@ def check_inputs(c, state, run, spec, manifest):
         "Compute Cufflinks FPKM": False, "Compute StringTie FPKM": False,
     }.items():
         c.equal(key, settings.get(key), value)
+    # The run form sends an empty value for these. A run started through the API can leave them out, which is the same
+    asked = {step["label"] for step in state["workflows"][run["workflow"]]["steps"]}
     for key in ("Target level", "Model coefficient", "Forward adapter", "Reverse adapter"):
-        c.true(key + " left blank", key in settings and settings[key] in ("", None))
+        c.true(key + " left blank", key in asked and settings.get(key) in ("", None))
     for key, value in (("Adjusted p-value threshold", 0.05), ("log2 fold change threshold", 1.0)):
         c.true(key, number(settings.get(key)) == value)
 

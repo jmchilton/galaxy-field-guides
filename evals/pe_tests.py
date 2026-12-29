@@ -65,6 +65,20 @@ class PairedChecks(unittest.TestCase):
         self.run["parameters"]["Reference level"] = list(self.spec["rows"].values())[-1][0]
         self.fails("Reference level", "inputs")
 
+    def test_adapter_left_out(self):
+        # A run started through the API, without the settings that stay empty
+        del self.run["parameters"]["Forward adapter"], self.run["parameters"]["Target level"]
+        self.assertEqual(run_checks(self.data, self.spec, ["inputs"]).failed, [])
+
+    def test_adapter_given(self):
+        self.run["parameters"]["Forward adapter"] = "AGATCGGAAGAGC"
+        self.fails("Forward adapter left blank", "inputs")
+
+    def test_adapter_unknown_to_the_workflow(self):
+        steps = self.data["workflows"][self.run["workflow"]]["steps"]
+        next(step for step in steps if step["label"] == "Reverse adapter")["label"] = "Adapter"
+        self.fails("Reverse adapter left blank", "inputs")
+
     def test_wrong_genome(self):
         self.run["parameters"]["Reference genome"] = "dm6" if self.spec["genome"].startswith("GCF") else "sacCer2"
         self.fails("Reference genome", "inputs")
