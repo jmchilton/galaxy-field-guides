@@ -228,7 +228,11 @@
 /* Beside the button. A long message of the button then goes below, not over it */
 .prose .fg-say:has(+ .fg-copy) {
   float: left;
-  margin-right: 1rem;
+  margin: 0.3125rem 1rem 0 0;
+}
+
+.prose .fg-say + .fg-copy + pre {
+  clear: left;
 }
 
 .prose .fg-say + .fg-copy {

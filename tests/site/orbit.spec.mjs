@@ -46,3 +46,12 @@ test('the page says what a run showed, and that the messages have changed since'
   );
   await expect(before).toContainText("in 1 of 1 checks, and Orbit's answers passed 1 of 2.");
 });
+
+test('a message is as wide as the text around it, on a phone too', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(PAGE);
+  const width = (locator) => locator.evaluate((element) => element.getBoundingClientRect().width);
+  const label = page.locator('.fg-say').first();
+  const text = await label.evaluate((element) => element.parentElement.getBoundingClientRect().width);
+  expect(await width(label.locator('xpath=following-sibling::pre[1]'))).toBeCloseTo(text, 0);
+});
