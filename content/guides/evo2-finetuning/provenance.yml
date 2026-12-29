@@ -102,4 +102,12 @@ reviews:
     catch_rate: null
     skill_version: e8253abff29a
     fingerprint: page-7073467cb5e14b87
+  - kind: science
+    reviewer: {model: GPT-6.2 Sol, tool: Codex}
+    date: 2026-12-29
+    result: approved
+    report: runs/evo2-finetuning/reviews/2026-12-29-science-4.md
+    catch_rate: null
+    skill_version: e8253abff29a
+    fingerprint: page-d782ad69db47faba
 approval: null
