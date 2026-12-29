@@ -7,6 +7,7 @@ The $500 incremental cap applies from the 2026-12-29 handoff and covers compute,
 | 2026-12-29 | Received handoff. No instance started or provisioned in this session. | $0 | Stopped storage may already accrue. Exact amount pending. |
 | 2026-12-29 | Authorized instance query confirmed `galaxy-evo2-dev` is STOPPED. | $0 | Storage and credit balance remain unverified. |
 | 2026-12-29 17:33:22 UTC | First project L40S start accepted. After the request the project reported `STARTING`. Separate stop deadline is 19:33:05 UTC. | Estimate from start request to verified stop at $1.74/h. | Storage and credit balance remain unverified. |
+| 2026-12-29 17:34:44 UTC | Project L40S verified `RUNNING`. Prepared the isolated Galaxy and verified Docker access to the GPU. | Running at the listed $1.74/h compute rate. | Used the existing project disk. |
 
 Recheck the project instance state and compute rate before any start. Before a paid run, forecast the specific test and all remaining charges, and reserve enough for failed-job recovery and shutdown. Use one bounded paid experiment with an explicit stop time and confirm the instance is stopped once evidence is preserved.
 
