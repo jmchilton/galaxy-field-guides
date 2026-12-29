@@ -71,6 +71,7 @@ test('the model-tuning preview links to all stops and both Orbit routes', async 
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
   await expect(page.getByText('Say to Orbit', { exact: true })).toHaveCount(7);
   const evo2Status = page.locator('details').filter({ hasText: 'How this page was checked' });
+  await evo2Status.locator('summary').click();
   await expect(evo2Status).toContainText(/against saved state/);
   await expect(evo2Status).toContainText(/34 of 34/);
   await expect(evo2Status).toContainText(/16 of 16/);
