@@ -11,7 +11,7 @@ You write the messages a learner sends to Orbit, run them for real, and write th
 
 - You need the guide's page, its `evals/<slug>/checks.py`, and a run that passed it. The steps should be stable, so do this after the literal run if there is one. A first draft works too, but then a change to its steps, data or objectives means a new run here.
 - Read `docs/ORBIT.md`. It has the commands, the fields, and what Orbit can't do. Read `skills/shared/writing.md` for the style.
-- Read `orbit/sample-sheet-rnaseq/guided.yml` and `guided.md`, the pair to copy the shape from, and the transcript of its newest run.
+- Read `guided.yml`, `guided.md` and the newest transcript of the route in `orbit/` that is most like yours: `sample-sheet-rnaseq` starts from count tables, `yeast-oxygen-rnaseq` and `fly-copper-rnaseq` from raw reads, and `workbook-import` from a spreadsheet.
 - `pnpm orbit status` has to say that all three parts are ready. If the ChatGPT login is missing or its allowance is used up, stop and tell the person you work for. Never copy a login from elsewhere.
 
 ## 1. Plan the turns
@@ -20,31 +20,29 @@ List the guide's objectives, its questions with their solutions, and its final t
 
 1. Show the samples or the sheet, and ask what there is to choose. Nothing runs yet.
 2. Import, and read the result back from Galaxy as a table that the reader compares.
-3. Run, with every setting that the guide sets. Ask Orbit to keep the findings back.
+3. Run, with every setting that the guide sets.
 4. The check of the samples or the quality, before any result.
 5. The result, as a table without an explanation.
 6. The explanation, after the reader has written down theirs.
 7. The limits, as a section in `notebook.md`.
 8. The guide's final task.
 
-If the guide has a file with a planted mistake, use it. Finding the mistake is the reader's work.
+If the guide has a file with a planted mistake, use it. Finding the mistake is the reader's work. If you teach something on an example, take another one than the final task asks about.
 
 ## 2. Write `guided.yml`
 
-- **Try the riskiest call first**, outside Orbit, with a fresh account and Galaxy's API: the import of the guide's kind of collection, or a workflow that links another one. Then you know what the message has to ask for.
+- **Try the riskiest call first**, outside Orbit, with a fresh account and Galaxy's API: the import of the guide's kind of collection, or a workflow that links another one. If the workflow has never run on this server, run all of it this way and grade it with the guide's checker. That uses no allowance, and gives you the time and the number of jobs.
 - Give Orbit what a person would have to look up on the page: exact names, links, tool IDs with versions, and settings. Leave out what the reader should decide, and have the reader say the decision.
 - **A message mustn't give away an answer.** Read each one beside the page's questions up to that point. Write `I have compared the table`, not `The table is right: 6-LMG is too high`. This was the most common mistake in our first routes.
-- **If a message has to hold the learner's own sentence**, ask for it in a question, and put the message inside the closed solution, with our sentence for the reader to replace (`notebook` and `correct` in `orbit/notebook-to-workflow/guided.md`). Do the same with a message that shows the answer to the question above it, such as the finished table of samples or the design formula (`samples` and `matched` in `orbit/airway-paired-rnaseq/guided.md`).
+- **If a message has to show the answer**, such as the finished table of samples, the design formula or the learner's own sentence, put it inside the closed solution of the question that asks for it (`samples` and `matched` in `orbit/airway-paired-rnaseq/guided.md`). If the sentence is the learner's own, ours is there to be replaced (`notebook` and `correct` in `orbit/notebook-to-workflow/guided.md`).
 - **If the reader of the guide discovers something, let it happen here too.** Don't tell Orbit to prevent it, and ask Orbit to keep quiet about it: `Don't tell me the results yet. I want to read the report myself first.`
 - **In the message where Orbit explains, ask the page's own question**, such as `Does any library look like more than one genome?` Asked only what the curves say, Orbit listed the humps and never came to the point.
-- For an import from links, name the way and the reason: `Use Galaxy's API (tools/fetch) from the shell, because …`. When we wrote `if none of your tools can do it`, Orbit once proposed `__DATA_FETCH__`, which Galaxy refuses, and the whole run was lost.
-- For a compressed file whose datatype isn't a compressed one, ask for `auto_decompress`. Without it Galaxy stores the compressed bytes, and the job is green. Compare size and lines with the guide's file when you try the import. For files on the reader's computer, one `tools/fetch` request can hold the files, the columns and the rows.
+- **For an import from links, name the way and the reason:** `Use Galaxy's API (tools/fetch) from the shell, because …`. When we wrote `if none of your tools can do it`, Orbit once proposed `__DATA_FETCH__`, which Galaxy refuses, and the whole run was lost. A green import job can hide an empty file, so ask Orbit to look at the files themselves, and say what to do about a failed one.
 - **For raw reads from the European Nucleotide Archive, ask for one request for each file, with its MD5 from the archive**, because its downloads often break off. Then ask for the sheet from the files that arrived (`import` and `sheet` in `orbit/yeast-oxygen-rnaseq/guided.yml`). In one request for the whole sheet, a single broken download loses every file, and a wrong checksum leaves an empty green one.
-- Say what to do about failed downloads: a green import job can hide an empty file, so Orbit has to look at the collection itself.
-- `minutes` of a turn is how long an answer may take, and then how long Galaxy may work after it. It is 15 if you leave it out, so raise it for a longer import or workflow.
-- `approves` lists each run that the reader asks for, with the values that would change the result if they were wrong.
-- `look` holds the numbers and names that the answer needs, and what it mustn't say yet. Compare each pattern with its message before the full run: it may only want what the message asks for. For a table that Orbit retypes, add a pattern that refuses an ID that isn't in the result. Take every value from the guide's run, not from memory.
-- `teaches` has the guide's objectives word for word. Put one that can't be taught here under `not_taught`, with the reason.
+- For a compressed file whose datatype isn't a compressed one, ask for `auto_decompress`. Without it Galaxy stores the compressed bytes, and the job is green. Compare the size with the guide's file when you try the import.
+- For files on the reader's computer, one `tools/fetch` request can hold the files, the columns and the rows.
+- Set `minutes` when an import or a workflow can take longer than 15. It is the limit for one answer, and then for Galaxy's work after it. `approves` needs the values that would change the result if they were wrong. An objective that can't be taught here goes under `not_taught`, with the reason.
+- `look` holds the numbers and names that the answer needs, and what it mustn't say yet. Compare each pattern with its message before the full run: it may only want what the message asks for, and has to accept another rounding (`611.48` for `611.5`). For a table that Orbit retypes, add a pattern that refuses an ID that isn't in the result. Take every value from the guide's run, not from memory.
 - `galaxy.grade: true` runs the guide's own checker. If a check is about clicking and not about the result, name it under `skip` with the reason. **Never weaken a checker so that a run passes.** If the checker is wrong, fix it for the guide too, with a test, and say so.
 
 ## 3. Run it
@@ -55,6 +53,7 @@ pnpm orbit run <slug> --until <turn>    # the first part, to find mistakes early
 pnpm orbit run <slug>                   # all of it, 10 to 60 minutes
 ```
 
+- Always do the first part before the full run, because the script goes on after a failed import, and the rest is wasted.
 - One run at a time on the machine, in the background. Look at `free -m` first. A run uses the subscription's allowance, 4 to 17 million tokens by Orbit's count. **Plan for two or three full runs.** If the third doesn't pass, stop, save the best one, and report what is in the way.
 - **Read the whole `transcript.md`.** The patterns notice a missing number, not a wrong explanation. For every turn ask: did the learner get what the page promises? Did Orbit say something false? Did it give an answer away too early? Did it claim a check it didn't do?
 - Decide for each failure where it comes from: the message, the pattern, our script, Orbit, or the network. Only a wrong pattern may be changed after the run and graded again with `pnpm orbit grade <folder>`. Say in the commit that you did.
@@ -78,7 +77,8 @@ Then look at the page: `pnpm dev`, wide, on a phone, and in dark. Read it from t
 
 ## Done when
 
-- `pnpm orbit check <slug>` and `pnpm validate <slug>` pass, and the page builds with `SHOW_DRAFTS=1`.
+- `pnpm orbit check <slug>` and `pnpm validate <slug>` pass.
+- The accessibility test passes on the real pages, which `pnpm test` leaves out: `SHOW_DRAFTS=1 pnpm build`, then `SITE_DIR=dist pnpm test:site`.
 - The newest saved run used the messages on the page. Its checks pass, or the page and `docs/ORBIT.md` say which don't.
 - You read the whole transcript of that run.
 - `docs/ORBIT.md` has a row in its table of results, and anything new you learned about Orbit. If a guide can't be done in Orbit, it says why.
