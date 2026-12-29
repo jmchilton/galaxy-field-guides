@@ -32,6 +32,22 @@ Use a Field Guide slug or a key of the form `gtn/<topic>/<name>`. For the first 
 
 A run uses the subscription's allowance. `--model` chooses another of its models, such as `openai-codex/<id>`.
 
+### Use a Galaxy account you registered
+
+For this pilot, use `pnpm orbit run <key> --account <private-file>` with the trusted private Galaxy loopback forward at `http://127.0.0.1:18263`. The runner accepts literal loopback addresses `127.0.0.1` and `[::1]`. Open the forwarded Galaxy, register a fresh dedicated account, and sign in.
+
+In **User Preferences**, open **Manage API Key** and create a key for this account. In a private directory outside the checkout, create a file you own with permissions `0600`. Enter the URL and key in your private editor. The file needs these fields.
+
+```json
+{"url": "http://127.0.0.1:18263", "api_key": "<your own Galaxy API key>"}
+```
+
+Pass the file path to Orbit. Before opening a run, the runner reads `/api/version` without a key and verifies the key represents a registered non-admin user at `/api/users/current`. Both checks share a 15-second deadline. The runner records the private file path, file identity and Galaxy origin for live grading. Keep the original file in place without edits until the live grader finishes. A regrade from saved state can run after you revoke the key or remove the file. You control the key in **Manage API Key**. With no `--account` option, the runner checks its local Galaxy and creates a fresh account there.
+
+On this path, the runner connects directly to Galaxy and rejects redirects when it checks the server, waits for jobs or performs a step by hand. The Python grader also bypasses environment proxies, rejects redirects and uses the selected Galaxy origin. Orbit itself makes its own Galaxy requests from the container, including requests from its Galaxy tools and shell. Those requests use Orbit's transport. Use a trusted private Galaxy and keep wider endpoints outside this feature until Orbit's credential-bearing requests can be bound to the selected origin.
+
+Regrading a supplied-account run writes `regrade.json` and keeps the original result and transcript. A regrade from saved state reports pass or fail by check number. The checker's own labels and details stay in the private `galaxy-regrade-checks.json` file.
+
 ## What a route holds
 
 `orbit/<slug>/guided.yml` is the route that teaches. `schemas/orbit.mjs` has every field. Each turn has the learner's message, the objectives it teaches (the guide's own words), and what the answer must and mustn't say. `pnpm orbit check` refuses a guided route that leaves out an objective without a reason.
@@ -143,4 +159,4 @@ So the science of all six guides can be reached by talking to Orbit. **No run of
 
 - `pnpm orbit run` switches off Orbit's questions, so it **only ever runs in the container**. That sees the folder of the run and Orbit's login, and not the rest of the machine. It does share the machine's network, because Galaxy listens only there.
 - Orbit's reports of failures and its lessons are switched off, and so is telemetry.
-- Everything is in `orbit/` in the runtime folder (`docs/GALAXY_SERVER.md`): the login in `agent/`, and one folder for each run in `runs/`. The `.jsonl` files there can hold the key of the test account. Copy only `result.json` and `transcript.md` into Git, under `runs/<date>-<route>/` next to the route's `guided.yml`. Look for private information before you commit.
+- Everything is in `orbit/` in the runtime folder (`docs/GALAXY_SERVER.md`): the login in `agent/`, and one folder for each run in `runs/`. Preserve the privacy of the whole run folder. With `--account`, the runner redacts the supplied credentials from its captured Orbit output and diagnostics. Copy only `result.json` and `transcript.md` into Git, under `runs/<date>-<route>/` next to the route's `guided.yml`. Look for private information before you commit.

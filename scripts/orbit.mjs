@@ -9,7 +9,7 @@
  *   pnpm orbit check [key]                 compare the routes with their source objectives. Needs nothing
  *   pnpm orbit say <key> [route]           print the learner's messages
  *   pnpm orbit try <key>                   talk to Orbit yourself, with a fresh account and the route's files
- *   pnpm orbit run <key> [route] [--model <id>] [--until <turn>]
+ *   pnpm orbit run <key> [route] [--model <id>] [--until <turn>] [--account <file>]
  *                                          send the messages one by one, then check Galaxy and the answers
  *   pnpm orbit grade <folder of a run>     check a run again
  *
@@ -17,8 +17,12 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
+import { json as readResponseJson } from 'node:stream/consumers';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
   FINISHED,
@@ -72,13 +76,103 @@ function galaxyIsUp() {
   return JSON.parse(stdout);
 }
 
-/** A folder for one run, outside the repository, and a fresh account. Only work/ is what Orbit sees as its folder. */
-function prepare(label, files = []) {
-  if (!hasImage()) fail('Orbit has no container yet. Run: pnpm orbit setup');
+function localAccount() {
   const galaxy = galaxyIsUp();
   const { status, stdout, stderr } = ask('uv', ['run', '-q', 'scripts/galaxy/server.py', 'new-account', 'orbit']);
   if (status !== 0) fail(stderr);
-  const account = readJson(stdout.trim());
+  const accountFile = stdout.trim();
+  return { account: readJson(accountFile), accountFile, galaxy };
+}
+
+function fileIdentity(stat) {
+  return { device: String(stat.dev), inode: String(stat.ino), changedNs: String(stat.ctimeNs) };
+}
+
+function matchesBinding(binding, known) {
+  return Object.entries(binding).every(([key, value]) => known[key] === value);
+}
+
+function openPrivateAccount(accountFile, expected) {
+  let fd;
+  let identity;
+  let account;
+  try {
+    fd = fs.openSync(accountFile, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+    const stat = fs.fstatSync(fd, { bigint: true });
+    if (!stat.isFile() || stat.uid !== BigInt(process.getuid()) || stat.mode & 0o077n) {
+      fail('Use an account file you own with access limited to you (chmod 600).');
+    }
+    identity = fileIdentity(stat);
+    if (expected && !matchesBinding(identity, expected))
+      fail('The private Orbit account file changed since execution.');
+    account = JSON.parse(fs.readFileSync(fd, 'utf8'));
+    if (!matchesBinding(fileIdentity(fs.fstatSync(fd, { bigint: true })), identity)) {
+      fail('The private Orbit account file changed while it was being read.');
+    }
+  } catch {
+    fail('Could not read the private Orbit account JSON file.');
+  }
+  if (typeof account?.url !== 'string' || typeof account?.api_key !== 'string' || !/^\S+$/.test(account.api_key)) {
+    fail('The private Orbit account file needs a Galaxy url and an api_key.');
+  }
+  const url = URL.parse(account.url);
+  const loopback = /^https?:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(account.url);
+  if (
+    !url ||
+    !loopback ||
+    !['127.0.0.1', '[::1]'].includes(url.hostname) ||
+    /[\\\s?#]/.test(account.url) ||
+    url.username ||
+    url.password
+  ) {
+    fail('Use the trusted Galaxy loopback URL with 127.0.0.1 or [::1], without credentials, query or fragment.');
+  }
+  const binding = { ...identity, origin: url.origin };
+  if (expected && !matchesBinding(binding, expected))
+    fail('The private Orbit account endpoint changed since execution.');
+  return { account: { ...account, url: url.href.replace(/\/+$/, ''), loopbackOnly: true }, binding, fd };
+}
+
+async function selectedAccount(file) {
+  const accountFile = path.resolve(file);
+  const { account, binding, fd } = openPrivateAccount(accountFile);
+  fs.closeSync(fd);
+  const signal = AbortSignal.timeout(15_000);
+  let version;
+  try {
+    const { version_major, version_minor } = await loopbackJson(`${account.url}/api/version`, { signal });
+    if (typeof version_major !== 'string' || !/^\d+(?:\.\d+)+$/.test(version_major)) {
+      throw new Error('missing Galaxy version');
+    }
+    if (version_minor && (typeof version_minor !== 'string' || !/^[\w.-]+$/.test(version_minor))) {
+      throw new Error('invalid Galaxy version suffix');
+    }
+    version = [version_major, version_minor].filter(Boolean).join('.');
+  } catch {
+    fail('Could not read the Galaxy version for the private account. Check the Galaxy URL and availability.');
+  }
+  try {
+    const user = await askGalaxy(account, 'users/current', 'GET', undefined, signal);
+    if (typeof user?.id !== 'string' || !user.id || user.is_admin !== false) throw new Error('not an ordinary user');
+  } catch {
+    fail('Could not verify a registered non-admin user on the trusted Galaxy loopback service.');
+  }
+  return { account, accountFile, accountBinding: binding, galaxy: { version }, suppliedAccount: true };
+}
+
+/** A folder for one run, outside the repository, and a fresh account. Only work/ is what Orbit sees as its folder. */
+function prepare(label, files = [], selected) {
+  if (!hasImage()) fail('Orbit has no container yet. Run: pnpm orbit setup');
+  const source = selected ?? localAccount();
+  if (selected) {
+    const includesAccount = files.some((file) => {
+      const input = fs.statSync(file, { bigint: true });
+      return (
+        String(input.dev) === selected.accountBinding.device && String(input.ino) === selected.accountBinding.inode
+      );
+    });
+    if (includesAccount) fail('The private Orbit account file must be separate from the route inputs.');
+  }
   const name = `${label}-${new Date().toISOString().slice(5, 19).replace(/\D/g, '')}`;
   const folder = path.join(HOME, 'runs', name);
   for (const part of ['work', 'sessions', 'orbit'])
@@ -87,7 +181,7 @@ function prepare(label, files = []) {
   const llm = { active: 'openai-codex', providers: { 'openai-codex': {} } };
   fs.writeFileSync(path.join(folder, 'orbit/config.json'), JSON.stringify({ llm }));
   for (const file of files) fs.copyFileSync(file, path.join(folder, 'work', path.basename(file)));
-  return { name, folder, account, accountFile: stdout.trim(), galaxy };
+  return { name, folder, ...source };
 }
 
 /** Runs Orbit once in its container. Returns what it printed. Stops the container when the time is up. */
@@ -126,9 +220,30 @@ function orbit(run, args, { minutes = 5, env = {} } = {}) {
   });
 }
 
-async function askGalaxy({ url, api_key }, where, method = 'GET', body) {
+/** The supplied-account path uses its own direct transport, including when Node enables environment proxies. */
+function loopbackJson(address, { method = 'GET', headers, body, signal = AbortSignal.timeout(60_000) } = {}) {
+  const transport = address.startsWith('https:') ? https : http;
+  const agent = new transport.Agent({ proxyEnv: {} });
+  return new Promise((resolve, reject) => {
+    const request = transport.request(address, { method, headers, agent, signal }, (response) => {
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        response.destroy();
+        reject(new Error(`Galaxy returned HTTP ${response.statusCode}`));
+      } else {
+        readResponseJson(response).then(resolve, reject);
+      }
+    });
+    request.once('error', reject);
+    request.end(body);
+  });
+}
+
+async function askGalaxy({ url, api_key, loopbackOnly }, where, method = 'GET', body, signal) {
   const headers = { 'x-api-key': api_key, 'content-type': 'application/json' };
-  const answer = await fetch(`${url}/api/${where}`, { method, headers, body: body && JSON.stringify(body) });
+  const address = `${url}/api/${where}`;
+  const payload = body && JSON.stringify(body);
+  if (loopbackOnly) return loopbackJson(address, { method, headers, body: payload, signal });
+  const answer = await fetch(address, { method, headers, body: payload });
   if (!answer.ok) throw new Error(`Galaxy answered ${answer.status} to ${method} ${where}: ${await answer.text()}`);
   return answer.json();
 }
@@ -159,13 +274,17 @@ async function byHand(account, { history, tool, datasets, settings, result }, mi
  */
 async function takeTurn(run, { id, says, minutes, approves, only_looks, by_hand }, { model, first }) {
   const steps = [];
-  const trouble = by_hand && (await byHand(run.account, by_hand, minutes).catch(({ message }) => message));
+  const clean = (text) => (run.suppliedAccount ? redact(text, run.account) : text);
+  const trouble = by_hand && (await byHand(run.account, by_hand, minutes).catch(({ message }) => clean(message)));
   if (trouble) return [{ ...readEvents(''), learner: says, errors: [`The learner's own step failed: ${trouble}`] }];
   let messages = [says];
   let approved = [];
   while (messages && steps.length < 30) {
     const args = turnArgs({ messages, model, first: first && !steps.length });
-    const { code, output, errors, late, looked } = await orbit(run, args, { minutes });
+    const reply = await orbit(run, args, { minutes });
+    const { code, late, looked } = reply;
+    const output = clean(reply.output);
+    const errors = clean(reply.errors);
     const name = path.join(run.folder, `${id}${steps.length ? `-${steps.length + 1}` : ''}`);
     fs.writeFileSync(`${name}.jsonl`, output);
     fs.writeFileSync(`${name}.errors.txt`, errors);
@@ -197,20 +316,30 @@ async function takeTurn(run, { id, says, minutes, approves, only_looks, by_hand 
 }
 
 /** Run the route's checker on Galaxy itself (--account) or on a saved state (--state). */
-function gradeGalaxy(target, route, folder, from, regrading) {
+function gradeGalaxy(target, route, folder, from, { regrading, privateAccount, accountFree }) {
   if (!route.galaxy.grade) return { checks: [], checked: false };
   const results = path.join(folder, regrading ? 'galaxy-regrade-checks.json' : 'galaxy-checks.json');
   fs.rmSync(results, { force: true });
-  const { stdout, stderr, status } = spawnSync('python3', [target.checker, ...from, ...route.galaxy.args], {
+  if (accountFree) fs.writeFileSync(results, '', { flag: 'wx', mode: 0o600 });
+  const args = [target.checker, ...from, ...route.galaxy.args];
+  if (privateAccount) {
+    const launcher = fileURLToPath(new URL('./galaxy/orbit_loopback.py', import.meta.url));
+    args.unshift(launcher, JSON.stringify(privateAccount.binding));
+  }
+  const { stdout, stderr, status } = spawnSync('python3', args, {
     encoding: 'utf8',
     env: { ...process.env, CHECKS_JSON: results },
+    ...(privateAccount ? { stdio: ['ignore', 'pipe', 'pipe', privateAccount.fd] } : {}),
   });
-  const unchecked = (detail) => ({
-    checked: false,
-    checks: target.gtn ? [] : [{ check: 'Galaxy holds something to check', passed: false, detail }],
-    error: detail || 'The checker produced no Galaxy evidence.',
-  });
-  if (!fs.existsSync(results)) {
+  const unchecked = (reason) => {
+    const detail = accountFree ? 'The checker did not return usable saved-state results.' : reason;
+    return {
+      checked: false,
+      checks: target.gtn ? [] : [{ check: 'Galaxy holds something to check', passed: false, detail }],
+      error: detail || 'The checker produced no Galaxy evidence.',
+    };
+  };
+  if (!fs.existsSync(results) || (accountFree && !fs.statSync(results).size)) {
     // Such as "this account has no history named ...": Orbit made nothing that could be checked
     return unchecked(`${stdout}${stderr}`.trim().slice(-600));
   }
@@ -218,23 +347,25 @@ function gradeGalaxy(target, route, folder, from, regrading) {
   try {
     reported = readJson(results);
   } catch (error) {
-    if (!target.gtn) throw error;
+    if (!target.gtn && !accountFree) throw error;
     return unchecked('The GTN checker did not write a readable JSON check report.');
   }
   if (
-    target.gtn &&
+    (target.gtn || accountFree) &&
     (!Array.isArray(reported) ||
       reported.some((entry) => typeof entry?.check !== 'string' || typeof entry.passed !== 'boolean'))
   ) {
     return unchecked('The GTN checker must report named checks with boolean results.');
   }
   const checks = withoutSkipped(reported, route.galaxy.skip);
-  if (target.gtn) {
+  if (target.gtn || accountFree) {
     if (!checks.length) return unchecked('The GTN checker reported no checks after skips.');
     // Checks.report() can exit 1 for a failed check that the route explicitly skips.
     if (status !== 0 && !(status === 1 && reported.some(({ passed }) => passed === false))) {
       return unchecked(`The GTN checker exited with status ${status}.`);
     }
+  }
+  if (target.gtn) {
     const stateFile = path.join(folder, 'state.json');
     const saved = fs.statSync(stateFile, { throwIfNoEntry: false });
     if (!saved?.isFile() || !saved.size) {
@@ -248,6 +379,13 @@ function gradeGalaxy(target, route, folder, from, regrading) {
     } catch {
       return unchecked('The GTN checker saved unreadable JSON in state.json.');
     }
+  }
+  if (accountFree) {
+    // There is no account key available for redaction. Keep state-derived labels and details in the private report.
+    return {
+      checks: checks.map(({ passed }, index) => ({ check: `Saved-state check ${index + 1}`, passed })),
+      checked: true,
+    };
   }
   return { checks, checked: true };
 }
@@ -284,12 +422,13 @@ function gtnProgress({ expected, requested_stop }, turns) {
   return { status, completed };
 }
 
-function gradeRun(folder, original = false) {
+function gradeRun(folder, original = false, originalAccount) {
   const aboutFile = path.join(folder, 'about.json');
-  const { until, execution, ...about } = readJson(aboutFile);
+  const runAbout = readJson(aboutFile);
+  const { until, execution, suppliedAccount, accountBinding, ...about } = runAbout;
   const { target, route } = goodRoute(about.guide, about.route);
   const turns = readJson(path.join(folder, 'turns.json'));
-  const regrading = target.gtn && !original;
+  const regrading = (target.gtn || suppliedAccount) && !original;
   if (target.gtn) {
     if (!execution?.fingerprint) fail('This GTN run has no execution fingerprint. Its evidence is historical.');
     if (execution.fingerprint !== gtnOrbitFingerprint(ROOT, about.guide, route)) {
@@ -306,32 +445,53 @@ function gradeRun(folder, original = false) {
       fail('The saved GTN turn events do not match the recorded execution progress.');
     }
   }
-  const file = path.join(folder, 'work/notebook.md');
-  const notebook = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const sliced = target.gtn && execution.status !== 'complete';
   const part = sliced
     ? { ...route, notebook: [], turns: route.turns.slice(0, turns.length) }
     : until
       ? { ...route, notebook: [], turns: route.turns.slice(0, route.turns.findIndex(({ id }) => id === until) + 1) }
       : route;
-  const accountFile = fs.readFileSync(path.join(folder, 'account'), 'utf8');
   const state = path.join(folder, 'state.json');
   const hasState = fs.existsSync(state);
-  if (regrading && !sliced && !hasState) fail('GTN regrading needs the state.json captured during execution.');
-  const from = hasState ? ['--state', state] : ['--account', accountFile, '--save', state];
-  const account = readJson(accountFile);
-  const clean = (text) => redact(text, account, os.homedir());
-  if (!regrading) {
-    fs.writeFileSync(path.join(folder, 'transcript.md'), clean(transcript(part, turns)));
-    fs.writeFileSync(path.join(folder, 'notebook.md'), clean(notebook));
+  if (target.gtn && regrading && !sliced && !hasState)
+    fail('GTN regrading needs the state.json captured during execution.');
+  const offline = suppliedAccount && regrading && hasState;
+  const live = suppliedAccount && !hasState && !sliced && !until && route.galaxy.grade;
+  if (live && !accountBinding) fail('This run has no recorded private account binding for live grading.');
+  const file = path.join(folder, offline ? 'notebook.md' : 'work/notebook.md');
+  const notebook = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const accountFile = offline ? null : fs.readFileSync(path.join(folder, 'account'), 'utf8');
+  const privateAccount =
+    suppliedAccount && !offline ? openPrivateAccount(accountFile, live ? accountBinding : undefined) : null;
+  const from = hasState ? ['--state', state] : ['--account', live ? '/proc/self/fd/3' : accountFile, '--save', state];
+  const account = offline ? null : (privateAccount?.account ?? readJson(accountFile));
+  if (live && originalAccount && (account.url !== originalAccount.url || account.api_key !== originalAccount.api_key)) {
+    fail('The private Orbit account credentials changed since preflight.');
   }
-  const galaxy = sliced || until ? { checks: [], checked: false } : gradeGalaxy(target, route, folder, from, regrading);
+  const clean = (text) => redact(text, account, os.homedir());
+  let galaxy;
+  try {
+    if (!regrading) {
+      fs.writeFileSync(path.join(folder, 'transcript.md'), clean(transcript(part, turns)));
+      fs.writeFileSync(path.join(folder, 'notebook.md'), clean(notebook));
+    }
+    galaxy =
+      sliced || until
+        ? { checks: [], checked: false }
+        : gradeGalaxy(target, route, folder, from, {
+            regrading,
+            privateAccount: live ? privateAccount : null,
+            accountFree: offline,
+          });
+  } finally {
+    if (privateAccount) fs.closeSync(privateAccount.fd);
+  }
   if (target.gtn && original) {
     execution.galaxy_checked = galaxy.checked;
-    writeJson(aboutFile, { ...about, until, execution });
+    writeJson(aboutFile, runAbout);
   }
   const checkText = (checks) =>
-    target.gtn
+    target.gtn || suppliedAccount
       ? checks.map(({ check, detail, passed }) => ({
           check: clean(check),
           detail: detail && clean(String(detail)),
@@ -349,7 +509,7 @@ function gradeRun(folder, original = false) {
       messages: steps?.length,
       declined,
       tokens,
-      errors: target.gtn ? errors.map(clean) : errors,
+      errors: target.gtn || suppliedAccount ? errors.map(clean) : errors,
     })),
     learning: checkText(checkLearning(part, turns, notebook)),
     galaxy: checkText(galaxy.checks),
@@ -358,13 +518,13 @@ function gradeRun(folder, original = false) {
     summary.execution = execution;
     if (galaxy.error) summary.galaxy_error = clean(galaxy.error);
     if (execution.status === 'interrupted') process.exitCode = 1;
-    if (regrading) {
-      summary.regrade = {
-        date: new Date().toISOString(),
-        fingerprint: execution.fingerprint,
-        galaxy_checked: galaxy.checked,
-      };
-    }
+  }
+  if (regrading) {
+    summary.regrade = {
+      date: new Date().toISOString(),
+      ...(target.gtn ? { fingerprint: execution.fingerprint } : {}),
+      galaxy_checked: galaxy.checked,
+    };
   }
   report(folder, summary, regrading);
 }
@@ -518,7 +678,7 @@ const commands = {
     process.exitCode = spawnSync('docker', args, { stdio: 'inherit', env }).status;
   },
 
-  async run(key, name = 'guided', { model, until } = {}) {
+  async run(key, name = 'guided', { model, until, account } = {}) {
     const { target, route } = goodRoute(key, name);
     if (!signedIn()) fail('Orbit has no ChatGPT login. Run: pnpm orbit login');
     if (until && !route.turns.some(({ id }) => id === until)) fail(`The route has no turn ${until}`);
@@ -532,7 +692,8 @@ const commands = {
           fingerprint: gtnOrbitFingerprint(ROOT, key, route),
         }
       : null;
-    const run = prepare(`${key.replaceAll('/', '.')}-${name}`, route.files);
+    const selected = account === undefined ? undefined : await selectedAccount(account);
+    const run = prepare(`${key.replaceAll('/', '.')}-${name}`, route.files, selected);
     console.log(`Run ${run.folder}`);
     const turns = [];
     const { version, commit } = run.galaxy;
@@ -544,16 +705,15 @@ const commands = {
       server: { version, commit },
       wording: wording(route),
       until: until ?? null,
+      ...(run.suppliedAccount ? { suppliedAccount: true, accountBinding: run.accountBinding } : {}),
     };
     const saveRun = () => {
       writeJson(path.join(run.folder, 'turns.json'), turns);
       writeJson(path.join(run.folder, 'about.json'), execution ? { ...about, execution } : about);
     };
     const saveAccount = () => fs.writeFileSync(path.join(run.folder, 'account'), run.accountFile, { mode: 0o600 });
-    if (execution) {
-      saveAccount();
-      saveRun();
-    }
+    if (execution || run.suppliedAccount) saveAccount();
+    if (execution) saveRun();
     for (const wanted of route.turns) {
       const { id } = wanted;
       const started = Date.now();
@@ -573,10 +733,10 @@ const commands = {
     }
     if (!execution) {
       about.date = new Date().toISOString().slice(0, 10);
-      saveAccount();
+      if (!run.suppliedAccount) saveAccount();
       saveRun();
     }
-    gradeRun(run.folder, true);
+    gradeRun(run.folder, true, run.suppliedAccount ? run.account : undefined);
   },
 
   async grade(folder) {
@@ -586,9 +746,15 @@ const commands = {
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { model: { type: 'string' }, until: { type: 'string' } },
+  options: { model: { type: 'string' }, until: { type: 'string' }, account: { type: 'string' } },
 });
 const [command, ...rest] = positionals;
 if (!Object.hasOwn(commands, command ?? '')) fail(`Use one of: ${Object.keys(commands).join(', ')}. See docs/ORBIT.md`);
 if (command === 'grade' && !rest[0]) fail('Usage: pnpm orbit grade <folder of a run>');
-await commands[command](...rest, ...(command === 'run' ? [...(rest.length < 2 ? [undefined] : []), values] : []));
+if (command === 'run') {
+  if (rest.length > 2) fail('Use one Orbit key and, optionally, one route name.');
+  await commands.run(rest[0], rest[1], values);
+} else {
+  if (values.account !== undefined) fail('--account is only available with pnpm orbit run.');
+  await commands[command](...rest);
+}

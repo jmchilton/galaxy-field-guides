@@ -312,6 +312,8 @@ For readers, a guide in Orbit is a second page of the same guide, not a guide of
 
 GTN stops can link to a local Orbit adaptation under `/orbit/gtn/<topic>/<name>/`. The GTN topic and tutorial name identify the original and the corresponding local files, so the pathway has one stop with two routes through it. The adaptation follows the existing draft boundary for Orbit pages. Revisit the publishing gate when maintainers can approve an Orbit page independently.
 
+Orbit runs can take the path to a private account file supplied by the person who registered that account on the pilot's trusted loopback Galaxy. The runner and a caller-only checker launcher enforce their own request boundaries alongside the development Galaxy's normal account creation flow. Revisit support for wider endpoints when Orbit binds its credential-bearing requests to the selected origin.
+
 ## A guide on a phone is the same text with a list of changes
 
 Most of a guide is the same on a phone: the science, the questions and nearly every label. A second copy would drift away from the first, so `phone/<slug>/phone.yml` holds only what differs, as exact words to replace. When somebody edits a sentence that a change was made for, the check and the build fail, and that person has to look. We didn't put both versions into `index.md`, because every reader of the source, the hub and OTTR would then see them.
