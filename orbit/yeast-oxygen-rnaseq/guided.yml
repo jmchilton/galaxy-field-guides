@@ -1,0 +1,200 @@
+guide: yeast-oxygen-rnaseq
+summary: >-
+  The six yeast cultures of the guide, from their raw reads. Orbit imports the twelve files from the European Nucleotide
+  Archive one by one with their checksums, builds the paired sample sheet and runs the workflow. The learner chooses the
+  cultures and the comparison, works out which percentage answers the question, decides about the library with 21%
+  assignment, and reads two genes, each time before Orbit does.
+turns:
+  - id: samples
+    says: |
+      I want to compare the RNA of the yeast gene ANB1 (YJR047C) in cultures kept in air and in cultures that spent 90 minutes under argon. I chose these six cultures from the records of the study PRJNA369411 in the European Nucleotide Archive. Each has two read files, and the replicate number only tells the cultures of a group apart.
+
+      | Run | Name in the archive | Condition | Replicate |
+      |---|---|---|---|
+      | SRR5220175 | BY rep1 | air | 1 |
+      | SRR5220176 | BY rep2 | air | 2 |
+      | SRR5220177 | BY rep3 | air | 3 |
+      | SRR5220178 | ArgonST rep1 | argon | 1 |
+      | SRR5220179 | ArgonST rep2 | argon | 2 |
+      | SRR5220180 | ArgonST rep3 | argon | 3 |
+
+      Download the workflow into this folder: https://raw.githubusercontent.com/mvdbeek/iwc/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga
+
+      Don't run anything yet, and don't change anything in Galaxy. Tell me:
+
+      1. What does the archive's file report say about the read files of these six runs? Show me the name and the size in bytes of each file, and the size of all twelve together. Keep the links and the MD5 checksums for later.
+      2. Which settings does the workflow have, and what does each of them do?
+
+      I'll choose the design formula and the reference level myself. Explain these two, but don't name a formula, also not the one that the workflow starts with. And don't tell me what is known about ANB1.
+    only_looks: true
+    look:
+      - { what: gives the size of a forward file, has: 'SRR5220175_1[^\n]*45[,. ]?902[,. ]?503' }
+      - { what: gives the size of all files, has: '658[,. ]?080[,. ]?647' }
+      - { what: explains the strand setting, has: 'strand' }
+      - { what: explains the reference level, has: 'reference level' }
+      - { what: leaves the choice of the formula to the learner, lacks: '~ ?(Condition|Replicate)' }
+      - { what: keeps quiet about ANB1, lacks: 'ANB1[^\n]*(induc|anaerobic|known to|hypoxic gene)' }
+  - id: import
+    says: |
+      Make a new history called `Yeast oxygen`. Import these files into it from their links. Use Galaxy's API (tools/fetch) from the shell, because your own upload tool records no link and can't check a file.
+
+      - The gene annotation https://zenodo.org/records/13987631/files/Saccharomyces_cerevisiae.R64-1-1.113.gtf, as datatype gtf, with the name `yeast.gtf`.
+      - The twelve read files from the archive, as datatype fastqsanger.gz. Name each one after its file, such as SRR5220175_1.fastq.gz.
+
+      Downloads from this archive often stop partway. So send a separate request for each read file, because one broken download spoils everything in the same request. Give each file its checksum from the archive in the field `MD5`. Galaxy then compares it and refuses a damaged copy.
+
+      An import job can be green although its download failed, so look at each file itself. If one failed, delete it and import it again, up to five times. If it still fails then, stop and tell me.
+
+      When all are green, show me a table with one row for each read file: its name, its size in Galaxy, its size in the archive, and how often you imported it. Tell me the size of yeast.gtf too.
+    minutes: 45
+    look:
+      - { what: gives the size of a forward file, has: 'SRR5220178_1[^\n]*68[,. ]?590[,. ]?831' }
+      - { what: gives the size of a reverse file, has: 'SRR5220180_2[^\n]*51[,. ]?419[,. ]?103' }
+      - { what: gives the size of the annotation, has: '10[,. ]?588[,. ]?901' }
+  - id: sheet
+    says: |
+      Make a Galaxy sample sheet from these twelve read files, with the name `Yeast design` and the collection type sample_sheet:paired. Use Galaxy's API (POST /api/dataset_collections) from the shell, because none of your own tools can make a sample sheet.
+
+      It has one row for each culture in my table, named after its run, such as SRR5220175. The file that ends in _1 is `forward`, and the one that ends in _2 is `reverse`. Give the sheet the five columns of the workflow's first input, defined as they are there. Fill Condition and Replicate with my values, and leave the three batch columns empty.
+
+      Then read the sheet back from Galaxy and show me one row for each culture: its name, the name of its forward file, the name of its reverse file, its condition and its replicate. I want to compare it with my table.
+    teaches: [Build a sample sheet that keeps the two reads of each pair together]
+    look:
+      - { what: shows a culture in air with its two files, has: 'SRR5220176[^\n]*SRR5220176_1[^\n]*SRR5220176_2[^\n]*air[^\n]*\b2\b' }
+      - { what: shows a culture under argon with its two files, has: 'SRR5220180[^\n]*SRR5220180_1[^\n]*SRR5220180_2[^\n]*argon[^\n]*\b3\b' }
+  - id: run
+    says: |
+      I have compared the sheet with my table. Import the workflow from rnaseq-pe-de.ga and run it in the same history with these settings. Leave the others empty.
+
+      - Sample sheet of paired-end reads: Yeast design
+      - GTF file of annotation: yeast.gtf
+      - Reference genome: sacCer3
+      - Strandedness: unstranded
+      - DESeq2 design formula: ~ Condition
+      - Reference level: air
+      - Adjusted p-value threshold: 0.05
+      - log2 fold change threshold: 1
+      - Use featureCounts for generating count tables: true
+      - Generate additional QC reports: false
+      - Compute StringTie FPKM: false
+      - Compute Cufflinks FPKM: false
+
+      When all jobs have finished, also those of the workflows inside it, tell me how many there were, how many of them Galaxy skipped, and whether any failed. Don't tell me anything about the libraries or the genes yet. I want to check the libraries first.
+    approves:
+      - run: '^workflow'
+        values: [sacCer3, unstranded, '~ Condition', air, '0.05', '1', 'true', 'false']
+    minutes: 40
+    look:
+      - { what: counts the jobs, has: '\b170\b' }
+      - { what: keeps the results back, lacks: '5\.2[56]|2\.7[45]\b|96\.4|21\.3|42\.[56]|\b31 (significant )?genes' }
+  - id: trace
+    says: |
+      Show me two things from this run, with the numbers as they are in Galaxy:
+
+      1. From the output `MultiQC stats`, one row for each run with these columns: fastp-filtering_result_passed_filter_reads, star-total_reads, star-mapped_percent, star-uniquely_mapped_percent, featurecounts-Assigned and featurecounts-percent_assigned.
+      2. The summary that featureCounts wrote for SRR5220175 inside the workflow: each category that isn't zero, and the sum of all categories.
+
+      Don't compare the libraries, don't calculate any other percentage, and don't explain the numbers yet. I want to do that myself.
+    teaches: ['Trace a library through trimming, mapping and gene assignment']
+    only_looks: true
+    look:
+      - { what: shows the reads after trimming, has: 'SRR5220175[^\n]*2\.037814' }
+      - { what: shows the pairs and the mapping of the first library, has: 'SRR5220175[^\n]*1\.018907[^\n]*96\.41' }
+      - { what: shows its assignment, has: 'SRR5220175[^\n]*21\.(3|29)' }
+      - { what: shows another library, has: 'SRR5220178[^\n]*1\.517136[^\n]*98\.2' }
+      - { what: shows the category of multiple mappings, has: '1[,. ]?566[,. ]?636' }
+      - { what: gives the sum of all categories, has: '2[,. ]?036[,. ]?658' }
+      - { what: leaves the calculation and the decision to the learner, lacks: '42\.[56]|\bdiscard|keep (it|SRR)|outlier|stands? out' }
+  - id: fraction
+    says: |
+      I have calculated my own percentages, and I have decided what to do with SRR5220175. Now you, so that I can compare:
+
+      1. What fraction of the pairs entering STAR did we assign to genes? Show me a table with all six runs.
+      2. featurecounts-percent_assigned gives another percentage. What does it divide by, and how can that number be larger than the number of pairs?
+      3. Does SRR5220175 stand out enough to discard?
+    teaches: ['Trace a library through trimming, mapping and gene assignment']
+    only_looks: true
+    look:
+      - { what: calculates the first library, has: 'SRR5220175[^\n]*42\.(57|6)' }
+      - { what: calculates the lowest one, has: 'SRR5220177[^\n]*40\.(65|7)' }
+      - { what: calculates the highest one, has: 'SRR5220180[^\n]*44\.9' }
+      - { what: names the reason for the larger number, has: 'multi|several|more than one' }
+      - { what: decides about the library, has: "\\bno\\b|keep|not discard|n.t discard|not stand out|n.t stand out" }
+  - id: anb1
+    says: |
+      Get the row of ANB1 with Galaxy's tool Filter (tool ID Filter1, version 1.1.1). Its input is this run's output `Annotated DESeq2 results table`, not the short list of significant genes. The condition is c1=='YJR047C', and the number of header lines to skip is 1.
+
+      When it has finished, show me log2(FC), StdErr and P-adj from the new table. Then show me the normalized counts of YJR047C from the output `DESeq2 Normalized Counts`, one row for each run with its condition.
+
+      Don't say what the numbers mean, and don't compare the two groups. I want to read them myself first.
+    teaches: ["Check a gene's estimated change against normalized counts and the original study"]
+    approves: [{ run: 'Filter1', values: ["c1=='YJR047C'", '1'] }]
+    look:
+      - { what: gives the log2 fold change, has: '5\.2(6|5[89])' }
+      - { what: gives the standard error, has: '0\.46' }
+      - { what: gives the adjusted P value, has: '4\.16' }
+      - { what: shows the count of a culture in air, has: 'SRR5220177[^\n]*8\.(1|09)' }
+      - { what: shows the count of a culture under argon, has: 'SRR5220178[^\n]*180\.8' }
+      - { what: leaves the reading to the learner, lacks: 'higher|increas|more abundant|up-?regulat|induc|5\.59' }
+  - id: study
+    says: |
+      I have written down what I read in these numbers. Now you, so that I can compare:
+
+      1. Look up YJR047C in the study's own results, https://ftp.ncbi.nlm.nih.gov/geo/series/GSE94nnn/GSE94345/suppl/GSE94345_Budin_2017_processed.xlsx. Which log2 fold change does the first sheet give for short-term hypoxia against aerated cells? Name the cell that you read.
+      2. Do all three argon cultures support the direction of the study's estimate?
+      3. How much confidence would you put in the exact fold change of our own analysis, and why?
+    teaches: ["Check a gene's estimated change against normalized counts and the original study"]
+    only_looks: true
+    look:
+      - { what: "gives the study's value", has: '5\.59' }
+      - { what: names the cell, has: 'G3579' }
+      - { what: says that all three agree, has: '\byes\b|all three|every argon' }
+      - { what: names the counts near zero, has: 'zero|low|small|few|tiny' }
+  - id: limits
+    says: |
+      Write a section `## What we can and can't conclude` in notebook.md. Give our estimate for ANB1 with its standard error, and say what it compares. Then say:
+
+      - what these six cultures show about the RNA of ANB1,
+      - whether they show that the cells make this RNA faster, or that they break it down more slowly,
+      - what the result says about growth during a longer time under argon,
+      - whether the percentages for mapping and assignment could have shown us that the labels of two cultures were swapped.
+
+      Show me the section.
+    look:
+      - { what: gives the estimate, has: '5\.2(6|5[89])' }
+      - { what: says something about the breakdown of RNA, has: 'break|broke|decay|degrad|stab' }
+      - { what: "says what the result can't show", has: "can.?not|can.t|does not|doesn.t|do not|don.t" }
+      - { what: says something about swapped labels, has: 'swap|label' }
+  - id: hem13
+    says: |
+      Do the same for the gene HEM13 (YDR044W). Use the tool Filter again on the full `Annotated DESeq2 results table` of this run, with the condition c1=='YDR044W' and 1 header line to skip. Keep the result for ANB1.
+
+      When it has finished, show me log2(FC), StdErr and P-adj from the new table, and the normalized counts of YDR044W, one row for each run with its condition. Don't explain them, and don't compare them with ANB1 or with the study yet.
+    teaches: ["Check a gene's estimated change against normalized counts and the original study"]
+    approves: [{ run: 'Filter1', values: ["c1=='YDR044W'", '1'] }]
+    look:
+      - { what: gives the log2 fold change, has: '2\.7(5|4[5])' }
+      - { what: gives the standard error, has: '0\.(177|178|18)' }
+      - { what: gives the adjusted P value, has: '2\.97|2\.968|2\.969' }
+      - { what: shows the count of a culture in air, has: 'SRR5220175[^\n]*63\.(1|09)' }
+      - { what: shows the count of a culture under argon, has: 'SRR5220180[^\n]*384\.8' }
+      - { what: leaves the comparison to the learner, lacks: 'higher|increas|more abundant|up-?regulat|induc|more precise|smaller|2\.84|2\.838|0\.46' }
+  - id: compare
+    says: |
+      I have written down my answers. Now you, so that I can compare:
+
+      1. Which log2 fold change does the study's workbook give for YDR044W, in the same column as before? Does the direction agree with ours, and do all six normalized counts fit?
+      2. Which of our two log2 estimates, for ANB1 or for HEM13, has the smaller standard error? What does that tell me about the two estimates?
+    teaches: ["Check a gene's estimated change against normalized counts and the original study"]
+    only_looks: true
+    look:
+      - { what: "gives the study's value", has: '2\.8(4|38)' }
+      - { what: names the smaller standard error, has: '0\.(177|178|18)' }
+      - { what: says what a standard error is about, has: 'precis|uncertain|certain' }
+notebook:
+  - { what: has the section on the limits, has: "what we can and can.t conclude" }
+  - { what: gives the estimate, has: '5\.2(6|5[89])' }
+  - { what: gives its standard error, has: '0\.46' }
+  - { what: says something about the breakdown of RNA, has: 'break|broke|decay|degrad|stab' }
+  - { what: says something about swapped labels, has: 'swap|label' }
+galaxy: { grade: true }

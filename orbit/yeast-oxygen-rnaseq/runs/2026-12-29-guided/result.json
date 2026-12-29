@@ -1,0 +1,794 @@
+{
+  "guide": "yeast-oxygen-rnaseq",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "0e7d70176a172f58",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "samples",
+      "seconds": 118,
+      "calls": 9,
+      "failed_calls": 2,
+      "messages": 1,
+      "declined": [],
+      "tokens": 317457,
+      "errors": []
+    },
+    {
+      "id": "import",
+      "seconds": 490,
+      "calls": 41,
+      "failed_calls": 1,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1436129,
+      "errors": []
+    },
+    {
+      "id": "sheet",
+      "seconds": 97,
+      "calls": 11,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 902697,
+      "errors": []
+    },
+    {
+      "id": "run",
+      "seconds": 646,
+      "calls": 15,
+      "failed_calls": 2,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1584586,
+      "errors": []
+    },
+    {
+      "id": "trace",
+      "seconds": 50,
+      "calls": 4,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 473305,
+      "errors": []
+    },
+    {
+      "id": "fraction",
+      "seconds": 39,
+      "calls": 2,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 298385,
+      "errors": []
+    },
+    {
+      "id": "anb1",
+      "seconds": 105,
+      "calls": 13,
+      "failed_calls": 1,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1654434,
+      "errors": []
+    },
+    {
+      "id": "study",
+      "seconds": 47,
+      "calls": 4,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 539340,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 34,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 439621,
+      "errors": []
+    },
+    {
+      "id": "hem13",
+      "seconds": 101,
+      "calls": 8,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1239130,
+      "errors": []
+    },
+    {
+      "id": "compare",
+      "seconds": 29,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 230031,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "samples: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "samples: gives the size of a forward file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: gives the size of all files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: explains the strand setting",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: explains the reference level",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: leaves the choice of the formula to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: keeps quiet about ANB1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "import: gives the size of a forward file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: gives the size of a reverse file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: gives the size of the annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "sheet: shows a culture in air with its two files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: shows a culture under argon with its two files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "run: counts the jobs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: keeps the results back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "trace: shows the reads after trimming",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: shows the pairs and the mapping of the first library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: shows its assignment",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: shows another library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: shows the category of multiple mappings",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: gives the sum of all categories",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: leaves the calculation and the decision to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "trace: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fraction: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "fraction: calculates the first library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fraction: calculates the lowest one",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fraction: calculates the highest one",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fraction: names the reason for the larger number",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fraction: decides about the library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "fraction: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "anb1: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "anb1: gives the log2 fold change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "anb1: gives the standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "anb1: gives the adjusted P value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "anb1: shows the count of a culture in air",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "anb1: shows the count of a culture under argon",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "anb1: leaves the reading to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "study: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "study: gives the study's value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "study: names the cell",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "study: says that all three agree",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "study: names the counts near zero",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "study: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: gives the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says something about the breakdown of RNA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what the result can't show",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says something about swapped labels",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hem13: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "hem13: gives the log2 fold change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hem13: gives the standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hem13: gives the adjusted P value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hem13: shows the count of a culture in air",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hem13: shows the count of a culture under argon",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hem13: leaves the comparison to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "compare: gives the study's value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: names the smaller standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: says what a standard error is about",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "compare: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: gives the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: gives its standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says something about the breakdown of RNA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says something about swapped labels",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "Paired-end differential expression workflow was started",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet contains each pair exactly once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet mate order, sizes and MD5s match ENA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet columns",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample conditions, replicates and blocks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reference annotation matches by content",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reference genome",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Strandedness",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "DESeq2 design formula",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reference level",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Use featureCounts for generating count tables",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Generate additional QC reports",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Compute Cufflinks FPKM",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Compute StringTie FPKM",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Target level left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Model coefficient left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Forward adapter left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reverse adapter left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Adjusted p-value threshold",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "log2 fold change threshold",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing input contains each pair exactly once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing input mate order, sizes and MD5s match ENA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing uses this history and annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "One fastp, STAR and featureCounts job per library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Both trimmed mates reach STAR with the same reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "STAR gene counts support the strand choice",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Each alignment reaches featureCounts with this annotation and strand",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Selected counts come from the right featureCounts job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC used all fastp, STAR and featureCounts outputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing output matches MultiQC stats",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing output matches MultiQC HTML report",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing output matches Counts Table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC stats comes from the active report job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC html_report comes from the active report job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC HTML report is available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC stats are available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC covers exactly the selected runs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Archive, trimming, mapping and assignment agree by library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Newest invocation finished",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Count tables reached differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet reached differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Gene annotation reached differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "DESeq2 Normalized Counts belongs to this differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Annotated DESeq2 results table belongs to this differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Exported design preserves every row",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "DESeq2 actually used the requested formula, reference and sample table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Normalized counts come from this DESeq2 job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "All counts reach DESeq2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C survives annotation unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C has the expected annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C has one normalized count per run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C normalized counts match baseMean",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C has a positive estimate and adjusted P below 0.05",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C normalized counts agree by accession",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C has a higher mean in the treatment group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W survives annotation unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W has the expected annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W has one normalized count per run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W normalized counts match baseMean",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W has a positive estimate and adjusted P below 0.05",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W normalized counts agree by accession",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W has a higher mean in the treatment group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C filter used the full results of this run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YJR047C extract preserves the header and one complete row",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W filter used the full results of this run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "YDR044W extract preserves the header and one complete row",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
