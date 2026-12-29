@@ -424,7 +424,23 @@ A push to `main` updates the preview at <https://jmchilton.github.io/galaxy-fiel
 
 `pnpm validate <slug>` lists what is still missing for a draft without failing. The site refuses to build with a published guide that validation refuses.
 
-A **pathway** needs `maintainers`, an `approval` with a fingerprint (`pnpm fingerprint --pathway <slug>`), and guides that exist.
+A **pathway** needs `maintainers`, an `approval` with a fingerprint (`pnpm fingerprint --pathway <slug>`), and guides that exist. Run `pnpm sync:gtn` to record the titles of its GTN tutorials.
+
+## Pathway stops
+
+A pathway lists its sections under `pathway`. Each section has a `section` heading, a `description` and an ordered `tutorials` list. Mix local guides (`guide`), GTN tutorials (`topic` and `name`), and resources on other sites (`title` and `link`) in the order readers should visit them.
+
+A GTN stop can offer a draft page for readers using Orbit. Add `orbit: true` to the stop as shown below.
+
+```yaml
+- topic: introduction
+  name: galaxy-intro-short
+  orbit: true
+```
+
+Write `orbit/gtn/<topic>/<name>/guided.md` with `title`, `tease`, and `draft: true`. Put the route in `guided.yml` beside it and set its `guide` to `gtn/<topic>/<name>`. The site builds the page at `/orbit/gtn/<topic>/<name>/` and fills its Orbit code blocks from the route in order. The original GTN link remains the main link for the stop.
+
+The preview links to the Orbit page when the GTN tutorial is in the title cache and the local page, route, objectives and checker validate. If a companion is unavailable, the preview shows a message at the stop and keeps the GTN tutorial link. The direct Orbit route carries `noindex` and stays out of the sitemap. A pathway with a GTN Orbit stop must stay draft while Orbit pages are drafts.
 
 ## Optional parts
 

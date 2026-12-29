@@ -1,6 +1,7 @@
 /** Every rule on every guide and pathway. `pnpm validate` prints the problems, and the site refuses to build with them. */
 import path from 'node:path';
 import { checkApproval, checkGuide, personProblem } from './check-guide.mjs';
+import { loadGtnOrbitPage } from './gtn-orbit.mjs';
 import { approvalProblems } from './status.mjs';
 import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guides.mjs';
 
@@ -19,6 +20,16 @@ function checkPathway({ data, file, fingerprint }, { slugs, gtn, add }) {
   }
   for (const entry of data.pathway.flatMap((section) => section.tutorials)) {
     if ('guide' in entry && !slugs.includes(entry.guide)) gap(`there is no guide ${entry.guide}`);
+    if ('topic' in entry) {
+      const { topic, name, orbit } = entry;
+      if (!Object.hasOwn(gtn.tutorials, `${topic}/${name}`))
+        gap(`GTN tutorial ${topic}/${name} is missing from data/gtn.json. Run pnpm sync:gtn`);
+      if (!orbit) continue;
+      if (!data.draft) gap(`the Orbit page for ${topic}/${name} is a draft`);
+      loadGtnOrbitPage(topic, name, (target, message) =>
+        add('error', file, `GTN Orbit stop ${topic}/${name}: ${path.relative('.', target)}: ${message}`)
+      );
+    }
   }
 }
 

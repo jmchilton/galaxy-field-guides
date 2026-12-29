@@ -1,0 +1,326 @@
+{
+  "guide": "gtn/statistics/machinelearning",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "88d077b3429a4005",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "plan",
+      "seconds": 21,
+      "calls": 0,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 25608,
+      "errors": []
+    },
+    {
+      "id": "import",
+      "seconds": 61,
+      "calls": 7,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 226650,
+      "errors": []
+    },
+    {
+      "id": "train",
+      "seconds": 120,
+      "calls": 13,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 526047,
+      "errors": []
+    },
+    {
+      "id": "predict",
+      "seconds": 115,
+      "calls": 13,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 682700,
+      "errors": []
+    },
+    {
+      "id": "score",
+      "seconds": 50,
+      "calls": 5,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 303383,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 26,
+      "calls": 2,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 156865,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "plan: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "plan: names supervised classification",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "plan: distinguishes a numeric outcome and an unlabeled grouping",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "plan: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "import: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "import: identifies the training data and its 12 rows",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "import: identifies the held-out data and its 6 rows",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "train: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "train: identifies the fitted artifact",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "predict: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "predict: identifies the prediction table",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "predict: includes the prediction for the parcel with offsets -3 mm and -2 mm",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "predict: leaves accuracy for later",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "score: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "score: scores the model on the six known labels",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "score: scores the lane-0 baseline on the six known labels",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "score: shows the missed review",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "score: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: asks for a fresh test after tuning",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "limits: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "notebook: records what the score tells the learner",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "notebook: records the baseline",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "notebook: records the need for a fresh test after tuning",
+      "detail": "",
+      "passed": true
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "one parcel history",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "one dataset named parcels-train.tsv",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "one dataset named parcels-held-out.tsv",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "one dataset named Parcel predictions",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training table ready",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "held-out feature table ready",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training features and labels",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "held-out rows and feature order",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "one fitted model",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training finished with the pinned tool and produced a model",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training uses only the training table for features and labels",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "LinearSVC training task and tabular inputs",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "both training inputs use headers",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "target is excluded from features",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "target is the sole label",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training random state",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "prediction finished with the pinned tool and produced the table",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "prediction reads the fitted model and the held-out features only",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "predict class labels with a header",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "predictions contain exactly the held-out rows and one binary label each",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "model and lane-0 baseline matches out of six",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "the missed parcel",
+      "detail": "",
+      "passed": true
+    }
+  ],
+  "execution": {
+    "status": "complete",
+    "expected": [
+      "plan",
+      "import",
+      "train",
+      "predict",
+      "score",
+      "limits"
+    ],
+    "completed": [
+      "plan",
+      "import",
+      "train",
+      "predict",
+      "score",
+      "limits"
+    ],
+    "requested_stop": null,
+    "galaxy_checked": true,
+    "fingerprint": "71928004b97d0ee586b5ade5c540c47b4b2f72dd82dde6d25a988467f17311d1"
+  }
+}

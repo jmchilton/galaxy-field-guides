@@ -792,6 +792,109 @@ test('a pathway needs a maintainer who approved it as it is', async () => {
   expect((await validate(nobody, {}, [])).output).toContain('no person has agreed to maintain it');
 });
 
+const DRAFT_PATHWAY = 'content/pathways/an-idea/index.md';
+const GTN_ORBIT = 'orbit/gtn/introduction/galaxy-intro-short';
+
+test('a draft pathway can pair a GTN tutorial with a local Orbit page', async () => {
+  const { failed, output } = await validate(FIXTURES, {}, []);
+  expect(failed).toBe(false);
+  expect(output).not.toContain('GTN Orbit stop');
+});
+
+test.each([
+  ['a missing tutorial title', 'name: galaxy-intro-short\n        orbit: true', 'name: missing', 'Run pnpm sync:gtn'],
+  ['a missing local guide', 'guide: sample-guide', 'guide: missing-guide', 'there is no guide missing-guide'],
+])('a draft pathway reports %s', async (_, old, replacement, message) => {
+  const root = copyFixtures();
+  edit(root, DRAFT_PATHWAY, old, replacement);
+  const { failed, output } = await validate(root, {}, []);
+  expect(failed).toBe(false);
+  expect(output).toContain(message);
+});
+
+test('a pathway keeps case and underscores in an upstream GTN tutorial name', async () => {
+  const root = copyFixtures();
+  const name = 'fine_tuning_protTrans';
+  const newRoute = `orbit/gtn/introduction/${name}`;
+  fs.renameSync(path.join(root, GTN_ORBIT), path.join(root, newRoute));
+  edit(root, DRAFT_PATHWAY, 'name: galaxy-intro-short', `name: ${name}`);
+  edit(root, `${newRoute}/guided.yml`, 'gtn/introduction/galaxy-intro-short', `gtn/introduction/${name}`);
+  const metadata = path.join(root, 'data/gtn.json');
+  const gtn = JSON.parse(fs.readFileSync(metadata, 'utf8'));
+  gtn.tutorials[`introduction/${name}`] = 'A tutorial with a mixed-case slug';
+  fs.writeFileSync(metadata, JSON.stringify(gtn));
+  const { failed, output } = await validate(root, {}, []);
+  expect(failed).toBe(false);
+  expect(output).not.toContain('GTN Orbit stop');
+  expect(output).not.toContain('Run pnpm sync:gtn');
+});
+
+test.each([
+  ['a path in the GTN name', DRAFT_PATHWAY, 'name: galaxy-intro-short', 'name: ../sample-guide', 'tutorials[0]'],
+  [
+    'an Orbit field on a guide stop',
+    DRAFT_PATHWAY,
+    'guide: sample-guide',
+    'guide: sample-guide\n        orbit: true',
+    'tutorials[1]',
+  ],
+  [
+    'a different GTN route key',
+    `${GTN_ORBIT}/guided.yml`,
+    'guide: gtn/introduction/galaxy-intro-short',
+    'guide: sample-guide',
+    'but the folder is gtn/introduction/galaxy-intro-short',
+  ],
+  ['an Orbit page that is not draft', `${GTN_ORBIT}/guided.md`, 'draft: true', 'draft: false', 'draft'],
+  [
+    'a message absent from the route',
+    `${GTN_ORBIT}/guided.md`,
+    '\nlook\n',
+    '\nmissing\n',
+    'the page shows the messages missing, but the route has look',
+  ],
+])('pathway validation rejects %s', async (_, file, old, replacement, message) => {
+  const root = copyFixtures();
+  edit(root, file, old, replacement);
+  const { failed, output } = await validate(root, {}, []);
+  expect(failed).toBe(true);
+  expect(output).toContain(message);
+});
+
+test('the shared GTN route rules reject duplicate messages even when the page lists both', async () => {
+  const root = copyFixtures();
+  edit(
+    root,
+    `${GTN_ORBIT}/guided.yml`,
+    'galaxy: { grade: true }',
+    '  - id: look\n    says: A second message using the same ID.\ngalaxy: { grade: true }'
+  );
+  edit(root, `${GTN_ORBIT}/guided.md`, '\nlook\n```', '\nlook\n```\n\n```orbit\nlook\n```');
+  const { failed, output } = await validate(root, {}, []);
+  expect(failed).toBe(true);
+  expect(output).toContain('turns: look is there twice');
+});
+
+test.each(['guided.md', 'guided.yml', 'objectives.yml', 'checks.py'])(
+  'a pathway cannot pair a GTN stop when %s is missing',
+  async (file) => {
+    const root = copyFixtures();
+    fs.rmSync(path.join(root, GTN_ORBIT, file));
+    const { failed, output } = await validate(root, {}, []);
+    expect(failed).toBe(true);
+    expect(output).toContain('GTN Orbit stop introduction/galaxy-intro-short');
+    expect(output).toContain(file);
+  }
+);
+
+test('a published pathway cannot pair a GTN stop with a draft Orbit page', async () => {
+  const root = copyFixtures();
+  edit(root, DRAFT_PATHWAY, 'draft: true', 'draft: false');
+  const { failed, output } = await validate(root, {}, []);
+  expect(failed).toBe(true);
+  expect(output).toContain("can't be published: the Orbit page for introduction/galaxy-intro-short is a draft");
+});
+
 test('two guides cannot share a permanent ID', async () => {
   const root = copyFixtures();
   edit(root, 'content/guides/draft-guide/index.md', 'guide_id: draft-guide', 'guide_id: sample-guide');

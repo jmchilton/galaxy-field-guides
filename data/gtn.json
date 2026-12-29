@@ -6,6 +6,7 @@
     "galaxy-interface": "Using Galaxy and Managing your Data",
     "introduction": "Introduction to Galaxy Analyses",
     "sequence-analysis": "Sequence Analysis",
+    "statistics": "Statistics and Machine Learning",
     "transcriptomics": "Transcriptomics"
   },
   "tutorials": {
@@ -16,6 +17,7 @@
     "introduction/galaxy-intro-short": "A short introduction to Galaxy",
     "sequence-analysis/quality-contamination-control": "Quality and contamination control in bacterial isolate using Illumina MiSeq Data",
     "sequence-analysis/quality-control": "Quality Control",
+    "statistics/machinelearning": "Basics of machine learning",
     "transcriptomics/ref-based": "Reference-based RNA-Seq data analysis",
     "transcriptomics/rna-seq-counts-to-genes": "2: RNA-seq counts to genes",
     "transcriptomics/rna-seq-genes-to-pathways": "3: RNA-seq genes to pathways",

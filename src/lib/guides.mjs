@@ -62,7 +62,7 @@ function check(schema, data, file, report) {
  * @param {Report} report
  * @returns {import('astro/zod').infer<S> | null}
  */
-function loadYaml(schema, file, report) {
+export function loadYaml(schema, file, report) {
   if (!fs.existsSync(file)) {
     report(file, 'missing file. See docs/CONTENT.md for its fields');
     return null;
@@ -85,7 +85,7 @@ function loadYaml(schema, file, report) {
  * @param {Report} report
  * @returns {{ data: import('astro/zod').infer<S>, body: string, offset: number } | null}
  */
-function loadMarkdown(schema, file, report) {
+export function loadMarkdown(schema, file, report) {
   if (!fs.existsSync(file)) {
     report(file, 'missing file');
     return null;

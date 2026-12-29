@@ -2,32 +2,94 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
+import { GTN_SEGMENT } from '../../schemas/guide.mjs';
 import { routeSchema } from '../../schemas/orbit.mjs';
+import {
+  duplicateTurnProblems,
+  gtnOrbitFolder,
+  objectiveProblems,
+  readGtnOrbitRoute,
+} from '../../src/lib/gtn-orbit-route.mjs';
 
 export const ORBIT_VERSION = '0.9.1';
 export const IMAGE = `field-guides-orbit:${ORBIT_VERSION}`;
 /** Orbit's tools that change something in Galaxy. */
 const CHANGES = /^(create_|update_|delete_|run_|invoke_|import_|upload_|revert_|cancel_|galaxy_upload|notebook_push)/;
 
-/** Reads orbit/<slug>/<name>.yml and compares it with its guide. Returns { route, problems }. */
-export function readRoute(root, slug, name = 'guided') {
-  const file = path.join(root, 'orbit', slug, `${name}.yml`);
-  if (!fs.existsSync(file)) return { route: null, problems: [`${file} doesn't exist`] };
-  const parsed = routeSchema.safeParse(parse(fs.readFileSync(file, 'utf8')));
+const ROUTE_PART = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Resolve only a guide slug or exactly gtn/<topic>/<name> before accessing the filesystem. */
+export function routeTarget(key, name = 'guided') {
+  const gtnFolder = gtnOrbitFolder(key);
+  const gtn = Boolean(gtnFolder);
+  const guide = typeof key === 'string' && key !== 'gtn' && ROUTE_PART.test(key);
+  if (!guide && !gtn) return null;
+  if (typeof name !== 'string' || !ROUTE_PART.test(name) || (gtn && name !== 'guided')) return null;
+  const folder = gtnFolder ?? path.join('orbit', key);
+  return {
+    gtn,
+    folder,
+    file: path.join(folder, `${name}.yml`),
+    checker: gtn ? path.join(folder, 'checks.py') : path.join('evals', key, 'checks.py'),
+  };
+}
+
+function directories(folder, pattern = ROUTE_PART) {
+  if (!fs.existsSync(folder)) return [];
+  return fs
+    .readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && pattern.test(entry.name))
+    .map(({ name }) => name);
+}
+
+/** Discover guide route folders and just the topic/lesson level of the GTN namespace. */
+export function routeKeys(root) {
+  const orbit = path.join(root, 'orbit');
+  const gtn = path.join(orbit, 'gtn');
+  return [
+    ...directories(orbit).filter((key) => key !== 'gtn'),
+    ...directories(gtn, GTN_SEGMENT).flatMap((topic) =>
+      directories(path.join(gtn, topic), GTN_SEGMENT).map((name) => `gtn/${topic}/${name}`)
+    ),
+  ];
+}
+
+/** Read a route and check it against the objectives for its source. */
+export function readRoute(root, key, name = 'guided') {
+  const target = routeTarget(key, name);
+  if (!target) {
+    return {
+      route: null,
+      problems: ['use a guide slug and optional route name, or gtn/<topic>/<name> with the guided route'],
+    };
+  }
+  if (target.gtn) return { target, ...readGtnOrbitRoute(root, key) };
+  const file = path.join(root, target.file);
+  if (!fs.existsSync(file)) return { target, route: null, problems: [`${file} doesn't exist`] };
+  let data;
+  try {
+    data = parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    return { target, route: null, problems: [error.message] };
+  }
+  const parsed = routeSchema.safeParse(data);
   if (!parsed.success) {
-    return { route: null, problems: parsed.error.issues.map(({ path: at, message }) => `${at.join('.')}: ${message}`) };
+    return {
+      target,
+      route: null,
+      problems: parsed.error.issues.map(({ path: at, message }) => `${at.join('.')}: ${message}`),
+    };
   }
   const route = parsed.data;
   const problems = [];
-  if (route.guide !== slug) problems.push(`guide: is ${route.guide}, but the folder is ${slug}`);
-  const page = path.join(root, 'content/guides', slug, 'index.md');
-  if (!fs.existsSync(page)) return { route, problems: [...problems, `there is no guide ${slug}`] };
+  if (route.guide !== key) problems.push(`guide: is ${route.guide}, but the folder is ${key}`);
+  const page = path.join(root, 'content/guides', key, 'index.md');
+  if (!fs.existsSync(page)) return { target, route, problems: [...problems, `there is no guide ${key}`] };
   const { objectives = [] } = parse(fs.readFileSync(page, 'utf8').split(/^---$/m)[1]);
   problems.push(...objectiveProblems(route, objectives, name === 'guided'));
   for (const wanted of route.files) if (!fs.existsSync(path.join(root, wanted))) problems.push(`files: no ${wanted}`);
-  const ids = route.turns.map(({ id }) => id);
-  for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) problems.push(`turns: ${id} is there twice`);
-  return { route, problems };
+  problems.push(...duplicateTurnProblems(route));
+  return { target, route, problems };
 }
 
 /** Guides that nobody can do with Orbit yet, because orbit/<slug>/guided.md is missing. */
@@ -37,19 +99,6 @@ export function withoutPage(root) {
     .readdirSync(guides)
     .filter((slug) => fs.existsSync(path.join(guides, slug, 'index.md')))
     .filter((slug) => !fs.existsSync(path.join(root, 'orbit', slug, 'guided.md')));
-}
-
-/** The guided route has to teach what the guide teaches, or say why it can't. */
-export function objectiveProblems(route, objectives, complete) {
-  const taught = route.turns.flatMap(({ teaches }) => teaches);
-  const excused = route.not_taught.map(({ objective }) => objective);
-  const unknown = [...taught, ...excused].filter((name) => !objectives.includes(name));
-  const missing = objectives.filter((name) => !taught.includes(name) && !excused.includes(name));
-  return [
-    ...[...new Set(unknown)].map((name) => `the guide has no objective "${name}"`),
-    ...(complete ? missing.map((name) => `no turn teaches the objective "${name}"`) : []),
-    ...excused.filter((name) => taught.includes(name)).map((name) => `"${name}" is taught and not taught`),
-  ];
 }
 
 /**

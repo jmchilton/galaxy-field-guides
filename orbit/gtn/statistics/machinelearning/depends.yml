@@ -1,0 +1,4 @@
+tools:
+  - id: toolshed.g2.bx.psu.edu/repos/bgruening/sklearn_svm_classifier/sklearn_svm_classifier
+    version: 1.0.11.2
+    revision: 4aa3666b66fa

@@ -5,8 +5,9 @@ import matter from 'gray-matter';
 import { parse } from 'yaml';
 import { frontmatterSchema, pathwaySchema } from '../schemas/guide.mjs';
 import { orbitPageSchema } from '../schemas/orbit.mjs';
+import { gtnOrbitKey, gtnOrbitTargets, loadGtnOrbitPage } from './lib/gtn-orbit.mjs';
+import { loadGtn, loadGuide } from './lib/guides.mjs';
 import { orbitPageFile, orbitSlugs, loadRoute, withMessages } from './lib/orbit.mjs';
-import { loadGuide } from './lib/guides.mjs';
 import { GUIDES_DIR, PATHWAYS_DIR } from './lib/paths.mjs';
 import { loadPhone, phoneMarkdown, phoneSlugs, withPhonePictures } from './lib/phone.mjs';
 
@@ -42,9 +43,26 @@ const phonePages: Loader = {
   },
 };
 
+const gtnOrbitPages: Loader = {
+  name: 'gtn-orbit-pages',
+  async load({ store, parseData, renderMarkdown }) {
+    store.clear();
+    const { tutorials } = loadGtn();
+    for (const { topic, name } of gtnOrbitTargets()) {
+      const page = loadGtnOrbitPage(topic, name, (file, problem) => console.warn(`${file}: ${problem}`));
+      if (!Object.hasOwn(tutorials, `${topic}/${name}`)) continue;
+      if (!page) continue;
+      const id = gtnOrbitKey(topic, name);
+      const body = withMessages(page.body, page.route);
+      store.set({ id, data: await parseData({ id, data: page.data }), body, rendered: await renderMarkdown(body) });
+    }
+  },
+};
+
 export const collections = {
   phone: defineCollection({ loader: phonePages, schema: z.object({}) }),
   orbit: defineCollection({ loader: orbitPages, schema: orbitPageSchema }),
+  gtnOrbit: defineCollection({ loader: gtnOrbitPages, schema: orbitPageSchema }),
   guides: defineCollection({
     loader: glob({ pattern: '*/index.md', base: GUIDES_DIR, generateId: folderName }),
     schema: frontmatterSchema,

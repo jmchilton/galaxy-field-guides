@@ -7,7 +7,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const root = process.env.SITE_DIR ?? '.cache/test-site';
+const root = process.env.SITE_DIR ?? process.env.OUT_DIR ?? '.cache/test-site';
 /** Every page in the build, without those that only lead from an old address to a new one. */
 const pages = () =>
   process.env.GUIDE

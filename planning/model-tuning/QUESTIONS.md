@@ -1,0 +1,13 @@
+# Questions for John
+
+John’s decisions arrived through the relay on 2026-12-29. Defaults below let independent work continue.
+
+| Question | Default while waiting | Answer | Impact and resolution |
+| --- | --- | --- | --- |
+| Which GPU Galaxy will hackathon readers use? | Test on an isolated project Galaxy after budget verification. Describe the deployment requirements. | Use an isolated Brev-hosted Galaxy for development. Choose participants’ Galaxy later. | Development destination settled. Participant GPU destination, quotas and reader access stay open. |
+| Who owns and approves the pathway and guides? | Keep every new page draft. | Keep drafts until John chooses a maintainer. | Human approval remains open. |
+| Which assay anchors the first measured comparison? | Start with NVIDIA’s traceable human BRCA1 assay and define held-out examples before tuning. | Start with NVIDIA’s BRCA1 benchmark. | Sets the first assay and score definition. |
+| Where can we verify Brev credits and current all-in rates? | Check available billing views and keep shutdown headroom. Warn if observed credits fall below $200. | Proceed with visible instance pricing and a conservative compute and storage ledger if billing is inaccessible. The $500 cap still applies. | Instance access and the $1.74/h compute listing are verified. The credit balance and stopped-storage rate remain unknown. |
+| How much GTN material should be paired at first? | Use the smallest relevant set, initially one lesson, and require live evidence for each local Orbit counterpart before it enters the pathway. | Pending | Determines lesson breadth and Orbit allowance. |
+| Who can restore authorized access to the project Brev organization? | Continue mixed-pathway work on shared local Galaxy. | John restored authorized CLI access on chickenstraws. | Resolved. Verified the project stopped before the first start under its independent stop deadline. |
+| Does the hackathon require an offline or commercially redistributable BRCA1 dataset? | Reproduce the pinned upstream benchmark using source links and keep its workbook out of the distribution. Check the MaveDB CC0 crosswalk before treating the data as equivalent. | Pending. The relay presented the online, offline and commercial distribution choices. | Determines which scored variants and reference mapping can be included in a participant bundle. |
