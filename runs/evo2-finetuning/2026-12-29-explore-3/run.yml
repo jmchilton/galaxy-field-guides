@@ -1,0 +1,54 @@
+id: 2026-12-29-explore-3
+guide: evo2-finetuning
+kind: exploratory
+date: '2026-12-29'
+page_commit: null
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65aa249dfb8adf522ada0bf52cb0323
+  server: local
+account: fresh
+agent: null
+access:
+- outline
+- guide-files
+- browser
+- galaxy-source
+- galaxy-api
+result: pass-with-departures
+summary: One corrected workflow on isolated AWS Brev Galaxy finished all four jobs. The probe restored the freshly
+  trained archive, and its receipt matched the independently computed VM digest. The train job logged the model-state
+  load and completion for its converted input.
+tools:
+- id: evo2_convert
+  version: 2.7.1+galaxy0
+- id: evo2_prepare
+  version: 2.7.1+galaxy0
+- id: evo2_train
+  version: 2.7.1+galaxy1
+- id: evo2_probe
+  version: 2.7.1+galaxy2
+workflows:
+- name: Prepare FASTA and fine-tune Evo2 1B
+  version: '0.2'
+  invocation: fabf207648dc753e
+timings:
+- step: s2.8
+  seconds: 488.672
+  note: First workflow job creation to last completed job update, including scheduling.
+checks: []
+departures:
+- step: s2.7
+  printed: Open Workflow Run Settings and leave Send results to a new history off.
+  happened: The browser preflight waited 90 seconds for the history control and exited before submission.
+  class: agent
+  resolved: true
+  resolution: Verified zero invocations and recovered once in the same account. The request guard enforced the
+    same history, exact input, 2/1 and no caching.
+- step: s2.2
+  printed: Use the Workflows activity to reach Import.
+  happened: The VM browser used the tested importer and workflow-run form entry points directly.
+  class: agent
+  resolved: true
+  resolution: The exploratory run recorded the direct entry points and exercised the file importer and run form
+    in the browser.

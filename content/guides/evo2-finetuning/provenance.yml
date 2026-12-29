@@ -60,7 +60,23 @@ claims:
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Recorded training and probe commands and metrics.'}
       - {kind: independent, evidence: 'runs/evo2-finetuning/reviews/2026-12-29-science-1.md. Independent metric parsing and comparison limits.'}
-runs: [2026-12-29-explore-1, 2026-12-29-explore-2]
+  - text: The corrected reader ran four jobs with the verified plain S288C FASTA, two training steps and micro-batch size one. The indexed archive had 28 training, four validation and two test sequences.
+    section: 3. Check the inputs and validation snapshot
+    support:
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/run.yml. Exact workflow caps and job lineage.'}
+      - {kind: independent, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/split-counts.json. Indexed lengths and binary sizes verified.'}
+  - text: In the corrected workflow the trainer recorded a starting-model restore. The probe restored the model state from the freshly trained archive and completed one step, with no optimizer state restored.
+    section: 4. Trace the trained archive through the probe
+    support:
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/lineage.json. Observed train restore start/finish and probe input/output links.'}
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/restore.json. Positive probe restore receipt.'}
+      - {kind: independent, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/archive-attestation.json. Separate fresh archive SHA-256 check.'}
+  - text: The corrected reader observed validation loss 1.3097965717315674 at training step 1 and 1.3463068008422852 at probe step 0. Job creation to final job update took 488.672 seconds.
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/state.json. Saved metric rows from both jobs.'}
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/timings.json. Observed job timings.'}
+runs: [2026-12-29-explore-1, 2026-12-29-explore-2, 2026-12-29-explore-3]
 reviews:
   - kind: science
     reviewer: {model: GPT-6.2 Sol, tool: Codex}

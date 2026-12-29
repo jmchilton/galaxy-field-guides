@@ -1,0 +1,25 @@
+{
+  "jobs": {
+    "evo2_convert": {
+      "create_time": "2026-12-29T20:33:22.339137",
+      "update_time": "2026-12-29T20:34:34.592459",
+      "runtime_seconds": 72.0
+    },
+    "evo2_prepare": {
+      "create_time": "2026-12-29T20:33:22.392271",
+      "update_time": "2026-12-29T20:35:00.132734",
+      "runtime_seconds": 25.0
+    },
+    "evo2_train": {
+      "create_time": "2026-12-29T20:33:22.437898",
+      "update_time": "2026-12-29T20:39:48.015233",
+      "runtime_seconds": 286.0
+    },
+    "evo2_probe": {
+      "create_time": "2026-12-29T20:33:22.487934",
+      "update_time": "2026-12-29T20:41:31.011078",
+      "runtime_seconds": 101.0
+    }
+  },
+  "creation_to_last_job_update_seconds": 488.671941
+}

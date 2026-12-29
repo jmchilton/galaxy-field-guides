@@ -74,15 +74,13 @@ steps:
     screenshot: null
   - id: s2.7
     labels:
-      - name: Workflow Run Settings
-        icon: true
       - Send results to a new history
     expected: null
     screenshot: null
   - id: s2.8
     labels:
       - Run Workflow
-    expected: The history contains Evo2 checkpoint source, an indexed data archive and preprocessing manifest, the two checkpoints, and training and reuse metrics and commands.
+    expected: The history contains Evo2 checkpoint source, an indexed data archive and preprocessing manifest, the two checkpoints, training and probe metrics and commands, and a model-state restore evidence file.
     screenshot: null
     runs:
       workflow: Prepare FASTA and fine-tune Evo2 1B
@@ -101,7 +99,7 @@ steps:
     screenshot: null
   - id: s3.3
     labels: []
-    expected: A three-column table with metric, step and value. The training job in this example reported a validation loss of about 1.298 at logged step 1.
+    expected: A three-column table with metric, step and value. The training job in this example reported a validation loss of about 1.310 at logged step 1.
     screenshot: null
   - id: s4.1
     labels: []
@@ -117,5 +115,9 @@ steps:
     screenshot: null
   - id: s4.4
     labels: []
-    expected: The example’s probe reported about 5.621 at logged step 0. Note this value beside the training job’s snapshot.
+    expected: The corrected probe reported about 1.346 at logged step 0. Note this value beside the training job’s snapshot.
+    screenshot: null
+  - id: s4.5
+    labels: []
+    expected: "The command verified the archive it loaded. The report records model_state_restored: true, optimizer_state_restored: false and training_steps: 1. If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint."
     screenshot: null

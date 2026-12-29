@@ -1,0 +1,63 @@
+{
+  "invocation": "fabf207648dc753e",
+  "workflow": "fabf207648dc753e",
+  "history": "e6c20acd3c5bd085",
+  "reference_hda": "fabf207648dc753e",
+  "reference_sha256": "fe42735d3e6242f8c40b457a232940e34ef15eb4502717e54a34ed118face4c1",
+  "workflow_sha256": "1741fb1cce719cf5db2a29a4686ddac013eb6e40b16f3f31e66546cef848964a",
+  "jobs": {
+    "evo2_convert": {
+      "id": "e6c20acd3c5bd085",
+      "version": "2.7.1+galaxy0"
+    },
+    "evo2_prepare": {
+      "id": "f8233cc506970737",
+      "version": "2.7.1+galaxy0"
+    },
+    "evo2_train": {
+      "id": "42372b3b7413fabe",
+      "version": "2.7.1+galaxy1"
+    },
+    "evo2_probe": {
+      "id": "9451244443be8cc7",
+      "version": "2.7.1+galaxy2"
+    }
+  },
+  "probe_job": "9451244443be8cc7",
+  "train_job": "42372b3b7413fabe",
+  "trained_hda": "7abc67cbfb1c11a9",
+  "trained_bytes": 15517624320,
+  "indexed_hda": "42372b3b7413fabe",
+  "restore_hda": "3d92a74591130798",
+  "restore_claimed_sha256": "5667c16cce596a1ad2156a922eb34a3c08a99ea4c9da82ce32a8f872db37d2fd",
+  "restore_json_sha256": "6ef64d85c8fcbd18ffd871e670e1c93c447d7cbc6d9829047855910fb4125fd2",
+  "archive_digest_status": "matched independently on the Galaxy VM",
+  "validation_snapshots": {
+    "train": [
+      {
+        "step": 1,
+        "value": 1.3097965717315674
+      }
+    ],
+    "probe": [
+      {
+        "step": 0,
+        "value": 1.3463068008422852
+      }
+    ]
+  },
+  "training_restore": {
+    "status": "observed NeMo model-state load and completion",
+    "channel": "stdout",
+    "checkpoint_directory": "checkpoint",
+    "strict_application_verified": false,
+    "markers": [
+      "Restoring model weights from",
+      "Finished restoring from"
+    ],
+    "training_job": "42372b3b7413fabe",
+    "starting_hda": "e6c20acd3c5bd085",
+    "starting_bytes": 2217451520
+  },
+  "trained_sha256": "5667c16cce596a1ad2156a922eb34a3c08a99ea4c9da82ce32a8f872db37d2fd"
+}

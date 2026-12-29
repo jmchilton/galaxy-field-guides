@@ -1,0 +1,9 @@
+{
+  "invocation": "fabf207648dc753e",
+  "history": "e6c20acd3c5bd085",
+  "probe_job": "9451244443be8cc7",
+  "train_job": "42372b3b7413fabe",
+  "trained_hda": "7abc67cbfb1c11a9",
+  "trained_bytes": 15517624320,
+  "sha256": "5667c16cce596a1ad2156a922eb34a3c08a99ea4c9da82ce32a8f872db37d2fd"
+}

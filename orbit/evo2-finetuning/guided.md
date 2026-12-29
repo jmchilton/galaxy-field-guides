@@ -33,7 +33,7 @@ The operator’s guard checks the exact [companion workflow](/guides/evo2-finetu
 
 | Field | Value to accept |
 | --- | --- |
-| Workflow source | `evo2-finetuning.gxwf.yml`, SHA-256 `fe7434a9666b2c331143ce950ec43cb3ba14ce46bc1adfaf4bf721a842c68900` |
+| Workflow source | `evo2-finetuning.gxwf.yml`, SHA-256 `1741fb1cce719cf5db2a29a4686ddac013eb6e40b16f3f31e66546cef848964a` |
 | Genome FASTA | The verified plain `fasta` item in this history, SHA-256 `fe42735d3e6242f8c40b457a232940e34ef15eb4502717e54a34ed118face4c1` |
 | Training steps | `2` |
 | Micro batch size | `1` |
@@ -52,7 +52,7 @@ Compare Orbit’s summary with the trusted guard and the current form. If the ex
 
 In Galaxy, use **Run Workflow** once through the trusted request guard. The guard compares the actual request with the approved history, imported workflow version, FASTA item and two parameter values before it lets the request through. If submission is uncertain, check the history’s invocations with the operator before doing anything else. In the saved example, this step has already been done.
 
-When all four jobs have finished, take the resulting invocation link to Orbit. For a connected review, open Orbit desktop’s **Preferences** from the Galaxy indicator in the footer. In **Galaxy**, enter the trusted read-only relay **URL** and its scoped **API Key** for your current account, history and invocation. Your normal Galaxy key stays with the operator or relay. Give Orbit the invocation link and the operator’s receipt with the verified checksums and split counts. For a disconnected review, put your own run receipt or the [saved reader example](#saved-reader-example) in Orbit’s working folder as `evo2-receipt.json`.
+When all four jobs have finished, take the resulting invocation link to Orbit. For a connected review, open Orbit desktop’s **Preferences** from the Galaxy indicator in the footer. In **Galaxy**, enter the trusted read-only relay **URL** and its scoped **API Key** for your current account, history and invocation. Your normal Galaxy key stays with the operator or relay. Give Orbit the invocation link. The scoped connection serves the operator’s checked state and split receipt for that run. For a disconnected review, put your own run receipt or the [saved reader example](#saved-reader-example) in Orbit’s working folder as `evo2-receipt.json`.
 
 ```orbit
 handoff
@@ -85,7 +85,7 @@ By name alone two checkpoint archives can look interchangeable. Before sending t
 lineage
 ```
 
-Look for the source revision, the distinct archive links, and the indexed data shared by training and the probe. The historical probe ran one step and saved metrics and a command. Its `--disable-checkpointing` flag also disabled the weight-restoration path.
+Look for the source revision, the distinct archive links, and the indexed data shared by training and the probe. The corrected probe’s evidence records the archive hash, model-state restoration, optimizer-state status and step count. The historical example records the earlier probe and its `--disable-checkpointing` flag, which also disabled the weight-restoration path.
 
 ## Read the loss snapshots
 
