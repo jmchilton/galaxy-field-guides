@@ -2,5 +2,130 @@ guide: evo2-finetuning
 steps:
   - id: s1.1
     labels: []
-    expected: The reference accession is GCF_000146045.2 and the strain is S288C.
+    expected: null
+    screenshot: null
+  - id: s1.2
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s1.3
+    labels:
+      - name: Create new history
+        icon: true
+    expected: null
+    screenshot: null
+  - id: s1.4
+    labels:
+      - name: Edit
+        icon: true
+      - Save
+    expected: null
+    screenshot: null
+  - id: s1.5
+    labels:
+      - Upload
+      - Upload from Computer
+    expected: null
+    screenshot: null
+  - id: s1.6
+    labels:
+      - Browse Files
+    expected: null
+    screenshot: null
+  - id: s1.7
+    labels:
+      - Start upload
+    expected: The history contains GCF_000146045.2_R64_genomic.fna with datatype
+      fasta. This reference has 17 records and 12,157,105 bases.
+    screenshot: null
+  - id: s2.1
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s2.2
+    labels:
+      - Workflows
+      - Import
+    expected: null
+    screenshot: null
+  - id: s2.3
+    labels:
+      - Import Workflow
+      - Upload file
+      - Browse for a file
+      - Import
+    expected: Galaxy lists a workflow whose name starts with Prepare FASTA and
+      fine-tune Evo2 1B.
+    screenshot: null
+  - id: s2.4
+    labels:
+      - name: Run workflow
+        icon: true
+    expected: null
+    screenshot: null
+  - id: s2.5
+    labels:
+      - Genome FASTA
+    expected: null
+    screenshot: null
+  - id: s2.6
+    labels:
+      - Training steps
+      - Micro batch size
+    expected: null
+    screenshot: null
+  - id: s2.7
+    labels:
+      - name: Workflow Run Settings
+        icon: true
+      - Send results to a new history
+    expected: null
+    screenshot: null
+  - id: s2.8
+    labels:
+      - Run Workflow
+    expected: The history contains Evo2 checkpoint source, an indexed data archive
+      and preprocessing manifest, the two checkpoints, and training and reuse
+      metrics and commands.
+    screenshot: null
+    runs:
+      workflow: Prepare FASTA and fine-tune Evo2 1B
+      inputs:
+        Genome FASTA: GCF_000146045.2_R64_genomic.fna
+      settings:
+        Training steps: 2
+        Micro batch size: 1
+  - id: s3.1
+    labels: []
+    expected: The manifest names arcinstitute/savanna_evo2_1b_base at revision
+      7217626d9f843e1830a5de1f5209c046570b6856.
+    screenshot: null
+  - id: s3.2
+    labels: []
+    expected: The manifest lists 17 source records and configured validation and
+      test split fractions of 0.05 each.
+    screenshot: null
+  - id: s3.3
+    labels: []
+    expected: A three-column table with metric, step and value. The training job in
+      this example reported a validation loss of about 1.298 at logged step 1.
+    screenshot: null
+  - id: s4.1
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s4.2
+    labels: []
+    expected: The reuse metric dataset refers to the indexed data and the fine-tuned
+      archive. In a fresh history these are items 4 and 6.
+    screenshot: null
+  - id: s4.3
+    labels: []
+    expected: null
+    screenshot: null
+  - id: s4.4
+    labels: []
+    expected: The separate probe has its own step counter. The example’s probe
+      reported about 5.621 at logged step 0 and created the reuse metrics and
+      command. The trained archive is item 6.
     screenshot: null

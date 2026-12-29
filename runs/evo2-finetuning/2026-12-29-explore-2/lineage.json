@@ -1,0 +1,59 @@
+{
+  "invocation": "e24f166a4314c96d",
+  "jobs": {
+    "evo2_convert": {
+      "id": "3a59406aeffb898d",
+      "state": "ok"
+    },
+    "evo2_prepare": {
+      "id": "6a862b22f0941caf",
+      "state": "ok"
+    },
+    "evo2_train": {
+      "id": "7b453e5aea1dc793",
+      "state": "ok"
+    },
+    "evo2_probe": {
+      "id": "ee62460d94e890db",
+      "state": "ok"
+    }
+  },
+  "starting_checkpoint": {
+    "id": "3a59406aeffb898d",
+    "number": 2,
+    "bytes": 2217451520
+  },
+  "trained_checkpoint": {
+    "id": "6878e61dd24149b1",
+    "number": 6,
+    "bytes": 15517624320
+  },
+  "training_validation": [
+    {
+      "metric": "val_loss",
+      "step": "1",
+      "value": "1.297827959060669"
+    }
+  ],
+  "probe_validation": [
+    {
+      "metric": "val_loss",
+      "step": "0",
+      "value": "5.620620250701904"
+    }
+  ],
+  "split_counts": {
+    "train": {
+      "sequences": 24,
+      "tokens": 16909348
+    },
+    "val": {
+      "sequences": 6,
+      "tokens": 5371368
+    },
+    "test": {
+      "sequences": 4,
+      "tokens": 2033528
+    }
+  }
+}

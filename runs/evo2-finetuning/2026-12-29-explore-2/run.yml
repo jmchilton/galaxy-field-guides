@@ -1,0 +1,52 @@
+id: 2026-12-29-explore-2
+guide: evo2-finetuning
+kind: exploratory
+date: 2026-12-29
+page_commit: null
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65aa249dfb8adf522ada0bf52cb0323
+  server: local
+account: fresh
+agent: {model: GPT-6, tool: Codex, skill: skills/exploratory-run}
+access: [outline, guide-files, browser, galaxy-source, galaxy-api]
+result: pass-with-departures
+summary: One browser-submitted workflow completed all four GPU route jobs. The training validation value was visible in Galaxy, and a separate successful probe reopened the trained checkpoint.
+checks:
+  - {check: all indexed splits are present and nonempty, passed: true}
+  - {check: one pinned workflow invocation, passed: true}
+  - {check: workflow tool versions, passed: true}
+  - {check: workflow caps, passed: true}
+  - {check: one job per workflow tool, passed: true}
+  - {check: four jobs succeeded, passed: true}
+  - {check: preparation uses the submitted S288C FASTA, passed: true}
+  - {check: training and probe use the same prepared data, passed: true}
+  - {check: training reads the converted checkpoint, passed: true}
+  - {check: probe reopens the trained checkpoint, passed: true}
+  - {check: starting checkpoint source pin, passed: true}
+  - {check: training command enforces the approved caps, passed: true}
+  - {check: probe runs one step and saves no archive, passed: true}
+  - {check: training has its validation snapshot, passed: true}
+  - {check: probe has its validation snapshot, passed: true}
+tools:
+  - {id: evo2_convert, version: 2.7.1+galaxy0}
+  - {id: evo2_prepare, version: 2.7.1+galaxy0}
+  - {id: evo2_train, version: 2.7.1+galaxy1}
+  - {id: evo2_probe, version: 2.7.1+galaxy1}
+workflows:
+  - {name: Prepare FASTA and fine-tune Evo2 1B, version: '0.1', invocation: e24f166a4314c96d}
+timings:
+  - {step: null, seconds: 494, note: Time from workflow job creation until the next poll found all four jobs successful.}
+departures:
+  - step: null
+    printed: Upload the reference through the browser on the shared host.
+    happened: The Type selector and the later Browse Files locator timed out in separate pre-submission attempts. The local reader history remained empty.
+    class: environment
+    resolved: true
+    resolution: Used the approved VM-hosted browser and a new reader account. Selected Upload from Computer and uploaded the verified plain FASTA through the file chooser.
+  - step: null
+    printed: Create the reader history before uploading the plain FASTA.
+    happened: The first VM script attempt stopped before upload because it expected an existing reader history.
+    class: agent
+    resolved: true
+    resolution: Corrected the history creation branch and checked that the VM account had no invocations before resuming the same attempt.

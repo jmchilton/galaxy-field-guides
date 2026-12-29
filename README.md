@@ -14,7 +14,7 @@ The [Galaxy Training Network](https://training.galaxyproject.org/) has hundreds 
 | [Does copper change MtnA expression in fly heads?](https://jmchilton.github.io/galaxy-field-guides/guides/fly-copper-rnaseq/) | Distinguish read mates, repeat sequencing and four matched strains using BRC Analytics and Galaxy | 1 hour 30 minutes | Draft |
 | [Is ANB1 RNA more abundant in yeast after 90 minutes under argon?](https://jmchilton.github.io/galaxy-field-guides/guides/yeast-oxygen-rnaseq/) | Follow six libraries from FASTQ to gene counts and explain the difference between mapping and assignment | 1 hour 15 minutes | Draft |
 | [How does matching airway cells change the estimate for CRISPLD2?](https://jmchilton.github.io/galaxy-field-guides/guides/airway-paired-rnaseq/) | Fit two models to the same eight count tables and compare the uncertainty in a treatment effect | 1 hour | Draft |
-| [Fine-tune Evo2 1B in Galaxy](https://jmchilton.github.io/galaxy-field-guides/guides/evo2-finetuning/) | Prepare the yeast reference, run a short GPU job, and check that a second job can reopen the checkpoint | 2 hours | Draft |
+| [Fine-tune Evo2 1B in Galaxy](https://jmchilton.github.io/galaxy-field-guides/guides/evo2-finetuning/) | Prepare the yeast reference, run a short GPU job, and check that a second job can reopen the checkpoint | 30 minutes | Draft |
 
 ## Run it
 

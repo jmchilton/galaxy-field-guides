@@ -15,6 +15,13 @@ paused. No validation-loss value, indexed split counts, or reopened archive is
 available from this invocation. The GPU owner reproduced the CUDA failure
 outside Galaxy. [Run evidence](../../../runs/evo2-finetuning/2026-12-29-explore-1/findings.md)
 
+**Replacement reader pilot, 2026-12-29.** The pinned workflow completed all
+four jobs from a fresh VM browser account. The exact S288C upload and two-step,
+micro-batch-one settings were verified. The checker confirmed both archive links
+and observed counts of 24 training, 6 validation, and 4 test sequences. The
+independent probe reopened the trained archive. Training and probe validation
+values are separate snapshots. [Passing evidence](../../../runs/evo2-finetuning/2026-12-29-explore-2/findings.md)
+
 ## 1. Question and reader
 
 **Question:** Can I fine-tune the Evo2 1B checkpoint on my available GPU in

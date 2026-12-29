@@ -1,6 +1,7 @@
 guide: evo2-finetuning
 agents:
   - { role: exploratory-run, model: GPT-6, tool: Codex, skill: skills/exploratory-run, skill_version: null, date: 2026-12-29 }
+  - { role: draft, model: GPT-6, tool: Codex, skill: skills/draft-guide, skill_version: null, date: 2026-12-29 }
 sources:
   - title: NVIDIA BioNeMo 2.7.1 Evo2 fine-tuning tutorial
     url: https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/
@@ -26,6 +27,15 @@ claims:
     section: What you can and can't conclude
     support:
       - { kind: source, evidence: 'https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/' }
-runs: [2026-12-29-explore-1]
+  - text: The S288C workflow indexed 24 training, six validation, and four test sequences with different realized token fractions.
+    section: 3. Check the inputs and validation snapshot
+    support:
+      - { kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Preparation manifest and indexed data output.' }
+      - { kind: independent, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/split-counts.json. Index counts checked against binary sizes.' }
+  - text: A separate Galaxy job reopened the trained checkpoint and produced a one-step validation snapshot.
+    section: What you can and can't conclude
+    support:
+      - { kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/lineage.json. Exact archive lineage and separate metric tables.' }
+runs: [2026-12-29-explore-1, 2026-12-29-explore-2]
 reviews: []
 approval: null
