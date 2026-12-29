@@ -6,6 +6,7 @@
 """Run the local Galaxy that guides are tested on. See docs/GALAXY_SERVER.md.
 
     uv run scripts/galaxy/server.py start
+    GFG_SERVER=phone uv run scripts/galaxy/server.py start    # a second server, with Galaxy's unreleased phone layout
 """
 
 import argparse
@@ -25,20 +26,28 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ElementTree
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
-RUNTIME = Path(os.environ.get("GFG_RUNTIME", Path.home() / "projects/galaxy-field-guides-runtime"))
+SERVER = os.environ.get("GFG_SERVER", "release")
+if SERVER not in ("release", "phone"):
+    sys.exit(f"error: GFG_SERVER is release or phone, not {SERVER}")
+PHONE = SERVER == "phone"
+SHARED = Path(os.environ.get("GFG_RUNTIME", Path.home() / "projects/galaxy-field-guides-runtime"))
+# The phone server has a newer database and another client, so it shares nothing with the first one but PostgreSQL's program
+RUNTIME = SHARED / "phone" if PHONE else SHARED
 OUR_CLONE = Path.home() / "projects/repositories/galaxy"
-GALAXY_CLONE = Path(os.environ.get("GFG_GALAXY_CLONE", OUR_CLONE if OUR_CLONE.exists() else RUNTIME / "galaxy-clone"))
+GALAXY_CLONE = Path(os.environ.get("GFG_GALAXY_CLONE", OUR_CLONE if OUR_CLONE.exists() else SHARED / "galaxy-clone"))
 MAMBA = os.environ.get("GFG_MAMBA") or next(filter(None, map(shutil.which, ["mamba", "micromamba", "conda"])), str(Path.home() / "miniforge3/bin/mamba"))
-PORT = int(os.environ.get("GFG_PORT", "8262"))
+PORT = int(os.environ.get("GFG_PORT", "8263" if PHONE else "8262"))
 URL = f"http://127.0.0.1:{PORT}"
 
-RELEASE = "fe84c387a65aa249dfb8adf522ada0bf52cb0323"  # upstream/release_26.2
+PHONE_PATCH = {"branch": "galaxyproject/galaxy#25498", "commit": "1ba3d60718f3cd6bd085dc16e286b47184fa29c1"}  # on dev, 27.0
+RELEASE = PHONE_PATCH["commit"] if PHONE else "fe84c387a65aa249dfb8adf522ada0bf52cb0323"  # upstream/release_26.2
 FIX_BRANCHES = ["workbook_wide_sheets_26_2", "workbook_numeric_cells_26_2"]  # the first contains workbook_blank_rows_26_2
 NODE = "22.20.0"  # client/.node_version
 
@@ -48,7 +57,7 @@ DATA = RUNTIME / "data"
 LOGS = RUNTIME / "logs"
 ACCOUNTS = RUNTIME / "accounts"
 GENOMES = RUNTIME / "genomes"  # one folder for each indexed genome
-PG = RUNTIME / "postgres/bin"
+PG = SHARED / "postgres/bin"
 PGDATA = RUNTIME / "pgdata"
 GITHUB_TOOLS = CONFIG / "github_tools.xml"  # tools read from a Git checkout instead of the Tool Shed
 GENOME_TABLES = CONFIG / "genome_tables.xml"  # where Galaxy finds the indexed genomes
@@ -117,6 +126,7 @@ def write_config():
         "@GITHUB_TOOLS@": str(GITHUB_TOOLS),
         "@GENOME_TABLES@": str(GENOME_TABLES),
         "@GENOMES@": str(GENOMES),
+        '"@JOBS@"': "2" if PHONE else "3",  # both servers can be running
     }.items():
         template = template.replace(name, value)
     write_private(CONFIG / "galaxy.yml", template)
@@ -170,17 +180,15 @@ def worktree(variant):
         (root / "static").symlink_to(ROOTS["release"] / "static")
 
 
-def cmd_setup(args):
-    """Every part is skipped if it is already there, so this can be run again after a failure."""
-    for path in (CONFIG, DATA, LOGS, ACCOUNTS):
-        path.mkdir(parents=True, exist_ok=True)
-    root = ROOTS["release"]
-    worktree("release")
+def install_packages(root):
     if not (root / ".venv/bin/gunicorn").exists():
         print("Installing Galaxy's Python packages")
         run("uv", "venv", "--python", "3.12", "--allow-existing", root / ".venv")
         run("uv", "pip", "install", "--quiet", "--python", root / ".venv/bin/python", "-r", "requirements.txt",
             "--extra-index-url", "https://wheels.galaxyproject.org/simple", "--index-strategy", "unsafe-best-match", cwd=root)
+
+
+def build_client(root):
     if not (root / "static/client_build_hash.txt").exists():
         print("Building the client. This takes a few minutes and about 4 GB of memory")
         env = {**os.environ, "npm_config_use_node_version": NODE, "NODE_OPTIONS": "--max-old-space-size=4096",
@@ -189,12 +197,24 @@ def cmd_setup(args):
             run("pnpm", "install", "--frozen-lockfile", cwd=root / "client", env=env, stdout=log, stderr=log)
             run("nice", "pnpm", "run", "build-production", cwd=root / "client", env=env, stdout=log, stderr=log)
         shutil.rmtree(root / "client/node_modules")  # 1 GB that only the build needs
+
+
+def cmd_setup(args):
+    """Every part is skipped if it is already there, so this can be run again after a failure."""
+    for path in (CONFIG, DATA, LOGS, ACCOUNTS):
+        path.mkdir(parents=True, exist_ok=True)
+    root = ROOTS["release"]
+    worktree("release")
+    # One waits for the network and the other for the processor
+    with ThreadPoolExecutor() as pool:
+        for part in [pool.submit(install_packages, root), pool.submit(build_client, root)]:
+            part.result()
     welcome = root / "static/welcome.html"
     if not welcome.exists():
         shutil.copy(root / "static/welcome.sample.html", welcome)
     if not (PG / "initdb").exists():
         print("Installing PostgreSQL")
-        run(MAMBA, "create", "-y", "-q", "-p", RUNTIME / "postgres", "-c", "conda-forge", "--override-channels", "postgresql=16")
+        run(MAMBA, "create", "-y", "-q", "-p", SHARED / "postgres", "-c", "conda-forge", "--override-channels", "postgresql=16")
     if not PGDATA.exists():
         # Reached only through a socket in a private directory, so it needs no password and opens no port.
         run(PG / "initdb", "-D", PGDATA, "-A", "peer", "-U", getpass.getuser(), "-E", "UTF8", "--locale=C", stdout=subprocess.DEVNULL)
@@ -245,6 +265,8 @@ def answering(patience=5):
 
 
 def cmd_start(args):
+    if args.fixes and PHONE:
+        die("--fixes belongs to the release server")
     variant = "fixes" if args.fixes else "release"
     state = running()
     if state:
@@ -314,10 +336,12 @@ def describe():
     version = answering(patience=120)  # a busy machine can hold Galaxy up. A stopped one refuses at once
     if not version:
         return None
-    facts = {"url": URL, "variant": state["variant"], "commit": state["commit"][:11],
+    facts = {"url": URL, "variant": "phone" if PHONE else state["variant"], "commit": state["commit"][:11],
              "version": f"{version['version_major']}.{version.get('version_minor') or ''}".rstrip(".")}
     if state["variant"] == "fixes":
         facts["patches"] = [{"branch": b, "commit": output("git", "rev-parse", "--short=11", b, cwd=GALAXY_CLONE)} for b in FIX_BRANCHES]
+    if PHONE:
+        facts["patches"] = [{**PHONE_PATCH, "commit": PHONE_PATCH["commit"][:11]}]
     return facts
 
 

@@ -39,6 +39,12 @@ Everything Galaxy writes is outside this repository, in `~/projects/galaxy-field
 
 Set `GFG_RUNTIME`, `GFG_GALAXY_CLONE`, `GFG_MAMBA` or `GFG_PORT` to use other places.
 
+## The phone server
+
+`GFG_SERVER=phone` before a command means a second Galaxy, for the pages in `docs/PHONE.md`. It has the unmerged layout for phones ([galaxyproject/galaxy#25498](https://github.com/galaxyproject/galaxy/pull/25498)) at the commit in `PHONE_PATCH`, so nothing that runs there counts for the status of a guide.
+
+It answers at `http://127.0.0.1:8263`. Its Galaxy, database, accounts and data are in `phone/` inside the folder above, and it shares only the program of PostgreSQL. It runs up to two jobs at once. Both servers fit in 16 GB of memory while neither has much to do. Stop this one when you have finished: `GFG_SERVER=phone uv run scripts/galaxy/server.py stop`.
+
 ## Accounts
 
 Use a fresh account for every run, so that nothing from an earlier run is on the screen. `new-account` prints the name of a file:

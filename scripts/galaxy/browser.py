@@ -16,11 +16,14 @@ from datetime import date
 from pathlib import Path
 
 import yaml
+from playwright.sync_api import Keyboard, Locator, sync_playwright
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
-from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parents[2]
 SIZE = {"width": 1400, "height": 1000}
+# The phone of Galaxy's own tests (lib/galaxy/selenium/driver_factory.py). Emulated in Chromium, so not a test of Safari
+PHONE = {"viewport": {"width": 412, "height": 839}, "device_scale_factor": 2.625, "is_mobile": True, "has_touch": True}
+SMALLEST_TARGET = 24  # CSS pixels, WCAG 2.2, 2.5.8
 TOP_BAR = 40  # the height of the dark bar at the top of Galaxy, which shows the name of the account
 
 
@@ -33,14 +36,23 @@ class GalaxyPage:
         # A notebook and the workflow editor have a second element with this ID, inside the first one
         return self.page.locator("#center").first
 
+    def show_history(self):
+        """On a wide screen the history is always there."""
+
+    def show_middle(self):
+        """The history covers nothing on a wide screen."""
+
     def sign_in(self):
         p = self.page
         p.goto(f"{self.url}/login/start")
         p.fill('input[name="login"]', self.account["username"])
         p.fill('input[name="password"]', self.account["password"])
         p.get_by_role("button", name="Login", exact=True).click()
-        p.get_by_text("Activities", exact=True).wait_for()
-        p.locator(".history-index, #current-history-panel").first.wait_for()
+        self.wait_until_ready()
+
+    def wait_until_ready(self):
+        self.page.get_by_text("Activities", exact=True).wait_for()
+        self.page.locator(".history-index, #current-history-panel").first.wait_for()
 
     def home(self):
         """Click the Galaxy logo."""
@@ -48,6 +60,7 @@ class GalaxyPage:
         self.page.wait_for_timeout(700)
 
     def name_history(self, name):
+        self.show_history()
         p = self.page
         p.get_by_role("button", name="Edit", exact=True).or_(p.locator('[data-description="editor toggle"]')).first.click()
         p.locator('[data-description="name input"]').or_(p.get_by_label("Name", exact=True)).first.fill(name)
@@ -55,12 +68,14 @@ class GalaxyPage:
         p.get_by_role("heading", name=name).or_(p.locator('[data-description="name display"]', has_text=name)).first.wait_for()
 
     def new_history(self, name):
+        self.show_history()
         self.page.get_by_role("button", name="Create new history").click()
         self.page.wait_for_timeout(1500)
         self.name_history(name)
 
     def item(self, name):
         """The newest history item whose title is exactly `name`, or matches a pattern."""
+        self.show_history()
         # Only the history panel: the page in the middle can list the same kind of item after a tool has run.
         # Match the title alone: an unfinished or failed item has hidden status text in front of its number.
         title = name.pattern if isinstance(name, re.Pattern) else re.escape(name)
@@ -69,10 +84,18 @@ class GalaxyPage:
 
     def wait_until_done(self, name, seconds=600):
         """Wait for a green item, as a reader does. Stop at once if it turns red."""
-        item = self.item(name)
-        item.wait_for(timeout=180_000)  # Galaxy once answered nothing for 92 s while the machine was very busy
+        item, end = self.item(name), time.time() + 180  # Galaxy once answered nothing for 92 s while the machine was very busy
+        while True:
+            try:
+                item.wait_for(timeout=5000)
+                break
+            except PlaywrightTimeout:
+                if time.time() > end:
+                    raise
+                self.show_history()  # on a phone, Galaxy closes it when it opens another page, such as the one after a tool has run
         end = time.time() + seconds
         while time.time() < end:
+            self.show_history()
             look = f"{item.get_attribute('class')} {item.get_attribute('data-state')}"
             if "alert-danger" in look or "error" in look or "failed" in look:
                 raise AssertionError(f"history item {name!r} turned red: {' '.join(item.text_content().split())}")
@@ -104,21 +127,122 @@ class GalaxyPage:
         chooser.value.set_files(path)
 
 
+class PhonePage(GalaxyPage):
+    """Galaxy's phone layout: the history and the side panels cover the page in the middle, one at a time."""
+
+    def __init__(self, page, account):
+        super().__init__(page, account)
+        self.trouble = []  # what a finger or an eye would have trouble with: {kind, what}
+
+    @property
+    def history_button(self):
+        return self.page.locator('[data-description="compact history toggle"]')
+
+    def wait_until_ready(self):
+        self.history_button.wait_for()
+
+    def show_history(self):
+        if self.history_button.get_attribute("aria-pressed") != "true":
+            self.history_button.click()
+            self.page.wait_for_timeout(300)
+
+    def double_tap(self, target):
+        """In a table that is edited in place, one tap only marks the cell, and the phone shows no keyboard."""
+        target.scroll_into_view_if_needed()
+        box = target.bounding_box()
+        for _ in range(2):
+            self.page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            self.page.wait_for_timeout(120)
+
+    def drag(self, target, right):
+        """Put a finger on something and move it to the right."""
+        box, browser = target.bounding_box(), self.page.context.new_cdp_session(self.page)
+        if min(box["width"], box["height"]) < SMALLEST_TARGET:
+            self.trouble.append({"kind": "small", "what": f"the line to pull is {box['width']:.0f} by {box['height']:.0f}"})
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        touch = lambda kind, *points: browser.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": p, "y": y} for p in points]})  # noqa: E731
+        touch("touchStart", x)
+        for moved in range(10, right + 1, 10):
+            touch("touchMove", x + moved)
+            self.page.wait_for_timeout(30)
+        touch("touchEnd")
+        browser.detach()
+
+    def show_middle(self):
+        if self.history_button.get_attribute("aria-pressed") == "true":
+            self.history_button.click()
+            self.page.wait_for_timeout(300)
+
+
+# What a finger has to hit. The script often finds the words inside a button, which are smaller than the button
+TARGET = """e => {
+  const target = e.closest('button, a, label, input, select, textarea, [role=button], [role=option], [role=gridcell], [role=tab], .multiselect, .activity-item, .card, .g-card, .content-item') ?? e;
+  const { left, right, width, height } = target.getBoundingClientRect();
+  return { left, right, width, height, screen: innerWidth, text: (target.innerText || target.title || target.getAttribute('aria-label') || target.tagName).trim().split('\\n')[0].slice(0, 60) };
+}"""
+# How far the page and the part in the middle reach over the right edge of the screen
+OVERFLOW = """() => Object.fromEntries([['page', document.documentElement], ...[...document.querySelectorAll('#center, .center-scroller')].map(e => ['middle', e])]
+  .map(([name, e]) => [name, e.scrollWidth - e.clientWidth]).filter(([, more]) => more > 1))"""
+
+
+# Whether a phone would show its keyboard now
+TEXT_FIELD = "() => document.activeElement.matches('input, textarea, [contenteditable=true]')"
+
+
 @contextlib.contextmanager
-def signed_in(account_path, scale=1, size=SIZE):
+def taps(found):
+    """Turn every click into a tap, and report to `found(kind, what)` what a finger would have trouble with.
+
+    Playwright scrolls sideways to a button by itself, so a script can press what a reader doesn't see.
+    """
+    click, typing, press = Locator.click, Keyboard.type, Keyboard.press
+
+    def type_text(self, text, **options):
+        page = keyboards.get(self)
+        if page and not page.evaluate(TEXT_FIELD):
+            found("no keyboard", f"{text!r} was typed, and nothing on the screen takes text")
+        typing(self, text, **options)
+
+    def press_key(self, key, **options):
+        if key == "Tab" or "+" in key:
+            found("no such key", key)
+        press(self, key, **options)
+
+    def tap(self, **options):
+        self.wait_for(timeout=options.get("timeout"))
+        box = self.evaluate(TARGET)
+        if box["left"] < -1 or box["right"] > box["screen"] + 1:
+            found("off the side", f"{box['text']!r} from {box['left']:.0f} to {box['right']:.0f} of {box['screen']}")
+        if min(box["width"], box["height"]) < SMALLEST_TARGET - 0.5:
+            found("small", f"{box['text']!r} is {box['width']:.0f} by {box['height']:.0f}")
+        self.tap(**options)
+
+    keyboards = {}
+    Locator.click, Keyboard.type, Keyboard.press = tap, type_text, press_key
+    try:
+        yield keyboards
+    finally:
+        Locator.click, Keyboard.type, Keyboard.press = click, typing, press
+
+
+@contextlib.contextmanager
+def signed_in(account_path, scale=1, size=SIZE, phone=False):
     """A signed-in GalaxyPage in its own headless browser."""
     account = json.loads(Path(account_path).read_text())
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        context = browser.new_context(viewport=size, device_scale_factor=scale, color_scheme="light", accept_downloads=True)
+        screen = PHONE if phone else {"viewport": size, "device_scale_factor": scale}
+        context = browser.new_context(**screen, color_scheme="light", accept_downloads=True)
         page = context.new_page()
         page.set_default_timeout(20000)
-        galaxy = GalaxyPage(page, account)
-        galaxy.sign_in()
-        try:
-            yield galaxy
-        finally:
-            browser.close()
+        galaxy = (PhonePage if phone else GalaxyPage)(page, account)
+        with taps(lambda kind, what: galaxy.trouble.append({"kind": kind, "what": what})) if phone else contextlib.nullcontext({}) as keyboards:
+            keyboards[page.keyboard] = page
+            galaxy.sign_in()
+            try:
+                yield galaxy
+            finally:
+                browser.close()
 
 
 def read_yaml(text):
@@ -132,9 +256,18 @@ def read_yaml(text):
 
 
 class Replay:
+    phone = False
+
     def __init__(self, slug, galaxy, images=None, every_step=False):
         self.slug, self.galaxy, self.page = slug, galaxy, galaxy.page
-        self.steps = {s["id"]: s for s in read_yaml((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]}
+        self.phone = isinstance(galaxy, PhonePage)
+        self.wording, self.trouble = None, {}
+        if self.phone:  # the labels of the phone page
+            page = json.loads(subprocess.run(["node", "scripts/phone.mjs", "steps", slug], cwd=REPO, check=True, capture_output=True, text=True).stdout)
+            self.wording, steps = page["wording"], page["steps"]
+        else:
+            steps = read_yaml((REPO / f"content/guides/{slug}/steps.yml").read_text())["steps"]
+        self.steps = {s["id"]: s for s in steps}
         self.images, self.every_step = Path(images) if images else None, every_step
         self.failure_picture = None
         self.timings, self.off_route, self.notes, self.done, self._used, self._now = [], [], {}, [], set(), None
@@ -183,6 +316,12 @@ class Replay:
         self._now, self._used, self._shot, start = step_id, set(), False, time.time()
         with self._named(step_id):
             yield
+        if self.phone:
+            wide = [{"kind": "too wide", "what": f"the {part}, by {more} pixels"} for part, more in self.page.evaluate(OVERFLOW).items()]
+            found = [dict(pair) for pair in dict.fromkeys(tuple(one.items()) for one in [*self.galaxy.trouble, *wide])]
+            self.galaxy.trouble.clear()
+            if found:
+                self.trouble[step_id] = found
         unused = self.labels(step_id) - self._used
         assert not unused, f"{step_id}: the page names {sorted(unused)}, but the replay never used them"
         wanted = self.steps[step_id].get("screenshot")
@@ -195,6 +334,12 @@ class Replay:
         self.done.append(step_id)
         self._now = None
         print(f"{seconds} s")
+
+    def open_history(self):
+        """Where the page tells phone readers how. On a wide screen the history is there already."""
+        if self.phone:
+            self.label("History")
+        self.galaxy.show_history()
 
     def labels(self, step_id):
         return {x if isinstance(x, str) else x["name"] for x in self.steps[step_id].get("labels") or []}
@@ -242,10 +387,32 @@ class Replay:
         assert not missed, f"the replay left out {missed}"
 
 
-def committed_page(slug):
+def write_phone_run(run_id, slug, facts, commit, checks, replay, failure=None, state=None):
+    """Write phone/<slug>/runs/<id>/. It isn't in runs/, because no run on an unreleased Galaxy counts for a guide."""
+    folder = REPO / "phone" / slug / "runs" / run_id
+    folder.mkdir(parents=True)
+    result = {
+        "date": date.today().isoformat(), "page_commit": commit, "wording": replay.wording,
+        "galaxy": {key: facts[key] for key in ("version", "commit", "patches")}, "screen": PHONE["viewport"],
+        "result": "pass" if not failure and checks and all(c["passed"] for c in checks) else "blocked" if replay.blocked else "fail",
+        **({"failure": failure.splitlines()[0]} if failure else {}),
+        "steps": [{"step": t["step"], "seconds": t["seconds"], **({"note": t["note"]} if t.get("note") else {}),
+                   **({"trouble": replay.trouble[t["step"]]} if t["step"] in replay.trouble else {})} for t in replay.timings],
+        "notes": replay.notes, "off_route": replay.off_route,
+        "checks": [{"check": c["check"], "passed": c["passed"]} for c in checks],
+    }  # fmt: skip
+    (folder / "result.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
+    if state:
+        (folder / "state.json").write_text(json.dumps(state, indent=1, ensure_ascii=False).replace(str(Path.home()), "~") + "\n")
+    if failure and replay.failure_picture:
+        (folder / "failure.png").write_bytes(replay.failure_picture)
+    print(f"Recorded in {folder}")
+
+
+def committed_page(slug, *more):
     """The commit that holds the page being replayed. A run record has to name one."""
     git = lambda *args: subprocess.run(["git", *args], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
-    changed = git("status", "--porcelain", "content/gtn-faqs", *(f"content/guides/{slug}/{name}" for name in ("index.md", "steps.yml", "depends.yml", "files")))
+    changed = git("status", "--porcelain", "content/gtn-faqs", *(f"content/guides/{slug}/{name}" for name in ("index.md", "steps.yml", "depends.yml", "files")), *more)
     if changed:
         raise SystemExit(f"error: commit the guide before recording a run of it:\n{changed}")
     return git("rev-parse", "--short=12", "HEAD")

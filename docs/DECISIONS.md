@@ -309,3 +309,11 @@ We want to know whether Orbit can teach the same science. A second set of expect
 Orbit runs in a container, because without a person it only works with its questions switched off. Its approval of each run stays on. Our script approves a proposal only if it has the settings that the learner gave, because reading a proposal is part of what the learner does. We don't talk Orbit out of a check: what it won't run, the learner runs by hand.
 
 For readers, a guide in Orbit is a second page of the same guide, not a guide of its own, so the lists show the same science once. It has its own status, because the reviews of a guide say nothing about a conversation. Its messages are copied from the route when the site is built, so that readers send what we tested. Every new guide gets such a page (`skills/orbit-page`). It doesn't hold back the publication of the guide, because its science doesn't depend on Orbit.
+
+## A guide on a phone is the same text with a list of changes
+
+Most of a guide is the same on a phone: the science, the questions and nearly every label. A second copy would drift away from the first, so `phone/<slug>/phone.yml` holds only what differs, as exact words to replace. When somebody edits a sentence that a change was made for, the check and the build fail, and that person has to look. We didn't put both versions into `index.md`, because every reader of the source, the hub and OTTR would then see them.
+
+The replays and the checkers are the same too, with `--phone`. They run on a separate Galaxy, because the layout is an unmerged proposal, and their results are in `phone/`, not in `runs/`.
+
+**What would change it:** a release of Galaxy with the layout. Then these pages need a way to be approved. If a guide needs a change in most of its steps, a guide of its own for phones is better than a long list.

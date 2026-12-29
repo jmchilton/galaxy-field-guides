@@ -10,6 +10,7 @@ import rehypeSlug from 'rehype-slug';
 import { listGuides, loadGuide, loadPathways, loadTopics } from './src/lib/guides.mjs';
 import { orbitSlugs, orbitUrl } from './src/lib/orbit.mjs';
 import { FAQ_DIR } from './src/lib/paths.mjs';
+import { phoneSlugs, phoneUrl } from './src/lib/phone.mjs';
 import rehypeScrollableTables from './src/markdown/rehype-scrollable-tables.mjs';
 import rehypeTableColumns from './src/markdown/rehype-table-columns.mjs';
 import rehypeTableNames from './src/markdown/rehype-table-names.mjs';
@@ -24,6 +25,8 @@ const hidden = new Set([
   // Every page about Orbit is a draft (schemas/orbit.mjs)
   sitePath('/orbit/'),
   ...orbitSlugs().map(orbitUrl),
+  // So is every page for a phone (schemas/phone.mjs)
+  ...phoneSlugs().map(phoneUrl),
   ...[...guides, ...loadPathways(() => {})].filter(({ data }) => data?.draft).map(({ url }) => url),
   ...loadTopics(() => {})
     .filter(({ slug }) => !published.some(({ data }) => data.topic === slug))

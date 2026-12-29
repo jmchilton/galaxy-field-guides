@@ -20,6 +20,7 @@ Every label in a step comes from steps.yml, so a step fails if the page names so
 import argparse
 import contextlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -33,7 +34,7 @@ from playwright.sync_api import expect
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/notebook-to-workflow")]
 import checks  # noqa: E402
-from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
+from browser import Replay, committed_page, signed_in, write_phone_run, write_run  # noqa: E402
 from capture import Capture  # noqa: E402
 from state import Galaxy  # noqa: E402
 
@@ -173,6 +174,7 @@ class Guide(Replay):
         assert self.page.get_by_text(self.only("Name")).locator("visible=true").count(), "the table has no column called Name"
 
     def new_history(self):
+        self.open_history()
         self.icon("Create new history").first.click()
         self.page.wait_for_timeout(1500)
         self.label("Edit"), self.label("Save")
@@ -552,6 +554,7 @@ class Guide(Replay):
 
     def write_the_notebook(self):
         with self.step("s3.1"):
+            self.galaxy.show_history()
             self.icon("Galaxy Notebooks").first.click()
             self.center.get_by_text("Untitled Notebook").first.wait_for()
             for name in ("Text", "Editor"):
@@ -833,15 +836,21 @@ def main():
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
     parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
+    parser.add_argument("--phone", action="store_true", help="the phone page on an emulated phone, with the server that GFG_SERVER=phone starts")
     args = parser.parse_args()
+    if args.phone:
+        os.environ["GFG_SERVER"] = "phone"
+        if args.window != parser.get_default("window") or args.broken:
+            parser.error("--phone has a screen of its own, and goes without --break")
+    folder = REPO / ("phone" if args.phone else "runs") / SLUG / ("runs" if args.phone else "") / (args.record or "")
     width, height = map(int, args.window.split("x"))
     if args.screenshots and (args.recovery or args.failed_download or args.window != parser.get_default("window")):
         parser.error("the guide's screenshots are taken at the default size and without the mistake")
-    if args.record and (REPO / "runs" / SLUG / args.record).exists():
+    if args.record and folder.exists():
         parser.error(f"there is already a run {args.record}")
     if args.broken and (args.record or args.screenshots or args.recovery or args.failed_download):
         parser.error("--break is a test of the replay, so it goes with none of the others")
-    commit = committed_page(SLUG) if args.record else None
+    commit = committed_page(SLUG, *([f"phone/{SLUG}/phone.yml"] if args.phone else [])) if args.record else None
     facts = json.loads(server("status"))
     account = server("new-account", "replay").strip().splitlines()[-1]
     results, failure, guide, state = [], None, None, None
@@ -849,25 +858,26 @@ def main():
         images = args.keep or Path(work)
         images.mkdir(parents=True, exist_ok=True)
         try:
-            with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
+            with signed_in(account, scale=2, size={"width": width, "height": height}, phone=args.phone) as galaxy:
                 guide = Guide(galaxy, args.broken, images, every_step=bool(args.keep), recovery=args.recovery, failed_download=args.failed_download)
                 guide.follow()
         except AssertionError as problem:
             failure = str(problem)
             print(f"\nFAIL {failure}")
         if args.screenshots and not failure:  # all of them or none
-            folder = REPO / "content/guides" / SLUG / "images"
-            folder.mkdir(exist_ok=True)
+            pictures = REPO / ("phone" if args.phone else "content/guides") / SLUG / "images"
+            pictures.mkdir(exist_ok=True)
             for step in guide.steps.values():
                 if step.get("screenshot"):
-                    shutil.copy(images / step["screenshot"], folder)
+                    shutil.copy(images / step["screenshot"], pictures)
     if not failure:
         state = Capture(Galaxy.from_account(account), checks.TEXTS).everything()
         found = checks.run_checks(state, checks.STAGES)
         found.report()
         results = found.results
-    if args.record:
-        folder = REPO / "runs" / SLUG / args.record
+    if args.record and args.phone:
+        write_phone_run(args.record, SLUG, facts, commit, results, guide, failure, state)
+    elif args.record:
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
                               *(["It first ran with both inputs as Galaxy fills them, and followed the page's recovery."] if args.recovery else []),
@@ -881,6 +891,8 @@ def main():
         picture = REPO / ".cache" / f"{SLUG}-replay-failure.png"
         picture.write_bytes(guide.failure_picture)
         print(f"The screen at that moment: {picture}")
+    for step, found in guide.trouble.items() if guide else []:
+        print(*(f"{step} {one['kind']}: {one['what']}" for one in found), sep="\n")
     for item in guide.off_route if guide else []:
         print(f"Not the reader's route in {item['step']}: {item['why']}")
     sys.exit(1 if failure or not results or not all(r["passed"] for r in results) else 0)

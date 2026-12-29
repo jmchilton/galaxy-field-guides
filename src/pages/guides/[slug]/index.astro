@@ -17,6 +17,7 @@ import {
   formatDate,
   formatDuration,
   orbitLink,
+  phoneLink,
   relatedLinks,
   topics,
   updated,
@@ -36,6 +37,7 @@ const topic = topics().find((t) => t.slug === data.topic)!;
 const next = relatedLinks(data.follow_up_training, guides);
 const notices = [draftNotice(guide), replayNotice(guide)].filter((notice) => notice !== null);
 const withOrbit = orbitLink(guide.slug);
+const onPhone = phoneLink(guide.slug);
 const steps = guide.page.steps.map((step) => step.id);
 const contents = [
   { slug: 'before-you-start', text: 'Before you start' },
@@ -102,6 +104,10 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
             {withOrbit && <p class="panel mt-6 px-5 py-3" data-print="hide">
               Would you rather tell an AI agent what to do?
               <a class="link font-bold" href={withOrbit}>Do this analysis with Orbit</a>
+            </p>}
+            {onPhone && <p class="panel mt-6 px-5 py-3" data-print="hide">
+              Do you have only a phone?
+              <a class="link font-bold" href={onPhone}>Follow this guide on a phone</a>
             </p>}
             <div class="mt-6"><BeforeYouStart guide={guide} /></div>
             <details class="contents-fold panel mt-6 px-5 py-3" data-print="hide">

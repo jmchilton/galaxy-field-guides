@@ -4,6 +4,7 @@ import path from 'node:path';
 import { SHOW_DRAFTS, SITE } from '../site.config.mjs';
 import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guides.mjs';
 import { loadRoute, orbitRuns, orbitSlugs, orbitUrl } from './orbit.mjs';
+import { loadPhone, phoneMarkdown, phoneRuns, phoneSlugs, phoneUrl } from './phone.mjs';
 import { approvedBy, failedReplay, serverStatus, statuses } from './status.mjs';
 
 /** Validation gives the full list of problems; here the first one stops the build. */
@@ -38,6 +39,25 @@ export const listedPathways = () => loadPathways(stop).filter((pathway) => SHOW_
 
 /** The guide's page for Orbit, or null if there is none to show in lists. All of them are drafts. */
 export const orbitLink = (slug: string) => (SHOW_DRAFTS && orbitSlugs().includes(slug) ? orbitUrl(slug) : null);
+
+/** The guide's page for a phone, or null if there is none to show. All of them are drafts. */
+export const phoneLink = (slug: string) => (SHOW_DRAFTS && phoneSlugs().includes(slug) ? phoneUrl(slug) : null);
+
+/** What our newest replay on an emulated phone showed, in words. */
+export function phoneStatus(guide: Guide) {
+  const runs = phoneRuns(guide.slug, phoneMarkdown(guide.body, loadPhone(guide.slug)).markdown);
+  const run = runs.find(({ current }) => current) ?? runs[0];
+  if (!run) return null;
+  const passed = run.checks.filter((check: { passed: boolean }) => check.passed).length;
+  return {
+    source: `${SITE.repository}/blob/main/phone/${guide.slug}/runs/${run.id}/result.json`,
+    who: `On ${formatDate(run.date)}, a script followed ${run.current ? 'the steps on this page' : 'an earlier version of these steps'} on an emulated phone with a screen of ${run.screen.width} by ${run.screen.height} pixels, on our own server with Galaxy ${run.galaxy.version}${run.galaxy.patches.map(({ branch }: { branch: string }) => ` and the proposed change ${branch}`).join('')}.`,
+    result:
+      run.result === 'pass'
+        ? `It got to the end, and Galaxy then held the right results in ${passed} of ${run.checks.length} checks.`
+        : `It didn't get to the end${run.failure ? `: ${run.failure}` : ''}.`,
+  };
+}
 
 /** What our newest run with Orbit showed, in words. Says when the messages have changed since. */
 export function orbitStatus(slug: string) {

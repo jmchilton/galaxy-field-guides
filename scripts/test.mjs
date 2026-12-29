@@ -10,6 +10,7 @@ const QUICK = {
   validate: ['node', ['scripts/validate.mjs']],
   grade: ['node', ['scripts/grade.mjs']],
   orbit: ['node', ['scripts/orbit.mjs', 'check']],
+  phone: ['node', ['scripts/phone.mjs', 'check']],
   unit: ['vitest', ['run']],
   types: ['astro', ['check', '--minimumSeverity=warning']],
 };
