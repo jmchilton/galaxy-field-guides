@@ -52,3 +52,25 @@ Reproduce the 1,084-row cohort from the score export and exact assay reference a
 Use the unmodified BLOSUM62 table bundled with Biopython 1.85, Git tag `biopython-185`, commit `668de08f73fca7f8336049dfd78716d7dd095f21`. The file header identifies the Blocks 5.0 matrix in half-bit units. Its SHA-256 is `85510d3846ee6d5f4778e425cf8daf6e0dbb889b306f2d13434e1254780efb40`. For each held-out `hgvs_pro` single substitution, look up the matrix row for the reference residue and column for the alternate residue. Use that integer directly and pair it with the published fluorescence `score`. [Pinned matrix file](https://raw.githubusercontent.com/biopython/biopython/668de08f73fca7f8336049dfd78716d7dd095f21/Bio/Align/substitution_matrices/data/BLOSUM62) · [Release tag](https://api.github.com/repos/biopython/biopython/git/ref/tags/biopython-185)
 
 Rank both columns in ascending order within the held-out rows, assigning the mean rank to tied values. Compute Pearson correlation on those ranks. For an exact arithmetic check, double each midrank and subtract `216`. The resulting cross-product sum is `771562` and the sums of squares are `3209862` for BLOSUM62 and `3312720` for fluorescence, giving `771562 / sqrt(3209862 × 3312720)`.
+
+
+## Verified ESM-2 inference smoke
+
+The exact ESM-2 650M NeMo 2 archive ran on the warm L40S in the pinned BioNeMo 2.7.1 image. The two fixed training positions, 2 and 4, joined to all 11 expected measured substitutions. Each input array had shape `[1, 1024]` and int64 indices. Each logit array had shape `[1024, 1, 128]` and BF16 values. The checker verified the one mask, the special tokens, the first 33 tokenizer channels and both keyed shard joins. Inference took 24.36 seconds and the bounded attempt took 50.88 seconds. The model and prediction scratch were removed after retaining the [checked aggregate](esm2-smoke-result.json).
+
+The two-site smoke verifies the checkpoint, runtime and score extraction. The 48 frozen held-out positions and their 215 measurements are the separate ranking comparison.
+
+
+## Measured held-out avGFP ranking
+
+The exact BioNeMo 2.7.1 runtime and ESM-2 650M checkpoint scored all 215 published substitutions at the 48 frozen test positions. The accession-key digest is `84276a7b060eae5859a7a35c042aa55ca310673b6222134526f8fb1d1acef79d`. The one GPU run confirmed one mask per position, the exact reference residues and token offsets, and a complete accession join. Each of the 48 shards held integer IDs and BF16 logits. Only the 33 tokenizer channels contributed to scoring.
+
+| Score on the same 215 assay rows | Spearman ρ with fluorescence |
+| --- | ---: |
+| ESM-2 masked marginal | −0.003473890879 |
+| BLOSUM62 | 0.236611192646 |
+| ESM-2 minus BLOSUM62 | −0.240085083524 |
+
+ESM-2 had 207 distinct scores across 215 rows. Sixteen rows shared a score with one other row. Published fluorescence had no ties. Both correlations used average ranks. BLOSUM62 had the higher correlation on this frozen retrospective subset, and the ESM-2 scores showed almost no rank association with the assay. The position split was held out within this evaluation. Exposure to avGFP during ESM-2 pretraining remains unverified. This run does not estimate how either score performs on other proteins or how supervised tuning would change the result.
+
+On one warm L40S, the run staged the checkpoint in 6.67 seconds, inferred in 27.51 seconds and passed all checks in 53.74 seconds. The 48 shards used 13,099,398 bytes. The masked CSV, model staging and per-allele scores were removed. The [aggregate result](esm2-heldout-result.json) preserves source and runtime pins, tensor shapes and the rank comparison.

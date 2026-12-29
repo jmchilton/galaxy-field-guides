@@ -1,0 +1,88 @@
+{
+  "accelerator": "NVIDIA L40S",
+  "attempt": {
+    "started_utc": "2026-12-29T23:16:22Z",
+    "finished_utc": "2026-12-29T23:17:16Z",
+    "exit_code": 0,
+    "scope": "48 fixed avGFP test sites",
+    "status": "inference_verified"
+  },
+  "aggregate": {
+    "image": "nvcr.io/nvidia/clara/bionemo-framework:2.7.1@sha256:7d15abfbd648915c367ec14a1eef93d4aa40f3e346bacfe63c05f9269dabd678",
+    "bionemo_commit": "b4ea6f6b056fab00d0180c75f3701d3b8297d3ff",
+    "score_set": "urn:mavedb:00000080-a-2",
+    "partition": "test",
+    "metadata_sha256": "cd95b4270cf43d8b5504a419244822661093624956c4a0bf82b215767fa64db7",
+    "scores_sha256": "712d9b11cd67bc0462ae012bb9a65ac53929954d3496baf32f1e4748bd1eab55",
+    "reference_sha256": "dd295bd4496d5e13da909a2c59492f00f923f7957a774feeaafaf8c5c235828c",
+    "split_sha256": "002303966626954cb220fe8346c949883ba99d1fe8d0937b89ed81a5baf959a3",
+    "accession_sha256": "84276a7b060eae5859a7a35c042aa55ca310673b6222134526f8fb1d1acef79d",
+    "planned_site_count": 48,
+    "planned_measurements": 215,
+    "baseline": {
+      "spearman": 0.23661119264593058,
+      "matrix_version": "Biopython 1.85, Blocks 5.0 BLOSUM62",
+      "matrix_commit": "668de08f73fca7f8336049dfd78716d7dd095f21",
+      "matrix_sha256": "85510d3846ee6d5f4778e425cf8daf6e0dbb889b306f2d13434e1254780efb40",
+      "distinct_scores": 7,
+      "tied_rows": 215,
+      "largest_tie": 48
+    },
+    "rank_method": "ascending average ranks, Pearson correlation",
+    "archive": {
+      "model": "esm2/650m:2.0",
+      "sha256": "0798767e843e3d54315aef91934d28ae7d8e93c2849d5fcfbdf5fac242013997",
+      "bytes": 1200890379,
+      "stage_bytes": 1303260056,
+      "files": 6
+    },
+    "staging_seconds": 6.67,
+    "measured_accessions": 215,
+    "shards": 48,
+    "shard_bytes": 13099398,
+    "input_ids": {
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "torch.int64"
+    },
+    "token_logits": {
+      "shape": [
+        1024,
+        1,
+        128
+      ],
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "tokenizer_channels": 33
+    },
+    "inference_seconds": 27.51,
+    "spearman": {
+      "esm2_masked_marginal": -0.0034738908785410735,
+      "blosum62": 0.23661119264593058,
+      "difference_esm2_minus_blosum62": -0.24008508352447167
+    },
+    "ties": {
+      "esm2_masked_marginal": {
+        "distinct_scores": 207,
+        "tied_rows": 16,
+        "largest_tie": 2
+      },
+      "fluorescence": {
+        "distinct_scores": 215,
+        "tied_rows": 0,
+        "largest_tie": 1
+      }
+    },
+    "validated_site_count": 48,
+    "status": "inference_verified",
+    "total_seconds": 53.74
+  },
+  "cleanup": {
+    "temporary_staging_removed": true,
+    "running_containers": 0,
+    "gpu_compute_jobs": 0
+  }
+}
