@@ -202,6 +202,40 @@ labels: [{name: "Upload Completed Workbook", icon: true}]
 
 Run `pnpm steps <slug>` to print the records the page implies, or `pnpm steps <slug> --write` to update the file.
 
+### `runs`: the tool, its inputs and its settings
+
+A step that clicks **Run Tool** or **Run Workflow** also says what it runs, so that a program such as Orbit doesn't have to read the page. It is in the guide's `record.json` too. If the form takes several steps, the last one has the record.
+
+```yaml
+- id: s2.4
+  runs:
+    tool: sort1 # an ID from depends.yml, which has the version
+    inputs: { input: Significant genes }
+    settings: { column: 7, style: gennum, order: ASC, header_lines: 1 }
+- id: s2.5
+  runs:
+    tool: Show beginning1
+    inputs: { input: { step: s2.4 } }
+    settings: { lineNum: 20, header: true }
+    output: Top 20 genes
+- id: s4.3
+  runs:
+    workflow: RNA-seq differential expression from a sample sheet of count tables
+    inputs: { Sample sheet of count tables: CHD1 samples, Gene annotation: Yeast gene annotation }
+    settings: { Reference level: wt, Adjusted p-value threshold: "0.1" }
+```
+
+| Field | Meaning |
+|---|---|
+| `tool` or `workflow` | The tool's ID without its version, or the workflow's name |
+| `inputs` | Each input with the name of its dataset or collection. If the reader didn't rename it, the step that made it: `{ step: s3.2 }`, with `output: text_file` if that step has several results |
+| `settings` | What the page tells the reader to set, or to check and leave. Nothing about other defaults. An empty text means that the box stays empty |
+| `output` | The name that the reader gives the result |
+
+For a tool, use Galaxy's own names, nested as under `parameters` in a run's `state.json`. For a workflow, use the labels of its inputs. Imports, clicks and the final task get no record.
+
+`pnpm validate` compares `runs` with the page and with the newest passed run that saved its jobs. A difference is an error if that run was of the current steps, and otherwise something the draft still needs. Reviewers don't read `runs`, so it isn't in the page's fingerprint. `pnpm steps --write` keeps it.
+
 ## `depends.yml`
 
 Everything the guide relies on. Each entry has a `version` and an `owner`: the project or organisation that can change it.
@@ -368,7 +402,7 @@ A run, a review and an approval each hold a **fingerprint** of what they were ab
 | Fingerprint | Covers | Used by |
 |---|---|---|
 | `steps-…` | Every step with its boxes and embedded FAQs, without its screenshot. The final task ("Your turn") and its answer. Files in `files/`. Data with checksums, tools with revisions, workflows with addresses. The oldest Galaxy version | Literal runs and replays |
-| `page-…` | The whole page with its pictures and files, `steps.yml`, `depends.yml`, and the sources and claims in `provenance.yml` | Reviews |
+| `page-…` | The whole page with its pictures and files, `steps.yml` without `runs`, `depends.yml`, and the sources and claims in `provenance.yml` | Reviews |
 | `release-…` | The same, plus the people named, the version history, `date`, `guide_id` and `redirect_from`. Also the evidence that the approval rests on: the newest literal run with its saved state, and the newest science and Galaxy reviews with their reports | The approval |
 
 So a corrected typo in the introduction needs new reviews and a new approval, but no new run. A changed step needs all three.

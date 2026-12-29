@@ -19,6 +19,7 @@ import {
   reportName,
   serverStatus,
 } from './status.mjs';
+import { checkStepRuns } from './step-runs.mjs';
 import { atLeast } from './versions.mjs';
 import { resultFile, testProblem, workflowTools } from './workflow.mjs';
 
@@ -30,18 +31,23 @@ const labelName = (label) => (typeof label === 'string' ? label : label.name);
 const sameList = (a, b) => a.length === b.length && a.every((item, i) => item === b[i]);
 const show = (list) => (list.length ? list.map((item) => `"${item}"`).join(', ') : 'nothing');
 
-/** The step records a page implies, in the shape of steps.yml. Keeps which labels are icons from `existing`. */
+/**
+ * The step records a page implies, in the shape of steps.yml. Keeps from `existing` what the page can't say: which labels
+ * are icons, and what a step runs.
+ */
 export function stepRecords(page, existing) {
   const icons = new Set(
     (existing?.steps ?? []).flatMap((step) =>
       step.labels.filter((label) => typeof label === 'object').map((label) => `${step.id} ${label.name}`)
     )
   );
+  const runs = new Map((existing?.steps ?? []).map((step) => [step.id, step.runs]));
   return page.steps.map((step) => ({
     id: step.id,
     labels: step.labels.map((name) => (icons.has(`${step.id} ${name}`) ? { name, icon: true } : name)),
     expected: step.expected,
     screenshot: step.images[0] ? path.basename(step.images[0].url) : null,
+    ...(runs.get(step.id) && { runs: runs.get(step.id) }),
   }));
 }
 
@@ -481,6 +487,7 @@ export function checkGuide(guide, context, report) {
     to.warn('index.md', `${message}. See skills/shared/writing.md`, n);
   }
   checkSteps(guide, to.error);
+  checkStepRuns(guide, to);
   checkImages(guide, to);
   checkLinks(guide, to);
   checkMetadata(guide, to, context);

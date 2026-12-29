@@ -5,7 +5,7 @@ Where things go. Change this file when you move something.
 | Path | What it holds |
 |---|---|
 | `content/guides/<slug>/index.md` | The guide as readers see it, with frontmatter |
-| `content/guides/<slug>/steps.yml` | One record per hands-on step: stable ID, on-screen labels, expected result, screenshot name (goal 39) |
+| `content/guides/<slug>/steps.yml` | One record per hands-on step: stable ID, on-screen labels, expected result, screenshot name, and what the step runs (goal 39) |
 | `content/guides/<slug>/depends.yml` | Everything the guide relies on: datasets, tools, servers, open pull requests, known bugs, each with a version and an owner (goals 35, 36) |
 | `content/guides/<slug>/provenance.yml` | Models, skills, sources, run IDs and reviews (goal 14) |
 | `content/guides/<slug>/files/` | Files readers download, such as spreadsheets |

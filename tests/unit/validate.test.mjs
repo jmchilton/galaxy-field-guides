@@ -60,6 +60,50 @@ const FAULTS = [
   ['a step under the wrong heading', page, 'id="s1.1"', 'id="s3.1"', 'must start with "3. "'],
   ['a renamed button', page, 'click **Upload**', 'click **Import**', 'pnpm steps sample-guide --write'],
   ['a changed expected result', page, 'with 5 lines', 'with 6 lines', 'the page says'],
+  // What a step runs
+  ['a tool nobody listed', `${GUIDE}/steps.yml`, 'tool: sort1', 'tool: sort2', "sort2, which depends.yml doesn't list"],
+  [
+    'a setting nobody chose',
+    `${GUIDE}/steps.yml`,
+    'column: 2',
+    'column: 1',
+    'literal-2/state.json: column was "2", not 1',
+  ],
+  [
+    'a file the page never names',
+    `${GUIDE}/steps.yml`,
+    'input: fruit.tsv',
+    'input: nuts.tsv',
+    `"nuts.tsv", which isn't on the page`,
+  ],
+  [
+    'a result of no step',
+    `${GUIDE}/steps.yml`,
+    'input: fruit.tsv',
+    'input: { step: s2.1 }',
+    'no earlier step with runs',
+  ],
+  [
+    'a tool and a workflow',
+    `${GUIDE}/steps.yml`,
+    'tool: sort1',
+    'tool: sort1\n      workflow: Sort fruit',
+    'either a tool or a workflow',
+  ],
+  [
+    'a typed value not on the page',
+    `${GUIDE}/steps.yml`,
+    'order: DESC',
+    "order: 'c2 > 9'",
+    'no step on the page has it in code or bold',
+  ],
+  [
+    'a setting that the record leaves out',
+    page,
+    '   - The order is descending.',
+    '   - **with flavor**: `9`',
+    'no setting 9, but the page asks for it under "with flavor"',
+  ],
 
   // Boxes
   ['an unknown box', page, '**Tip:**', '**Hint:**', 'unknown box label "Hint:"'],
@@ -409,6 +453,7 @@ const EVIDENCE = [
     (r) => fs.rmSync(path.join(r, path.dirname(LITERAL), 'state.json')),
     [],
     'state.json is missing, so nobody can check it',
+    2, // and nothing shows what the steps ran
   ],
   [
     'a guide without tests of its checker',

@@ -16,3 +16,7 @@ steps:
     labels: ["Run Tool"]
     expected: Mango is on the first line, with 200 grams.
     screenshot: null
+    runs:
+      tool: sort1
+      inputs: { input: fruit.tsv }
+      settings: { column: 2, order: DESC }

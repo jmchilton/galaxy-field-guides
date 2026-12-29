@@ -311,3 +311,11 @@ Orbit runs in a container, because without a person it only works with its quest
 For readers, a guide in Orbit is a second page of the same guide, not a guide of its own, so the lists show the same science once. It has its own status, because the reviews of a guide say nothing about a conversation. Its messages are copied from the route when the site is built, so that readers send what we tested. Every new guide gets such a page (`skills/orbit-page`). It doesn't hold back the publication of the guide, because its science doesn't depend on Orbit.
 
 GTN stops can link to a local Orbit adaptation under `/orbit/gtn/<topic>/<name>/`. The GTN topic and tutorial name identify the original and the corresponding local files, so the pathway has one stop with two routes through it. The adaptation follows the existing draft boundary for Orbit pages. Revisit the publishing gate when maintainers can approve an Orbit page independently.
+
+## Steps say what they run, and a saved run proves it
+
+`runs` in `steps.yml` has the tool or workflow, its inputs and the settings that matter. Dannon's agent asked for it while working on Orbit, and it helps any program that wants to do or check a guide. It uses Galaxy's own names for settings, because the labels on the screen are on the page already.
+
+It stays out of the page's fingerprint. Reviewers read the page, and a script can compare `runs` with the page and with what Galaxy saved, which is stricter than reading it. With it in the fingerprint, adding it would have ended every review. Imports have no record yet: `depends.yml` has their links, and a saved job doesn't have their settings.
+
+**What would change it:** showing `runs` to readers. Then it needs a review like the rest of the page.

@@ -4,7 +4,7 @@
  *
  * - steps: what a reader does. The steps with their boxes and FAQs, the final task with its answer, downloads, data,
  *   tools, workflows and the oldest Galaxy.
- * - page: everything a reviewer judges. The whole page with its pictures and records.
+ * - page: everything a reviewer judges. The whole page with its pictures and records, without `runs` in steps.yml.
  * - release: what a maintainer approves. The page, plus who is named on it and its versions, the literal run and the
  *   needed reviews. `loadGuide` adds these two.
  *
@@ -78,7 +78,8 @@ export function fingerprints(dir) {
     body: outline(tree),
     pictures: contents(images.map((image) => image.url)),
     files,
-    steps,
+    // Programs read `runs`, and the validator compares it with the page and with a saved run
+    steps: { ...steps, steps: steps.steps.map((step) => without(step, ['runs'])) },
     // What `pnpm check:online` finds out may be updated without a new review
     depends: {
       ...depends,

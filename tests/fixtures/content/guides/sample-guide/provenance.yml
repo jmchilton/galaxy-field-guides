@@ -47,4 +47,4 @@ reviews:
     report: runs/sample-guide/reviews/2026-12-02-teaching.md
     fingerprint: page-e4cea8a3191b9538
     catch_rate: null
-approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-72200976bd8d7254}
+approval: {by: fixture-person, date: 2026-12-03, version: "1.0", fingerprint: release-533ddaee43a50c55}

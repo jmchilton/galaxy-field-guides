@@ -105,6 +105,26 @@ export const frontmatterSchema = z.strictObject({
 
 const label = z.union([text, z.strictObject({ name: text, icon: z.literal(true) })]);
 
+/** A value of a setting, nested as Galaxy saves it. */
+const setting = z.union([
+  z.string(),
+  z.number(),
+  z.boolean(),
+  z.lazy(() => z.array(setting)),
+  z.lazy(() => z.record(text, setting)),
+]);
+
+/** What a step runs, for programs. See src/lib/step-runs.mjs. */
+const stepRuns = z
+  .strictObject({
+    tool: text.optional(),
+    workflow: text.optional(),
+    inputs: z.record(text, z.union([text, z.strictObject({ step: stepId, output: text.optional() })])).optional(),
+    settings: z.record(text, setting).optional(),
+    output: text.optional(),
+  })
+  .refine((runs) => Boolean(runs.tool) !== Boolean(runs.workflow), 'name either a tool or a workflow');
+
 export const stepsSchema = z.strictObject({
   guide: slug,
   steps: z.array(
@@ -116,6 +136,7 @@ export const stepsSchema = z.strictObject({
         .string()
         .regex(/^s\d+\.\d+-[a-z0-9-]+\.(png|webp)$/, 'name it like s2.1-short-name.png')
         .nullable(),
+      runs: stepRuns.optional(),
     })
   ),
 });

@@ -1,1 +1,21 @@
-{"sorted": ["mango", "apple", "pear", "plum", "fig"]}
+{
+  "sorted": ["mango", "apple", "pear", "plum", "fig"],
+  "histories": [
+    {
+      "datasets": [
+        { "id": "a1", "name": "fruit.tsv" },
+        { "id": "a2", "name": "Sort on dataset 1" }
+      ],
+      "collections": []
+    }
+  ],
+  "jobs": {
+    "j1": {
+      "tool": "sort1",
+      "state": "ok",
+      "parameters": { "column": "2", "order": "DESC", "style": "num" },
+      "inputs": { "input": { "src": "hda", "id": "a1" } },
+      "outputs": { "out_file1": { "src": "hda", "id": "a2" } }
+    }
+  }
+}

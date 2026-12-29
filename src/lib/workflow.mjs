@@ -2,6 +2,12 @@
 import fs from 'node:fs';
 import { parse } from 'yaml';
 
+/** Tool Shed IDs end with the version: <shed>/repos/<owner>/<repository>/<tool>/<version>. Other IDs have none. */
+export function splitToolId(id) {
+  const parts = id.split('/');
+  return parts[1] === 'repos' ? { id: parts.slice(0, 5).join('/'), version: parts[5] ?? '' } : { id, version: '' };
+}
+
 /** @returns {{ id: string, version: string }[]} Throws if the file isn't a workflow. */
 export function workflowTools(file) {
   // A .ga file is JSON, which is also YAML
@@ -13,10 +19,8 @@ export function workflowTools(file) {
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     if (node.tool_id) {
-      // Tool Shed IDs end with the version: <shed>/repos/<owner>/<repository>/<tool>/<version>
-      const parts = node.tool_id.split('/');
-      const id = parts[1] === 'repos' ? parts.slice(0, 5).join('/') : node.tool_id;
-      tools.push({ id, version: String(node.tool_version ?? parts[5] ?? '') });
+      const { id, version } = splitToolId(node.tool_id);
+      tools.push({ id, version: String(node.tool_version ?? version) });
     }
     Object.values(node).forEach(walk);
   };

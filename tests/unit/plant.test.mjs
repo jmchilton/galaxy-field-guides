@@ -16,6 +16,7 @@ test('plants mistakes in a copy and keeps the answers out of it', () => {
   expect(page).toContain('**on column**, choose `1`');
   expect(page).toContain('nothing about mangoes in general');
   expect(fs.existsSync(`${copy}/evals`)).toBe(false);
+  expect(fs.readFileSync(`${copy}/content/guides/sample-guide/steps.yml`, 'utf8')).not.toContain('runs:');
   expect(fs.readFileSync('tests/fixtures/content/guides/sample-guide/index.md', 'utf8')).toContain('choose `2`');
 });
 

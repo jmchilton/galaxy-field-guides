@@ -92,7 +92,7 @@ pnpm plant workbook-import swapped-reads,no-warning
 
 The faulty copy goes to `.cache/planted/<slug>/`, with no list of what was changed. To see it as a page, build it with the command that `pnpm plant` prints.
 
-Changes to steps can make `pnpm validate` fail on the copy, because `steps.yml` still holds the right text. A reviewer under test shouldn't run it.
+Changes to steps can make `pnpm validate` fail on the copy, because `steps.yml` still holds the right text. A reviewer under test shouldn't run it. The copy has no `runs` in `steps.yml`, because the right settings would give a planted one away.
 
 ## What the numbers mean
 

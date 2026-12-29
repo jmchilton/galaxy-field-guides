@@ -5,7 +5,7 @@
 import { atLeast, isBeforeFirstRelease } from './versions.mjs';
 
 const runNumber = (run) => Number(/-(\d+)$/.exec(run.id)?.[1]);
-const passed = (run) => run.result.startsWith('pass');
+export const passed = (run) => run.result.startsWith('pass');
 
 /** @typedef {import('./site-data').Guide} Guide */
 
@@ -17,7 +17,7 @@ export const isEligible = ({ depends }, { galaxy: { version, patches } }) =>
 export const isExplored = (guide) =>
   guide.runs.some((run) => run.kind === 'exploratory' && passed(run) && run.saved_state && isEligible(guide, run));
 
-const byNewestRun = (a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a);
+export const byNewestRun = (a, b) => b.date.localeCompare(a.date) || runNumber(b) - runNumber(a);
 
 function newestRun(guide, kind) {
   return guide.runs.filter((run) => run.kind === kind && isEligible(guide, run)).sort(byNewestRun)[0];

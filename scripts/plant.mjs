@@ -61,6 +61,11 @@ for (const [key, empty] of [
 ])
   record.set(key, record.createNode(empty));
 fs.writeFileSync(provenance, record.toString({ lineWidth: 0 }));
+// So would the settings of each step
+const steps = path.join(guide, 'steps.yml');
+const records = parseDocument(fs.readFileSync(steps, 'utf8'));
+for (const step of records.get('steps').items) step.delete('runs');
+fs.writeFileSync(steps, records.toString({ lineWidth: 0 }));
 for (const shared of ['content/topics.yml', 'content/gtn-faqs', 'data']) {
   const source = path.join(ROOT, shared);
   if (fs.existsSync(source)) fs.cpSync(source, path.join(root, shared), { recursive: true });
