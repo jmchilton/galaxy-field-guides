@@ -77,3 +77,47 @@ The replacement reader Galaxy is on remote loopback port 8263, forwarded through
 The replacement had no installed Chrome or Chromium executable or owned NVMe browser cache before the fallback. The approved Playwright Jammy image `mcr.microsoft.com/playwright@sha256:5998689d6e9096a1dcf8340e960a35fe4369b933bc0746d0e1ec83348e084673` was staged on its NVMe Docker store. The owned mode-0700 browser directory uses `@playwright/test` 1.66.1. One host-networked headless smoke reached the private Galaxy version endpoint with HTTP 200. Chromium launch took 138 ms, and launch plus the check took 191 ms. The check made no login or workflow request.
 
 The standalone reader scripts, plain FASTA and pinned workflow were staged in the owned NVMe work directory. The remote input checksums matched the local FASTA and exact pinned workflow. The nested private directory was empty at handoff.
+
+## Successful replacement reader run and preserved archives
+
+The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinned plain yeast FASTA, two training steps and micro-batch size one. All four pinned jobs succeeded. The reader confirmed the separate probe reopened the trained checkpoint, then authorized archive reads. Read-only Galaxy records independently confirmed both checkpoint input and output associations before transfer.
+
+| Role | Producing job and consuming job | Exact bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Starting checkpoint | `evo2_convert` `3a59406aeffb898d` to `evo2_train` `7b453e5aea1dc793` | 2,217,451,520 | `21deb0c0d6ae4b6b302fa4e4cc82f6e5b658d3dddfe6f06d127ef5a5712d1e80` |
+| Trained checkpoint | `evo2_train` `7b453e5aea1dc793` to the separate `evo2_probe` job `ee62460d94e890db` | 15,517,624,320 | `2449509e96a0498c4dffabd4c383531e5ab725490359bbe1162b47f697a7f1d3` |
+
+Both archives were streamed into temporary names on the authorized persistent workspace. Their copied sizes and SHA-256 digests matched the source, then both archives and the runtime and lineage manifest were finalized with mode 0600. The two archive files and manifest were verified to be present with no partial files.
+
+The replacement's dedicated Galaxy process stopped gracefully. Project loopback port 8263 and the local SSH forward on port 18264 both closed. NVIDIA reported zero active GPU compute processes. The orchestrator received the release for the named Brev stop.
+
+## Cold-restart checklist
+
+The orchestrator reported that the named stop was accepted and the replacement was `STOPPING`. Use this checklist after a separately authorized start of `galaxy-evo2-aws-reader`. The orchestrator verifies the instance state and current rate and arms the stop deadline.
+
+1. **Verify the new boot and storage.** Check the host L40S, driver, NVIDIA Container Toolkit and Docker backend. Use `lsblk -o SIZE,MOUNTPOINTS`, `findmnt -T /opt/dlami/nvme` and `df -h / /data /opt/dlami/nvme`. Confirm that `/opt/dlami/nvme` is a separate writable mount. The previous boot used ext4 with `rw,noatime,nodiratime`. If the expected mount is missing, confirm the instance-store device and approved mount procedure before creating any directories there. EC2 stop clears the previous NVMe data.
+2. **Reestablish the owned NVMe layout.** Create fresh mode-0700 directories for the containerd image store, Galaxy job working files and dataset object store. The image store belongs to the daemon, and the job and dataset directories belong to the Galaxy service user. With no active containers, quiesce only the replacement Docker and containerd services. Bind the fresh NVMe image directory at `/var/lib/containerd` on the tested snapshotter backend, restart the services and use `findmnt -T /var/lib/containerd` to confirm it is backed by NVMe before pulling. Preserve the original root store and any unrelated references. Keep SQLite, runtime configuration and small logs on persistent `/data`. The cold BioNeMo pull represents 16.33 GiB in compressed layers and occupied about 55 GB once registered, before job scratch and datasets.
+3. **Run the image gate before Galaxy.** Pull the exact digest below if it is absent from the NVMe-backed store. Verify the local repository digest, and register `nvcr.io/nvidia/clara/bionemo-framework:2.7.1` against that same image ID for the wrapper XML. Check for an existing tag collision before setting the tag. With the intended Galaxy numeric user, run this gate and record the result for this boot.
+
+   ```bash
+   image=nvcr.io/nvidia/clara/bionemo-framework@sha256:7d15abfbd648915c367ec14a1eef93d4aa40f3e346bacfe63c05f9269dabd678
+   docker image inspect "$image" --format '{{json .RepoDigests}}'
+   docker run --rm --pull=never --gpus all --ipc=host \
+     --user "$(id -u):$(id -g)" --entrypoint /usr/bin/python "$image" -c \
+     'import torch; x = torch.ones((1,), device="cuda"); torch.cuda.synchronize(); assert x.item() == 1; print(torch.cuda.get_device_name(), torch.version.cuda)'
+   ```
+
+4. **Check the persistent runtime and start a fresh reader state.** Check that the prior `/data/evo2-reader-galaxy` SQLite database and logs are on persistent disk. With the old service offline, open SQLite read-only and run `PRAGMA quick_check` before treating that database as evidence. Verify the reusable Galaxy checkout at `fe84c387a65aa249dfb8adf522ada0bf52cb0323` (26.2.rc1), Python 3.12.16, Planemo 0.75.48 and the client archive checksum above. Use a fresh database and object store for the new reader. The old database can still list dataset IDs whose files were on the cleared NVMe mount. Create a fresh account and history and verify the selected inputs, workflow and four tool versions there. For a checkpoint reuse route, import the preserved archive from the authorized workspace, verify it against the manifest, and record the new dataset's lineage to that archive. Verify the service on remote loopback port 8263 and its separate local loopback forward, previously port 18264.
+5. **Use the remote browser fallback if the local reader slot is unavailable.** Restage the official Playwright Jammy digest recorded above on NVMe. In an owned mode-0700 NVMe work directory, install exactly `@playwright/test` 1.66.1 with browser download disabled. Keep the npm cache, temporary files, staged reader scripts and verified input files there. Launch headless Chromium with the tested `--network=host --ipc=host --init` flags, the Galaxy numeric user and the work directory mounted at `/workspace`; set `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Smoke only `http://127.0.0.1:8263/api/version` first. After the reader slot is released, use **Register here** for a fresh account. Keep its credentials in the private directory outside Git.
+6. **Save evidence before release.** Verify the bounded settings, indexed splits and the separate reopen's checkpoint input. Preserve job lineage, metrics, small logs and the starting and trained archives in the authorized persistent workspace. Verify byte counts and SHA-256 before finalizing files. Close the dedicated Galaxy and tunnel and confirm zero active GPU compute before releasing the instance to the orchestrator for the named stop.
+
+### Replay and Orbit allowance
+
+The successful four-job invocation took about 8 minutes 14 seconds from job creation to the first all-green poll. That excludes opening the reader, upload, workflow import and archive transfer. The two archives totaled 17,735,075,840 bytes. The following are planning allowances for a cold boot with the persistent runtime and matching client available.
+
+| Future window | Allowance | Compute estimate |
+| --- | --- | ---: |
+| One bounded browser replay | Up to 90 minutes, including 15–25 minutes for cold storage, image, CUDA and service checks, 15–30 for reader and workflow checks, and 10–15 for archive verification, transfer and release. The remaining time is contingency. | $4.04 |
+| First isolated Evo2 Orbit run | Up to 120 minutes in a separate window. Allow 30–60 minutes for the guided route and its Galaxy work, plus cold boot, preservation and release. Prepare Orbit login, route and state checks before starting Brev. Use the private loopback forward and a fresh supplied account. Preflight workflow import, the bounded two-step proposal and the checkpoint lineage checks. | $5.38 |
+
+Estimates use the recorded $2.690496/hour replacement compute rate. Recheck the rate and storage and transfer charges before scheduling. Orbit also uses its subscription allowance. The Evo2 Orbit route and its wall time remain unverified. Schedule one heavy run at a time and reserve the final 15 minutes of either window for preservation and shutdown. [Brev ledger](BREV.md) · [Orbit runbook](../../docs/ORBIT.md)
