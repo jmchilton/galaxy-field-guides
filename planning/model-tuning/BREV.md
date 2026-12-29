@@ -28,6 +28,8 @@ The $500 incremental cap applies from the 2026-12-29 handoff and covers compute,
 
 | 2026-12-29 22:15:56 UTC | AWS replacement confirmed `STOPPED` after the accepted 22:09:25 stop request. Independent queries at 22:16:19 and 22:16:21 confirmed both named instances stopped, and the guard was retired. | 52 min 41 s from accepted restart to confirmed stop, estimated $2.36. Cumulative project compute estimate $10.14. | Stopped storage, transfer charges, invoice and credit balance remain unverified. |
 
+| 2026-12-29 22:19:13 UTC | The named AWS project replacement accepted restart for the separate 84-variant BRCA1 pipeline check. Original project instance remains stopped. The independent stop deadline is 2026-12-30 00:18:42 UTC. | Verified $2.690496/h. Reserve $5.38 for two hours and stop margin. | Reuse the existing instance, exact private inputs and owned NVMe. No new instance or persistent storage. |
+
 ## Replacement forecast
 
 The original GPU and host CUDA allocator passed. Direct CUDA initialization inside the pinned image still returned error 999 across the tested runtime and device options. The failed reader proof remains in the Evo2 worktree. With the original instance stopped, the dry run for the new single AWS L40S `g6e.2xlarge` completed successfully. The listed rate is $2.690496/hour, with 64 GB of host memory and a 250 GB target disk at $0.11972/GB/month. The two-hour compute window is approximately $5.38. At the requested size, reserve $29.93 for the first month of disk and $50 more for storage uncertainty and shutdown across project instances. Verify the actual disk and CUDA allocation before Galaxy setup. No hardware capability or benchmark result is inferred from the listing.
