@@ -34,11 +34,13 @@ If the guide has a file with a planted mistake, use it. Finding the mistake is t
 - **Try the riskiest call first**, outside Orbit, with a fresh account and Galaxy's API: the import of the guide's kind of collection, or a workflow that links another one. Then you know what the message has to ask for.
 - Give Orbit what a person would have to look up on the page: exact names, links, tool IDs with versions, and settings. Leave out what the reader should decide, and have the reader say the decision.
 - **A message mustn't give away an answer.** Read each one beside the page's questions up to that point. Write `I have compared the table`, not `The table is right: 6-LMG is too high`. This was the most common mistake in our first routes.
+- **If a message has to hold the learner's own sentence**, ask for it in a question, and put the message inside the closed solution, with our sentence for the reader to replace (`notebook` and `correct` in `orbit/notebook-to-workflow/guided.md`).
+- **If the reader of the guide discovers something, let it happen here too.** Don't tell Orbit to prevent it, and ask Orbit to keep quiet about it: `Don't tell me the results yet. I want to read the report myself first.`
 - **In the message where Orbit explains, ask the page's own question**, such as `Does any library look like more than one genome?` Asked only what the curves say, Orbit listed the humps and never came to the point.
 - For an import from links, name the way and the reason: `Use Galaxy's API (tools/fetch) from the shell, because …`. When we wrote `if none of your tools can do it`, Orbit once proposed `__DATA_FETCH__`, which Galaxy refuses, and the whole run was lost.
 - Say what to do about failed downloads: a green import job can hide an empty file, so Orbit has to look at the collection itself.
 - `approves` lists each run that the reader asks for, with the values that would change the result if they were wrong.
-- `look` holds the numbers and names that the answer needs, and what it mustn't say yet. For a table that Orbit retypes, add a pattern that refuses an ID that isn't in the result. Take every value from the guide's run, not from memory.
+- `look` holds the numbers and names that the answer needs, and what it mustn't say yet. Compare each pattern with its message before the full run: it may only want what the message asks for. For a table that Orbit retypes, add a pattern that refuses an ID that isn't in the result. Take every value from the guide's run, not from memory.
 - `teaches` has the guide's objectives word for word. Put one that can't be taught here under `not_taught`, with the reason.
 - `galaxy.grade: true` runs the guide's own checker. If a check is about clicking and not about the result, name it under `skip` with the reason. **Never weaken a checker so that a run passes.** If the checker is wrong, fix it for the guide too, with a test, and say so.
 
@@ -66,7 +68,7 @@ Copy only `result.json` and `transcript.md` to `orbit/<slug>/runs/<date>-guided/
 - After each message, say what a right answer holds, how long it took, and what to do if it differs. Numbers come from the guide or from the saved run.
 - Put what went wrong in your runs in a **Likely mistake** box, if a reader can meet it. What happened only to us goes in `docs/ORBIT.md`.
 - Files that the reader puts in the folder need a link and their exact names.
-- If the reader looks at a result in Galaxy, open Orbit's link in a browser with the run's account (the file `account` in its folder names it) and try the steps you wrote. Galaxy opens there with another history, and its tool panel hid the menu of a report.
+- If the reader looks at a result in Galaxy, open Orbit's link in a browser with the run's account (the file `account` in its folder names it) and try the steps you wrote. Galaxy opens there with another history, its tool panel hid the menu of a report, and a history looks empty until you sign in. For a step by hand, `--until <the turn before>` leaves Galaxy as the reader finds it.
 - The final task shows the reader's own work first, and Orbit's answer second.
 
 Then look at the page: `pnpm dev`, wide, on a phone, and in dark. Read it from the top with all solutions closed.
