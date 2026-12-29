@@ -28,3 +28,31 @@ The first `26.2.rc1` attempt inherited Python 3.10.12 and stopped because this G
 ## Fresh-reader registration
 
 The reader reported that direct navigation to `/register/start` did not show the form. A read-only HTTP check reproduced a 302 redirect into the login route. The reader then used **Register here** on the login page and confirmed that a fresh account could register and authenticate. No service configuration change was needed.
+
+## First reader invocation and CUDA checks
+
+The reader submitted one bounded invocation after importing the plain FASTA. Galaxy recorded exit 1 for both `evo2_convert` and `evo2_prepare`. Their tool stderr reports CUDA initialization failure in PyTorch, with error 999 reported by the container. Conversion passed the starting-file download and digest gate before reaching that failure, according to the reader's job log inspection. The four conversion and preparation outputs were each zero bytes. Training and the separate checkpoint probe were paused, so there was no trained archive to measure or trace.
+
+- A standalone one-element PyTorch allocation in the exact cached image failed during CUDA initialization (exit 1). Its Docker flags were `--pull=never --gpus all --ipc=host`, which also appeared in the retained Galaxy job scripts. Galaxy used a numeric container user and specified no explicit CUDA or NVIDIA environment overrides in those scripts.
+- The host and standalone container exposed `/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-uvm`, and `/dev/nvidia-uvm-tools`. UVM node major 234 matched the loaded driver. The installed CDI specification listed the nodes and NVIDIA driver libraries for 565.57.01. The kernel journal for this boot showed zero NVIDIA Xid entries at the check.
+- Host `cuInit(0)` returned `CUDA_SUCCESS`. A separate host CUDA driver probe created a context, allocated and wrote four device bytes, and synchronized successfully. A loader check mapped `libcuda.so.565.57.01` from `/usr/lib/x86_64-linux-gnu` in both the host and the same-flags container. [NVIDIA CUDA initialization guidance](https://docs.nvidia.com/nim/large-language-models/troubleshooting/cuda-driver)
+- Docker 27.3.1 used systemd cgroup v2 with the NVIDIA runtime as the default and NVIDIA runtime mode set to `cdi`. The approved native Docker CDI test with the Galaxy job's numeric user exited 125 before starting a container. Docker reported `could not select device driver "cdi" with capabilities: []`.
+- A second CDI test used the NVIDIA runtime with `NVIDIA_VISIBLE_DEVICES=nvidia.com/gpu=all`, the same cached digest and Galaxy's numeric user. PyTorch still failed at CUDA initialization (exit 1). The test left the service, Docker daemon and driver settings in place. [NVIDIA Container Toolkit CDI guidance](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/1.20.3/cdi-support.html)
+
+- A direct `libcuda` probe in the same NVIDIA-runtime CDI container used Galaxy's numeric user and mapped `/usr/lib/x86_64-linux-gnu/libcuda.so.565.57.01`. It failed at the first CUDA call, `cuInit(0)`, with `999 CUDA_ERROR_UNKNOWN`. The host passed initialization and allocation with that driver version. The container failure occurred before PyTorch could participate.
+
+- The final explicit-device test attached `/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-uvm`, and `/dev/nvidia-uvm-tools` through Docker in the same NVIDIA-runtime CDI container. The result remained `999 CUDA_ERROR_UNKNOWN` at `cuInit(0)` (exit 1).
+
+No tested container configuration passed CUDA compute in this boot. The workflow was left with the recorded failed conversion and preparation and paused downstream jobs. Checkpoint size, digest and lineage beyond those failed jobs remain unavailable.
+
+## Private-service release
+
+The dedicated Galaxy process was stopped gracefully. The project loopback listener on port 8263 and the local SSH forward on port 18263 both closed. NVIDIA reported zero active GPU compute processes. The `/data` runtime, Galaxy database and failed job files were preserved. The orchestrator received the release and owns the Brev stop and stopped-state verification.
+
+## AWS replacement cold-start plan
+
+AWS lists the G6e.2xlarge with a single nominal 48 GB L40S, 8 vCPUs, 64 GiB RAM and 450 GB of local instance storage. Verify the actual driver, GPU, mounts, Docker data root and free space on the assigned instance. Use persistent storage for the Galaxy database, job evidence and any retained checkpoint. AWS clears EC2 instance-store data on stop. The earlier run measured a 2.7 GB model download, a roughly 2.1 GB converted archive and a roughly 15.5 GB trained archive. Allow room for unpacked copies and for the container image download and extraction on Docker's own filesystem. [AWS G6e specifications](https://aws.amazon.com/ec2/instance-types/g6e/) · [EC2 instance store lifetime](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html)
+
+The first GPU check is a one-element PyTorch CUDA allocation and synchronization under the intended Galaxy numeric user, using the same BioNeMo digest as above. The cold-start scripts gate Galaxy configuration on a passing probe from the same boot and user. The prepared setup uses the same Galaxy commit, CPython 3.12.16, Planemo 0.75.48, and exact lab tool and workflow commits. It preinstalls the matching client bundle before Galaxy startup so no client build is required.
+
+The local client archive is 9,725,707 bytes and has SHA-256 `f983acb0e932b1f241897a56c654cc27a2bbf260afc13c4d9c54bca5a849b0ab`. Its build marker, CSS, and both login JavaScript bundles matched the assets from the exact local Galaxy checkout byte for byte. The client and source archives passed the local bundle checksum check.
