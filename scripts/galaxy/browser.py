@@ -42,6 +42,10 @@ class GalaxyPage:
     def show_middle(self):
         """The history covers nothing on a wide screen."""
 
+    def in_sight(self, target):
+        """Whether a reader can scroll to it and see it."""
+        return target.evaluate(IN_SIGHT)
+
     def sign_in(self):
         p = self.page
         p.goto(f"{self.url}/login/start")
@@ -146,6 +150,18 @@ class PhonePage(GalaxyPage):
             self.history_button.click()
             self.page.wait_for_timeout(300)
 
+    @contextlib.contextmanager
+    def sideways(self):
+        """Turn the phone. Most phones are then wide enough for the layout of a computer."""
+        upright = self.page.viewport_size
+        self.page.set_viewport_size({"width": upright["height"], "height": upright["width"]})
+        self.page.wait_for_timeout(800)
+        try:
+            yield
+        finally:
+            self.page.set_viewport_size(upright)
+            self.page.wait_for_timeout(800)
+
     def double_tap(self, target):
         """In a table that is edited in place, one tap only marks the cell, and the phone shows no keyboard."""
         target.scroll_into_view_if_needed()
@@ -185,6 +201,13 @@ OVERFLOW = """() => Object.fromEntries([['page', document.documentElement], ...[
   .map(([name, e]) => [name, e.scrollWidth - e.clientWidth]).filter(([, more]) => more > 1))"""
 
 
+# Whether the element is on top at its middle after scrolling there. Playwright calls it visible even if a box around it has no height
+IN_SIGHT = """e => {
+  e.scrollIntoView({ block: 'center' });
+  const { left, top, width, height } = e.getBoundingClientRect();
+  const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+  return Boolean(hit && (e.contains(hit) || e.closest('button, a')?.contains(hit)));
+}"""
 # Whether a phone would show its keyboard now
 TEXT_FIELD = "() => document.activeElement.matches('input, textarea, [contenteditable=true]')"
 
@@ -232,7 +255,7 @@ def signed_in(account_path, scale=1, size=SIZE, phone=False):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         screen = PHONE if phone else {"viewport": size, "device_scale_factor": scale}
-        context = browser.new_context(**screen, color_scheme="light", accept_downloads=True)
+        context = browser.new_context(**screen, permissions=["clipboard-read", "clipboard-write"] if phone else [], color_scheme="light", accept_downloads=True)
         page = context.new_page()
         page.set_default_timeout(20000)
         galaxy = (PhonePage if phone else GalaxyPage)(page, account)

@@ -635,6 +635,21 @@ The [yeast pilot](../runs/yeast-oxygen-rnaseq/2026-12-28-explore-1/findings.md) 
 
 In the [airway pilot](../runs/airway-paired-rnaseq/2026-12-28-explore-1/findings.md), upload `Homo_sapiens.GRCh37.75.gtf.gz` through the workflow's gene annotation input with type `gtf`. Expand the green history item. Galaxy warns that the file does not appear to be of that type, yet shows the GRCh37.p13 header, about 2.9 million lines and nine columns. The uploaded content matched the decompressed source byte for byte. Both analyses succeeded. The guide gives checks specific to that file before the reader continues.
 
+## 43. The proposed layout for phones: what two guides ran into
+
+Seen on [#25498](https://github.com/galaxyproject/galaxy/pull/25498) at `1ba3d60718f`, in Chromium with an emulated phone of 412 by 839 pixels. `docs/PHONE.md` says how. Both guides can be done from start to end. Most important first:
+
+- **A dataset list in a notebook cell is cut off.** In a notebook, add **Embedded Dataset as Table** below a longer cell and open the list under **Select a History Dataset Id:**. It opens upward, and the cell shows only its lowest three entries. The others can't be reached by scrolling. The pull request gives `.cell-wrapper-content` in `CellWrapper.vue` `overflow-x: auto`, and CSS then makes `overflow-y` `auto` too, so the cell clips the list. **Way round it:** type a part of the name.
+- **Edited reports of a workflow run look empty.** Open a run, then **Report**, **Edit** and **Create Report**, save it and click **Preview**. Below the buttons there is nothing. The list behind **View Existing Reports** is empty too, although the report is there. In `WorkflowInvocationState.vue`, the pull request gives the area of the tab `flex: none` on a phone, and the parts inside that take "the height that is left" get none (`.page-items` in `HistoryPageList.vue` has `flex: 1 1 0`). The report that Galaxy makes itself shows well. **Way round it:** turn the phone sideways, if it is then at least 768 pixels wide. Three or four lines fit.
+- **The box for a pasted sample sheet is wider than the screen on both sides.** `PasteData.vue` has `min-width: 576px`. The box begins 75 pixels left of the screen, where nobody can scroll, so the start of every line is out of reach. The text before it and the button beside it are cut off too.
+- **The table of a sample sheet has no room.** Four columns share 216 of 412 pixels, 54 each. No header shows a letter, "mut" shows as "m…", and names show one letter. `useAgGrid.ts` fits all columns into the width. A smallest width for each column, with scrolling, would solve it. **Way round it:** widen the column by its edge, which is 8 pixels wide.
+- **One tap on a cell of that table doesn't bring up a keyboard,** only a second one does.
+- **The numbered steps above the wizard run off the right edge,** and "Fill sheet" is one letter long (`GenericWizard.vue`).
+- **The menu of a text cell is small.** The three dots are 22 by 20 pixels, and "Paste" 34 by 20. It comes from the Ace editor.
+- **Hints stay after a tap** and can cover the next button, as after **Create new history**, or **Save** in a notebook. A real phone may behave differently.
+
+The first two are new with the pull request. It doesn't touch the files behind the four about the sample sheet.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

@@ -46,6 +46,7 @@ These runs never count for the status of a guide (`src/lib/status.mjs`), because
 ## What we can't tell
 
 - **It is an emulated phone.** Chromium on a computer has no keyboard that covers half the screen, no copy menu and no phone's file picker. Nobody has tried a page on a real phone.
+- **Playwright calls text visible even if a box around it has no height.** Twice a replay passed on a report that no reader could see. Look at the pictures, and use `in_sight` in `scripts/galaxy/browser.py` where a step says what appears.
 - The replays don't follow the recoveries on a phone, or the section about the reader's own data.
 - When #25498 changes or is merged, change `PHONE_PATCH` in `scripts/galaxy/server.py`, build the client again and repeat the runs.
 - Nobody has decided how such a page is approved. Until then, the schema allows only `draft: true`.

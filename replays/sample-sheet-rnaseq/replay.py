@@ -186,6 +186,7 @@ class Guide(Replay):
 
     def why_red(self, item, name):
         """Click a red item as the page says, and read the reason. Anything but a failed download is a failure of the replay."""
+        self.galaxy.show_history()
         item.locator(".content-title").first.click()
         found = self.page.get_by_text(re.compile(r"Failed to fetch url")).locator("visible=true").first
         try:
@@ -307,6 +308,8 @@ class Guide(Replay):
         item = self.galaxy.item(checks.ANNOTATION)
         self.icon("Delete", item).first.click()
         item.wait_for(state="hidden")
+        if not self.page.get_by_text("Paste Links/URLs", exact=True).locator("visible=true").count():
+            self.activity("Upload")  # on a phone, the history has closed the panel. The page says to look first
         self.paste_link(block('id="s2.3"'))
         return self.fetch_annotation()
 
