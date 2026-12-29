@@ -56,7 +56,7 @@ Opening **Upload from Computer** required a pointer in the browser trial. The fi
 
 5. <a id="s1.5"></a>In the Activity Bar, click **Upload**, then **Upload from Computer**.
 6. <a id="s1.6"></a>Choose the plain `.fna` file in **Browse Files**.
-7. <a id="s1.7"></a>Click **Start upload** and wait for the new history item to finish.
+7. <a id="s1.7"></a>Click **Start upload** and wait for the new history item to finish. Expand the item, check its **format**, and write down its number.
 
    > **Expected result:** The history contains `GCF_000146045.2_R64_genomic.fna` with datatype `fasta`. This reference has 17 records and 12,157,105 bases.
 
@@ -74,13 +74,15 @@ The workflow prepares the FASTA, converts the exact starting revision to a NeMo2
    > **Expected result:** Galaxy lists a workflow whose name starts with `Prepare FASTA and fine-tune Evo2 1B`.
 
 4. <a id="s2.4"></a>On the imported workflow card, click the triangle (**Run workflow**).
-5. <a id="s2.5"></a>In **Genome FASTA**, choose the plain FASTA from your current history.
+5. <a id="s2.5"></a>In **Genome FASTA**, select the plain FASTA with the same history item number and filename that you just checked.
 6. <a id="s2.6"></a>Replace the defaults in **Training steps** with `2` and in **Micro batch size** with `1`. The micro-batch size is the number of sequences the GPU handles together. Two training steps and one sequence per micro-batch keep this example short and limit GPU memory use.
-7. <a id="s2.7"></a>Check that your reader history is still the current history. If you see **Send results to a new history** in the run settings, leave it off. The input and output item numbers are easier to match when they stay together.
+7. <a id="s2.7"></a>Check that your reader history is still the current history. If you see **Send results to a new history** in the run settings, leave it off. If that option is absent, continue with the checked current history. Keeping input and output items together makes their numbers easier to match.
 
    > **Warning:** The workflow’s defaults are 100 training steps and a micro-batch size of two. Check both values before submitting the short worked example.
 
-8. <a id="s2.8"></a>Click **Run Workflow**. Wait until all four jobs finish successfully. The corrected example took about eight minutes from job creation through completion. Queue time, conversion and checkpoint storage depend on the server.
+8. <a id="s2.8"></a>Click **Run Workflow** once. In **History Options**, choose **Show Invocations** and check for one invocation of this workflow in your reader history. Open it, confirm the FASTA with the item number you recorded, and wait for all four jobs to finish successfully. The corrected example took about eight minutes from job creation through completion. Queue time, conversion and checkpoint storage depend on the server.
+
+   > **Warning:** If submission is uncertain, check **Show Invocations** before using **Run Workflow** again. If you cannot tell whether your first submission reached Galaxy, pause and ask the server operator to check.
 
    > **Expected result:** The history contains **Evo2 checkpoint source**, an indexed data archive and preprocessing manifest, the two checkpoints, training and probe metrics and commands, and a model-state restore evidence file.
 
@@ -113,7 +115,7 @@ Preparation creates entries for the original sequences and their reverse complem
 >
 > </details>
 
-3. <a id="s3.3"></a>Click the eye icon beside `Evo2 training metrics`. Find the row whose `metric` is `val_loss`, then read its `step` and `value`.
+3. <a id="s3.3"></a>Open `Evo2 training command` and check `--max-steps 2` and `--micro-batch-size 1`. Open `Evo2 training metrics` with its eye icon. Find the `val_loss` row and record its `step` and `value`.
 
    > **Expected result:** A three-column table with `metric`, `step` and `value`. The training job in this example reported a validation loss of about `1.310` at logged step `1`.
 
@@ -127,20 +129,20 @@ First match the probe’s inputs to the outputs of this workflow. Then inspect t
    > **Expected result:** The pilot used items `4` and `6`. Extra uploads can shift those numbers. If either input points to a different item in your history, or the probe failed, you cannot use the job to verify that both inputs were staged.
 
 3. <a id="s4.3"></a>Open `Evo2 checkpoint reuse command`. Find `--max-steps 1` and `--limit-val-batches 1`, which bound the training and validation checks. The command keeps restoration enabled and uses `--save-top-k 0` and `--no-save-last-checkpoint` to omit another archive.
-4. <a id="s4.4"></a>Open `Evo2 checkpoint reuse metrics` and find its `val_loss` row.
+4. <a id="s4.4"></a>Open `Evo2 checkpoint reuse metrics`. Record the `val_loss` step and value with the one-batch validation cap from the probe command.
 
    > **Expected result:** The corrected probe reported about `1.346` at logged step `0`. Note this value beside the training job’s snapshot.
 
 5. <a id="s4.5"></a>Open `Evo2 model-state restore evidence`. Check the input item numbers in its name, then find `checkpoint_sha256`, `model_state_restored`, `optimizer_state_restored` and `training_steps`.
 
-   > **Expected result:** The receipt identifies the staged archive bytes by `checkpoint_sha256`. The field `model_state_restored: true` records that the probe applied the saved model state. It completed one step with a fresh optimizer (`optimizer_state_restored: false`). In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. [Pilot receipt](https://github.com/jmchilton/galaxy-field-guides/blob/main/runs/evo2-finetuning/2026-12-29-explore-3/restore.json) · [Independent archive digest](https://github.com/jmchilton/galaxy-field-guides/blob/main/runs/evo2-finetuning/2026-12-29-explore-3/archive-attestation.json) If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint.
+   > **Expected result:** The receipt identifies the staged archive bytes by `checkpoint_sha256`. The field `model_state_restored: true` records that the probe applied the saved model state. It used a fresh optimizer (`optimizer_state_restored: false`) and completed one step (`training_steps: 1`). For an independent digest check of your own run, ask your Galaxy operator to hash your trained archive. In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. [Pilot receipt](https://github.com/jmchilton/galaxy-field-guides/blob/main/runs/evo2-finetuning/2026-12-29-explore-3/restore.json) · [Independent archive digest](https://github.com/jmchilton/galaxy-field-guides/blob/main/runs/evo2-finetuning/2026-12-29-explore-3/archive-attestation.json) If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint.
 
 > **Question:** The probe’s validation loss is higher than the training job’s value. Which differences between the jobs affect how you compare the two readings? What would you need to judge whether tuning helped on a separate task?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> The training job gave `1.310` at its logged step `1`. The probe restored the model state and gave `1.346` at its logged step `0`. The training job accumulated four micro-batches per update and the probe used one. They used separate step counters, and we do not know which sequence windows each evaluated. A comparison on a separate task needs both checkpoints evaluated with the same held-out data and metric.
+> The training job gave `1.310` at its logged step `1`. The probe restored the model state and gave `1.346` at its logged step `0`. The training job accumulated four micro-batches per update and the probe used one. They used separate step counters. The probe capped validation at one batch and logged one validation timing row. The training job logged 20 validation timing rows. The logs do not identify which sequence windows were evaluated. A comparison on a separate task needs both checkpoints evaluated with the same held-out data and metric.
 >
 > </details>
 

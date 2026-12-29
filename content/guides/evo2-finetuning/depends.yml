@@ -2,6 +2,7 @@ guide: evo2-finetuning
 galaxy:
   minimum: '26.2'
   features:
+    - Isolated pilot tested on Galaxy 26.2.rc1
     - GPU destination that can run the BioNeMo Framework 2.7.1 container
     - Galaxy tar datasets for indexed data and NeMo2 checkpoints
 servers: []

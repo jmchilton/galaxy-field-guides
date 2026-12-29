@@ -35,6 +35,7 @@ steps:
   - id: s1.7
     labels:
       - Start upload
+      - format
     expected: The history contains GCF_000146045.2_R64_genomic.fna with datatype fasta. This reference has 17 records and 12,157,105 bases.
     screenshot: null
   - id: s2.1
@@ -80,6 +81,8 @@ steps:
   - id: s2.8
     labels:
       - Run Workflow
+      - History Options
+      - Show Invocations
     expected: The history contains Evo2 checkpoint source, an indexed data archive and preprocessing manifest, the two checkpoints, training and probe metrics and commands, and a model-state restore evidence file.
     screenshot: null
     runs:
@@ -119,5 +122,5 @@ steps:
     screenshot: null
   - id: s4.5
     labels: []
-    expected: "The receipt identifies the staged archive bytes by checkpoint_sha256. The field model_state_restored: true records that the probe applied the saved model state. It completed one step with a fresh optimizer (optimizer_state_restored: false). In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. Pilot receipt · Independent archive digest If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint."
+    expected: "The receipt identifies the staged archive bytes by checkpoint_sha256. The field model_state_restored: true records that the probe applied the saved model state. It used a fresh optimizer (optimizer_state_restored: false) and completed one step (training_steps: 1). For an independent digest check of your own run, ask your Galaxy operator to hash your trained archive. In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. Pilot receipt · Independent archive digest If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint."
     screenshot: null
