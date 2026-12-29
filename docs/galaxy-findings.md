@@ -480,7 +480,7 @@ A second question is what one checksum column should mean beside two links. Gala
 
 **Also on:** `dev` at `7a37cb6d63d`, where both places read the same. Not tried there.
 
-**How we know:** one import in the browser on 26.2.rc1. Any wrong checksum in a collection should end the same way, but only this case was tried. See `runs/workbook-import/2026-12-27-explore-9/findings.md`.
+**How we know:** one import in the browser on 26.2.rc1. See `runs/workbook-import/2026-12-27-explore-9/findings.md`. On 2026-12-29 we sent a paired sample sheet with one wrong `MD5` to `POST /api/tools/fetch`, and it ended the same way: a green sheet, and an empty green file in it. The same file as a single dataset turned red, with "Failed to validate upload with [MD5]".
 
 **Effect on guides:** `workbook-import` tells readers to rename such columns, so they don't meet this.
 
@@ -618,6 +618,8 @@ G2	10,5	9,5
 **Effect on guides:** people see the red collection. Agents and scripts that wait for the job take the import for a success. The routes in Orbit ask for the state of the collection.
 
 **Also seen in a browser** on 2026-12-28 during the [fly pilot](../runs/fly-copper-rnaseq/2026-12-28-explore-1/findings.md). Pasted Table previewed eight pairs correctly. An ENA transfer ended with IncompleteRead. The fetch job succeeded but the collection showed zero pairs and “Failed to fetch collection element(s)”. Local upload of verified files worked.
+
+**A single file fails where people see it.** On 2026-12-29, 4 of 12 separate imports from ENA failed on the first try. The jobs were `ok`, but each of those datasets was red and gave the reason, such as `IncompleteRead(57783691 bytes read, 3070851 more expected)`. So Galaxy doesn't keep a file that was cut short. In a collection, one such file loses all the others, and the import has to start again.
 
 ## 40. Editing a paired sheet with an existing collection
 
