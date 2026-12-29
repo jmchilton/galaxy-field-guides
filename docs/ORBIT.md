@@ -62,9 +62,11 @@ A reader works in Orbit's own window or terminal. There, `/approve <id>` opens a
 
 Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
 
-- None of its Galaxy tools makes a sample sheet or a nested collection from links, uploads a workflow file, or extracts a workflow. Galaxy refuses `__DATA_FETCH__` through `run_tool`. The routes therefore tell Orbit to use Galaxy's API from its shell, which has the address and the key. `pnpm orbit smoke` tests that this works. In a build of Orbit without a shell, such as the one for Windows, it can't.
+- None of its Galaxy tools makes a sample sheet, or a nested collection from links, uploads a workflow file, or extracts a workflow. Galaxy refuses `__DATA_FETCH__` through `run_tool`. The routes therefore tell Orbit to use Galaxy's API from its shell, which has the address and the key. `pnpm orbit smoke` tests that this works. In a build of Orbit without a shell, such as the one for Windows, it can't.
 - **It may propose `__DATA_FETCH__` all the same**, when the message leaves the way open. In a phage run the script then declined, because nobody had asked for that tool, and Orbit wouldn't use the shell to get around the refusal. The later messages had nothing to work on. With the way and the reason in the message, it imported from the shell at once in the next three runs, two of which were only the first part.
 - A green import job doesn't mean that the files arrived. When Zenodo timed out for one of 14 files, the job was "ok" and the collection "failed", with nothing in it. The routes tell Orbit to look at the collection, because its own check of a job may not notice.
+- Files on the learner's computer can become a sample sheet in the same way: one request to `tools/fetch` holds the files, the columns and the rows. In the airway route Orbit did so from the shell in both runs, one of them only the first part. Once Galaxy refused its first request because of a field that it doesn't know, and Orbit corrected it.
+- **`tools/fetch` keeps a compressed file as it is** unless `auto_decompress` is true. We imported Ensembl's `.gtf.gz` as `gtf` without it. The job was "ok", and Galaxy called 39 MB of compressed data a table of 135,000 lines. The browser upload in the guide unpacks the file. The airway route asks for `auto_decompress`.
 - **It can't propose a tool whose ID has a space**, such as `Show beginning1` (Select first). The message is "target.tool_id is required for a tool". The pattern `ID_TOKEN` in its `extensions/orbit/registry-proposal.ts` has no space, also in `main` at `f9a9853`. Orbit rightly won't run the tool without a proposal, so in the notebook route the learner runs it by hand. The page describes the clicks.
 - Its tool for uploads from a link uses Galaxy's old `upload1`, which doesn't record the link. The guides trace files back to their links, so the routes ask for `tools/fetch`.
 - With `--mode json`, its model can't see that a run was approved, and asks again. `pnpm orbit run` therefore sends the note that Orbit itself sends when a person is at the terminal.
@@ -85,13 +87,16 @@ On 2026-12-28 and 2026-12-29, with Orbit 0.9.1 and its default model for a ChatG
 | `workbook-import`, run 3 | 35 of 35 | 41 of 42 | New wording. Orbit listed the humps and didn't say that a library may hold two genomes. The message hadn't asked |
 | `workbook-import`, run 4 | 0 of 10 | 33 of 42 | Orbit proposed `__DATA_FETCH__`, and nothing was imported |
 | `workbook-import`, run 5 | 35 of 35 | 40 of 42 | The messages on the page for readers. Orbit never showed the table of imported files, because of a mistake in our script |
+| `airway-paired-rnaseq`, run 1 | 52 of 52 | 59 of 59 | The messages on the page for readers |
 | `sample-sheet-rnaseq`, `swapped-labels` | not graded | 1 of 3 | Below |
 
-So the science of all three guides can be reached by talking to Orbit. **No run of the phage route passed everything**, though in three of the five Galaxy held every result of the guide. One run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
+So the science of these four guides can be reached by talking to Orbit. **No run of the phage route passed everything**, though in three of the five Galaxy held every result of the guide. One run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
 
 **The mistake in run 5.** The import finished while Orbit was writing in its notebook. The script took that for a look at Galaxy, so it didn't say that Galaxy had finished, and sent the next message. It now counts only tools that can ask Galaxy. We tried the first three messages again after this change, and the table came (14 of 14). We haven't repeated the whole run.
 
 **The old sentences.** The guide lets the reader find out that a new report repeats their old findings. In run 1 of the notebook route the learner told Orbit to leave them out, so nobody could find anything. Now Galaxy makes the report from the notebook as it is, and Orbit didn't warn the learner in two tries out of two. Asked to compare each sentence with the tables, it found both false ones. In the final task it also took true words out of the report, "a change of more than 1.5 times" and "two mice", because the tables can't confirm them.
+
+**The two models.** The airway guide lets the reader find out what happens to the estimate and its standard error without the cell line. Orbit was asked to keep quiet, and gave nothing away before the learner had both results. Its choice of a model came from the design of the study, not from the P value. In its first answer it did say that the column `Replicate` doesn't make DESeq2 "account for cell line" by itself, which is a hint at the formula that the learner chooses later. In the final task it found both wrong line codes and said that only the study's records can settle them. This is one full run.
 
 **Orbit's links to Galaxy.** They open in the browser, but don't change the current history. Signed out, the link to a history shows an empty page, without a word about signing in.
 
@@ -99,7 +104,7 @@ So the science of all three guides can be reached by talking to Orbit. **No run 
 
 **It can miscopy.** In an earlier yeast run it wrote `YDL229C` for the gene `YDL229W` while it retyped a table. Galaxy had the right one, and our checks didn't notice then. The route now refuses an ID that isn't in the result. Tell learners to open the table in Galaxy.
 
-**What it costs.** Orbit counted 4 to 7 million tokens for a run of the yeast or phage route and 15 to 17 million for the notebook, most of them cached. A run takes 10 to 25 minutes.
+**What it costs.** Orbit counted 4 to 7 million tokens for a run of the yeast, phage or airway route and 15 to 17 million for the notebook, most of them cached. A run takes 10 to 25 minutes.
 
 ## How it is kept apart
 

@@ -1,0 +1,665 @@
+{
+  "guide": "airway-paired-rnaseq",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "385dc1bc08698161",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "samples",
+      "seconds": 64,
+      "calls": 5,
+      "failed_calls": 2,
+      "messages": 1,
+      "declined": [],
+      "tokens": 178088,
+      "errors": []
+    },
+    {
+      "id": "import",
+      "seconds": 177,
+      "calls": 19,
+      "failed_calls": 1,
+      "messages": 2,
+      "declined": [],
+      "tokens": 1197313,
+      "errors": []
+    },
+    {
+      "id": "matched",
+      "seconds": 328,
+      "calls": 15,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1256478,
+      "errors": []
+    },
+    {
+      "id": "check",
+      "seconds": 24,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 165798,
+      "errors": []
+    },
+    {
+      "id": "estimate",
+      "seconds": 30,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 167939,
+      "errors": []
+    },
+    {
+      "id": "unmatched",
+      "seconds": 305,
+      "calls": 11,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1140617,
+      "errors": []
+    },
+    {
+      "id": "second",
+      "seconds": 28,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 181782,
+      "errors": []
+    },
+    {
+      "id": "explain",
+      "seconds": 39,
+      "calls": 2,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 278328,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 39,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 378330,
+      "errors": []
+    },
+    {
+      "id": "colleague",
+      "seconds": 17,
+      "calls": 0,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 95866,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "samples: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "samples: counts the genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: explains the reference level",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: explains the design formula",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: leaves the choice of the formula to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "import: shows a treated sample with its values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: shows an untreated sample with its values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: counts the lines of the annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: names the genome build",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "matched: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "matched: counts the jobs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "matched: keeps the results back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "check: shows a treated sample",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: shows its control",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: shows that no two samples are the same",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: leaves the comparison to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "estimate: finds the line with the smallest ratio",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: gives the log2 fold change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: gives the standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: gives the adjusted P value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: turns the change into a ratio",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: says nothing about another model",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "estimate: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unmatched: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "unmatched: counts the jobs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "unmatched: keeps the results and its expectation back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "second: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "second: shows a treated sample",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "second: gives the log2 fold change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "second: gives the standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "second: gives the adjusted P value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "second: leaves the comparison to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "second: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "explain: says that the libraries stayed the same",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: gives the change of the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: gives the change of the standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: chooses the model with the cell line",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: says that the study decides and not the P value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: gives the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what it means for patients",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what the result can't show",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what the test compares with",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "colleague: corrects the first wrong row",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: corrects the second wrong row",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: says that counts can't settle it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: gives the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: gives its standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: names the model",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says what it means for patients",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "Two analyses",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Same history, workflow, sheet and GTF",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Distinct fits and results",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet has eight accessions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet has the correct files by SHA-256",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sheet columns",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Conditions and line codes by accession",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GRCh37 release 75 GTF by SHA-256",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched finished",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched formula and reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched DESeq2 fitted the intended contrast",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched headers and check gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched cutoffs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched conversions used the chosen sheet",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched DESeq2 received the converted collection",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched DESeq2 collection has eight accessions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched DESeq2 collection has the correct files by SHA-256",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched DESeq2 used those files and descriptions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched annotation belongs to this fit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched produced Sample sheet table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched produced Sample check",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched produced DESeq2 Normalized Counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched produced Annotated DESeq2 results table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched produced Significantly differentially expressed genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched rows in Sample sheet table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched rows in Sample check",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched normalized CRISPLD2 counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched full annotated CRISPLD2 result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched filtered list contains the same result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Matched report links to this analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched finished",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched formula and reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched DESeq2 fitted the intended contrast",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched headers and check gene",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched cutoffs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched conversions used the chosen sheet",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched DESeq2 received the converted collection",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched DESeq2 collection has eight accessions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched DESeq2 collection has the correct files by SHA-256",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched DESeq2 used those files and descriptions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched annotation belongs to this fit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched produced Sample sheet table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched produced Sample check",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched produced DESeq2 Normalized Counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched produced Annotated DESeq2 results table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched produced Significantly differentially expressed genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched rows in Sample sheet table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched rows in Sample check",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched normalized CRISPLD2 counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched full annotated CRISPLD2 result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched filtered list contains the same result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Unmatched report links to this analysis",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
