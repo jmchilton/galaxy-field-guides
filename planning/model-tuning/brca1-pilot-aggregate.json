@@ -1,0 +1,18 @@
+{
+  "compute_capability": "8.9",
+  "distinct_reference_windows": 79,
+  "gpu": "NVIDIA L40S",
+  "invocations": 1,
+  "job_version": "2.7.1+galaxy1",
+  "jobs_ok": 3,
+  "lof": 42,
+  "non_lof": 42,
+  "precision_observed_from_executed_configuration": "FP8 mixer projections, BF16 mixed precision",
+  "qualification": "independent finite joins and signed AUROC passed",
+  "rows": 84,
+  "seconds_between_predictor_jobs": 0.104003,
+  "starting_auroc": 0.7760770975056689,
+  "tuned_auroc": 0.768140589569161,
+  "tuned_minus_starting_auroc": -0.007936507936507936,
+  "use_cached_job": false
+}

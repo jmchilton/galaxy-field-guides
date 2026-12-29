@@ -83,3 +83,9 @@ On 2026-12-29 UTC the frozen AIDA v1 slice evaluated 7,674 cells from 30 donors 
 | Mean donor accuracy | 0.7580 |
 
 The four pooled measures were independently recomputed from the 28-label confusion matrix. The sanitized aggregate JSON has SHA-256 `8ca8df0dc243c1cf7c0bd061eff2f617336073bfe041ee69868b324686844383`. The repository's [formatted aggregate result](geneformer-cpu-baseline.json) has SHA-256 `8ca8df0dc243c1cf7c0bd061eff2f617336073bfe041ee69868b324686844383`. The full workflow took 18 minutes 43 seconds. Fitting took 66 seconds with one BLAS thread and one forest worker, peaking at 1.13 GiB RSS. The source ledger counted 298,767,319 public response-body bytes including the structural checks. Keep the same cohort, labels and donor folds for the embedding arm. The encoder’s potential exposure to AIDA remains unverified.
+
+## Fixed two-cell embedding smoke
+
+A private H5AD is staged from two fixed cells in distinct frozen AIDA donor folds. It contains 756 Ensembl features and 824 sparse count entries. The verifier checks the unchanged fold-manifest digest and resolves the source keys in memory. Its package and output omit cell and donor identifiers.
+
+Four fabricated tests passed on the coverage and index-join verifier. A later runtime check needs the pinned tokenizer vocabulary and medians, the SCDL converter with indexed export, and the exact Geneformer checkpoint. Require both fixed rows to pass tokenizer coverage, compare the reopened index mapping, and accept exactly two finite 256-value vectors keyed by the validated SCDL indices. No model output is recorded yet.

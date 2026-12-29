@@ -30,6 +30,11 @@ The $500 incremental cap applies from the 2026-12-29 handoff and covers compute,
 
 | 2026-12-29 22:19:13 UTC | The named AWS project replacement accepted restart for the separate 84-variant BRCA1 pipeline check. Original project instance remains stopped. The independent stop deadline is 2026-12-30 00:18:42 UTC. | Verified $2.690496/h. Reserve $5.38 for two hours and stop margin. | Reuse the existing instance, exact private inputs and owned NVMe. No new instance or persistent storage. |
 
+| 2026-12-29 22:36:53 UTC | BRCA1 host and source staging passed. Exact image synchronized CUDA on one exclusive L40S, the private Galaxy loaded both tool pins and one shared worker, and all four VM input hashes matched. | $2.690496/h while the operator verifies the uploaded Galaxy objects and request. | 17,760,540,210 input bytes on owned NVMe. No workflow dispatched. |
+
+| 2026-12-29 22:54:31 UTC | The single BRCA1 pipeline completed two serial GPU predictions and the CPU report. The independent collector subsequently qualified the paired scores and runtime evidence. | Warm project rate remains $2.690496/h. | Small private outputs preserved. No workbook or archive redistributed. |
+| 2026-12-29 23:03:56 UTC | The owned BRCA1 service was gracefully closed with no GPU jobs left. A separately bounded ESM-2 smoke uses the same warm L40S and pinned image after verifying the exact checkpoint and two fixed published avGFP sites. | Same existing window and independent guard. | Private staging on owned NVMe. No additional instance or persistent disk. |
+
 ## Replacement forecast
 
 The original GPU and host CUDA allocator passed. Direct CUDA initialization inside the pinned image still returned error 999 across the tested runtime and device options. The failed reader proof remains in the Evo2 worktree. With the original instance stopped, the dry run for the new single AWS L40S `g6e.2xlarge` completed successfully. The listed rate is $2.690496/hour, with 64 GB of host memory and a 250 GB target disk at $0.11972/GB/month. The two-hour compute window is approximately $5.38. At the requested size, reserve $29.93 for the first month of disk and $50 more for storage uncertainty and shutdown across project instances. Verify the actual disk and CUDA allocation before Galaxy setup. No hardware capability or benchmark result is inferred from the listing.
