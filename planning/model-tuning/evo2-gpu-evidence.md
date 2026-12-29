@@ -24,3 +24,7 @@ The first `26.2.rc1` attempt inherited Python 3.10.12 and stopped because this G
 - The pinned Format 2 workflow is staged for the reader to import into a newly registered account. During setup, no browser was opened and no workflow was imported or run. Validation loss and checkpoint reopening in the reader's Galaxy history remain for the separate exploration.
 - After startup, root still had 51G available and `/data` had 84G available.
 - The service and workflow source were handed over to the orchestrator and the reader exploration worker through the workspace terminal. The orchestrator owns the Brev lifecycle and deadline.
+
+## Fresh-reader registration
+
+The reader reported that direct navigation to `/register/start` did not show the form. A read-only HTTP check reproduced a 302 redirect into the login route. The reader then used **Register here** on the login page and confirmed that a fresh account could register and authenticate. No service configuration change was needed.

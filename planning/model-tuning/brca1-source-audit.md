@@ -8,11 +8,22 @@ Desk audit, 2026-12-29 UTC. The selected benchmark asks how well a sequence mode
 | --- | --- |
 | BioNeMo code | Git tag `v2.7.1` resolves to `b4ea6f6b056fab00d0180c75f3701d3b8297d3ff`. The raw notebook at that revision contains the data loading, sampling, sequence construction and scoring functions. Its download function pins Arc Evo 2 commit `3819474bee6c24938016614411f1fa025e542bbe`. [Tag](https://api.github.com/repos/NVIDIA-BioNeMo/bionemo-recipes/git/ref/tags/v2.7.1) · [Notebook source](https://github.com/NVIDIA-BioNeMo/bionemo-recipes/blob/b4ea6f6b056fab00d0180c75f3701d3b8297d3ff/sub-packages/bionemo-evo2/examples/zeroshot_brca1.ipynb) |
 | Assay table | Findlay et al. (2018), DOI `10.1038/s41586-018-0461-z`, Supplementary Table 1. The notebook reads Arc's `41586_2018_461_MOESM3_ESM.xlsx`, SHA-256 `0100fc651b6ec6015f02a5813660afdcf9cf3969790992104e99e74f7348d0fd`. I compared the six notebook columns in row order against the Nature and GEO spreadsheets. All values matched across 3,893 rows. The three XLSX files have different byte hashes. GEO `GSE117159` links raw sequencing data to BioProject `PRJNA481326` and SRA study `SRP153912`. [Arc workbook](https://github.com/ArcInstitute/evo2/blob/3819474bee6c24938016614411f1fa025e542bbe/notebooks/brca1/41586_2018_461_MOESM3_ESM.xlsx) · [Nature supplement](https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41586-018-0461-z/MediaObjects/41586_2018_461_MOESM3_ESM.xlsx) · [GEO series](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE117159) |
-| Reference | Arc's `GRCh37.p13_chr17.fna.gz` is 23,195,609 compressed bytes in GitHub metadata. A 4,096-byte range returned the FASTA header for human chromosome 17 RefSeq `NC_000017.10`, GRCh37.p13 Primary Assembly. The NCBI assembly report identifies RefSeq assembly `GCF_000001405.25`, GenBank assembly `GCA_000001405.14`, equivalent chr17 GenBank sequence `CM000679.1`, and chr17 length 81,195,210 bases. The workbook uses 1-based hg19 coordinates. A UCSC hg19 lookup agreed with the notebook REF at chr17:41,199,726. A full FASTA digest and all-row REF validation remain open. [Arc reference](https://github.com/ArcInstitute/evo2/blob/3819474bee6c24938016614411f1fa025e542bbe/notebooks/brca1/GRCh37.p13_chr17.fna.gz) · [NCBI assembly report](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_assembly_report.txt) · [UCSC spot check](https://api.genome.ucsc.edu/getData/sequence?genome=hg19;chrom=chr17;start=41199725;end=41199726) |
+| Reference | Arc's `GRCh37.p13_chr17.fna.gz` contains one FASTA record for human chromosome 17 RefSeq `NC_000017.10`, GRCh37.p13 Primary Assembly, with 81,195,210 bases. The NCBI assembly report identifies RefSeq assembly `GCF_000001405.25`, GenBank assembly `GCA_000001405.14`, and equivalent chr17 GenBank sequence `CM000679.1`. The workbook uses 1-based hg19 coordinates. [Arc reference](https://github.com/ArcInstitute/evo2/blob/3819474bee6c24938016614411f1fa025e542bbe/notebooks/brca1/GRCh37.p13_chr17.fna.gz) · [NCBI assembly report](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_assembly_report.txt) |
 
 The paper's data availability statement offers the assay function scores for nonprofit use and describes nonexclusive licensing for commercial entities committed to open variant sharing. The Arc, Nature and GEO copies of the exact workbook were publicly reachable. The lab's linked Shiny endpoint returned HTTP 500 during this check. Keep the workbook source and terms with the benchmark and confirm the intended reuse before mirroring or commercial distribution. NCBI places no restrictions of its own on molecular database data and notes that submitters can assert rights. [Findlay paper, Data availability](https://shendure-web.gs.washington.edu/documents/findlay_nature_2018.pdf) · [NCBI data policy](https://www.ncbi.nlm.nih.gov/home/about/policies/)
 
 The separate MaveDB deposit `urn:mavedb:00000097-0-2` is public and its API reports CC0 1.0 with no additional data usage policy. Its 3,893-row score export uses HGVS columns, lacks the notebook's `func.class` column, and identifies transcript `NM_007294.3` with GRCh38 mapping metadata. Mapping status was `incomplete`. A substitution would require a verified row and allele crosswalk to the hg19 coordinates and the original functional classes. The MaveDB terms apply to that deposit. [MaveDB record](https://mavedb.org/score-sets/urn:mavedb:00000097-0-2) · [API metadata](https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000097-0-2) · [Score export](https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000097-0-2/scores)
+
+## Pinned-file verification
+
+I downloaded the two pinned Arc assets into private temporary scratch and streamed the compressed FASTA for the coordinate check. The command removed the scratch copies on exit. Both sizes and Git blob IDs matched the pinned repository metadata. [Pinned data directory](https://api.github.com/repos/ArcInstitute/evo2/contents/notebooks/brca1?ref=3819474bee6c24938016614411f1fa025e542bbe)
+
+| Asset | Bytes | SHA-256 | Git blob ID |
+| --- | ---: | --- | --- |
+| `41586_2018_461_MOESM3_ESM.xlsx` | 2,268,761 | `0100fc651b6ec6015f02a5813660afdcf9cf3969790992104e99e74f7348d0fd` | `d140685ffc723e8be2b5b7ec886d791e371413e7` |
+| `GRCh37.p13_chr17.fna.gz` | 23,195,609 | `d50b4616790d7352c5025bcf9070a4de4f76bab41c6d2dcd504382c67c5534fb` | `d8e52c0148c4cacc94aa65b01c7faba9f48bfcf1` |
+
+All **3,893 of 3,893** REF alleles matched the forward reference exactly at their workbook positions, spanning **1,326 of 1,326** distinct loci. There were **3,893 unique `(chromosome, position, REF, ALT)` keys**, with zero duplicate rows, zero invalid input rows and zero windows requiring boundary clipping. All 3,893 rows are eligible under these data checks. The counts are **823 LOF, 249 INT and 2,821 FUNC**. Pooling INT and FUNC gives **3,070 negatives**. [Pinned workbook](https://github.com/ArcInstitute/evo2/blob/3819474bee6c24938016614411f1fa025e542bbe/notebooks/brca1/41586_2018_461_MOESM3_ESM.xlsx) · [Pinned reference](https://github.com/ArcInstitute/evo2/blob/3819474bee6c24938016614411f1fa025e542bbe/notebooks/brca1/GRCh37.p13_chr17.fna.gz)
 
 ## Labels, exclusions and sampling
 
@@ -41,4 +52,131 @@ The reader route's converted Arc base revision is `7217626d9f843e1830a5de1f5209c
 3. **Validate and retain paired evidence.** Require one finite signed result per `(variant, checkpoint)`, with complete ref/alt joins and identical eligible IDs and labels. Save the manifest, stable variant and sequence IDs, assay labels, both component scores, precision settings and exclusions with reasons. Resolve missing predictions before interpreting the planned result. An independently computed metric from the exported per-variant table should reproduce the report.
 4. **Report the size and uncertainty of the change.** Use LOF-positive AUROC for each checkpoint and `tuned AUROC - starting AUROC` as the primary comparison. Report class counts, coverage and a paired uncertainty interval using the same resampled genomic blocks for both checkpoints. Keep alternate alleles at a locus together and account for overlap between nearby windows. If there are too few independent blocks for reliable uncertainty, report that limitation and show sensitivity to leaving out assayed regions. Average precision on the same fixed cohort can supplement AUROC. Interpret gains or losses on this retrospective assay panel.
 
-Before an execution slot, verify the permitted workbook access and distribution plan, pin the exact FASTA bytes and check all REF alleles and pair joins, and record the frozen test and training exclusion manifests. The audit inspected small source assets and metadata. Checkpoint scoring, whole-reference validation, and local benchmark performance remain open.
+Before an execution slot, confirm the workbook distribution plan and record the frozen test and training exclusion manifests. Verify generated ref/alt window contents and model-output joins when the scoring route exists. Training overlap, checkpoint and precision behavior, and paired benchmark performance remain unevaluated.
+
+<details>
+<summary>Reproduce the pinned-file verification with Python 3</summary>
+
+```sh
+python3 - <<'PY'
+from collections import Counter
+from decimal import Decimal, InvalidOperation
+import gzip
+import hashlib
+import os
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+os.umask(0o077)
+root = "https://raw.githubusercontent.com/ArcInstitute/evo2/3819474bee6c24938016614411f1fa025e542bbe/notebooks/brca1/"
+assets = {
+    "41586_2018_461_MOESM3_ESM.xlsx": (2268761, "d140685ffc723e8be2b5b7ec886d791e371413e7"),
+    "GRCh37.p13_chr17.fna.gz": (23195609, "d8e52c0148c4cacc94aa65b01c7faba9f48bfcf1"),
+}
+columns = ("chromosome", "position (hg19)", "reference", "alt", "function.score.mean", "func.class")
+ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+expected_classes = {"LOF": 823, "INT": 249, "FUNC": 2821}
+
+with TemporaryDirectory(prefix="gfg-model-tuning-brca1-", dir="/tmp") as temp:
+    paths = [Path(temp, name) for name in assets]
+    for file, (expected_size, expected_blob) in zip(paths, assets.values(), strict=True):
+        sha256 = hashlib.sha256()
+        blob = hashlib.sha1(f"blob {expected_size}\0".encode(), usedforsecurity=False)
+        size = 0
+        with urlopen(root + file.name, timeout=30) as source, file.open("wb") as target:
+            if source.status != 200:
+                raise SystemExit(f"Expected a complete response for {file.name}, received {source.status}")
+            for block in iter(lambda: source.read(1 << 20), b""):
+                size += len(block)
+                if size > expected_size:
+                    raise SystemExit(f"Unexpected size for {file.name}")
+                sha256.update(block)
+                blob.update(block)
+                target.write(block)
+        if size != expected_size or blob.hexdigest() != expected_blob:
+            raise SystemExit(f"Arc blob verification failed for {file.name}")
+        print(f"{file.name}: bytes={size} sha256={sha256.hexdigest()} git_blob={blob.hexdigest()}")
+    workbook, reference = paths
+
+    records = []
+    rows = invalid = 0
+    with ZipFile(workbook) as book:
+        strings = ["".join(e.itertext()) for e in ET.fromstring(book.read("xl/sharedStrings.xml"))]
+        headers = None
+        for _, element in ET.iterparse(book.open("xl/worksheets/sheet1.xml"), events=("end",)):
+            if not element.tag.endswith("}row"):
+                continue
+            cells = {}
+            for cell in element:
+                value = cell.find("s:v", ns)
+                if value is not None and value.text is not None:
+                    col = re.match("[A-Z]+", cell.get("r")).group()
+                    cells[col] = strings[int(value.text)] if cell.get("t") == "s" else value.text
+            row = int(element.get("r"))
+            element.clear()
+            if row == 3:
+                lookup = {value: col for col, value in cells.items()}
+                headers = [lookup[key] for key in columns]
+            elif row > 3 and headers:
+                fields = [cells.get(col) for col in headers]
+                if not any(field is not None for field in fields):
+                    continue
+                rows += 1
+                chrom, pos, ref, alt, score, label = fields
+                try:
+                    valid = (
+                        chrom == "17" and int(pos) > 0 and
+                        ref in {"A", "C", "G", "T"} and alt in {"A", "C", "G", "T"} and ref != alt and
+                        Decimal(score).is_finite() and label in expected_classes
+                    )
+                except (TypeError, ValueError, InvalidOperation):
+                    valid = False
+                if not valid:
+                    invalid += 1
+                    continue
+                records.append((chrom, int(pos), ref, alt, label))
+
+    keys = Counter(record[:4] for record in records)
+    expected_refs = {}
+    for _, pos, ref, _, _ in records:
+        expected_refs.setdefault(pos, set()).add(ref)
+    positions = iter(sorted(expected_refs))
+    pos = next(positions, None)
+    length = 0
+    matched_ref_positions = set()
+    with gzip.open(reference, "rb") as fasta:
+        header = fasta.readline().rstrip(b"\r\n")
+        assert header == b">NC_000017.10 Homo sapiens chromosome 17, GRCh37.p13 Primary Assembly"
+        for line in fasta:
+            bases = line.rstrip(b"\r\n")
+            assert not bases.startswith(b">"), "Expected one FASTA record"
+            end = length + len(bases)
+            while pos is not None and pos <= end:
+                if expected_refs[pos] == {chr(bases[pos - length - 1])}:
+                    matched_ref_positions.add(pos)
+                pos = next(positions, None)
+            length = end
+
+    concordant = sum(pos in matched_ref_positions for _, pos, _, _, _ in records)
+    boundary = sum(not 4097 <= pos <= length - 4095 for _, pos, _, _, _ in records)
+    eligible = Counter(
+        record[4] for record in records
+        if keys[record[:4]] == 1 and record[1] in matched_ref_positions and 4097 <= record[1] <= length - 4095
+    )
+    print(f"FASTA records=1 bases={length}")
+    print(f"rows={rows} invalid_fields={invalid} allele_keys={len(keys)} duplicate_rows={len(records) - len(keys)}")
+    print(f"loci={len(expected_refs)} concordant_loci={len(matched_ref_positions)}")
+    print(f"ref_matches={concordant} ref_mismatches={len(records) - concordant} boundary_clipped={boundary}")
+    print(f"eligible={sum(eligible.values())} LOF={eligible['LOF']} INT={eligible['INT']} FUNC={eligible['FUNC']}")
+    assert (length, rows, invalid, len(keys), len(expected_refs), concordant, boundary) == (
+        81195210, 3893, 0, 3893, 1326, 3893, 0
+    )
+    assert eligible == expected_classes
+PY
+```
+
+</details>
