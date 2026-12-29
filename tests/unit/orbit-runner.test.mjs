@@ -62,6 +62,7 @@ function mockRunner() {
   const account = path.join(root, 'mock-account.json');
   write('mock-account.json', JSON.stringify({ url: 'https://mock.invalid', api_key: 'mock-key' }));
   write('runtime/orbit/agent/auth.json', JSON.stringify({ 'openai-codex': true }));
+  write('bin/package.json', JSON.stringify({ type: 'commonjs' }));
   write(
     'offline.mjs',
     `globalThis.fetch = async (url) => {
