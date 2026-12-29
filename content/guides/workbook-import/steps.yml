@@ -70,6 +70,10 @@ steps:
       - Run Tool
     expected: The history has a new item with a name such as "collection 1 (flattened)", described as "a list with 14 fastqsanger.gz datasets".
     screenshot: null
+    runs:
+      tool: __FLATTEN__
+      inputs:
+        input: Libraries by phage
   - id: s3.2
     labels:
       - FastQC
@@ -79,6 +83,11 @@ steps:
       - Run Tool
     expected: The history has two new items with 14 datasets each, one ending in Webpage and one in RawData. Both are done when they turn green and their progress bars disappear. This took one to five minutes on our server, and others can be slower.
     screenshot: null
+    runs:
+      tool: toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc
+      inputs:
+        input_file:
+          step: s3.1
   - id: s3.3
     labels:
       - MultiQC
@@ -94,6 +103,16 @@ steps:
       - Run Tool
     expected: The history has two new items that start with MultiQC, one ending in Webpage and one in Stats. Both are done when they turn green and the turning circle in front of their numbers disappears. This took less than a minute on our server, and others can be slower.
     screenshot: s3.4-multiqc-form.png
+    runs:
+      tool: toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc
+      inputs:
+        results_0|software_cond|output_0|input:
+          step: s3.2
+          output: text_file
+      settings:
+        results:
+          - software_cond:
+              software: fastqc
   - id: s3.5
     labels:
       - name: View
