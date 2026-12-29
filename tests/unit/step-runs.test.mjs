@@ -81,7 +81,7 @@ test.each([
   ['a repeated part too many', { ...count, settings: { repeats: [{ by: 'kind' }, { by: 'color' }] } }, 'repeats was'],
   ['a setting that does not exist', { ...count, settings: { maximum: 3 } }, 'maximum was nothing, not 3'],
   ['a value where the box stayed empty', { ...weigh, settings: { Note: 'x' } }, 'Note was nothing, not "x"'],
-  ['another file', { ...count, inputs: { input: 'Counts' } }, 'the input input was "apples.txt", not "Counts"'],
+  ['another file', { ...count, inputs: { input: 'Counts' } }, 'the input input was "Fruit", not "Counts"'],
   [
     'another name for the result',
     { ...join, inputs: {}, output: 'Sums' },

@@ -232,7 +232,7 @@ A step that clicks **Run Tool** or **Run Workflow** also says what it runs, so t
 | `settings` | What the page tells the reader to set, or to check and leave. Nothing about other defaults. An empty text means that the box stays empty |
 | `output` | The name that the reader gives the result |
 
-For a tool, use Galaxy's own names, nested as under `parameters` in a run's `state.json`. For a workflow, use the labels of its inputs. Imports, clicks and the final task get no record.
+For a tool, use Galaxy's own names: settings are nested as under `parameters` in a run's `state.json`, and inputs are named as under `inputs`, such as `results_0|software_cond|output_0|input`. For a workflow, use the labels of its inputs. Imports, clicks and the final task get no record.
 
 `pnpm validate` compares `runs` with the page and with the newest passed run that saved its jobs. A difference is an error if that run was of the current steps, and otherwise something the draft still needs. Reviewers don't read `runs`, so it isn't in the page's fingerprint. `pnpm steps --write` keeps it.
 

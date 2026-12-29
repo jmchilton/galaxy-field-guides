@@ -92,7 +92,8 @@ function differences(runs, item, { names, members }, earlier) {
     const given = [...own.map(([, file]) => file), ...item.collections];
     if (typeof wanted === 'string') {
       const called = given.flatMap((file) => names.get(file) ?? []);
-      if (!called.includes(wanted)) found.push(`the input ${key} was ${show(called[0])}, not ${show(wanted)}`);
+      // The name of a file in a collection says less than the collection's, which comes last
+      if (!called.includes(wanted)) found.push(`the input ${key} was ${show(called.at(-1))}, not ${show(wanted)}`);
       continue;
     }
     const made = (earlier.get(wanted.step) ?? [])
