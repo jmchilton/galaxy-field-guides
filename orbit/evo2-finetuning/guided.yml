@@ -41,7 +41,7 @@ turns:
       - { what: has three splits, has: '(?=[\s\S]*train)(?=[\s\S]*val)(?=[\s\S]*test)' }
   - id: lineage
     says: |
-      I wrote down which archive I expect the probe to read. Check the starting source manifest and follow the actual dataset links for preparation, conversion, training and the probe in the selected invocation. Name the starting revision. For training and the probe, say which archive and indexed data each job read. Show which probe command settings bound that job and what it saved. If the evidence has only filenames, tell me which relationship you could not verify.
+      I wrote down which archive I expect the probe to read. Check the starting source manifest and follow the actual dataset links for preparation, conversion, training and the probe in the selected invocation. Name the starting revision. For training and the probe, say which archive and indexed data each job read. Show which command settings bounded the probe and what it saved. Report a trained-weight restore only if this run records a completed load from that exact trained archive. In the historical example, explain what --disable-checkpointing did to restoration and report what it could still test.
     teaches:
       - Run a short Galaxy GPU job from a traceable starting checkpoint.
       - Locate the validation metric and test whether a second job can load the trained checkpoint.
@@ -61,7 +61,7 @@ turns:
       - { what: reports the step with the value, has: '(?=[\s\S]*step)(?=[\s\S]*[0-9]+\.[0-9]+)' }
   - id: limits
     says: |
-      I wrote down how I would report this run to a colleague. Compare my reasoning with the record. Explain what establishes checkpoint reuse, what each validation snapshot measures, and what evidence I would need to compare performance on a target task. Keep your summary in the local notebook. Stop after that.
+      I wrote down how I would report this run to a colleague. Compare my reasoning with the record. Distinguish archive staging from a confirmed model-state load. Explain what each validation snapshot measures and what evidence I would need to compare performance on a target task. Keep your summary in the local notebook. Stop after that.
     teaches:
       - Explain what a validation-loss snapshot can tell you about this run.
     only_looks: true
@@ -69,7 +69,7 @@ turns:
       - { what: explains the two snapshots, has: 'separate[^\n]*snapshot|snapshot[^\n]*separate' }
       - { what: requires an independent benchmark for the target task, has: '(?=[\s\S]*benchmark)(?=[\s\S]*metric)' }
 notebook:
-  - { what: records how the trained archive was checked, has: 'probe[^\n]*(fine.tuned|trained)|(?:fine.tuned|trained)[^\n]*probe' }
+  - { what: records which trained archive the probe inspected, has: 'probe[^\n]*(fine.tuned|trained)|(?:fine.tuned|trained)[^\n]*probe' }
   - { what: records what a target-task comparison needs, has: 'benchmark' }
 galaxy:
   grade: true

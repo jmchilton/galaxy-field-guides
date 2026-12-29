@@ -10,8 +10,8 @@ galaxy:
 account: fresh
 agent: {model: GPT-6, tool: Codex, skill: skills/exploratory-run}
 access: [outline, guide-files, browser, galaxy-source, galaxy-api]
-result: pass-with-departures
-summary: One browser-submitted workflow completed all four GPU route jobs. The training validation value was visible in Galaxy, and a separate successful probe reopened the trained checkpoint.
+result: blocked
+summary: A browser-submitted workflow on the isolated AWS Brev Galaxy completed four jobs. The separate probe staged the trained archive and ran one step. The recorded flag disabled model-state restoration in BioNeMo 2.7.1.
 checks:
   - {check: all indexed splits are present and nonempty, passed: true}
   - {check: one pinned workflow invocation, passed: true}
@@ -20,14 +20,15 @@ checks:
   - {check: one job per workflow tool, passed: true}
   - {check: four jobs succeeded, passed: true}
   - {check: preparation uses the submitted S288C FASTA, passed: true}
-  - {check: training and probe use the same prepared data, passed: true}
-  - {check: training reads the converted checkpoint, passed: true}
-  - {check: probe reopens the trained checkpoint, passed: true}
+  - {check: training and legacy probe receive the same indexed data, passed: true}
+  - {check: training is linked to the converted checkpoint, passed: true}
+  - {check: legacy probe receives the trained archive, passed: true}
   - {check: starting checkpoint source pin, passed: true}
   - {check: training command enforces the approved caps, passed: true}
-  - {check: probe runs one step and saves no archive, passed: true}
+  - {check: legacy probe requests one step with checkpointing disabled, passed: true}
   - {check: training has its validation snapshot, passed: true}
   - {check: probe has its validation snapshot, passed: true}
+  - {check: trained model state restoration verified, passed: false}
 tools:
   - {id: evo2_convert, version: 2.7.1+galaxy0}
   - {id: evo2_prepare, version: 2.7.1+galaxy0}
@@ -50,3 +51,9 @@ departures:
     class: agent
     resolved: true
     resolution: Corrected the history creation branch and checked that the VM account had no invocations before resuming the same attempt.
+  - step: null
+    printed: The probe establishes that another job can restore the trained weights.
+    happened: The probe passed the archive to the trainer with --disable-checkpointing, which also disables the 2.7.1 restoration path.
+    class: guide
+    resolved: false
+    resolution: null

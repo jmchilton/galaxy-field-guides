@@ -1,7 +1,7 @@
 guide: evo2-finetuning
 agents:
-  - { role: exploratory-run, model: GPT-6, tool: Codex, skill: skills/exploratory-run, skill_version: null, date: 2026-12-29 }
-  - { role: draft, model: GPT-6, tool: Codex, skill: skills/draft-guide, skill_version: null, date: 2026-12-29 }
+  - {role: exploratory-run, model: GPT-6, tool: Codex, skill: skills/exploratory-run, skill_version: null, date: 2026-12-29}
+  - {role: draft, model: GPT-6, tool: Codex, skill: skills/draft-guide, skill_version: null, date: 2026-12-29}
 sources:
   - title: NVIDIA BioNeMo 2.7.1 Evo2 fine-tuning tutorial
     url: https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/
@@ -18,6 +18,11 @@ sources:
     version: 7217626d9f843e1830a5de1f5209c046570b6856
     read: record
     used_for: Starting checkpoint provenance and license.
+  - title: Pinned BioNeMo 2.7.1 Evo2 trainer implementation
+    url: https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/run/train/#train
+    version: '2.7.1'
+    read: record
+    used_for: Verifying which flags control checkpoint saving and model-state restoration.
 existing_material:
   searched: [Galaxy Training Network, Galaxy Project documentation, Galaxy Help]
   date: 2026-12-28
@@ -26,16 +31,51 @@ claims:
   - text: A short training run alone cannot establish quality on a downstream biological task.
     section: What you can and can't conclude
     support:
-      - { kind: source, evidence: 'https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/' }
+      - {kind: source, evidence: 'https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/'}
   - text: The S288C workflow indexed 24 training, six validation, and four test sequences with different realized token fractions.
     section: 3. Check the inputs and validation snapshot
     support:
-      - { kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Preparation manifest and indexed data output.' }
-      - { kind: independent, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/split-counts.json. Index counts checked against binary sizes.' }
-  - text: A separate Galaxy job reopened the trained checkpoint and produced a one-step validation snapshot.
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Preparation manifest and indexed data output.'}
+      - {kind: independent, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/split-counts.json. Index counts checked against binary sizes.'}
+  - text: A separate Galaxy job staged the trained checkpoint and reported a validation snapshot. Its command disabled the BioNeMo 2.7.1 restore path.
     section: What you can and can't conclude
     support:
-      - { kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/lineage.json. Exact archive lineage and separate metric tables.' }
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/lineage.json. Exact archive lineage and separate metric tables.'}
+      - {kind: source, evidence: 'https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/run/train/#train'}
+  - text: The recorded Galaxy upload contained 17 S288C records and 12,157,105 bases.
+    section: 1. Upload the yeast reference
+    support:
+      - {kind: independent, evidence: 'runs/evo2-finetuning/reviews/2026-12-29-science-1.md. Independent raw FASTA count and digest.'}
+  - text: One reader invocation with two training steps and micro-batch size one completed four jobs, with 494 seconds from job creation to the first successful poll.
+    section: 2. Import and run the workflow
+    support:
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/run.yml. Timing, checked parameters and results.'}
+  - text: The unchanged starting checkpoint and trained archive sizes were 2,217,451,520 and 15,517,624,320 bytes. Training used Arc revision 7217626d9f843e1830a5de1f5209c046570b6856.
+    section: 3. Check the inputs and validation snapshot
+    support:
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Source manifest and archive dataset metadata.'}
+      - {kind: independent, evidence: 'runs/evo2-finetuning/reviews/2026-12-29-science-1.md. Archive sizes and model source verified.'}
+  - text: The two validation snapshots were 1.297827959060669 at training step 1 and 5.620620250701904 at probe step 0. The training and probe commands used four and one accumulation batches, respectively.
+    section: What you can and can't conclude
+    support:
+      - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Recorded training and probe commands and metrics.'}
+      - {kind: independent, evidence: 'runs/evo2-finetuning/reviews/2026-12-29-science-1.md. Independent metric parsing and comparison limits.'}
 runs: [2026-12-29-explore-1, 2026-12-29-explore-2]
-reviews: []
+reviews:
+  - kind: science
+    reviewer: {model: GPT-6.2 Sol, tool: Codex}
+    date: 2026-12-29
+    result: changes-requested
+    report: runs/evo2-finetuning/reviews/2026-12-29-science-1.md
+    catch_rate: null
+    skill_version: 93d04e5b4f4e
+    fingerprint: page-ef268bdd232e9703
+  - kind: teaching
+    reviewer: {model: GPT-6.2 Sol, tool: Codex}
+    date: 2026-12-29
+    result: changes-requested
+    report: runs/evo2-finetuning/reviews/2026-12-29-teaching-1.md
+    catch_rate: null
+    skill_version: 93d04e5b4f4e
+    fingerprint: page-ef268bdd232e9703
 approval: null

@@ -54,3 +54,7 @@ The GPU worker reported the following archive hashes and verified the source and
 | Trained checkpoint | 15,517,624,320 | `2449509e96a0498c4dffabd4c383531e5ab725490359bbe1162b47f697a7f1d3` |
 
 [Stored Galaxy state](state.json) · [Verified lineage and metric snapshots](lineage.json) · [Independent split counts](split-counts.json)
+
+## Follow-up science review
+
+The completed probe consumed and unpacked the trained archive. Its pinned command disabled the trainer’s checkpoint callback and model-state restoration setup. The validation snapshot records a completed probe step. It does not establish that the probe used the trained weights. The original state, metric rows and verified archives are retained for the corrected probe. [Independent review](../reviews/2026-12-29-science-1.md) · [Pinned trainer source](https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/run/train/)

@@ -77,7 +77,7 @@ By name alone two checkpoint archives can look interchangeable. Before sending t
 > <details>
 > <summary>Check your choice</summary>
 >
-> The reuse probe must take the archive saved by training. The conversion output is the starting archive. Compare the probe’s input link with the training output link to verify the distinction.
+> A reuse probe should take the archive saved by training. The conversion output is the starting archive. Compare input and output links to verify staging. Claim weight restoration only when the run also records a successful model-state load from that archive.
 >
 > </details>
 
@@ -85,7 +85,7 @@ By name alone two checkpoint archives can look interchangeable. Before sending t
 lineage
 ```
 
-Look for the source revision, the distinct archive links, and the indexed data shared by training and the probe. The probe runs one update with checkpointing disabled and saves metrics and a command.
+Look for the source revision, the distinct archive links, and the indexed data shared by training and the probe. The historical probe ran one step and saved metrics and a command. Its `--disable-checkpointing` flag also disabled the weight-restoration path.
 
 ## Read the loss snapshots
 
@@ -97,12 +97,12 @@ snapshots
 
 Compare the returned rows with your own notes. The two jobs have their own step counters.
 
-> **Your turn:** A colleague sees the two loss values and says they measure progress on a target task. Write a short reply. Say how you know the trained checkpoint could be reopened, what each loss value measures and which evidence would let you compare performance on that task.
+> **Your turn:** A colleague sees the two loss values and says they measure progress on a target task. Write a short reply. Say what the archive links establish, what would demonstrate weight restoration and which evidence would let you compare performance on that task.
 >
 > <details>
 > <summary>Check your reply</summary>
 >
-> A separate successful job read the archive produced by training. Its input link establishes which archive reopened. Each loss is a snapshot for its own job and validation data at its own logged step. A target-task comparison needs independent test data, a relevant metric and a fair baseline.
+> A separate job staged the archive produced by training. Its input link identifies that archive. A successful model-state load from that exact archive would establish weight restoration. Each loss is a snapshot for its own job and validation data at its own logged step. A target-task comparison needs independent test data, a relevant metric and a fair baseline.
 >
 > </details>
 

@@ -33,13 +33,15 @@ contributions: {}
 maintainers: []
 ---
 
-Can a second Galaxy job reopen a checkpoint saved by a short training run? You’ll use the S288C baker’s yeast reference and a pinned Evo2 1B starting model. A checkpoint is an archive of the model state. You’ll inspect one validation-loss value, then check which archive a separate job reopened.
+Can a second Galaxy job reopen a checkpoint saved by a short training run? You’ll use Evo2 1B, a DNA sequence model with about one billion parameters, and the S288C baker’s yeast reference. Fine-tuning updates the model from a specific starting revision. A checkpoint is an archive of the model state. You’ll inspect the validation loss and trace the archive sent to a separate Galaxy job.
 
-Use a Galaxy server with the four BioNeMo 2.7.1 tools listed in this guide and a GPU destination. The example used one NVIDIA L40S. The starting and trained archives occupy about 2.2 GB and 15.5 GB, respectively. Ask your Galaxy administrator about quota and working space. Both archives can stay in Galaxy for this exercise. [BioNeMo fine-tuning tutorial](https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/)
+Before downloading the reference, ask your Galaxy administrator whether your account can use a GPU job destination with the BioNeMo 2.7.1 container. The pilot used one NVIDIA L40S. It required `evo2_prepare` and `evo2_convert` at `2.7.1+galaxy0`, and `evo2_train` and `evo2_probe` at `2.7.1+galaxy1`. The two archives together occupied about 17.7 GB and stayed in Galaxy. Check your quota and the server’s extra working space for unpacking. [BioNeMo fine-tuning tutorial](https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/)
+
+> **Warning:** The walkthrough records archive staging and a completed training step. The supplied probe omits BioNeMo’s weight-restoration setup. Use the example to trace the archive until a corrected probe is available. [Pinned trainer source](https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/run/train/)
 
 ## 1. Upload the yeast reference
 
-Use the exact reference below. The letters in the FASTA supply the sequence data, and each record has a header that identifies it.
+Use the exact reference below. Each FASTA record has a header and sequence. A fresh history makes it easier to follow the input from the upload to the probe.
 
 1. <a id="s1.1"></a>Download the [compressed S288C reference FASTA](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz) for accession `GCF_000146045.2`.
 2. <a id="s1.2"></a>Extract the gzip file to get `GCF_000146045.2_R64_genomic.fna`.
@@ -48,19 +50,19 @@ Use the exact reference below. The letters in the FASTA supply the sequence data
 
 Opening **Upload from Computer** required a pointer in the browser trial. The file chooser and Start upload were then reachable by keyboard.
 
+> **Likely mistake:** Automatic type detection may give the compressed reference the `fasta.gz` datatype.
+>
+> **Recovery:** Upload the extracted `.fna` file and choose the resulting `fasta` item for the workflow.
+
 5. <a id="s1.5"></a>In the Activity Bar, click **Upload**, then **Upload from Computer**.
 6. <a id="s1.6"></a>Choose the plain `.fna` file in **Browse Files**.
 7. <a id="s1.7"></a>Click **Start upload** and wait for the new history item to finish.
 
    > **Expected result:** The history contains `GCF_000146045.2_R64_genomic.fna` with datatype `fasta`. This reference has 17 records and 12,157,105 bases.
 
-   > **Likely mistake:** Uploading the compressed reference with automatic type detection can give `fasta.gz`.
-   >
-   > **Recovery:** Upload the extracted `.fna` file and choose the resulting `fasta` item for the workflow.
-
 ## 2. Import and run the workflow
 
-The workflow prepares the FASTA, converts the pinned starting checkpoint and fine-tunes it. A separate job, the **Evo2 checkpoint reuse probe**, then reopens the trained archive and runs one update. Start the workflow once. Its four jobs handle the inputs, outputs, and probe within the same history.
+The workflow prepares the FASTA, converts the exact starting revision to a NeMo2 archive that BioNeMo can load and fine-tunes the model. A separate job, the **Evo2 checkpoint reuse probe**, then stages the trained archive and runs one training step. Start the workflow once. Its four jobs handle the inputs, outputs, and probe within the same history.
 
 1. <a id="s2.1"></a>Download [the Galaxy workflow](files/evo2-finetuning.gxwf.yml).
 2. <a id="s2.2"></a>In the Activity Bar, click **Workflows**, then **Import**.
@@ -73,8 +75,8 @@ The workflow prepares the FASTA, converts the pinned starting checkpoint and fin
 
 4. <a id="s2.4"></a>On the imported workflow card, click the triangle (**Run workflow**).
 5. <a id="s2.5"></a>In **Genome FASTA**, choose the plain FASTA from your current history.
-6. <a id="s2.6"></a>Replace the defaults in **Training steps** with `2` and in **Micro batch size** with `1`. The micro-batch size sets how many sequences the GPU handles together before gradient accumulation.
-7. <a id="s2.7"></a>Open the cog (**Workflow Run Settings**) and leave **Send results to a new history** off. The cog needed a pointer in the browser trial.
+6. <a id="s2.6"></a>Replace the defaults in **Training steps** with `2` and in **Micro batch size** with `1`. The micro-batch size is the number of sequences the GPU handles together. Two training steps and one sequence per micro-batch keep this example short and limit GPU memory use.
+7. <a id="s2.7"></a>Open the cog (**Workflow Run Settings**) and leave **Send results to a new history** off. Keeping the outputs in this history lets you compare the probe’s input item numbers with the training outputs. The cog needed a pointer in the browser trial.
 
    > **Warning:** The workflow’s defaults are 100 training steps and a micro-batch size of two. Check both values before submitting the short worked example.
 
@@ -84,17 +86,17 @@ The workflow prepares the FASTA, converts the pinned starting checkpoint and fin
 
 ## 3. Check the inputs and validation snapshot
 
-Training updates the model using the training split. Validation measures error on a separate split while you inspect the run. The test split is reserved for a later assessment.
+Training updates the model using the training split. Validation loss measures next-token prediction error on batches drawn from the validation split. A single reported value describes that evaluation at one logged step. The test split is reserved for a later assessment.
 
 1. <a id="s3.1"></a>Open `Evo2 checkpoint source` from the history using its eye icon. Check `revision` against the [pinned starting checkpoint](https://huggingface.co/arcinstitute/savanna_evo2_1b_base/tree/7217626d9f843e1830a5de1f5209c046570b6856).
 
    > **Expected result:** The manifest names `arcinstitute/savanna_evo2_1b_base` at revision `7217626d9f843e1830a5de1f5209c046570b6856`.
 
-2. <a id="s3.2"></a>Open `Evo2 preprocessing manifest` and find `source_fasta_records`, `valid_split` and `test_split`.
+2. <a id="s3.2"></a>Open `Evo2 preprocessing manifest` with its eye icon. This file records the preparation settings. Find `source_fasta_records`, `valid_split` and `test_split`.
 
    > **Expected result:** The manifest lists 17 source records and configured validation and test split fractions of `0.05` each.
 
-The indexed FASTA entries include the original sequences and their reverse complements. The splitter assigns whole records, and record lengths differ. The configured fractions are inputs to the splitter. The table shows independently counted tokens from the tested history.
+Preparation creates entries for the original sequences and their reverse complements, then writes an index so training can find stored sequences. BioNeMo assigns whole records of different lengths and keeps both orientations of each record in one split. Each indexed entry adds an end-of-document token. The table shows the independently counted tokens from the tested history. Assignment weights and a seed alone do not establish the exact membership. The holdout is within one S288C assembly. [Pinned preparation source](https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/data/preprocess/#preprocess_generator)
 
 | Split | Indexed sequences | Tokens |
 | --- | ---: | ---: |
@@ -102,7 +104,7 @@ The indexed FASTA entries include the original sequences and their reverse compl
 | Validation | 6 | 5,371,368 |
 | Test | 4 | 2,033,528 |
 
-> **Question:** The manifest lists a validation fraction of `0.05`. About what fraction of the indexed tokens were assigned to validation in this run?
+> **Question:** The manifest lists a validation fraction of `0.05`. About what fraction of the indexed tokens were assigned to validation in this run, and why does it differ from the setting?
 >
 > <details>
 > <summary>Solution</summary>
@@ -115,49 +117,53 @@ The indexed FASTA entries include the original sequences and their reverse compl
 
    > **Expected result:** A three-column table with `metric`, `step` and `value`. The training job in this example reported a validation loss of about `1.298` at logged step `1`.
 
-## 4. Check that the trained archive reopened
+## 4. Trace the trained archive through the probe
 
-1. <a id="s4.1"></a>In the history, find `Evo2 1B NeMo2 checkpoint` and `Fine-tuned Evo2 checkpoint`. Note their history item numbers.
-2. <a id="s4.2"></a>Find `Evo2 checkpoint reuse metrics` and compare the numbers in its dataset name with the indices of the trained checkpoint and indexed data.
+The output numbers help you check which archive and indexed data reached the probe.
 
-   > **Expected result:** The reuse metric dataset refers to the indexed data and the fine-tuned archive. In a fresh history these are items `4` and `6`.
+1. <a id="s4.1"></a>In the history, find `Evo2 1B NeMo2 checkpoint`, `Fine-tuned Evo2 checkpoint` and `Evo2 indexed data`. Note their history item numbers.
+2. <a id="s4.2"></a>Find `Evo2 checkpoint reuse metrics`. Check that both input numbers in its name match your indexed data and fine-tuned archive.
 
-3. <a id="s4.3"></a>Open `Evo2 checkpoint reuse command`. Find `--max-steps 1` and `--disable-checkpointing` in the command.
+   > **Expected result:** The pilot used items `4` and `6`. Extra uploads can shift those numbers. If either input points to a different item in your history, or the probe failed, you cannot use the job to verify that both inputs were staged.
+
+3. <a id="s4.3"></a>Open `Evo2 checkpoint reuse command`. Find `--max-steps 1` and `--disable-checkpointing`. In this pinned release, the second flag prevents both checkpoint saving and the trainer’s model-state restoration setup.
 4. <a id="s4.4"></a>Open `Evo2 checkpoint reuse metrics` and find its `val_loss` row.
 
-   > **Expected result:** The separate probe has its own step counter. The example’s probe reported about `5.621` at logged step `0` and created the reuse metrics and command. The trained archive is item `6`.
+   > **Expected result:** The example’s probe reported about `5.621` at logged step `0`. Note this value beside the training job’s snapshot.
 
-> **Question:** The two validation values came from jobs with different step counters. Which result tells you that the trained archive can be opened again?
+> **Question:** The probe’s validation loss is higher than the training job’s value. Which job produced each snapshot? Would these two readings tell you whether tuning helped on a separate task?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> The separate probe completed with the fine-tuned archive as its input. Its success demonstrates that Galaxy reopened that archive and used it for the probe. The two loss values describe their individual jobs.
+> The training job gave `1.298` at its logged step `1`. The probe staged the archive and gave `5.621` at its logged step `0`. Each is a separate validation snapshot. A comparison on a separate task needs both checkpoints evaluated with the same held-out data and metric.
 >
 > </details>
 
 ## What you can and can't conclude
 
-The source manifest identifies the starting model revision. The training job saved a new archive, and the successful reuse job read that specific archive. Together, these outputs document the model’s origin and its reuse in this Galaxy setup.
+The source manifest identifies the starting model revision. The training job saved a new archive, and the probe staged that specific archive. Weight restoration still needs a run that confirms the trainer loaded the saved model state from that archive.
 
-The training and probe validation values are separate snapshots. The training job used four gradient accumulation batches per update and the probe used one. The probe also started from the archive produced by training and logged its own step counter. A claim about improvement on a target task needs a separate benchmark designed for that task.
+The training and probe validation values are separate snapshots. The training job used four gradient accumulation batches per update and the probe used one. Each job used its own step counter, and the evaluated windows were not recorded. A claim about improvement on a target task needs a matched evaluation with both checkpoints and held-out data.
 
 ## Use your own data
 
-Before planning a new evaluation, decide which records should stay together and which examples need to stay independent. Document the realized split sizes. Leave the test examples aside while adjusting settings.
+Use plain FASTA with at least three records. Check record headers and lengths, and decide which related records should stay together. The imported workflow form lets you choose the FASTA, training steps and micro-batch size. The split fractions, split seed and the other settings below are fixed in the companion workflow.
+
+The preprocessing manifest shows the configured fractions. Before using validation loss to assess another dataset, verify the realized split membership and usable token counts with the person who runs your Galaxy. If a split is empty or you cannot verify that related records stayed together, stop before interpreting validation loss. You can still trace a completed probe to the archive it staged.
 
 | Tool | Settings to review |
 | --- | --- |
-| **Evo2 prepare FASTA** | Check the input FASTA records, the training, validation and test split fractions, and the split seed. The example used fractions of `0.90`, `0.05` and `0.05` and seed `12342`. |
+| **Evo2 prepare FASTA** | Check the input FASTA records, the training, validation and test split fractions, and the split seed. The workflow fixes fractions of `0.90`, `0.05` and `0.05`, seed `12342` and splitting at runs of ambiguous bases off. |
 | **Evo2 convert checkpoint** | Keep the starting model revision visible in the source manifest. Use model comparisons with a documented starting point. |
 | **Evo2 fine-tune** | Check training steps, micro-batch size, sequence length, and gradient accumulation against the intended exercise and available GPU. The worked example used two steps, micro-batch size one, sequence length `8192`, and four accumulation batches. |
-| **Evo2 checkpoint reuse probe** | Check that the input points to the trained archive from the intended history. The probe here reopens that archive for one update with checkpoint saving disabled. |
+| **Evo2 checkpoint reuse probe** | Check that the input points to the trained archive from the intended history. This probe stages the archive for one step. Its saved command does not enable BioNeMo’s restore path. |
 
-> **Your turn:** In your history, trace the reuse metrics to the checkpoint the probe read. If a colleague points to the starting archive as proof that training produced a reusable archive, which history items would you show them?
+> **Your turn:** A colleague wants to share the trained archive and asks whether it performed better than the starting model on a separate evaluation. Write a short reply. Name the items that establish which archive was transferred to the probe. Say what result is missing for weight restoration and what you would still need to compare the two models.
 >
 > <details>
 > <summary>Check your answer</summary>
 >
-> Show the fine-tuned checkpoint, then the reuse metrics whose inputs include that checkpoint and the indexed data. The starting archive identifies the input to training. The trained archive and the successful probe show what training saved and what Galaxy reopened.
+> Give the item number of the fine-tuned archive and of the successful probe whose input links match that archive and the indexed data. Name the starting archive too. Before claiming reuse, require evidence that a job restored the model state from the exact trained archive. Evaluate both checkpoints on the same held-out examples with a metric chosen for the task.
 >
 > </details>
