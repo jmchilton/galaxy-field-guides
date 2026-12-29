@@ -1,0 +1,35 @@
+{
+  "evidence_type": "operator attestations for the corrected connected walkthrough",
+  "source": "runs/evo2-finetuning/2026-12-29-explore-3/findings.md",
+  "invocation_id": "fabf207648dc753e",
+  "history_id": "e6c20acd3c5bd085",
+  "workflow": {
+    "companion_release": "0.2",
+    "source_commit": "09a9ae4bb1654f028034f11b4b506929486ab316",
+    "source_sha256": "1741fb1cce719cf5db2a29a4686ddac013eb6e40b16f3f31e66546cef848964a",
+    "imported_version": 0
+  },
+  "genome_fasta": {
+    "name": "GCF_000146045.2_R64_genomic.fna",
+    "dataset_id": "fabf207648dc753e",
+    "format": "fasta",
+    "verified_plain_sha256": "fe42735d3e6242f8c40b457a232940e34ef15eb4502717e54a34ed118face4c1"
+  },
+  "archive_attestation": {
+    "invocation": "fabf207648dc753e",
+    "history": "e6c20acd3c5bd085",
+    "probe_job": "9451244443be8cc7",
+    "train_job": "42372b3b7413fabe",
+    "trained_hda": "7abc67cbfb1c11a9",
+    "trained_bytes": 15517624320,
+    "sha256": "5667c16cce596a1ad2156a922eb34a3c08a99ea4c9da82ce32a8f872db37d2fd"
+  },
+  "split_attestation": {
+    "invocation": "fabf207648dc753e",
+    "history": "e6c20acd3c5bd085",
+    "prepare_job": "f8233cc506970737",
+    "indexed_hda": "42372b3b7413fabe",
+    "indexed_bytes": 24330240,
+    "splits_sha256": "1057a256b85202dce758a64c190e6a96425dde3140e4b8384d086e386136b05d"
+  }
+}

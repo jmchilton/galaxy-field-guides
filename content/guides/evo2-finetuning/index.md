@@ -131,17 +131,16 @@ First match the probe’s inputs to the outputs of this workflow. Then inspect t
 
    > **Expected result:** The corrected probe reported about `1.346` at logged step `0`. Note this value beside the training job’s snapshot.
 
-
 5. <a id="s4.5"></a>Open `Evo2 model-state restore evidence`. Check the input item numbers in its name, then find `checkpoint_sha256`, `model_state_restored`, `optimizer_state_restored` and `training_steps`.
 
-   > **Expected result:** The command verified the archive it loaded. The report records `model_state_restored: true`, `optimizer_state_restored: false` and `training_steps: 1`. If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint.
+   > **Expected result:** The receipt identifies the staged archive bytes by `checkpoint_sha256`. The field `model_state_restored: true` records that the probe applied the saved model state. It completed one step with a fresh optimizer (`optimizer_state_restored: false`). In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. [Pilot receipt](https://github.com/jmchilton/galaxy-field-guides/blob/main/runs/evo2-finetuning/2026-12-29-explore-3/restore.json) · [Independent archive digest](https://github.com/jmchilton/galaxy-field-guides/blob/main/runs/evo2-finetuning/2026-12-29-explore-3/archive-attestation.json) If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint.
 
-> **Question:** The probe’s validation loss is higher than the training job’s value. Which job produced each snapshot? Would these two readings tell you whether tuning helped on a separate task?
+> **Question:** The probe’s validation loss is higher than the training job’s value. Which differences between the jobs affect how you compare the two readings? What would you need to judge whether tuning helped on a separate task?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> The training job gave `1.310` at its logged step `1`. The probe restored the model state and gave `1.346` at its logged step `0`. Each is a separate validation snapshot. A comparison on a separate task needs both checkpoints evaluated with the same held-out data and metric.
+> The training job gave `1.310` at its logged step `1`. The probe restored the model state and gave `1.346` at its logged step `0`. The training job accumulated four micro-batches per update and the probe used one. They used separate step counters, and we do not know which sequence windows each evaluated. A comparison on a separate task needs both checkpoints evaluated with the same held-out data and metric.
 >
 > </details>
 
@@ -149,13 +148,13 @@ First match the probe’s inputs to the outputs of this workflow. Then inspect t
 
 The source manifest identifies the starting model revision. In the corrected run, the training log recorded a model-state restore and the workflow saved a distinct trained archive. The probe’s input links and digest-bound receipt establish that the separate job restored the saved model state from that archive.
 
-The training and probe validation values are separate snapshots. The training job used four gradient accumulation batches per update and the probe used one. Each job used its own step counter, and the evaluated windows were not recorded. A claim about improvement on a target task needs a matched evaluation with both checkpoints and held-out data.
+Report each validation snapshot with its job and step. Claims about target-task performance require a matched evaluation of both checkpoints.
 
 ## Use your own data
 
-Use plain FASTA with at least three records. Check record headers and lengths, and decide which related records should stay together. The imported workflow form lets you choose the FASTA, training steps and micro-batch size. The split fractions, split seed and the other settings below are fixed in the companion workflow.
+Use plain FASTA with at least three records. Check record headers and lengths, and decide which related records should stay together. The imported workflow form lets you choose the FASTA, training steps and micro-batch size. Changing the split fractions, seed, sequence length or gradient accumulation requires a different workflow. Three records meet the input minimum. Check the resulting splits before using them to evaluate the model.
 
-The preprocessing manifest shows the configured fractions. Before using validation loss to assess another dataset, verify the realized split membership and usable token counts with the person who runs your Galaxy. If a split is empty or you cannot verify that related records stayed together, stop before interpreting validation loss. You can still use the archive links and restore receipt to check portability.
+The preprocessing manifest shows the configured fractions. Before using validation loss to assess another dataset, verify the realized split membership and usable token counts with the person who runs your Galaxy. If a split is empty or you cannot verify that related records stayed together, stop before interpreting validation loss. You can still use the archive links and restore receipt to check whether a second job in this Galaxy setup opened the saved model state.
 
 | Tool | Settings to review |
 | --- | --- |
@@ -169,6 +168,6 @@ The preprocessing manifest shows the configured fractions. Before using validati
 > <details>
 > <summary>Check your answer</summary>
 >
-> Give the item number of the fine-tuned archive and of the successful probe whose input links match that archive and the indexed data. Name the starting archive too. Before claiming reuse, require evidence that a job restored the model state from the exact trained archive. Evaluate both checkpoints on the same held-out examples with a metric chosen for the task.
+> Give the item number of the fine-tuned archive and of the successful probe whose input links match that archive and the indexed data. Name the starting archive too. In **Evo2 model-state restore evidence**, confirm `model_state_restored: true` and match the receipt’s archive to the one saved by training. Evaluate both checkpoints on the same held-out examples with a metric chosen for the task.
 >
 > </details>

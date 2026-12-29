@@ -4,6 +4,8 @@
  *
  *   pnpm reader <slug> [--content <folder>]   build the committed page, serve it, make an account, a browser and
  *                                             instructions. --content takes a copy with mistakes from pnpm plant
+ *   pnpm reader <slug> --account <file> --galaxy-commit <sha>
+ *                                            use a coordinator-owned account on trusted loopback Galaxy
  *   pnpm reader stop [run]                    stop the page and the browser. The notes stay. Without a run: list them
  *   pnpm reader audit <run> <transcript>      list what the reader did beyond the page, from its JSON lines
  *
@@ -15,8 +17,10 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { parseArgs } from 'node:util';
 import { parse as parseYaml } from 'yaml';
 import { missingTools } from './lib/online.mjs';
+import { preflightReaderAccount, requireOutsideCheckout } from './lib/reader-account.mjs';
 import { addressesOf, browserConfig, browserScript, instructions, readTranscript, suspicious } from './lib/reader.mjs';
 import { sitePath } from '../src/site.config.mjs';
 
@@ -90,38 +94,47 @@ async function galaxyFacts(slug, content) {
 }
 
 /** Leaves the guide's page with its pictures and downloads. The records, the other pages and the feeds hold answers. */
-function keepOnlyPage(site, slug) {
+function keepOnlyPage(site, slug, supplied) {
   const folder = path.join('guides', slug);
   for (const entry of fs.readdirSync(site, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const file = path.relative(site, path.join(entry.parentPath, entry.name));
-    const ours =
-      file.startsWith(folder + path.sep) && !['record.json', 'index.md'].includes(path.relative(folder, file));
+    const guideFile = path.relative(folder, file);
+    const ours = supplied
+      ? guideFile === 'index.html' || /^(files|images)\//.test(guideFile)
+      : file.startsWith(folder + path.sep) && !['record.json', 'index.md'].includes(guideFile);
     const look = !file.startsWith(`guides${path.sep}`) && /\.(css|js|svg|png|webp|jpe?g|ico|woff2?)$/.test(file);
     if (!ours && !look && file !== '404.html') fs.rmSync(path.join(site, file));
   }
 }
 
 /** Builds from Git, not from the working folder, so nobody's edits can reach the page while it is read. */
-function buildPage(folder, slug, content) {
-  const commit = output('git', ['rev-parse', '--short=12', 'HEAD']);
+function buildPage(folder, slug, content, preflightCommit) {
+  const commit = preflightCommit ?? output('git', ['rev-parse', '--short=12', 'HEAD']);
   const source = path.join(folder, 'source');
   fs.mkdirSync(source, { recursive: true });
   const archive = execFileSync('git', ['archive', commit], { maxBuffer: 1e9 });
   execFileSync('tar', ['x', '-C', source], { input: archive });
   fs.symlinkSync(path.resolve('node_modules'), path.join(source, 'node_modules'));
-  const env = { ...process.env, OUT_DIR: path.join(folder, 'site'), ...(content && { FIELD_GUIDES_ROOT: content }) };
+  const env = {
+    ...process.env,
+    OUT_DIR: path.join(folder, 'site'),
+    ...(preflightCommit ? { FIELD_GUIDES_ROOT: source } : content && { FIELD_GUIDES_ROOT: content }),
+  };
   try {
     output('node', ['node_modules/astro/bin/astro.mjs', 'build', '--force'], { cwd: source, env });
   } catch (error) {
     fail(`The page doesn't build:\n${`${error.stdout}${error.stderr}`.slice(-3000)}`);
   }
   fs.rmSync(source, { recursive: true });
-  keepOnlyPage(path.join(folder, 'site'), slug);
+  keepOnlyPage(path.join(folder, 'site'), slug, Boolean(preflightCommit));
   return commit;
 }
 
-async function start(slug, content) {
+async function start(slug, { content, account, 'galaxy-commit': galaxyCommit }) {
+  if ((account !== undefined) !== (galaxyCommit !== undefined) || (account !== undefined && content !== undefined)) {
+    fail('Use --account and --galaxy-commit together for a committed guide, or use --content for a planted page.');
+  }
   const root = path.resolve(content ?? '.');
   if (!slug || !fs.existsSync(path.join(root, 'content/guides', slug, 'index.md'))) fail('Usage: pnpm reader <slug>');
   const uncommitted = output('git', [
@@ -133,27 +146,67 @@ async function start(slug, content) {
     'src',
   ]);
   if (uncommitted && !content) {
-    console.log(`WARNING These changes aren't committed, so the reader won't see them:\n ${uncommitted}`);
+    console.log(
+      account === undefined
+        ? `WARNING These changes aren't committed, so the reader won't see them:\n ${uncommitted}`
+        : 'WARNING Uncommitted guide or site changes are excluded from the frozen page.'
+    );
   }
-  const galaxy = await galaxyFacts(slug, root);
+  let supplied;
+  let pageCommit;
+  if (account !== undefined) {
+    let depends;
+    try {
+      pageCommit = output('git', ['rev-parse', '--short=12', 'HEAD']);
+      depends = parseYaml(
+        output('git', ['show', `${pageCommit}:content/guides/${slug}/depends.yml`], {
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
+      );
+    } catch {
+      fail('Could not read the committed guide’s dependencies.');
+    }
+    supplied = await preflightReaderAccount(account, galaxyCommit, depends, root).catch(({ message }) => fail(message));
+    try {
+      fs.mkdirSync(READERS, { recursive: true, mode: 0o700 });
+      requireOutsideCheckout(READERS, root, 'private reader runtime');
+    } catch {
+      fail('Use a writable private reader runtime outside the checkout.');
+    }
+  }
+  const galaxy = supplied?.galaxy ?? (await galaxyFacts(slug, root));
   const tools = browserTools();
 
   const run = `${slug}-${new Date().toISOString().slice(5, 19).replace(/\D/g, '')}`;
   const folder = path.join(READERS, run);
   const reader = path.join(folder, 'reader');
+  if (supplied) fs.mkdirSync(folder, { mode: 0o700 });
   fs.mkdirSync(path.join(reader, 'browser-files'), { recursive: true });
-  const commit = buildPage(folder, slug, content && root);
+  const commit = buildPage(folder, slug, content && root, pageCommit);
 
-  const accountFile = output('uv', ['run', '-q', 'scripts/galaxy/server.py', 'new-account', 'reader']);
+  const accountFile = supplied
+    ? undefined
+    : output('uv', ['run', '-q', 'scripts/galaxy/server.py', 'new-account', 'reader']);
   const port = await freePort();
   const site = path.join(folder, 'site');
   const server = spawn('node', ['scripts/serve.mjs', site, String(port)], { detached: true, stdio: 'ignore' });
   server.unref();
   const page = `http://localhost:${port}${sitePath(`/guides/${slug}/`)}`;
-  const state = { run, slug, commit, page, galaxy: galaxy.url, site, reader, account: accountFile, server: server.pid };
+  const state = {
+    run,
+    slug,
+    commit,
+    page,
+    galaxy: galaxy.url,
+    site,
+    reader,
+    account: accountFile,
+    server: server.pid,
+    ...(supplied && { suppliedAccount: true, galaxyCommit: galaxy.commit }),
+  };
   writePrivate(path.join(folder, 'state.json'), JSON.stringify(state, null, 2));
 
-  const { username, password } = readJson(accountFile);
+  const { username, password } = supplied?.login ?? readJson(accountFile);
   writePrivate(path.join(reader, 'account.txt'), `Username: ${username}\nPassword: ${password}\n`);
   fs.writeFileSync(path.join(reader, '.browser.json'), JSON.stringify(browserConfig({ ...tools, folder: reader })));
   fs.writeFileSync(path.join(reader, 'browser'), browserScript({ ...tools, session: run }), { mode: 0o755 });
@@ -174,6 +227,11 @@ async function start(slug, content) {
   } catch (error) {
     fail(`The browser doesn't work: ${error.stderr || error.message}\nRun: pnpm reader stop ${run}`);
   }
+  const capture = supplied
+    ? 'Capture Galaxy state separately with the coordinator’s private account before you record a result.'
+    : fs.existsSync(`evals/${slug}/checks.py`)
+      ? `python3 evals/${slug}/checks.py --account ${accountFile} --save <run folder>/state.json`
+      : `Check Galaxy's state. evals/${slug}/checks.py doesn't exist yet. The account is in ${accountFile}`;
   console.log(`Ready: ${run}
 
 Give a new agent the text in ${prompt}
@@ -184,7 +242,7 @@ For run.yml:
   galaxy: {version: ${galaxy.version}, commit: ${galaxy.commit}, server: local}
 
 When it has finished:
-  ${fs.existsSync(`evals/${slug}/checks.py`) ? `python3 evals/${slug}/checks.py --account ${accountFile} --save <run folder>/state.json` : `Check Galaxy's state. evals/${slug}/checks.py doesn't exist yet. The account is in ${accountFile}`}
+  ${capture}
   pnpm reader audit ${run} <transcript>
   pnpm reader stop ${run}`);
 }
@@ -225,10 +283,36 @@ function audit(run, transcript) {
   if (!transcript || !fs.existsSync(transcript)) fail('Usage: pnpm reader audit <run> <transcript.jsonl>');
   const file = path.join(state.site, 'guides', state.slug, 'index.html');
   if (!fs.existsSync(file)) fail('The page is gone. Run the audit before pnpm reader stop');
-  const addresses = addressesOf(fs.readFileSync(file, 'utf8'), state.page);
-  const { calls, unread, unknown } = readTranscript(fs.readFileSync(transcript, 'utf8').split('\n'));
+  const supplied = state.suppliedAccount || state.accountBinding;
+  let evidence;
+  let found;
+  try {
+    const addresses = addressesOf(fs.readFileSync(file, 'utf8'), state.page);
+    evidence = readTranscript(fs.readFileSync(transcript, 'utf8').split('\n'));
+    found = suspicious(evidence.calls, { folder: state.reader, home: os.homedir(), galaxy: state.galaxy, addresses });
+  } catch (error) {
+    if (supplied) fail('Could not read or analyze the private reader transcript.');
+    throw error;
+  }
+  const { calls, unread, unknown } = evidence;
+  if (supplied) {
+    console.log(
+      JSON.stringify(
+        {
+          calls: calls.length,
+          flagged: found.length,
+          unreadLines: unread,
+          unknownTypes: unknown.length,
+          findings: found.map(({ index, reasonCodes }) => ({ call: index, reasons: reasonCodes })),
+        },
+        null,
+        2
+      )
+    );
+    if (!calls.length) process.exitCode = 1;
+    return;
+  }
   if (!calls.length) fail('No tool calls found. Is this the transcript, as JSON lines?');
-  const found = suspicious(calls, { folder: state.reader, home: os.homedir(), galaxy: state.galaxy, addresses });
   const { password } = readJson(state.account);
   for (const { index, tool, reasons, text } of found) {
     const shown = text.replaceAll(password, '<password>').replace(/\s+/g, ' ').slice(0, 300);
@@ -245,6 +329,14 @@ const [first, ...rest] = process.argv.slice(2);
 if (first === 'stop') stop(rest[0]);
 else if (first === 'audit') audit(rest[0], rest[1]);
 else {
-  const at = rest.indexOf('--content');
-  await start(first, at >= 0 ? rest[at + 1] : undefined);
+  let values;
+  try {
+    ({ values } = parseArgs({
+      args: rest,
+      options: { content: { type: 'string' }, account: { type: 'string' }, 'galaxy-commit': { type: 'string' } },
+    }));
+  } catch {
+    fail('Usage: pnpm reader <slug> [--content <folder> | --account <file> --galaxy-commit <full SHA>]');
+  }
+  await start(first, values);
 }

@@ -32,12 +32,12 @@ claims:
     section: What you can and can't conclude
     support:
       - {kind: source, evidence: 'https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/fine-tuning-tutorial/'}
-  - text: The S288C workflow indexed 24 training, six validation, and four test sequences with different realized token fractions.
+  - text: The historical explore-2 S288C run indexed 24 training, six validation, and four test sequences with different realized token fractions.
     section: 3. Check the inputs and validation snapshot
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Preparation manifest and indexed data output.'}
       - {kind: independent, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/split-counts.json. Index counts checked against binary sizes.'}
-  - text: A separate Galaxy job staged the trained checkpoint and reported a validation snapshot. Its command disabled the BioNeMo 2.7.1 restore path.
+  - text: The historical explore-2 probe staged the trained checkpoint and reported a validation snapshot. Its command disabled the BioNeMo 2.7.1 restore path.
     section: What you can and can't conclude
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/lineage.json. Exact archive lineage and separate metric tables.'}
@@ -46,16 +46,16 @@ claims:
     section: 1. Upload the yeast reference
     support:
       - {kind: independent, evidence: 'runs/evo2-finetuning/reviews/2026-12-29-science-1.md. Independent raw FASTA count and digest.'}
-  - text: One reader invocation with two training steps and micro-batch size one completed four jobs, with 494 seconds from job creation to the first successful poll.
+  - text: The historical explore-2 invocation with two training steps and micro-batch size one completed four jobs, with 494 seconds from job creation to the first successful poll.
     section: 2. Import and run the workflow
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/run.yml. Timing, checked parameters and results.'}
-  - text: The unchanged starting checkpoint and trained archive sizes were 2,217,451,520 and 15,517,624,320 bytes. Training used Arc revision 7217626d9f843e1830a5de1f5209c046570b6856.
+  - text: The historical explore-2 starting checkpoint and trained archive sizes were 2,217,451,520 and 15,517,624,320 bytes. Training used Arc revision 7217626d9f843e1830a5de1f5209c046570b6856.
     section: 3. Check the inputs and validation snapshot
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Source manifest and archive dataset metadata.'}
       - {kind: independent, evidence: 'runs/evo2-finetuning/reviews/2026-12-29-science-1.md. Archive sizes and model source verified.'}
-  - text: The two validation snapshots were 1.297827959060669 at training step 1 and 5.620620250701904 at probe step 0. The training and probe commands used four and one accumulation batches, respectively.
+  - text: The historical explore-2 validation snapshots were 1.297827959060669 at training step 1 and 5.620620250701904 at probe step 0. The training and probe commands used four and one accumulation batches, respectively.
     section: What you can and can't conclude
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-2/state.json. Recorded training and probe commands and metrics.'}

@@ -180,3 +180,9 @@ PY
 ```
 
 </details>
+
+## MaveDB transcript crosswalk
+
+The [Findlay BRCA1 score set](https://www.mavedb.org/score-sets/urn:mavedb:00000097-0-2) is labeled CC0. Using exact NM_007294.3 HGVS transcript keys, it joined 3,893 of 3,893 variants to the pinned workbook's unique GRCh37 allele, including all 84 smoke variants. Forward REF and ALT orientation and chromosome 17 reference checks passed for the joined alleles. The investigator's calibration reproduced all workbook assay classes. Score differences were at most 1.2e-15.
+
+For 2,859 rows with MaveDB GRCh38 genomic mappings, an independent lift to GRCh37 agreed with the workbook, including 66 of the 84 smoke variants. The other 1,034 rows rely on the transcript-key crosswalk. Retain the pinned source links and keep the original workbook out of the distribution while John decides participant requirements. The CC0 statement applies to the MaveDB deposit.

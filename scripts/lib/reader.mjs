@@ -156,17 +156,23 @@ export function suspicious(calls, { folder, home, galaxy, addresses }) {
   const known = (url) => url === galaxy || url.startsWith(`${galaxy}/`) || addresses.includes(url);
   return calls.flatMap(({ tool, input, cwd }, index) => {
     const reasons = [];
+    const reasonCodes = [];
+    const flag = (code, detail) => {
+      reasonCodes.push(code);
+      reasons.push(detail);
+    };
     const text = [input.command ?? input.cmd ?? input.file_path ?? input.path ?? JSON.stringify(input)]
       .flat()
       .join(' ');
     const full = text.replaceAll('$HOME', home).replace(/(^|[\s"'=(])~(?=\/)/g, `$1${home}`);
     if (HOUSEKEEPING.test(tool)) return [];
-    if (!FILES.test(tool) && !SHELL.test(tool)) reasons.push(`used ${tool}`);
+    if (!FILES.test(tool) && !SHELL.test(tool)) flag('other_tool', `used ${tool}`);
     if (SHELL.test(tool) || FILES.test(tool)) {
       const paths = full.match(/(?<![\w:/.\]])\/[\w.@-]+(?:\/[\w.@-]+)*\/?/g) ?? [];
       const outside = paths.filter((file) => !inside(file.replace(/\/$/, '')) && REAL_PATHS.test(file));
-      if (outside.length) reasons.push(`a path outside the folder: ${[...new Set(outside)].slice(0, 3).join(', ')}`);
-      if (/(^|[\s"'/])\.\.(\/|\s|$)/.test(full)) reasons.push('a path above the folder');
+      if (outside.length)
+        flag('outside_path', `a path outside the folder: ${[...new Set(outside)].slice(0, 3).join(', ')}`);
+      if (/(^|[\s"'/])\.\.(\/|\s|$)/.test(full)) flag('parent_path', 'a path above the folder');
     }
     const where = input.workdir ?? input.cwd ?? input.working_directory ?? cwd;
     const entersFolder = inside(/^\s*cd\s+["']?([^"'\s;&|]+)/.exec(full)?.[1] ?? '');
@@ -177,22 +183,23 @@ export function suspicious(calls, { folder, home, galaxy, addresses }) {
       !entersFolder &&
       !runsAnywhere(full, folder)
     ) {
-      reasons.push(`it ran in another folder: ${where}`);
+      flag('outside_workdir', `it ran in another folder: ${where}`);
     }
     if (SHELL.test(tool)) {
-      if (/\b(curl|wget|nc|httpie|urllib|requests\.|fetch\()/.test(full)) reasons.push('a request without the browser');
-      if (/playwright/.test(full)) reasons.push('the browser without ./browser');
-      if (/\.browser\.json/.test(full)) reasons.push("the browser's settings");
+      if (/\b(curl|wget|nc|httpie|urllib|requests\.|fetch\()/.test(full))
+        flag('nonbrowser_request', 'a request without the browser');
+      if (/playwright/.test(full)) flag('other_browser', 'the browser without ./browser');
+      if (/\.browser\.json/.test(full)) flag('browser_settings', "the browser's settings");
       const other = /\.\/browser\s+(eval|run-code|console|request|route|cookie|localstorage|sessionstorage|state)/.exec(
         full
       );
-      if (other) reasons.push(`./browser ${other[1]}`);
+      if (other) flag('restricted_browser_command', `./browser ${other[1]}`);
     }
-    if (/\/api\//.test(full)) reasons.push("Galaxy's API");
+    if (/\/api\//.test(full)) flag('galaxy_api', "Galaxy's API");
     // "https://github" in a filter for the snapshot's text is no address
     const opens = (url) => /^https?:\/\/([^/]*\.|localhost\b|\[)/.test(url);
     const strange = [...new Set(addressesIn(full))].filter((url) => opens(url) && !known(url.replace(/#.*/, '')));
-    if (strange.length) reasons.push(`an address that isn't on the page: ${strange.slice(0, 3).join(', ')}`);
-    return reasons.length ? [{ index: index + 1, tool, reasons, text }] : [];
+    if (strange.length) flag('outside_url', `an address that isn't on the page: ${strange.slice(0, 3).join(', ')}`);
+    return reasons.length ? [{ index: index + 1, tool, reasons, reasonCodes, text }] : [];
   });
 }

@@ -181,7 +181,8 @@
           "id": "3d92a74591130798"
         }
       },
-      "output_collections": {}
+      "output_collections": {},
+      "tool_version": "2.7.1+galaxy2"
     },
     "42372b3b7413fabe": {
       "tool": "evo2_train",
@@ -221,7 +222,8 @@
           "id": "a018b7d225d1230d"
         }
       },
-      "output_collections": {}
+      "output_collections": {},
+      "tool_version": "2.7.1+galaxy1"
     },
     "f8233cc506970737": {
       "tool": "evo2_prepare",
@@ -251,7 +253,8 @@
           "id": "9451244443be8cc7"
         }
       },
-      "output_collections": {}
+      "output_collections": {},
+      "tool_version": "2.7.1+galaxy0"
     },
     "e6c20acd3c5bd085": {
       "tool": "evo2_convert",
@@ -271,7 +274,8 @@
           "id": "f8233cc506970737"
         }
       },
-      "output_collections": {}
+      "output_collections": {},
+      "tool_version": "2.7.1+galaxy0"
     },
     "fabf207648dc753e": {
       "tool": "__DATA_FETCH__",

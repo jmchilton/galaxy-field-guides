@@ -1,0 +1,199 @@
+{
+  "name": "Prepare FASTA and fine-tune Evo2 1B (imported from uploaded file)",
+  "version": 0,
+  "steps": [
+    {
+      "index": 0,
+      "type": "data_input",
+      "label": "Genome FASTA",
+      "tool": null,
+      "version": null,
+      "settings": {
+        "optional": false,
+        "format": [
+          "fasta"
+        ],
+        "tag": null
+      },
+      "connections": {},
+      "outputs": []
+    },
+    {
+      "index": 1,
+      "type": "parameter_input",
+      "label": "Training steps",
+      "tool": null,
+      "version": null,
+      "settings": {
+        "default": 100,
+        "validators": [],
+        "parameter_type": "integer",
+        "optional": false
+      },
+      "connections": {},
+      "outputs": []
+    },
+    {
+      "index": 2,
+      "type": "parameter_input",
+      "label": "Micro batch size",
+      "tool": null,
+      "version": null,
+      "settings": {
+        "default": 2,
+        "validators": [],
+        "parameter_type": "integer",
+        "optional": false
+      },
+      "connections": {},
+      "outputs": []
+    },
+    {
+      "index": 3,
+      "type": "tool",
+      "label": "convert",
+      "tool": "evo2_convert",
+      "version": "2.7.1+galaxy0",
+      "settings": {},
+      "connections": {},
+      "outputs": [
+        {
+          "name": "checkpoint",
+          "label": "Starting checkpoint"
+        },
+        {
+          "name": "manifest",
+          "label": "Checkpoint source manifest"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "type": "tool",
+      "label": "prepare",
+      "tool": "evo2_prepare",
+      "version": "2.7.1+galaxy0",
+      "settings": {
+        "fasta": {
+          "__class__": "ConnectedValue"
+        },
+        "nnn_filter": false,
+        "seed": "12342",
+        "test_split": "0.05",
+        "valid_split": "0.05"
+      },
+      "connections": {
+        "fasta": {
+          "id": 0,
+          "output_name": "output"
+        }
+      },
+      "outputs": [
+        {
+          "name": "indexed_data",
+          "label": "Indexed training data"
+        },
+        {
+          "name": "manifest",
+          "label": "Preprocessing manifest"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "type": "tool",
+      "label": "train",
+      "tool": "evo2_train",
+      "version": "2.7.1+galaxy1",
+      "settings": {
+        "checkpoint": {
+          "__class__": "ConnectedValue"
+        },
+        "grad_acc_batches": "4",
+        "indexed_data": {
+          "__class__": "ConnectedValue"
+        },
+        "learning_rate": "1.5e-05",
+        "max_steps": {
+          "__class__": "ConnectedValue"
+        },
+        "micro_batch_size": {
+          "__class__": "ConnectedValue"
+        },
+        "seed": "1234",
+        "seq_length": "8192"
+      },
+      "connections": {
+        "checkpoint": {
+          "id": 3,
+          "output_name": "checkpoint"
+        },
+        "indexed_data": {
+          "id": 4,
+          "output_name": "indexed_data"
+        },
+        "max_steps": {
+          "id": 1,
+          "output_name": "output"
+        },
+        "micro_batch_size": {
+          "id": 2,
+          "output_name": "output"
+        }
+      },
+      "outputs": [
+        {
+          "name": "trained_checkpoint",
+          "label": "Fine-tuned checkpoint"
+        },
+        {
+          "name": "metrics",
+          "label": "Training metrics"
+        },
+        {
+          "name": "resolved_command",
+          "label": "Training command"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "type": "tool",
+      "label": "probe",
+      "tool": "evo2_probe",
+      "version": "2.7.1+galaxy2",
+      "settings": {
+        "checkpoint": {
+          "__class__": "ConnectedValue"
+        },
+        "indexed_data": {
+          "__class__": "ConnectedValue"
+        }
+      },
+      "connections": {
+        "checkpoint": {
+          "id": 5,
+          "output_name": "trained_checkpoint"
+        },
+        "indexed_data": {
+          "id": 4,
+          "output_name": "indexed_data"
+        }
+      },
+      "outputs": [
+        {
+          "name": "metrics",
+          "label": "Checkpoint reuse metrics"
+        },
+        {
+          "name": "resolved_command",
+          "label": "Checkpoint reuse command"
+        },
+        {
+          "name": "restore_evidence",
+          "label": "Checkpoint restore evidence"
+        }
+      ]
+    }
+  ]
+}

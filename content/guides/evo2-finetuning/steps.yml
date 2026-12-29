@@ -119,5 +119,5 @@ steps:
     screenshot: null
   - id: s4.5
     labels: []
-    expected: "The command verified the archive it loaded. The report records model_state_restored: true, optimizer_state_restored: false and training_steps: 1. If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint."
+    expected: "The receipt identifies the staged archive bytes by checkpoint_sha256. The field model_state_restored: true records that the probe applied the saved model state. It completed one step with a fresh optimizer (optimizer_state_restored: false). In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. Pilot receipt · Independent archive digest If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint."
     screenshot: null

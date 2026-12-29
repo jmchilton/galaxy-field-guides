@@ -30,6 +30,10 @@ function write(file, text) {
 }
 
 function cli(...args) {
+  return cliWithEnv({}, ...args);
+}
+
+function cliWithEnv(env, ...args) {
   const offline = path.join(root, 'offline.mjs');
   const inject = fs.existsSync(offline) ? ['--import', offline] : [];
   return spawnSync(process.execPath, [...inject, CLI, ...args], {
@@ -39,6 +43,7 @@ function cli(...args) {
       ...process.env,
       GFG_RUNTIME: path.join(root, 'runtime'),
       PATH: `${path.join(root, 'bin')}:${process.env.PATH}`,
+      ...env,
     },
   });
 }
@@ -297,7 +302,7 @@ Path(os.environ['CHECKS_JSON']).write_text(${JSON.stringify(checks)})
 
 describe('a caller-provided Orbit account', () => {
   const file = 'private account.json';
-  const key = 'synthetic-account-key';
+  const key = 'synthetic+key';
   const url = 'http://127.0.0.1:18263';
   const guide = 'test-guide';
 
@@ -313,16 +318,16 @@ describe('a caller-provided Orbit account', () => {
        import http from 'node:http';
        import https from 'node:https';
        import { Readable } from 'node:stream';
-       const reply = (address, request) => {
+       const reply = (address, request, headers) => {
          assert.ok(address.startsWith(${JSON.stringify(url + '/api/')}));
          assert.equal(request.method ?? 'GET', 'GET');
          assert.ok(request.signal instanceof AbortSignal);
          appendFileSync('fetch-paths.txt', new URL(address).pathname + '\\n');
          if (address.endsWith('/version')) {
-           assert.equal(request.headers?.['x-api-key'], undefined);
+           assert.equal(headers['x-api-key'], undefined);
            return Response.json({ version_major: '26.2', version_minor: 'rc1' });
          }
-         assert.equal(request.headers['x-api-key'], ${JSON.stringify(key)});
+         assert.equal(headers['x-api-key'], ${JSON.stringify(key)});
          if (address.endsWith('/users/current')) {
            return Response.json({ id: 'stub-user-id', is_admin: false, username: 'stub-private-identity' });
          }
@@ -333,10 +338,13 @@ describe('a caller-provided Orbit account', () => {
          return (address, request, respond) => {
            assert.ok(request.agent instanceof Agent);
            assert.deepEqual(request.agent.options.proxyEnv, {});
+           assert.equal(request.headers, undefined);
            const output = new EventEmitter();
+           const headers = {};
+           output.setHeader = (name, value) => { headers[name.toLowerCase()] = value; };
            output.end = async () => {
              try {
-               const answer = reply(address, request);
+               const answer = reply(address, request, headers);
                const body = Readable.from([Buffer.from(await answer.arrayBuffer())]);
                body.statusCode = answer.status;
                respond(body);
@@ -408,6 +416,58 @@ else:
 Path(os.environ['CHECKS_JSON']).write_text(json.dumps([{'check': check, 'passed': True}]))
 `
     );
+  });
+
+  it('reports how to disable network debug before any request with the synthetic API key', () => {
+    const ran = cliWithEnv({ NODE_DEBUG: 'http*,net' }, 'run', guide, '--account', file);
+    expect(ran.status).toBe(1);
+    expect(ran.stderr).toContain(
+      'Disable Node network debugging for private Galaxy requests and restart the launcher.'
+    );
+    expect(ran.stderr + ran.stdout).not.toContain(key);
+    expect(fs.existsSync(path.join(root, 'fetch-paths.txt'))).toBe(false);
+    expect(fs.existsSync(path.join(root, 'uv-calls.txt'))).toBe(false);
+  });
+
+  it('keeps a malformed response with an encoded synthetic key out of the turn report', () => {
+    const encoded = encodeURIComponent(key);
+    write(
+      'orbit/test-guide/guided.yml',
+      stringify({
+        ...ROUTE,
+        guide,
+        turns: [
+          {
+            ...ROUTE.turns[0],
+            by_hand: {
+              history: 'Fixture',
+              tool: 'test_tool',
+              datasets: {},
+              result: 'Fixture output',
+              why: 'Use the fixture',
+            },
+          },
+        ],
+      })
+    );
+    write(
+      'offline.mjs',
+      read('offline.mjs').replace(
+        "if (address.endsWith('/users/current')) {",
+        `if (address.endsWith('/histories')) return new Response(${JSON.stringify(encoded)});
+         if (address.endsWith('/users/current')) {`
+      )
+    );
+    const ran = cli('run', guide, '--account', file);
+    const diagnostic = "The learner's own step failed: Private Galaxy returned an unreadable response.";
+    expect(ran.stdout).toContain(diagnostic);
+    expect(read('fetch-paths.txt')).toContain('/api/histories');
+    const folder = runFolder();
+    expect(readJson(`${folder}/turns.json`)[0].errors).toContain(diagnostic);
+    for (const output of [ran.stdout, ran.stderr, read(`${folder}/turns.json`), read(`${folder}/transcript.md`)]) {
+      expect(output).not.toContain(encoded);
+      expect(output).not.toContain(key);
+    }
   });
 
   it('uses the chosen Galaxy and keeps the credential out of the CLI arguments and runner files', () => {

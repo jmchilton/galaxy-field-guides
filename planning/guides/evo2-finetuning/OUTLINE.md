@@ -15,12 +15,14 @@ paused. No validation-loss value, indexed split counts, or reopened archive is
 available from this invocation. The GPU owner reproduced the CUDA failure
 outside Galaxy. [Run evidence](../../../runs/evo2-finetuning/2026-12-29-explore-1/findings.md)
 
-**Replacement reader pilot, 2026-12-29.** The pinned workflow completed all
+**Historical replacement reader pilot, 2026-12-29.** The pinned workflow completed all
 four jobs from a fresh VM browser account. The exact S288C upload and two-step,
 micro-batch-one settings were verified. The checker confirmed both archive links
 and observed counts of 24 training, 6 validation, and 4 test sequences. The
-independent probe reopened the trained archive. Training and probe validation
-values are separate snapshots. [Passing evidence](../../../runs/evo2-finetuning/2026-12-29-explore-2/findings.md)
+independent probe staged and extracted the trained archive. Its command disabled
+model-state restoration. Training and probe losses are separate snapshots. [Historical evidence](../../../runs/evo2-finetuning/2026-12-29-explore-2/findings.md)
+
+**Corrected reader pilot, 2026-12-29.** The corrected four-job workflow passed all 16 saved-state checks. The probe applied model state from the newly trained archive, whose independently measured digest matched the job receipt. [Corrected evidence](../../../runs/evo2-finetuning/2026-12-29-explore-3/findings.md)
 
 ## 1. Question and reader
 

@@ -218,6 +218,8 @@ The reader's copy of the site has only the page, its pictures and its downloads.
 
 **What would change it:** a sandbox in which the reader has only the browser.
 
+A coordinator can prepare a fresh account and temporary session on a trusted loopback Galaxy when the shared server lacks a guide's tools. This lets the launcher check the pinned tools with the reader's permissions while giving the reader a separate browser session. The launcher verifies the coordinator session has ended before starting the frozen page. This mode reports audit reason codes and counts so the transcript's private contents stay with the coordinator. Revisit other Galaxy source revisions when their session and key-status contracts have been checked.
+
 ## Literal runs come after the reviews
 
 The first guide had its literal run before the revision, which then removed six steps. A literal run takes an hour with Galaxy, and most reviews need no server, so reviews go first. The replay comes before both, because reviewers need the pictures.

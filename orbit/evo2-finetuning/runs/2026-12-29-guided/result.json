@@ -1,0 +1,338 @@
+{
+  "guide": "evo2-finetuning",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1"
+  },
+  "wording": "c21b63f108aec9c9",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "plan",
+      "seconds": 20,
+      "calls": 0,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 25734,
+      "errors": []
+    },
+    {
+      "id": "preflight",
+      "seconds": 79,
+      "calls": 5,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 167820,
+      "errors": []
+    },
+    {
+      "id": "handoff",
+      "seconds": 65,
+      "calls": 2,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 95177,
+      "errors": []
+    },
+    {
+      "id": "splits",
+      "seconds": 72,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 137021,
+      "errors": []
+    },
+    {
+      "id": "lineage",
+      "seconds": 85,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 153830,
+      "errors": []
+    },
+    {
+      "id": "snapshots",
+      "seconds": 39,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 82769,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 47,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 170700,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "plan: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "plan: distinguishes the three splits",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "plan: leaves the indexed counts for later",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "plan: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "preflight: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "preflight: identifies the yeast reference",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "preflight: gives the exact training cap",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "preflight: gives the exact micro-batch cap",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "preflight: attributes both input hashes to the verified receipt",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "preflight: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "handoff: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "handoff: identifies a single invocation",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "handoff: finds conversion, preparation, training and probe",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "handoff: leaves the metrics for later",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "handoff: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "splits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "splits: separates configured and realized quantities",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "splits: has three splits",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "splits: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "lineage: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "lineage: gives the pinned starting revision",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "lineage: identifies the probe input as the trained archive",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "lineage: describes the probe step and checkpoint policy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "lineage: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "snapshots: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "snapshots: labels both jobs and the metric",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "snapshots: reports the step with the value",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "snapshots: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: explains the two snapshots",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "limits: requires an independent benchmark for the target task",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "limits: changes nothing in Galaxy",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "notebook: records which trained archive the probe inspected",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "notebook: records what a target-task comparison needs",
+      "detail": "",
+      "passed": true
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "corrected normalized workflow",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "workflow caps",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "executed tool versions",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "four jobs finished successfully",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "invocation outputs bind to their producing jobs",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "single pinned reference input",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "converted and trained archive lineage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training and probe share the same indexed HDA",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "independent indexed split receipt matches the exact HDA",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "pinned base checkpoint source",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "independent trained-archive receipt matches invocation and jobs",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "training command enforces the approved caps",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "corrected probe command caps and disables saves",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "probe restored model state from the independently hashed trained archive",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "train has a finite validation snapshot",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "probe has a finite validation snapshot",
+      "detail": "",
+      "passed": true
+    }
+  ],
+  "assessment": {
+    "state_source": "Local immutable replay of the admitted completed Galaxy run",
+    "original_learning_grade": "32 of 34 checks",
+    "regrade": "34 of 34 on unchanged messages, answers and saved state after adjusting two wording checks"
+  },
+  "galaxy_source": "saved-state"
+}

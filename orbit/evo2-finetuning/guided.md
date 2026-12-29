@@ -6,7 +6,7 @@ draft: true
 
 Can a second Galaxy job reopen a trained checkpoint? Use the [click-by-click Evo2 guide](/guides/evo2-finetuning/) for the manual work. Orbit helps you read the evidence afterward. You will compare the splits and decide what the two validation snapshots support.
 
-This exercise uses the pinned S288C baker’s yeast reference in one dedicated Galaxy history. It needs a trusted request guard and an authorized GPU destination for the manual run. You can also use the [saved reader example](#saved-reader-example) in a disconnected Orbit session.
+This exercise uses the pinned S288C baker’s yeast reference in one dedicated Galaxy history. The recorded connected pilot inspected a completed run. The final check repeated the conversation against that same saved Galaxy state. It needs a trusted request guard and an authorized GPU destination for the manual run. You can also use the [saved reader example](#saved-reader-example) in a disconnected Orbit session.
 
 ## Predict what the splits will show
 
@@ -40,7 +40,7 @@ The operator’s guard checks the exact [companion workflow](/guides/evo2-finetu
 | Destination | The same dedicated history |
 | Number of invocations | Exactly one, with batching off |
 
-Give Orbit your operator’s checked workflow and input details in a disconnected session. If you are following the [saved reader example](#saved-reader-example), use the receipt from this page.
+Use your operator’s checked workflow and input receipt. In a connected review, Orbit matches the receipt to the admitted run before reporting the verified hashes. If you are following the [saved reader example](#saved-reader-example), use the receipt from this page.
 
 ```orbit
 preflight
@@ -114,7 +114,7 @@ Read the local notebook and compare it with your reply. Keep the invocation and 
 
 ## Saved reader example
 
-For the disconnected walkthrough, open the receipt below and copy the JSON into a plain text file named `evo2-receipt.json` in your Orbit working folder. Use that file for the whole walkthrough. The receipt comes from the saved S288C reader run and gives its datasets and invocation short aliases. It contains the split counts and loss values, so leave those sections for the relevant turns.
+For the disconnected walkthrough, open the receipt below and copy the JSON into a plain text file named `evo2-receipt.json` in your Orbit working folder. Use that file for the whole walkthrough. The historical receipt comes from an earlier S288C run and gives its datasets and invocation short aliases. It contains the split counts and loss values, so leave those sections for the relevant turns.
 
 <details>
 <summary>Show the example receipt</summary>

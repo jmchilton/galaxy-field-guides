@@ -1,4 +1,4 @@
-/** Run against a preview of the real model-tuning pathway, before a final guide replaces notebook-to-workflow. */
+/** Run against the real draft model-tuning pathway and its Orbit pages. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { SITE, sitePath } from '../../src/site.config.mjs';
@@ -7,6 +7,7 @@ test.skip(!process.env.SITE_DIR || process.env.MODEL_TUNING_SITE !== '1', 'needs
 
 const pathway = 'pathways/model-tuning/';
 const orbit = 'orbit/gtn/statistics/machinelearning/';
+const evo2 = 'guides/evo2-finetuning/';
 const tutorial =
   'https://training.galaxyproject.org/training-material/topics/statistics/tutorials/machinelearning/tutorial.html';
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -17,10 +18,7 @@ async function expectAccessible(page) {
   expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => target) }))).toEqual([]);
 }
 
-test('the first model-tuning preview links to both guides and both ways through the GTN stop', async ({
-  page,
-  request,
-}) => {
+test('the model-tuning preview links to all stops and both Orbit routes', async ({ page, request }) => {
   await page.goto('pathways/');
   const draft = page.locator('main li').filter({ has: page.locator(`a[href="${sitePath(`/${pathway}`)}"]`) });
   await expect(draft.getByText('Draft', { exact: true })).toBeVisible();
@@ -28,11 +26,12 @@ test('the first model-tuning preview links to both guides and both ways through 
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
 
   const stops = page.locator('main ol > li > a:first-child');
-  await expect(stops).toHaveCount(3);
+  await expect(stops).toHaveCount(4);
   await expect(stops.nth(0)).toHaveAttribute('href', sitePath('/guides/sample-sheet-rnaseq/'));
   await expect(stops.nth(1)).toHaveAttribute('href', tutorial);
   await expect(stops.nth(1)).toHaveText('Basics of machine learning');
   await expect(stops.nth(2)).toHaveAttribute('href', sitePath('/guides/notebook-to-workflow/'));
+  await expect(stops.nth(3)).toHaveAttribute('href', sitePath('/' + evo2));
   await expectAccessible(page);
 
   for (const index of [0, 2]) {
@@ -65,9 +64,28 @@ test('the first model-tuning preview links to both guides and both ways through 
   await page.getByRole('link', { name: 'Return to Prepare and evaluate a model in Galaxy' }).click();
   await expect(page).toHaveURL(sitePath(`/${pathway}`));
 
+  await stops.nth(3).click();
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await page.getByRole('link', { name: 'Do this analysis with Orbit' }).click();
+  await expect(page).toHaveURL(sitePath(`/${evo2}orbit/`));
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await expect(page.getByText('Say to Orbit', { exact: true })).toHaveCount(7);
+  const evo2Status = page.locator('details').filter({ hasText: 'How this page was checked' });
+  await expect(evo2Status).toContainText(/against saved state/);
+  await expect(evo2Status).toContainText(/34 of 34/);
+  await expect(evo2Status).toContainText(/16 of 16/);
+  await expect(evo2Status.getByRole('link', { name: 'The whole conversation' })).toHaveAttribute(
+    'href',
+    /2026-12-29-guided\/transcript\.md$/
+  );
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'The guide without an agent' }).click();
+  await expect(page).toHaveURL(sitePath(`/${evo2}`));
+
   const sitemap = await request.get('sitemap-0.xml');
   expect(sitemap.ok()).toBe(true);
   const xml = await sitemap.text();
   expect(xml).not.toContain(`${SITE.url}/${pathway}`);
   expect(xml).not.toContain(`${SITE.url}/${orbit}`);
+  expect(xml).not.toContain(`${SITE.url}/${evo2}`);
 });

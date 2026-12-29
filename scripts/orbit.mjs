@@ -17,13 +17,11 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import http from 'node:http';
-import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
-import { json as readResponseJson } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { loopbackJson, requireQuietLoopback, trustedLoopbackUrl } from './lib/galaxy-loopback.mjs';
 import {
   FINISHED,
   IMAGE,
@@ -115,18 +113,9 @@ function openPrivateAccount(accountFile, expected) {
   if (typeof account?.url !== 'string' || typeof account?.api_key !== 'string' || !/^\S+$/.test(account.api_key)) {
     fail('The private Orbit account file needs a Galaxy url and an api_key.');
   }
-  const url = URL.parse(account.url);
-  const loopback = /^https?:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(account.url);
-  if (
-    !url ||
-    !loopback ||
-    !['127.0.0.1', '[::1]'].includes(url.hostname) ||
-    /[\\\s?#]/.test(account.url) ||
-    url.username ||
-    url.password
-  ) {
+  const url = trustedLoopbackUrl(account.url);
+  if (!url)
     fail('Use the trusted Galaxy loopback URL with 127.0.0.1 or [::1], without credentials, query or fragment.');
-  }
   const binding = { ...identity, origin: url.origin };
   if (expected && !matchesBinding(binding, expected))
     fail('The private Orbit account endpoint changed since execution.');
@@ -134,6 +123,11 @@ function openPrivateAccount(accountFile, expected) {
 }
 
 async function selectedAccount(file) {
+  try {
+    requireQuietLoopback();
+  } catch ({ message }) {
+    fail(message);
+  }
   const accountFile = path.resolve(file);
   const { account, binding, fd } = openPrivateAccount(accountFile);
   fs.closeSync(fd);
@@ -217,24 +211,6 @@ function orbit(run, args, { minutes = 5, env = {} } = {}) {
       clearTimeout(timer);
       resolve({ code, output, errors, late, looked });
     });
-  });
-}
-
-/** The supplied-account path uses its own direct transport, including when Node enables environment proxies. */
-function loopbackJson(address, { method = 'GET', headers, body, signal = AbortSignal.timeout(60_000) } = {}) {
-  const transport = address.startsWith('https:') ? https : http;
-  const agent = new transport.Agent({ proxyEnv: {} });
-  return new Promise((resolve, reject) => {
-    const request = transport.request(address, { method, headers, agent, signal }, (response) => {
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        response.destroy();
-        reject(new Error(`Galaxy returned HTTP ${response.statusCode}`));
-      } else {
-        readResponseJson(response).then(resolve, reject);
-      }
-    });
-    request.once('error', reject);
-    request.end(body);
   });
 }
 

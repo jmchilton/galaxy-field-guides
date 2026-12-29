@@ -1,0 +1,1 @@
+{"checkpoint_directory": "checkpoint", "checkpoint_sha256": "2449509e96a0498c4dffabd4c383531e5ab725490359bbe1162b47f697a7f1d3", "model_state_restored": true, "optimizer_state_restored": false, "training_steps": 1}

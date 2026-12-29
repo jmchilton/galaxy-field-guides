@@ -55,6 +55,34 @@ Use a fresh account for every run, so that nothing from an earlier run is on the
 
 A literal reader gets the username and the password, never the file or the API key. `pnpm reader` takes care of that.
 
+### Use a coordinator-owned literal reader session
+
+Use this option for a committed guide that needs tools on a separate trusted Galaxy. The optional launcher supports the session contract in Galaxy `26.2.rc1` at commit `fe84c387a65aa249dfb8adf522ada0bf52cb0323`. Verify the running Galaxy checkout and its lack of unreleased fixes on the server you manage. The version endpoint supplies the release version, and the coordinator attests to the source commit.
+
+1. On the machine running the launcher, open a new private browser profile for setup at the trusted Galaxy address. Use a literal loopback host, `127.0.0.1` or `[::1]`, on the selected port. Register a new ordinary account dedicated to this run and sign in. Leave its histories and workflows empty and its API key unset.
+2. In that profile's local developer tools, inspect the `galaxysession` cookie value and the `session_csrf_token` in the main page response after sign-in. Use values only from this new session and this exact origin, including scheme and port. Keep that profile private and separate from the reader's browser. Leave the new session active only long enough to run the launcher.
+3. Create a private JSON file you own with permissions `0600`, outside the checkout. Use a local editor and keep the values out of shell commands and transcripts. The file has this shape.
+
+   ```json
+   {
+     "url": "<exact loopback Galaxy URL>",
+     "username": "<new account username>",
+     "password": "<new account password>",
+     "session_cookie": "<galaxysession value>",
+     "session_csrf_token": "<token from the same signed-in page>"
+   }
+   ```
+
+4. From the guide checkout, pass only the file path and the verified Galaxy commit.
+
+   ```sh
+   pnpm reader <slug> --account <private-file> --galaxy-commit <full-galaxy-commit>
+   ```
+
+The launcher uses the coordinator session for direct, same-origin checks with redirects and proxies disabled. Start it without a Node startup config file and with network debugging and TLS diagnostics turned off. It verifies the ordinary user, the absence of an active API key, the fresh history and workflow state, and the guide's exact tool IDs and versions. One empty `Unnamed history` is accepted. It then signs out that session and checks that the same cookie now returns the anonymous user response. Reader setup requires both checks. If setup cannot confirm logout, use the local setup context to check and end only the session you created before you retry.
+
+Keep the runtime outside the checkout. Give the reader only the generated instructions and reader folder. The reader signs in with the new username and password. After a successful launch, discard the coordinator session file. The supplied-account transcript audit emits call numbers, fixed reason codes, and counts as JSON. Review the raw transcript privately alongside those results. Capture Galaxy state separately as coordinator before recording the run. `pnpm reader stop` closes the reader's browser and page.
+
 ## Replays and checks
 
 ```sh

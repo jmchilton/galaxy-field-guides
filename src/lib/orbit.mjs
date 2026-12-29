@@ -76,9 +76,10 @@ export function orbitRuns(slug, route, dir = ORBIT_DIR) {
     .reverse()
     .map((id) => ({ id, ...JSON.parse(fs.readFileSync(path.join(folder, id, 'result.json'), 'utf8')) }))
     .filter((run) => run.route === 'guided')
-    .map(({ id, date, orbit, models, server, turns, learning, galaxy, wording: used }) => ({
+    .map(({ id, date, orbit, models, server, turns, learning, galaxy, wording: used, galaxy_source }) => ({
       ...{ id, date, orbit, models, current: used === wording(route) },
       server: server?.version ?? null,
+      savedState: galaxy_source === 'saved-state',
       minutes: Math.round(turns.reduce((sum, { seconds }) => sum + seconds, 0) / 60),
       tokens: turns.reduce((sum, { tokens }) => sum + tokens, 0),
       answers: passed(learning),

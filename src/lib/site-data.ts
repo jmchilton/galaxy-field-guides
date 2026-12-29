@@ -67,11 +67,17 @@ export function orbitStatus(slug: string) {
   if (!run) return null;
   const count = ({ passed, all }: { passed: number; all: number }) => `${passed} of ${all}`;
   const model = run.models.map((name: string) => name.split('/').at(-1)).join(' and ');
+  const server = run.server ? ` with Galaxy ${run.server}` : '';
+  const destination = run.savedState
+    ? `, against saved state${server}`
+    : run.server
+      ? `, on our own server${server}`
+      : '';
   return {
     ...run,
     source: `${SITE.repository}/blob/main/orbit/${slug}/runs/${run.id}/transcript.md`,
-    who: `On ${formatDate(run.date)}, a script sent ${run.current ? 'these messages' : 'an earlier version of these messages'} to Orbit ${run.orbit} with the model ${model}${run.server ? `, on our own server with Galaxy ${run.server}` : ''}.`,
-    result: `Galaxy then held the right results in ${count(run.results)} checks, and Orbit's answers passed ${count(run.answers)}.`,
+    who: `On ${formatDate(run.date)}, a script sent ${run.current ? 'these messages' : 'an earlier version of these messages'} to Orbit ${run.orbit} with the model ${model}${destination}.`,
+    result: `${run.savedState ? 'The saved Galaxy state passed' : 'Galaxy then held the right results in'} ${count(run.results)} checks, and Orbit's answers passed ${count(run.answers)}.`,
     cost: `A script's run took ${run.minutes} minutes and ${(run.tokens / 1e6).toFixed(1)} million tokens by Orbit's own count.`,
   };
 }

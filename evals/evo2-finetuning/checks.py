@@ -150,7 +150,12 @@ def run_checks(state, splits, *, technical_only=False):
 
 RELAY_PATH = '/api/field-guides/evo2/state'
 RELAY_LIMIT = 128 * 1024
-READER_HISTORY = 'Evo2 S288C reader exploration'
+ATTESTATION_LIMIT = 16 * 1024
+ARCHIVE_ATTESTATION = 'archive-attestation.json'
+SPLIT_ATTESTATION = 'split-attestation.json'
+SPLIT_COUNTS = 'split-counts.json'
+ARCHIVE_ENV = 'EVO2_RESTORE_ARCHIVE_ATTESTATION'
+SPLIT_ENV = 'EVO2_RESTORE_SPLIT_ATTESTATION'
 
 
 def relay_capture(body):
@@ -162,7 +167,7 @@ def relay_capture(body):
         history, = state['histories']
         invocation, = state['invocations'].values()
         workflow = state['workflows'][invocation['workflow']]
-        if history['name'] != READER_HISTORY or invocation['history'] != history['id']:
+        if invocation['history'] != history['id']:
             raise ValueError
         if invocation['state'] not in {'completed', 'scheduled'} or not workflow['name'].startswith(
             'Prepare FASTA and fine-tune Evo2 1B'
@@ -177,7 +182,7 @@ def relay_capture(body):
                 raise ValueError
             if job_id in linked and job['exit_code'] != 0:
                 raise ValueError
-            if job_id not in linked and job['tool'] != '__DATA_FETCH__':
+            if job_id not in linked and job['tool'] not in {'__DATA_FETCH__', '__DATA_FETCH__upload1'}:
                 raise ValueError
     except (AttributeError, KeyError, TypeError, ValueError) as problem:
         raise ValueError('Relay evidence must describe one completed Evo2 run with four successful jobs') from problem
@@ -220,25 +225,64 @@ def from_relay(account_path):
     return relay_capture(parsed)
 
 
-def save_capture(path, state, splits):
-    """Publish the state file last so a saved-state grade always has its split sidecar."""
-    split_path = path.with_name('split-counts.json')
-    if path == split_path:
-        raise ValueError('Save state to a path distinct from split-counts.json')
+def read_attestation(path):
+    try:
+        with path.open('rb') as handle:
+            data = handle.read(ATTESTATION_LIMIT + 1)
+        if len(data) > ATTESTATION_LIMIT:
+            raise ValueError
+        attestation = json.loads(data)
+        if not isinstance(attestation, dict):
+            raise ValueError
+        return attestation
+    except (OSError, ValueError, RecursionError) as problem:
+        raise ValueError('Missing or invalid Evo2 attestation') from problem
+
+
+def corrected_evidence(state, state_path):
+    from corrected_checks import VERSIONS
+
+    return any(state_path.with_name(name).exists() for name in (ARCHIVE_ATTESTATION, SPLIT_ATTESTATION)) or any(
+        step.get('tool') == 'evo2_probe' and step.get('version') == VERSIONS['evo2_probe']
+        for workflow in state.get('workflows', {}).values() for step in workflow.get('steps', ())
+    )
+
+
+def qualify_corrected(state, splits, archive, indexed):
+    from corrected_checks import grade
+
+    try:
+        result = grade({'state': state, 'splits': splits}, archive, indexed)
+    except (AssertionError, AttributeError, KeyError, TypeError, ValueError, RecursionError) as problem:
+        raise ValueError('Incomplete or invalid corrected Evo2 evidence') from problem
+    for check in result.failed:
+        check['detail'] = 'Corrected Evo2 evidence did not satisfy this check'
+    return result
+
+
+def save_capture(path, state, splits, archive, indexed):
+    """Publish independently qualified sidecars first and the sanitized state last."""
+    sidecars = {SPLIT_COUNTS: splits, ARCHIVE_ATTESTATION: archive, SPLIT_ATTESTATION: indexed}
+    if path.name in sidecars:
+        raise ValueError('Save state to a path distinct from the evidence sidecars')
     try:
         with tempfile.TemporaryDirectory(prefix='.evo2-grade-', dir=path.parent) as directory:
             staged = Path(directory)
-            state_file, split_file = staged / 'state.json', staged / 'split-counts.json'
-            state_file.write_text(json.dumps(state, indent=1) + '\n')
-            split_file.write_text(json.dumps(splits, indent=2) + '\n')
-            os.link(split_file, split_path)
+            documents = {**sidecars, path.name: state}
+            for name, data in documents.items():
+                (staged / name).write_text(json.dumps(data, indent=2) + '\n')
+            published = []
             try:
-                os.link(state_file, path)
+                for name in documents:
+                    target = path.with_name(name)
+                    os.link(staged / name, target)
+                    published.append(target)
             except OSError:
-                split_path.unlink()
+                for target in reversed(published):
+                    target.unlink()
                 raise
     except OSError as problem:
-        raise ValueError('Could not save sanitized evidence to two new adjacent files') from problem
+        raise ValueError('Could not save new adjacent Evo2 evidence files') from problem
 
 
 def main():
@@ -247,30 +291,45 @@ def main():
     source.add_argument('--state', type=Path, help='saved Galaxy state')
     source.add_argument('--account', type=Path, help='private account for the read-only loopback relay')
     parser.add_argument('--splits', type=Path, help='independent split counts, defaults to split-counts.json next to the state')
-    parser.add_argument('--save', type=Path, help='save live relay state here and split-counts.json alongside it')
+    parser.add_argument('--save', type=Path, help='save qualified relay state and three evidence sidecars')
     parser.add_argument('--technical-only', action='store_true',
                         help='grade archived staging and training evidence without certification of restoration')
     args = parser.parse_args()
-    if args.account:
-        if args.technical_only:
-            parser.error('--technical-only is for offline saved state')
-        if not args.save or args.splits:
-            parser.error('--account requires --save and uses the relay’s independently verified splits')
-        try:
+    if args.account and (not args.save or args.splits or args.technical_only):
+        parser.error('--account requires --save and uses the relay split counts and coordinator attestations')
+    if args.state and args.save:
+        parser.error('--save is only used with --account')
+    try:
+        if args.account:
+            archive_path, split_path = os.environ.get(ARCHIVE_ENV), os.environ.get(SPLIT_ENV)
+            if not archive_path or not split_path:
+                raise ValueError('Both coordinator Evo2 attestations are required')
+            archive, indexed = read_attestation(Path(archive_path)), read_attestation(Path(split_path))
             state, splits = from_relay(args.account)
-            save_capture(args.save, state, splits)
-        except ValueError as problem:
-            print(f'error: {problem}', file=sys.stderr)
-            return 1
-    else:
-        if args.save:
-            parser.error('--save is only used with --account')
-        split_file = args.splits or args.state.with_name('split-counts.json')
-        state = json.loads(args.state.read_text())
-        splits = json.loads(split_file.read_text()) if split_file.is_file() else {}
-    if args.technical_only:
-        print('Technical staging and training evidence only. Restoration is unverified.')
-    results = run_checks(state, splits, technical_only=args.technical_only)
+            results = qualify_corrected(state, splits, archive, indexed)
+            if not results.failed:
+                save_capture(args.save, state, splits, archive, indexed)
+        else:
+            split_file = args.splits or args.state.with_name(SPLIT_COUNTS)
+            try:
+                state = json.loads(args.state.read_text())
+                splits = json.loads(split_file.read_text()) if split_file.is_file() else {}
+                corrected = corrected_evidence(state, args.state)
+            except (AttributeError, OSError, TypeError, ValueError, RecursionError) as problem:
+                raise ValueError('Invalid saved Evo2 state or split counts') from problem
+            if corrected:
+                if args.technical_only:
+                    raise ValueError('Technical-only grading is for legacy Evo2 evidence')
+                archive = read_attestation(args.state.with_name(ARCHIVE_ATTESTATION))
+                indexed = read_attestation(args.state.with_name(SPLIT_ATTESTATION))
+                results = qualify_corrected(state, splits, archive, indexed)
+            else:
+                if args.technical_only:
+                    print('Technical staging and training evidence only. Restoration is unverified.')
+                results = run_checks(state, splits, technical_only=args.technical_only)
+    except ValueError as problem:
+        print(f'error: {problem}', file=sys.stderr)
+        return 1
     results.report()
     return 1 if results.failed else 0
 

@@ -80,7 +80,7 @@ The standalone reader scripts, plain FASTA and pinned workflow were staged in th
 
 ## Successful replacement reader run and preserved archives
 
-The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinned plain yeast FASTA, two training steps and micro-batch size one. All four pinned jobs succeeded. The reader confirmed the separate probe reopened the trained checkpoint, then authorized archive reads. Read-only Galaxy records independently confirmed both checkpoint input and output associations before transfer.
+The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinned plain yeast FASTA, two training steps and micro-batch size one. All four pinned jobs succeeded. The reader confirmed the separate probe staged and unpacked the trained checkpoint, then authorized archive reads. Read-only Galaxy records independently confirmed both checkpoint input and output associations before transfer.
 
 | Role | Producing job and consuming job | Exact bytes | SHA-256 |
 | --- | --- | ---: | --- |
@@ -90,6 +90,11 @@ The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinne
 Both archives were streamed into temporary names on the authorized persistent workspace. Their copied sizes and SHA-256 digests matched the source, then both archives and the runtime and lineage manifest were finalized with mode 0600. The two archive files and manifest were verified to be present with no partial files.
 
 The replacement's dedicated Galaxy process stopped gracefully. Project loopback port 8263 and the local SSH forward on port 18264 both closed. NVIDIA reported zero active GPU compute processes. The orchestrator received the release for the named Brev stop.
+
+
+## Science review of the original probe
+
+The review confirmed that the probe used the exact trained archive as a Galaxy input, unpacked it and completed a step. Its saved command used `--disable-checkpointing`. The pinned BioNeMo 2.7.1 trainer uses this switch for the checkpoint callback and for the `AutoResume` model-state restoration path. The completed step and validation value establish that the job ran. Evidence of restored weights must come from a corrected probe that confirms the load from the exact archived weights. The two byte-verified archives remain available for the follow-up. [Pinned trainer source](https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/run/train/)
 
 ## Cold-restart checklist
 
@@ -109,7 +114,7 @@ The orchestrator reported that the named stop was accepted and the replacement w
 
 4. **Check the persistent runtime and start a fresh reader state.** Check that the prior `/data/evo2-reader-galaxy` SQLite database and logs are on persistent disk. With the old service offline, open SQLite read-only and run `PRAGMA quick_check` before treating that database as evidence. Verify the reusable Galaxy checkout at `fe84c387a65aa249dfb8adf522ada0bf52cb0323` (26.2.rc1), Python 3.12.16, Planemo 0.75.48 and the client archive checksum above. Use a fresh database and object store for the new reader. The old database can still list dataset IDs whose files were on the cleared NVMe mount. Create a fresh account and history and verify the selected inputs, workflow and four tool versions there. For a checkpoint reuse route, import the preserved archive from the authorized workspace, verify it against the manifest, and record the new dataset's lineage to that archive. Verify the service on remote loopback port 8263 and its separate local loopback forward, previously port 18264.
 5. **Use the remote browser fallback if the local reader slot is unavailable.** Restage the official Playwright Jammy digest recorded above on NVMe. In an owned mode-0700 NVMe work directory, install exactly `@playwright/test` 1.66.1 with browser download disabled. Keep the npm cache, temporary files, staged reader scripts and verified input files there. Launch headless Chromium with the tested `--network=host --ipc=host --init` flags, the Galaxy numeric user and the work directory mounted at `/workspace`; set `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Smoke only `http://127.0.0.1:8263/api/version` first. After the reader slot is released, use **Register here** for a fresh account. Keep its credentials in the private directory outside Git.
-6. **Save evidence before release.** Verify the bounded settings, indexed splits and the separate reopen's checkpoint input. Preserve job lineage, metrics, small logs and the starting and trained archives in the authorized persistent workspace. Verify byte counts and SHA-256 before finalizing files. Close the dedicated Galaxy and tunnel and confirm zero active GPU compute before releasing the instance to the orchestrator for the named stop.
+6. **Save evidence before release.** Verify the bounded settings, indexed splits and the separate probe’s checkpoint input. Require positive evidence that it restored the trained model state. Preserve job lineage, metrics, small logs and the starting and trained archives in the authorized persistent workspace. Verify byte counts and SHA-256 before finalizing files. Close the dedicated Galaxy and tunnel and confirm zero active GPU compute before releasing the instance to the orchestrator for the named stop.
 
 ### Replay and Orbit allowance
 
@@ -121,3 +126,32 @@ The successful four-job invocation took about 8 minutes 14 seconds from job crea
 | First isolated Evo2 Orbit run | Up to 120 minutes in a separate window. Allow 30–60 minutes for the guided route and its Galaxy work, plus cold boot, preservation and release. Prepare Orbit login, route and state checks before starting Brev. Use the private loopback forward and a fresh supplied account. Preflight workflow import, the bounded two-step proposal and the checkpoint lineage checks. | $5.38 |
 
 Estimates use the recorded $2.690496/hour replacement compute rate. Recheck the rate and storage and transfer charges before scheduling. Orbit also uses its subscription allowance. The Evo2 Orbit route and its wall time remain unverified. Schedule one heavy run at a time and reserve the final 15 minutes of either window for preservation and shutdown. [Brev ledger](BREV.md) · [Orbit runbook](../../docs/ORBIT.md)
+
+## Positive standalone weight restoration
+
+At 20:18:20 UTC the replacement ran the corrected probe, tool source `22721ed551d116d893a68125e515e5a6adccf923`, in one fresh directory against the preserved trained archive. The exact BioNeMo digest passed synchronized CUDA allocation under the Galaxy numeric user. The staged archive independently matched its original 15,517,624,320 bytes and SHA-256. The run used mock data, a single training step, at most one validation batch, a read-only input mount and a container with networking disabled.
+
+The installed source comparison covered 14 methods. Eleven normalized methods matched the pinned reference. The other three changed fresh-run log wording, sharded checkpoint metadata lookup on the same selected load path and metadata on the intercepted save path. An independent science reviewer checked those paths and the model application fallback before the run. The probe accepted only selective model-state application from the staged checkpoint and observed completion at step 1.
+
+The outer command exited 0 after 90 seconds. The [fresh receipt](evo2-standalone-restore-receipt.json) records successful model-state restoration, no optimizer restore and one completed step. No new checkpoint archive was exported. No older Transformer Engine missing-state fallback warning appeared. The distributed reader did emit a sharded-state key warning. The proof is for the standalone restore from this exact archive. The corrected end-to-end Galaxy invocation and separate attestation of starting weights in training are pending.
+
+## Corrected AWS reader and restore gate
+
+The next authorized boot recovered from an initial unhealthy status. The intended Galaxy numeric user passed the one-element synchronized CUDA tensor test on the L40S after the exact BioNeMo digest was registered on the owned NVMe-backed store. The standalone gate used the previously preserved trained archive after an independent digest check and the corrected tool files at `22721ed551d116d893a68125e515e5a6adccf923`. Its single mock-data step and validation batch completed in about 90 seconds. The outer process exited zero and the fresh receipt bound the previous archive SHA-256 `2449509e96a0498c4dffabd4c383531e5ab725490359bbe1162b47f697a7f1d3` to successful model-state application, no optimizer-state restore and one training step. The probe exported no checkpoint. Installed source review confirmed the selective model-state load and the Transformer Engine compatibility fallback, which tolerates missing metadata entries ending in `_extra_state`.
+
+The corrected private Galaxy used source `fe84c387a65aa249dfb8adf522ada0bf52cb0323` (26.2.rc1), Python 3.12.16 and Planemo 0.75.48. It started with a new persistent SQLite database at `/data/evo2-restore-reader-galaxy/galaxy.sqlite` and owned NVMe job and object directories. The corrected companion at `09a9ae4bb1654f028034f11b4b506929486ab316` had SHA-256 `1741fb1cce719cf5db2a29a4686ddac013eb6e40b16f3f31e66546cef848964a`. Convert and prepare resolved at `2.7.1+galaxy0`, train at `2.7.1+galaxy1`, and probe at `2.7.1+galaxy2`. The remote loopback login, version and client assets returned HTTP 200 through the direct private forward before reader handoff. Registration was enabled without email activation.
+
+The reader submitted one corrected browser invocation `fabf207648dc753e` in history `e6c20acd3c5bd085`, with the pinned plain yeast FASTA, two training steps and micro-batch size one. All four jobs finished successfully in about 8 minutes 9 seconds from job creation to the last update. The training log recorded the starting-checkpoint selective restore start and finish. The separate corrected probe reported one step, one validation batch, a positive model-state restore and no optimizer-state restore. The produced receipt HDA `3d92a74591130798` had SHA-256 `6ef64d85c8fcbd18ffd871e670e1c93c447d7cbc6d9829047855910fb4125fd2`. Its archive digest matched the independently hashed trained object on the VM. Independent split counts were bound to the prepare output HDA used by both train and probe.
+
+| Role | HDA | Producing job | Consuming job | Exact bytes | SHA-256 |
+| --- | --- | --- | --- | ---: | --- |
+| Starting checkpoint | `e6c20acd3c5bd085` | `e6c20acd3c5bd085` | `42372b3b7413fabe` | 2,217,451,520 | `b038bbf6120afcc6afd93bb1651ef051459c6fb4424a804e2e93edd414baac89` |
+| Trained checkpoint | `7abc67cbfb1c11a9` | `42372b3b7413fabe` | `9451244443be8cc7` | 15,517,624,320 | `5667c16cce596a1ad2156a922eb34a3c08a99ea4c9da82ce32a8f872db37d2fd` |
+
+The two archive files and sanitized manifest were finalized in the dedicated `evo2-corrected-artifacts` scratch directory after fresh source and destination hashes matched. The earlier pair is in its separate directory. The destination had 22,273,298,432 bytes free after preservation.
+
+## Corrected read-only relay acceptance
+
+After the reader released access, direct local Galaxy port 18265 closed. The separately authorized relay binds VM loopback port 8264 and uses its own local loopback forward on port 18266. The actual operator-admitted `{state,splits}` response returned HTTP 200 and was 10,053 bytes. The final corrected grader passed all 16 checks on that exact served state with independent trained-archive and indexed-data attestations. Missing and wrong tokens returned 401. Arbitrary query, raw archive, job stderr and cross-history requests returned 404. The generic principal and version handshake succeeded. Synthetic tests verified all other methods are blocked and no redirect or proxy request reaches upstream. The relay acceptance check made no Orbit conversation or browser launch.
+
+Orbit's runner required three fixed idle and recent-job polls. The relay gained authenticated snapshot-local handlers for those exact queries. Both active lists returned empty and the recent-job poll returned the completed probe `9451244443be8cc7` with its recorded update time of 20:41:31.011078 UTC. The relay restarted on the same forward and scoped token. Galaxy remained running on its original process IDs. The served corrected state still passed all 16 checks. The relay tests verified denied query variants and zero upstream requests for these poll handlers.

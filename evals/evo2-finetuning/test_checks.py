@@ -5,6 +5,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -13,7 +14,11 @@ from email.message import Message
 from pathlib import Path
 from unittest.mock import patch
 
-from checks import RELAY_LIMIT, RELAY_PATH, REPO, from_relay, main, relay_capture, run_checks, save_capture
+from checks import (
+    ARCHIVE_ATTESTATION, ARCHIVE_ENV, RELAY_LIMIT, RELAY_PATH, REPO, SPLIT_ATTESTATION, SPLIT_ENV,
+    from_relay, main, relay_capture, run_checks, save_capture,
+)
+from corrected_checks import VERSIONS, expected_steps, grade, split_digest
 
 RUN = REPO / 'runs/evo2-finetuning/2026-12-29-explore-2'
 GOOD = json.loads((RUN / 'state.json').read_text())
@@ -33,7 +38,51 @@ def failures(state, splits=SPLITS):
     return {check['check'] for check in run_checks(state, splits, technical_only=True).failed}
 
 
+def corrected_fixture():
+    state = copy.deepcopy(GOOD)
+    invocation_id, inv = next(iter(state['invocations'].items()))
+    state['workflows'][inv['workflow']]['steps'] = expected_steps()
+    by_tool = {value['tool']: (job_id, value) for job_id, value in state['jobs'].items()
+               if value['tool'] in VERSIONS}
+    for tool, (_, linked_job) in by_tool.items():
+        linked_job['tool_version'] = VERSIONS[tool]
+    history = state['histories'][0]
+    digest = 'a' * 64
+    probe_id, probe = by_tool['evo2_probe']
+    restore = {'checkpoint_directory': 'checkpoint', 'checkpoint_sha256': digest,
+               'model_state_restored': True, 'optimizer_state_restored': False, 'training_steps': 1}
+    link = {'src': 'hda', 'id': 'f' * 16}
+    rendered = json.dumps(restore) + '\n'
+    history['datasets'].append({'id': link['id'], 'name': 'Evo2 model-state restore evidence on dataset 4 and 6',
+                                'number': 11, 'ext': 'json', 'state': 'ok', 'job': probe_id,
+                                'bytes': len(rendered), 'deleted': False, 'visible': True, 'text': rendered})
+    probe['outputs']['restore_evidence'] = link
+    inv['outputs']['Checkpoint restore evidence'] = link
+    next(step for step in inv['steps'] if probe_id in step['jobs'])['outputs']['restore_evidence'] = link
+    item(state, 'evo2_probe', 'resolved_command')['text'] = (
+        f'python evo2_restore.py restore-evidence.json {digest} --max-steps 1 --micro-batch-size 1 '
+        '--grad-acc-batches 1 --save-top-k 0 --limit-val-batches 1 --no-save-last-checkpoint'
+    )
+    trained = item(state, 'evo2_train', 'trained_checkpoint')
+    indexed = item(state, 'evo2_prepare', 'indexed_data')
+    common = {'invocation': invocation_id, 'history': history['id']}
+    return {'state': state, 'splits': SPLITS}, {
+        **common, 'probe_job': probe_id, 'train_job': by_tool['evo2_train'][0],
+        'trained_hda': trained['id'], 'trained_bytes': trained['bytes'], 'sha256': digest,
+    }, {
+        **common, 'prepare_job': by_tool['evo2_prepare'][0], 'indexed_hda': indexed['id'],
+        'indexed_bytes': indexed['bytes'], 'splits_sha256': split_digest(SPLITS),
+    }
+
+
 class PassedAndPlanted(unittest.TestCase):
+    def test_corrected_restore_receipt_rejects_the_wrong_producing_job(self):
+        body, archive, indexed = corrected_fixture()
+        receipt = item(body['state'], 'evo2_probe', 'restore_evidence')
+        receipt['job'] = archive['train_job']
+        with self.assertRaisesRegex(ValueError, 'unexpected producing job'):
+            grade(body, archive, indexed)
+
     def test_passing_technical_staging_state(self):
         self.assertEqual(failures(GOOD), set())
 
@@ -113,27 +162,73 @@ class RelayGrade(unittest.TestCase):
         self.account = self.output.with_name('test-account.json')
         self.account.write_text(json.dumps({'url': 'http://127.0.0.1:18264', 'api_key': 'fixture-only'}))
 
-    def test_relay_and_saved_state_hold_restoration_grade(self):
-        body = json.dumps({'state': GOOD, 'splits': SPLITS}).encode()
-        with patch('checks.http.client.HTTPConnection') as connect, contextlib.redirect_stdout(io.StringIO()) as output:
+    def coordinator_environment(self, archive, indexed):
+        archive_path = self.output.with_name('operator-archive.json')
+        split_path = self.output.with_name('operator-split.json')
+        archive_path.write_text(json.dumps(archive))
+        split_path.write_text(json.dumps(indexed))
+        return {ARCHIVE_ENV: str(archive_path), SPLIT_ENV: str(split_path)}
+
+    def test_corrected_relay_and_offline_grade_use_same_bound_artifacts(self):
+        body, archive, indexed = corrected_fixture()
+        wire = json.dumps(body).encode()
+        env = self.coordinator_environment(archive, indexed)
+        with patch.dict(os.environ, env), patch('checks.http.client.HTTPConnection') as connect, contextlib.redirect_stdout(io.StringIO()) as output:
             connection = connect.return_value
-            connection.getresponse.return_value = Reply(body, length=len(body))
+            connection.getresponse.return_value = Reply(wire, length=len(wire))
             with patch.object(sys, 'argv', ['checks.py', '--account', str(self.account), '--save', str(self.output)]):
-                self.assertEqual(main(), 1)
+                self.assertEqual(main(), 0)
             connect.assert_called_once_with('127.0.0.1', 18264, timeout=10)
             connection.request.assert_called_once_with(
                 'GET', RELAY_PATH, headers={'x-api-key': 'fixture-only', 'Accept': 'application/json'}
             )
             with patch.object(sys, 'argv', ['checks.py', '--state', str(self.output)]):
+                self.assertEqual(main(), 0)
+            self.assertEqual(output.getvalue().count('16 of 16 checks passed'), 2)
+        self.assertEqual(json.loads(self.output.read_text()), body['state'])
+        self.assertEqual(json.loads(self.output.with_name('split-counts.json').read_text()), body['splits'])
+        self.assertEqual(json.loads(self.output.with_name(ARCHIVE_ATTESTATION).read_text()), archive)
+        self.assertEqual(json.loads(self.output.with_name(SPLIT_ATTESTATION).read_text()), indexed)
+
+    def test_live_missing_operator_paths_blocks_before_network(self):
+        with patch.dict(os.environ, {ARCHIVE_ENV: '', SPLIT_ENV: ''}), patch('checks.http.client.HTTPConnection') as connect:
+            with patch.object(sys, 'argv', ['checks.py', '--account', str(self.account), '--save', str(self.output)]):
+                with contextlib.redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(main(), 1)
+            self.assertIn('Both coordinator Evo2 attestations are required', errors.getvalue())
+            connect.assert_not_called()
+            self.assertFalse(self.output.exists())
+
+    def test_relay_claim_cannot_replace_mismatched_attestation(self):
+        body, archive, indexed = corrected_fixture()
+        env = self.coordinator_environment({**archive, 'sha256': 'b' * 64}, indexed)
+        with patch.dict(os.environ, env), patch('checks.http.client.HTTPConnection') as connect, contextlib.redirect_stdout(io.StringIO()) as out:
+            connect.return_value.getresponse.return_value = Reply(json.dumps(body).encode())
+            with patch.object(sys, 'argv', ['checks.py', '--account', str(self.account), '--save', str(self.output)]):
+                self.assertEqual(main(), 1)
+        self.assertNotIn('b' * 64, out.getvalue())
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.output.with_name(ARCHIVE_ATTESTATION).exists())
+
+    def test_corrected_saved_state_rejects_missing_attestation_and_technical_bypass(self):
+        body, _, _ = corrected_fixture()
+        self.output.write_text(json.dumps(body['state']))
+        self.output.with_name('split-counts.json').write_text(json.dumps(SPLITS))
+        for args in ([], ['--technical-only']):
+            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()):
+                with patch.object(sys, 'argv', ['checks.py', '--state', str(self.output), *args]):
+                    self.assertEqual(main(), 1)
+
+    def test_legacy_saved_state_has_an_explicit_technical_grade(self):
+        self.output.write_text(json.dumps(GOOD))
+        self.output.with_name('split-counts.json').write_text(json.dumps(SPLITS))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            with patch.object(sys, 'argv', ['checks.py', '--state', str(self.output)]):
                 self.assertEqual(main(), 1)
             with patch.object(sys, 'argv', ['checks.py', '--state', str(self.output), '--technical-only']):
                 self.assertEqual(main(), 0)
-            log = output.getvalue()
-            self.assertEqual(log.count('15 of 16 checks passed'), 2)
-            self.assertEqual(log.count('15 of 15 checks passed'), 1)
-            self.assertIn('Technical staging and training evidence only.', log)
-        self.assertEqual(json.loads(self.output.read_text()), GOOD)
-        self.assertEqual(json.loads(self.output.with_name('split-counts.json').read_text()), SPLITS)
+        self.assertIn('15 of 16 checks passed', out.getvalue())
+        self.assertIn('15 of 15 checks passed', out.getvalue())
 
     def test_rejects_non_literal_loopback_and_url_suffixes_before_network(self):
         for url in ('http://localhost:18264', 'https://127.0.0.1:18264', 'http://127.0.0.2:18264',
@@ -186,10 +281,12 @@ class RelayGrade(unittest.TestCase):
 
     def test_preserves_existing_state_and_rolls_back_new_sidecar(self):
         self.output.write_text('existing evidence')
-        with self.assertRaisesRegex(ValueError, 'two new adjacent files'):
-            save_capture(self.output, GOOD, SPLITS)
+        with self.assertRaisesRegex(ValueError, 'new adjacent Evo2 evidence files'):
+            save_capture(self.output, GOOD, SPLITS, {}, {})
         self.assertEqual(self.output.read_text(), 'existing evidence')
         self.assertFalse(self.output.with_name('split-counts.json').exists())
+        self.assertFalse(self.output.with_name(ARCHIVE_ATTESTATION).exists())
+        self.assertFalse(self.output.with_name(SPLIT_ATTESTATION).exists())
 
 
 if __name__ == '__main__':
