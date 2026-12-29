@@ -69,3 +69,17 @@ A deterministic sample selected 30 donor groups from IDs sorted in memory and to
 ## Checkpoint retrieval
 
 The public NGC file accepted a one-byte range request and advertised 39,471,085 bytes. A complete temporary download had that size and matched the published SHA-256 `a27061ee347f453b1bf175e288df31e9813903ebcb4924a77ac50dccc730889d`. The temporary file was removed. The checkpoint was not loaded. [Public NGC archive](https://api.ngc.nvidia.com/v2/models/nvidia/clara/geneformer_10m/versions/2.0/files/geneformer_10M_240530_nemo2.tar.gz)
+
+## Measured donor-separated CPU baseline
+
+On 2026-12-29 UTC the frozen AIDA v1 slice evaluated 7,674 cells from 30 donors across 28 supported published labels. The source-keyed manifest kept six donors in each of five held-out groups. Its cell and donor identifiers remain private. The extraction verified 36,266 Ensembl features and 16,061,509 stored counts. Library-size normalization and log transformation preceded fold-specific variance selection, scaling, ten PCA components and a 300-tree random forest. Each fit selected 2,000 genes using its training cells.
+
+| Out-of-fold result | Score |
+| --- | ---: |
+| Pooled accuracy | 0.75801407 |
+| Pooled macro precision | 0.70018427 |
+| Pooled macro recall | 0.53131115 |
+| Pooled macro F1 | 0.55415611 |
+| Mean donor accuracy | 0.7580 |
+
+The four pooled measures were independently recomputed from the 28-label confusion matrix. The sanitized aggregate JSON has SHA-256 `8ca8df0dc243c1cf7c0bd061eff2f617336073bfe041ee69868b324686844383`. The full workflow took 18 minutes 43 seconds. Fitting took 66 seconds with one BLAS thread and one forest worker, peaking at 1.13 GiB RSS. The source ledger counted 298,767,319 public response-body bytes including the structural checks. Keep the same cohort, labels and donor folds for the embedding arm. The encoder’s potential exposure to AIDA remains unverified.
