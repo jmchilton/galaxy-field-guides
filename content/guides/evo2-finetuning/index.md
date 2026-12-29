@@ -88,7 +88,7 @@ The workflow prepares the FASTA, converts the exact starting revision to a NeMo2
 
    > **Warning:** The workflow’s defaults are 100 training steps and a micro-batch size of two. Check both values before submitting the short worked example.
 
-8. <a id="s2.8"></a>Click **Run Workflow** once. In **History Options**, choose **Show Invocations** and check for one invocation of this workflow in your reader history. Open it, confirm the FASTA with the item number you recorded, and wait for all four jobs to finish successfully. The corrected example took about eight minutes from job creation through completion. Queue time, conversion and checkpoint storage depend on the server.
+8. <a id="s2.8"></a>Click **Run Workflow** once. In **History Options**, choose **Show Invocations** and check for one invocation of this workflow in your reader history. Open it, choose **Inputs**, and confirm the FASTA with the item number you recorded, and wait for all four jobs to finish successfully. The corrected example took about eight minutes from job creation through completion. Queue time, conversion and checkpoint storage depend on the server.
 
    > **Warning:** If submission is uncertain, check **Show Invocations** before using **Run Workflow** again. If you cannot tell whether your first submission reached Galaxy, pause and ask the server operator to check.
 
@@ -123,7 +123,7 @@ Preparation creates entries for the original sequences and their reverse complem
 >
 > </details>
 
-3. <a id="s3.3"></a>Open `Evo2 training command` and check `--max-steps 2` and `--micro-batch-size 1`. Open `Evo2 training metrics` with its eye icon. Find the `val_loss` row and record its `step` and `value`.
+3. <a id="s3.3"></a>Open the item whose name begins `Evo2 resolved training command` and check `--max-steps 2` and `--micro-batch-size 1`. Open `Evo2 training metrics` with its eye icon. Find the `val_loss` row and record its `step` and `value`.
 
    > **Expected result:** A three-column table with `metric`, `step` and `value`. The training job in this example reported a validation loss of about `1.310` at logged step `1`.
 

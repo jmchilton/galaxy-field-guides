@@ -110,4 +110,20 @@ reviews:
     catch_rate: null
     skill_version: e8253abff29a
     fingerprint: page-d782ad69db47faba
+  - kind: teaching
+    reviewer: {model: GPT-6.2 Sol, tool: Codex}
+    date: 2026-12-29
+    result: approved
+    report: runs/evo2-finetuning/reviews/2026-12-29-teaching-3.md
+    catch_rate: null
+    skill_version: 93d04e5b4f4e
+    fingerprint: page-d782ad69db47faba
+  - kind: galaxy
+    reviewer: {model: GPT-6.2 Sol, tool: Codex}
+    date: 2026-12-29
+    result: changes-requested
+    report: runs/evo2-finetuning/reviews/2026-12-29-galaxy-2.md
+    catch_rate: null
+    skill_version: 93d04e5b4f4e
+    fingerprint: page-d782ad69db47faba
 approval: null

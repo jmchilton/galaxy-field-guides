@@ -85,6 +85,7 @@ steps:
       - Run Workflow
       - History Options
       - Show Invocations
+      - Inputs
     expected: The history contains Evo2 checkpoint source, an indexed data archive and preprocessing manifest, the two checkpoints, training and probe metrics and commands, and a model-state restore evidence file.
     screenshot: null
     runs:

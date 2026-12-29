@@ -585,7 +585,7 @@ class Evo2Replay(Replay):
         self.page.wait_for_url(path, timeout=timeout)
 
         self.invocation_diagnostic = "The replay did not confirm the FASTA and its number in the acknowledged invocation."
-        self.page.get_by_role("link", name="Inputs", exact=True).click(timeout=timeout)
+        self.page.get_by_role("link", name=self.label("Inputs"), exact=True).click(timeout=timeout)
         self.page.wait_for_url(f"{path}/inputs", timeout=timeout)
         self.page.locator('[data-description="input table"] [data-label="Genome FASTA"]').locator(
             f'.content-item[data-hid="{self.dataset["hid"]}"] .content-title'
@@ -737,7 +737,7 @@ def record_run(folder, commit, checks, replay, failure=None, state=None, job_ver
     if failure and replay and getattr(replay, "invocation_diagnostic", None):
         facts["departures"].append({
             "step": "s2.8",
-            "printed": "In History Options, choose Show Invocations. Open the invocation and confirm the FASTA item number.",
+            "printed": "In History Options, choose Show Invocations. Open the invocation, choose Inputs, and confirm the FASTA item number.",
             "happened": replay.invocation_diagnostic,
             "class": "agent",
             "resolved": False,

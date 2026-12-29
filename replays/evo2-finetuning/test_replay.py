@@ -291,7 +291,7 @@ class ReplayFixtures(unittest.TestCase):
 
     def test_history_invocations_uses_the_exact_acknowledgement_and_input_item(self):
         replay = object.__new__(Evo2Replay)
-        replay.steps = {"s2.8": {"labels": ["Run Workflow", "History Options", "Show Invocations"]}}
+        replay.steps = {"s2.8": {"labels": ["Run Workflow", "History Options", "Show Invocations", "Inputs"]}}
         replay._now, replay._used, replay._aside = "s2.8", {"Run Workflow"}, False
         replay.page = MagicMock()
         replay.gate = SimpleNamespace(origin=ORIGIN)
