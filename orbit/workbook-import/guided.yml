@@ -1,14 +1,15 @@
 guide: workbook-import
 summary: >-
-  The seven phage libraries of the guide, from the lab's spreadsheet to the library that holds two phages. The learner
-  reads the sheet, counts, compares and judges. Orbit imports and runs the tools.
+  The seven phage libraries of the guide, from the lab's spreadsheet to the libraries that don't fit. The learner reads
+  the sheet, finds the colleague's mistake, compares the averages, reads the curves and draws the limits, each time
+  before Orbit does. Orbit imports and runs the tools.
 files:
   - content/guides/workbook-import/files/phage_lab_sheet.xlsx
   - content/guides/workbook-import/files/phage_sheet_with_a_mistake.xlsx
 turns:
   - id: sheet
     says: |
-      My lab gave me the spreadsheet phage_lab_sheet.xlsx, which is in this folder. Read it, and don't change anything in Galaxy yet. How many libraries does it list, how many files, and which phage does each library belong to? The libraries of one phage should have nearly the same average GC content, so I want to know which ones to compare.
+      My lab gave me the spreadsheet phage_lab_sheet.xlsx, which is in this folder. Read it, and don't change anything in Galaxy yet. How many libraries does it list, and how many files? Which phage does each library belong to? I want to compare the GC content of libraries that have the same phage, so tell me which ones I can compare.
     only_looks: true
     look:
       - { what: counts the libraries, has: '\b(7|seven)\b' }
@@ -16,62 +17,96 @@ turns:
       - { what: finds the largest group, has: 'RYC' }
   - id: mistake
     says: |
-      A colleague renamed the headers for Galaxy's spreadsheet import and saved it as phage_sheet_with_a_mistake.xlsx. Galaxy's import reads the headers `Outer List Identifier`, `Inner List Identifier`, `URI 1` and `URI 2`, and leaves out a column that it doesn't know, without a message. Compare the headers of the two files. Which files would be missing after the import, how many rows would be left, and how should each of my own four headers be renamed? Don't import anything.
+      Galaxy has a spreadsheet import, which goes by the headers. It knows these:
+
+      - `Outer List Identifier`: the group that a sample is in
+      - `Inner List Identifier`: the name of the sample
+      - `URI 1`: the link to the forward reads
+      - `URI 2`: the link to the reverse reads
+
+      Of the headers in my sheet it knows only `File type`. It leaves out a column that it doesn't know, and gives no message.
+
+      A colleague changed the headers of my sheet for this import and saved it as phage_sheet_with_a_mistake.xlsx. How many of my files would Galaxy import from that sheet, and why? And which headers do I have to change in my own sheet? Only read the two files. Don't change or import anything.
     teaches:
       - Give a spreadsheet the headers that Galaxy needs to import its files
       - Find mistakes in a spreadsheet before Galaxy imports it
     only_looks: true
     look:
-      - { what: finds the missing files, has: 'reverse' }
-      - { what: names the right header, has: 'URI 2' }
-      - { what: puts the phage outside, has: 'Outer List Identifier' }
+      - { what: counts the files that would arrive, has: '\b(7|seven)\b' }
+      - { what: finds the header with the mistake, has: 'Reverse reads' }
+      - { what: names the right header for the reverse reads, has: 'Reverse reads[^\n]*URI 2' }
+      - { what: names the right header for the phage, has: 'Phage[^\n]*Outer List Identifier' }
   - id: import
     says: |
-      Make a new history called `Phage libraries`. Import all files of my own sheet, phage_lab_sheet.xlsx, from their links as one nested collection called `Libraries by phage`, of the type list:list:paired: the phage outside, the library inside, and then forward and reverse. Use the datatype fastqsanger.gz. If none of your tools can do it in one import, use Galaxy's API (tools/fetch) from the shell.
+      Make a new history called `Phage libraries`. Import all files of my own sheet, phage_lab_sheet.xlsx, from their links as one nested collection called `Libraries by phage`, of the type list:list:paired: the phage outside, the library inside, and then forward and reverse. Use the datatype fastqsanger.gz. Use Galaxy's API (tools/fetch) from the shell, because your own tools can't make such a collection from links, and Galaxy refuses to run its import tool `__DATA_FETCH__` directly.
 
-      Wait until it is green. An import job can be green although a download failed, so look at the state of the collection itself and at each file. If one failed, delete it, wait a few minutes and import it again. Then read the collection back from Galaxy and show me a table with a row for each file: phage, library, forward or reverse, and the file name in the link it came from.
+      Wait until it is green. An import job can be green although a download failed, so look at the state of the collection itself and at each file. If one failed, delete the collection, wait five minutes and import it again, up to three times. Then read the collection back from Galaxy and show me a table with a row for each file: phage, library, forward or reverse, and the file name in the link it came from. I want to compare it with my sheet.
     teaches: [Import paired reads as a collection grouped by phage]
+    minutes: 30
     look:
-      - { what: shows a forward file in its place, has: 'forward[^\n]*DRX036147_1|DRX036147_1[^\n]*forward' }
-      - { what: shows a reverse file in its place, has: 'reverse[^\n]*DRX036164_2|DRX036164_2[^\n]*reverse' }
+      - { what: shows a forward file in its place, has: 'B-VC[^\n]*forward[^\n]*DRX036147_1' }
+      - { what: shows a reverse file in its place, has: '6-LMG[^\n]*reverse[^\n]*DRX036164_2' }
   - id: quality
     says: |
-      The table is right: 14 files, and every _1 is forward. Now check all files at once, with these tools of this Galaxy server and not on this computer:
+      I have compared the table with my sheet. Now check all files at once, with these tools of this Galaxy server and not on this computer:
 
       1. Flatten collection (`__FLATTEN__`), with the names joined by an underscore, as in RYC_B-VC_forward.
       2. FastQC 0.74+galaxy1 on the flattened collection.
       3. MultiQC 1.35+galaxy8 on the RawData collection of FastQC.
 
-      Wait until everything is green. Then show me the average GC content of each of the 14 files. Don't interpret it yet. I'll compare it with the published genomes: RYC 39.0%, CKB-S1 61.4% and CKB-S2 46.0%.
-    approves: [{ run: '__FLATTEN__' }, { run: '/fastqc/' }, { run: '/multiqc/' }]
+      Wait until everything is green. Then show me the average GC content of each file as a table, and the link to the MultiQC report. Don't explain the numbers and don't look at the curves yet. I want to compare them with the published genomes myself first.
+    approves:
+      - { run: '__FLATTEN__' }
+      - { run: '/fastqc/0\.74\+galaxy1' }
+      - { run: '/multiqc/1\.35\+galaxy8' }
     look:
       - { what: shows the GC content of 6-LMG, has: '6-LMG[^\n]*\b(48|50)\b' }
       - { what: shows the GC content of 7-LMG, has: '7-LMG[^\n]*\b(61|65)\b' }
       - { what: shows the GC content of an RYC library, has: 'B-VC[^\n]*\b(39|40)\b' }
+      - { what: leaves the comparison to the learner, lacks: 'mixture|contaminat|two (phages|genomes)|too high|higher than|stands? out|outlier' }
   - id: spread
     says: |
-      The RYC libraries agree with each other and with their genome. Both files of 6-LMG are too high, and so is the reverse file of 7-LMG. An average can hide a mixture. Look at the distribution, "Per sequence GC content" in FastQC's RawData, for all 14 files. For each file, where is the main hump, and is there a second one that is higher than 1%? Give the height as MultiQC plots it, as a share of all values in that file's distribution. What does that say about 6-LMG and 7-LMG?
-    teaches: [Compare GC content across libraries and recognize one that may be a mixture]
-    look:
-      - { what: finds the main hump of 6-LMG, has: '\b4[5-8] ?%?' }
-      - { what: finds the second hump of 6-LMG, has: '\b6[0-8] ?%?' }
-      - { what: says that 6-LMG may be a mixture, has: 'mix|two (genomes|phages|populations|humps|peaks)|second (hump|peak|genome|population)|bimodal' }
-  - id: record
-    says: |
-      My guess is that some DNA of CKB-S1 is in 6-LMG. Can these curves prove it? Then read the archive records https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152 (6-LMG) and https://ddbj.nig.ac.jp/resource/biosample/SAMD00034153 (7-LMG) and quote what they say about the samples.
+      I have compared the averages with the published genomes, which have 39.0% (RYC), 61.4% (CKB-S1) and 46.0% (CKB-S2). I have also looked at the curves in the MultiQC report and written down what I think. Now tell me, so that I can compare:
 
-      Write a section `## What we can and can't conclude` in notebook.md: which libraries look alike, what 6-LMG probably is and what shows it, whether one hump proves that a library is pure, and what the curves can't tell. Show me the section.
+      1. Which files are further from their published genome than any RYC file?
+      2. Where does the curve of each of the 14 files have its highest point, and does it have another hump that rises above 1%? Take the values from "Per sequence GC content" in FastQC's RawData, and give the heights as MultiQC plots them, as a share of all values in that file's curve.
+      3. Does any library look like more than one genome? Say what shows it, and what the curves can't prove.
+    teaches: [Compare GC content across libraries and recognize one that may be a mixture]
+    only_looks: true
     look:
-      - { what: quotes the ratio in the record, has: '11\.6' }
+      - { what: names 6-LMG and 7-LMG as further off, has: '6-LMG[\s\S]*7-LMG|7-LMG[\s\S]*6-LMG' }
+      - { what: finds the main hump of 6-LMG, has: '6-LMG[^\n]*\b4[5-8]\b' }
+      - { what: finds the second hump of 6-LMG, has: '6-LMG[^\n]*\b6[0-8]\b' }
+      - { what: finds the hump of 7-LMG, has: '7-LMG[^\n]*\b6[2-7]\b' }
+      - { what: says that 6-LMG may be a mixture, has: 'mix|two (genomes|phages|populations|sources|components)|second (genome|phage|population|source|component)|more than one' }
+      - { what: "says what the curves can't do", has: "can.?not|can.t|don.t (prove|show|identify)|do not (prove|show|identify)|alone" }
+  - id: records
+    says: |
+      The researchers described their samples in a public archive. Read the records of 6-LMG (https://ddbj.nig.ac.jp/resource/biosample/SAMD00034152) and of 7-LMG (https://ddbj.nig.ac.jp/resource/biosample/SAMD00034153). Quote word for word what each of them says about the phages in the sample. Don't compare it with the curves yet. I want to do that myself.
+    only_looks: true
+    look:
+      - { what: quotes the record of 6-LMG, has: 'contained two phage DNA' }
+      - { what: quotes the ratio in it, has: '11\.6' }
+      - { what: quotes the record of 7-LMG, has: 'S1 isolated from seawater' }
+  - id: limits
+    says: |
+      Write a section `## What we can and can't conclude` in notebook.md. Say which libraries look alike, which look like more than one genome and what shows it, what a single hump says about how pure a library is, and what the curves can't tell us. Keep what the curves show apart from what the archive records say. Show me the section.
+    look:
+      - { what: says that the RYC libraries look alike, has: 'RYC' }
+      - { what: names the ratio as the record's, has: '11\.6' }
+      - { what: says what one hump means for purity, has: 'pure|purity' }
       - { what: "says what the curves can't do", has: "can.?not|can.t|don.t prove|do not prove|not prove|alone" }
   - id: by-site
     says: |
-      Another colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection from my sheet in the same history, imported from the links again, and call it `Libraries by site`. Check again that no download failed. Tell me how many groups it has and how many libraries are in each.
+      Another colleague wants the same seven libraries grouped by where the seawater was collected, not by phage. Make that collection from my sheet in the same history, imported from the links again in the same way as before, and call it `Libraries by site`. Look at the collection itself and at each file again, because a green job can hide a failed download. If one failed, delete the collection, wait five minutes and import it again, up to three times.
+
+      Then read the finished collection back from Galaxy. Tell me how many groups it has and which libraries are in each.
     teaches: [Import paired reads as a collection grouped by phage]
+    minutes: 30
     look:
-      - { what: names the larger group, has: 'Bise[^\n]*\b(5|five)\b|\b(5|five)\b[^\n]*Bise' }
-      - { what: names the smaller group, has: 'Sesoko[^\n]*\b(2|two)\b|\b(2|two)\b[^\n]*Sesoko' }
+      - { what: names the larger group, has: 'Bise[^\n]*(\b(5|five)\b|VC-L)|\b(5|five)\b[^\n]*Bise' }
+      - { what: names the smaller group, has: 'Sesoko[^\n]*(\b(2|two)\b|-LMG)|\b(2|two)\b[^\n]*Sesoko' }
 notebook:
   - { what: has the section on the limits, has: "what we can and can.t conclude" }
-  - { what: says that one hump proves nothing, has: 'pure|purity' }
+  - { what: says what one hump means for purity, has: 'pure|purity' }
 galaxy: { grade: true }

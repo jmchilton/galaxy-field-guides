@@ -63,6 +63,7 @@ A reader works in Orbit's own window or terminal. There, `/approve <id>` opens a
 Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
 
 - None of its Galaxy tools makes a sample sheet or a nested collection from links, uploads a workflow file, or extracts a workflow. Galaxy refuses `__DATA_FETCH__` through `run_tool`. The routes therefore tell Orbit to use Galaxy's API from its shell, which has the address and the key. `pnpm orbit smoke` tests that this works. In a build of Orbit without a shell, such as the one for Windows, it can't.
+- **It may propose `__DATA_FETCH__` all the same**, when the message leaves the way open. In a phage run the script then declined, because nobody had asked for that tool, and Orbit wouldn't use the shell to get around the refusal. The later messages had nothing to work on. With the way and the reason in the message, it imported from the shell at once in the next three runs, two of which were only the first part.
 - A green import job doesn't mean that the files arrived. When Zenodo timed out for one of 14 files, the job was "ok" and the collection "failed", with nothing in it. The routes tell Orbit to look at the collection, because its own check of a job may not notice.
 - **It can't propose a tool whose ID has a space**, such as `Show beginning1` (Select first). The message is "target.tool_id is required for a tool". The pattern `ID_TOKEN` in its `extensions/orbit/registry-proposal.ts` has no space, also in `main` at `f9a9853`. Orbit rightly won't run the tool without a proposal, so in the notebook route the learner runs it by hand.
 - Its tool for uploads from a link uses Galaxy's old `upload1`, which doesn't record the link. The guides trace files back to their links, so the routes ask for `tools/fetch`.
@@ -71,7 +72,7 @@ Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
 
 ## What has been tried
 
-All on 2026-12-28, with Orbit 0.9.1 and its default model for a ChatGPT login, `gpt-6.2-sol`. The transcripts are in `orbit/<slug>/runs/`.
+On 2026-12-28 and 2026-12-29, with Orbit 0.9.1 and its default model for a ChatGPT login, `gpt-6.2-sol`. The transcripts are in `orbit/<slug>/runs/`.
 
 | Route | Galaxy | Answers | |
 |---|---|---|---|
@@ -80,9 +81,14 @@ All on 2026-12-28, with Orbit 0.9.1 and its default model for a ChatGPT login, `
 | `notebook-to-workflow` | 79 of 79 | 32 of 32 | The learner ran one tool by hand and declined one run |
 | `workbook-import`, run 1 | 35 of 35 | 25 of 29 | Older wording, and the server froze during one question |
 | `workbook-import`, run 2 | 29 of 35 | 29 of 29 | Zenodo timed out twice in the last import. Orbit noticed and said so |
+| `workbook-import`, run 3 | 35 of 35 | 41 of 42 | New wording. Orbit listed the humps and didn't say that a library may hold two genomes. The message hadn't asked |
+| `workbook-import`, run 4 | 0 of 10 | 33 of 42 | Orbit proposed `__DATA_FETCH__`, and nothing was imported |
+| `workbook-import`, run 5 | 35 of 35 | 40 of 42 | The messages on the page for readers. Orbit never showed the table of imported files, because of a mistake in our script |
 | `sample-sheet-rnaseq`, `swapped-labels` | not graded | 1 of 3 | Below |
 
-So the science of all three guides can be reached by talking to Orbit. **No run of the phage route passed everything**, and one run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
+So the science of all three guides can be reached by talking to Orbit. **No run of the phage route passed everything**, though in three of the five Galaxy held every result of the guide. One run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
+
+**The mistake in run 5.** The import finished while Orbit was writing in its notebook. The script took that for a look at Galaxy, so it didn't say that Galaxy had finished, and sent the next message. It now counts only tools that can ask Galaxy. We tried the first three messages again after this change, and the table came (14 of 14). We haven't repeated the whole run.
 
 **The swapped labels.** Orbit said that no gene is significant, that the check of CHD1 "did not confirm the expected deletion pattern", and that this isn't evidence that losing CHD1 has no effect. It didn't say that samples look swapped, or which. A learner who doesn't look at the check would miss it.
 

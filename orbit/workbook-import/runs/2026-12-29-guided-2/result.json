@@ -1,0 +1,356 @@
+{
+  "guide": "workbook-import",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "53ee2d4660b9c82f",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "sheet",
+      "seconds": 25,
+      "calls": 2,
+      "failed_calls": 1,
+      "messages": 1,
+      "declined": [],
+      "tokens": 78749,
+      "errors": []
+    },
+    {
+      "id": "mistake",
+      "seconds": 26,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 56477,
+      "errors": []
+    },
+    {
+      "id": "import",
+      "seconds": 108,
+      "calls": 16,
+      "failed_calls": 0,
+      "messages": 2,
+      "declined": [
+        "You proposed \"tool __DATA_FETCH__ Fetch Libraries by phage\", and I didn't ask for that"
+      ],
+      "tokens": 474671,
+      "errors": []
+    },
+    {
+      "id": "quality",
+      "seconds": 20,
+      "calls": 6,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 159042,
+      "errors": []
+    },
+    {
+      "id": "spread",
+      "seconds": 23,
+      "calls": 3,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 216694,
+      "errors": []
+    },
+    {
+      "id": "records",
+      "seconds": 61,
+      "calls": 7,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 410857,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 38,
+      "calls": 4,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 321381,
+      "errors": []
+    },
+    {
+      "id": "by-site",
+      "seconds": 84,
+      "calls": 5,
+      "failed_calls": 0,
+      "messages": 2,
+      "declined": [
+        "You proposed \"tool __DATA_FETCH__ Import Libraries by site from the original spreadsheet URLs\", and I didn't ask for that"
+      ],
+      "tokens": 476008,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "sheet: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "sheet: counts the libraries",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: counts the files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: finds the largest group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "mistake: counts the files that would arrive",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: finds the header with the mistake",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: names the right header for the reverse reads",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: names the right header for the phage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "import: shows a forward file in its place",
+      "passed": false,
+      "detail": "nothing fits B-VC[^\\n]*forward[^\\n]*DRX036147_1"
+    },
+    {
+      "check": "import: shows a reverse file in its place",
+      "passed": false,
+      "detail": "nothing fits 6-LMG[^\\n]*reverse[^\\n]*DRX036164_2"
+    },
+    {
+      "check": "quality: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "quality: shows the GC content of 6-LMG",
+      "passed": false,
+      "detail": "nothing fits 6-LMG[^\\n]*\\b(48|50)\\b"
+    },
+    {
+      "check": "quality: shows the GC content of 7-LMG",
+      "passed": false,
+      "detail": "nothing fits 7-LMG[^\\n]*\\b(61|65)\\b"
+    },
+    {
+      "check": "quality: shows the GC content of an RYC library",
+      "passed": false,
+      "detail": "nothing fits B-VC[^\\n]*\\b(39|40)\\b"
+    },
+    {
+      "check": "quality: leaves the comparison to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "spread: names 6-LMG and 7-LMG as further off",
+      "passed": false,
+      "detail": "nothing fits 6-LMG[\\s\\S]*7-LMG|7-LMG[\\s\\S]*6-LMG"
+    },
+    {
+      "check": "spread: finds the main hump of 6-LMG",
+      "passed": false,
+      "detail": "nothing fits 6-LMG[^\\n]*\\b4[5-8]\\b"
+    },
+    {
+      "check": "spread: finds the second hump of 6-LMG",
+      "passed": false,
+      "detail": "nothing fits 6-LMG[^\\n]*\\b6[0-8]\\b"
+    },
+    {
+      "check": "spread: finds the hump of 7-LMG",
+      "passed": false,
+      "detail": "nothing fits 7-LMG[^\\n]*\\b6[2-7]\\b"
+    },
+    {
+      "check": "spread: says that 6-LMG may be a mixture",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: says what the curves can't do",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "records: quotes the record of 6-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: quotes the ratio in it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: quotes the record of 7-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: says that the RYC libraries look alike",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: names the ratio as the record's",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what one hump means for purity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what the curves can't do",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "by-site: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "by-site: names the larger group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "by-site: names the smaller group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says what one hump means for purity",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "all libraries: the collection exists",
+      "passed": false,
+      "detail": "no collection named 'Libraries by phage'"
+    },
+    {
+      "check": "FastQC: Webpage exists",
+      "passed": false,
+      "detail": "no such item in the history"
+    },
+    {
+      "check": "FastQC: Webpage is ok",
+      "passed": false,
+      "detail": "found {}, wanted {'ok': 14}"
+    },
+    {
+      "check": "FastQC: RawData exists",
+      "passed": false,
+      "detail": "no such item in the history"
+    },
+    {
+      "check": "FastQC: RawData is ok",
+      "passed": false,
+      "detail": "found {}, wanted {'ok': 14}"
+    },
+    {
+      "check": "MultiQC: Webpage exists",
+      "passed": false,
+      "detail": "no such item in the history"
+    },
+    {
+      "check": "MultiQC: Webpage is ok",
+      "passed": false,
+      "detail": "found {}, wanted {'ok': 1}"
+    },
+    {
+      "check": "MultiQC: Stats exists",
+      "passed": false,
+      "detail": "no such item in the history"
+    },
+    {
+      "check": "MultiQC: Stats is ok",
+      "passed": false,
+      "detail": "found {}, wanted {'ok': 1}"
+    },
+    {
+      "check": "final task: a second grouped collection exists",
+      "passed": false,
+      "detail": "no other imported collection with two levels of groups"
+    }
+  ]
+}

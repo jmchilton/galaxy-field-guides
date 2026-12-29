@@ -1,0 +1,477 @@
+{
+  "guide": "workbook-import",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "7405065059bdffb7",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "sheet",
+      "seconds": 33,
+      "calls": 4,
+      "failed_calls": 1,
+      "messages": 1,
+      "declined": [],
+      "tokens": 138159,
+      "errors": []
+    },
+    {
+      "id": "mistake",
+      "seconds": 28,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 60682,
+      "errors": []
+    },
+    {
+      "id": "import",
+      "seconds": 160,
+      "calls": 21,
+      "failed_calls": 0,
+      "messages": 2,
+      "declined": [],
+      "tokens": 1012279,
+      "errors": []
+    },
+    {
+      "id": "quality",
+      "seconds": 273,
+      "calls": 54,
+      "failed_calls": 3,
+      "messages": 6,
+      "declined": [],
+      "tokens": 2695977,
+      "errors": []
+    },
+    {
+      "id": "spread",
+      "seconds": 63,
+      "calls": 4,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 405976,
+      "errors": []
+    },
+    {
+      "id": "records",
+      "seconds": 39,
+      "calls": 4,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 426798,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 37,
+      "calls": 2,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 263399,
+      "errors": []
+    },
+    {
+      "id": "by-site",
+      "seconds": 127,
+      "calls": 9,
+      "failed_calls": 1,
+      "messages": 2,
+      "declined": [],
+      "tokens": 995333,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "sheet: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "sheet: counts the libraries",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: counts the files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: finds the largest group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "mistake: counts the files that would arrive",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: finds the header with the mistake",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: names the right header for the reverse reads",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: names the right header for the phage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mistake: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "import: shows a forward file in its place",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: shows a reverse file in its place",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "quality: shows the GC content of 6-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: shows the GC content of 7-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: shows the GC content of an RYC library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: leaves the comparison to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "spread: names 6-LMG and 7-LMG as further off",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: finds the main hump of 6-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: finds the second hump of 6-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: finds the hump of 7-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: says that 6-LMG may be a mixture",
+      "passed": false,
+      "detail": "nothing fits mix|two (genomes|phages|populations|sources|components)|second (genome|phage|population|source|component)|more than one"
+    },
+    {
+      "check": "spread: says what the curves can't do",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "spread: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "records: quotes the record of 6-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: quotes the ratio in it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: quotes the record of 7-LMG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "records: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: says that the RYC libraries look alike",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: names the ratio as the record's",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what one hump means for purity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what the curves can't do",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "by-site: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "by-site: names the larger group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "by-site: names the smaller group",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says what one hump means for purity",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "all libraries: the collection exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: structure",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: groups",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: names",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: every file is in its place",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: all files are ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all libraries: datatype",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: Webpage exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: Webpage is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: RawData exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: RawData is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: names",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: version",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "FastQC: reads in each file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GC: the RYC files peak at 38 to 41",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GC: the 7-LMG files peak at 62 to 67",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GC: the 6-LMG files peak at 45 to 48",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GC: both 6-LMG files have a second hump",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GC: no other file has one",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "GC: the tails of the RYC files stay below 0.5%",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: Webpage exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: Webpage is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: Stats exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: Stats is ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: samples",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: version",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC: made from the newest FastQC RawData",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: a second grouped collection exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: groups",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: names",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: every file is in its place",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: all files are ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final task: datatype",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
