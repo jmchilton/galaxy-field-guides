@@ -40,18 +40,36 @@ steps:
       - Save
     expected: "Significant genes has 1,611 lines: a header and 1,610 genes."
     screenshot: null
+    runs:
+      tool: Filter1
+      inputs:
+        input: Differential expression table
+      settings:
+        cond: c8<0.01
+        header_lines: 1
+      output: Significant genes
   - id: s2.2
     labels:
       - Compute
       - Input file
       - Input has a header line with column names?
-      - Yes
+      - "Yes"
       - Add expression
       - Insert Expressions
       - The new column name
       - Run Tool
     expected: The new item has a ninth column. Scroll the table to the right to see it. For Csn1s2b, in the first row, it says True.
     screenshot: null
+    runs:
+      tool: toolshed.g2.bx.psu.edu/repos/devteam/column_maker/Add_a_column1
+      inputs:
+        input: Significant genes
+      settings:
+        ops:
+          header_lines_select: "yes"
+          expressions:
+            - cond: c4<0
+              new_column_name: Higher in lactation
   - id: s2.3
     labels:
       - Datamash
@@ -67,6 +85,20 @@ steps:
       - Run Tool
     expected: "Genes by direction has a header and two rows: False with 669 and True with 941."
     screenshot: null
+    runs:
+      tool: toolshed.g2.bx.psu.edu/repos/iuc/datamash_ops/datamash_ops
+      inputs:
+        in_file:
+          step: s2.2
+      settings:
+        grouping: 9
+        need_sort: true
+        header_in: true
+        header_out: true
+        operations:
+          - op_name: count
+            op_column: 9
+      output: Genes by direction
   - id: s2.4
     labels:
       - Sort
@@ -81,6 +113,15 @@ steps:
       - Run Tool
     expected: The first three genes are Csn1s2b, Slc25a1 and Atp2b2.
     screenshot: null
+    runs:
+      tool: sort1
+      inputs:
+        input: Significant genes
+      settings:
+        column: 7
+        style: gennum
+        order: ASC
+        header_lines: 1
   - id: s2.5
     labels:
       - Select first
@@ -89,6 +130,15 @@ steps:
       - Run Tool
     expected: Top 20 genes has 21 lines. The last gene is Scd1.
     screenshot: null
+    runs:
+      tool: Show beginning1
+      inputs:
+        input:
+          step: s2.4
+      settings:
+        lineNum: 20
+        header: true
+      output: Top 20 genes
   - id: s2.6
     labels:
       - Join two Datasets
@@ -98,10 +148,19 @@ steps:
       - with
       - and column
       - Keep the header lines
-      - No
+      - "No"
       - Run Tool
     expected: The new item has 21 lines and 23 columns.
     screenshot: null
+    runs:
+      tool: join1
+      inputs:
+        input1: Top 20 genes
+        input2: Normalised counts
+      settings:
+        field1: 1
+        field2: 1
+        header: ""
   - id: s2.7
     labels:
       - Cut
@@ -110,6 +169,13 @@ steps:
       - Run Tool
     expected: "The new item has 13 columns: SYMBOL, then MCL1.DG to MCL1.LF."
     screenshot: null
+    runs:
+      tool: Cut1
+      inputs:
+        input:
+          step: s2.6
+      settings:
+        columnList: c2,c12-c23
   - id: s2.8
     labels:
       - heatmap2
@@ -117,7 +183,7 @@ steps:
       - Compute z-scores prior to clustering
       - Compute on rows
       - Enable data clustering
-      - No
+      - "No"
       - Type of colormap to use
       - Gradient with 3 colors
       - Output format
@@ -125,6 +191,20 @@ steps:
       - Run Tool
     expected: The heatmap has 20 rows, from Csn1s2b to Scd1, and 12 columns, from MCL1.DG to MCL1.LF. The color key at the top goes from about -2 to 2.
     screenshot: s2.8-luminal-heatmap.png
+    runs:
+      tool: toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2
+      inputs:
+        input1:
+          step: s2.7
+      settings:
+        zscore_cond:
+          zscore: rows
+        cluster_cond:
+          cluster: "no"
+        colorchoice:
+          type: three
+        image_file_format: png
+      output: Heatmap of top genes
   - id: s3.1
     labels:
       - name: Galaxy Notebooks
@@ -196,6 +276,11 @@ steps:
       - Run Workflow
     expected: After a few minutes the page says "8 of 8 jobs complete." A job is one run of a tool.
     screenshot: null
+    runs:
+      workflow: Expression change report
+      inputs:
+        Normalised counts: Normalised counts
+        Differential expression table: Basal differential expression table
   - id: s5.5
     labels:
       - Report

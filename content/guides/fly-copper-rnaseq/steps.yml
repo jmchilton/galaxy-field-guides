@@ -138,6 +138,26 @@ steps:
       - Inputs
     expected: The test server showed 26 of 26 steps and 212 of 212 jobs complete. Some jobs can be skipped because you left optional analyses off.
     screenshot: null
+    runs:
+      workflow: "RNA-Seq Analysis: Paired-End Reads to Differential Expression"
+      inputs:
+        GTF file of annotation: fly.gtf
+        Sample sheet of paired-end reads: Fly design
+      settings:
+        Reference genome: GCF_000001215.4
+        Strandedness: stranded - reverse
+        DESeq2 design formula: ~ Batch_1 + Condition
+        Reference level: control
+        Use featureCounts for generating count tables: true
+        Adjusted p-value threshold: "0.05"
+        log2 fold change threshold: "1.0"
+        Target level: ""
+        Model coefficient: ""
+        Forward adapter: ""
+        Reverse adapter: ""
+        Generate additional QC reports: false
+        Compute StringTie FPKM: false
+        Compute Cufflinks FPKM: false
   - id: s4.1
     labels:
       - Report

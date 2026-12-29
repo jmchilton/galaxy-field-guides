@@ -28,7 +28,7 @@ steps:
       - Import
       - Upload file
       - Browse for a file
-    expected: 'A workflow card starts with “RNA-Seq Analysis: Paired-End Reads to Differential Expression”. The end of the name may be cut off.'
+    expected: "A workflow card starts with “RNA-Seq Analysis: Paired-End Reads to Differential Expression”. The end of the name may be cut off."
     screenshot: null
   - id: s2.1
     labels:
@@ -45,7 +45,7 @@ steps:
       - Upload
       - Upload from Computer
       - Browse Files
-    expected: 'The upload shows “12 file(s) selected” and “Total: 658.1 MB”.'
+    expected: "The upload shows “12 file(s) selected” and “Total: 658.1 MB”."
     screenshot: null
   - id: s2.3
     labels:
@@ -82,7 +82,7 @@ steps:
     labels:
       - Collection Name
       - Build
-    expected: 'The sample sheet input holds Yeast design. Wait for “Columns: Condition: air, argon · Replicate: 1, 2, 3”.'
+    expected: "The sample sheet input holds Yeast design. Wait for “Columns: Condition: air, argon · Replicate: 1, 2, 3”."
     screenshot: null
   - id: s3.1
     labels:
@@ -115,6 +115,26 @@ steps:
       - Inputs
     expected: Galaxy shows 26 of 26 steps and 170 of 170 jobs complete, with no failed jobs. Some optional tools are skipped.
     screenshot: null
+    runs:
+      workflow: "RNA-Seq Analysis: Paired-End Reads to Differential Expression"
+      inputs:
+        GTF file of annotation: yeast.gtf
+        Sample sheet of paired-end reads: Yeast design
+      settings:
+        Reference genome: sacCer3
+        Strandedness: unstranded
+        DESeq2 design formula: ~ Condition
+        Reference level: air
+        Use featureCounts for generating count tables: true
+        Adjusted p-value threshold: "0.05"
+        log2 fold change threshold: "1.0"
+        Target level: ""
+        Model coefficient: ""
+        Forward adapter: ""
+        Reverse adapter: ""
+        Generate additional QC reports: false
+        Compute StringTie FPKM: false
+        Compute Cufflinks FPKM: false
   - id: s4.1
     labels:
       - Report
@@ -150,6 +170,13 @@ steps:
       - Run Tool
     expected: null
     screenshot: null
+    runs:
+      tool: Filter1
+      inputs:
+        input: Annotated DESeq2 results table
+      settings:
+        cond: c1=='YJR047C'
+        header_lines: 1
   - id: s5.3
     labels:
       - name: View

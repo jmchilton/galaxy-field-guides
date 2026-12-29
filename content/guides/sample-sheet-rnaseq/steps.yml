@@ -90,6 +90,16 @@ steps:
       - Run Workflow
     expected: A page that counts the jobs. After two to four minutes, or longer on a busy server, it says "24 of 24 jobs complete", and none has failed. A job is one run of a tool. For a moment the page can say "20 of 20", while Galaxy still adds jobs. Wait for 24, and not for the diagram of the workflow, where one box can stay gray with a clock.
     screenshot: null
+    runs:
+      workflow: RNA-seq differential expression from a sample sheet of count tables
+      inputs:
+        Sample sheet of count tables: CHD1 samples
+        Gene annotation: Yeast gene annotation
+      settings:
+        Reference level: wt
+        Gene to check the samples with: YER164W
+        Adjusted p-value threshold: "0.1"
+        log2 fold change threshold: "0.5"
   - id: s5.1
     labels:
       - Report
