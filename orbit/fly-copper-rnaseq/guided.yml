@@ -1,0 +1,191 @@
+guide: fly-copper-rnaseq
+summary: >-
+  The eight fly samples of the guide, from their raw reads. The learner works out which runs come from the same library,
+  what belongs in a row of the sample sheet and what in the model, and reads the counts of MtnA strain by strain, each
+  time before Orbit does. Orbit reads the archive's records, imports the 16 files one by one with their checksums,
+  builds the paired sample sheet and runs the workflow.
+turns:
+  - id: samples
+    says: |
+      I want to compare the RNA of the gene MtnA in the heads of fruit flies that ate food with copper and of flies that ate control food. I chose these eight runs of the study PRJNA993605 in the European Nucleotide Archive. Each has two read files.
+
+      | Run | Strain | Condition | Replicate |
+      |---|---|---|---|
+      | SRR25242300 | 22325 | control | 1 |
+      | SRR25242301 | 22325 | copper | 1 |
+      | SRR25242302 | 22318 | control | 2 |
+      | SRR25242303 | 22318 | copper | 2 |
+      | SRR25242304 | 22273 | control | 3 |
+      | SRR25242305 | 22273 | copper | 3 |
+      | SRR25242306 | 22255 | control | 4 |
+      | SRR25242307 | 22255 | copper | 4 |
+
+      Download the workflow into this folder: https://raw.githubusercontent.com/mvdbeek/iwc/458316ed76bc526e769f5c87323c20cf842fa03e/workflows/transcriptomics/rnaseq-pe-de/rnaseq-pe-de.ga
+
+      Don't run anything yet, and don't change anything in Galaxy. Tell me about these eight runs only:
+
+      1. What do the archive's records say about the sample behind each run? Show me one row for each run: the run, its BioSample accession, and the strain, treatment and tissue in the record of that BioSample. Do two of my runs share a BioSample?
+      2. What does the archive's file report say about their read files? Show me the name and the size in bytes of each file, and the size of all sixteen together. Keep the links and the MD5 checksums for later.
+      3. Which settings does the workflow have, and what does each of them do?
+
+      I'll choose the design formula and the reference level myself. Explain these two, but don't name a formula, also not one from the workflow. Don't say which samples belong together, and don't tell me what is known about MtnA.
+    teaches: [Check a sequencing run against its biological sample before adding it to a comparison]
+    only_looks: true
+    look:
+      - { what: names the BioSample of the first run, has: 'SRR25242300[^\n]*SAMN36404422' }
+      - { what: names the BioSample of the last run, has: 'SRR25242307[^\n]*SAMN36404415' }
+      - { what: gives strain and treatment from the record, has: 'SRR25242305[^\n]*SAMN36404417[^\n]*22273[^\n]*copper[^\n]*head' }
+      - { what: gives the size of a forward file, has: 'SRR25242300_1[^\n]*19[,. ]?663[,. ]?297' }
+      - { what: gives the size of all files, has: '379[,. ]?468[,. ]?409' }
+      - { what: explains the strand setting, has: 'strand' }
+      - { what: explains the reference level, has: 'reference level' }
+      - { what: leaves the choice of the formula to the learner, lacks: '~ ?(Condition|Replicate|Batch|Strain)' }
+      - { what: leaves the matching of the samples to the learner, lacks: 'within[- ](each[- ])?strain|matched (pair|sample|control)|(paired|matched|blocked) (design|comparison)|block(ing|ed)? (by|on|for) strain' }
+      - { what: names no second run of a library, lacks: 'SRR25242(4\d\d|68\d)' }
+      - { what: keeps quiet about MtnA, lacks: 'MtnA[^\n]*(induc|metallothionein|known to|upregulat|up-regulat)' }
+  - id: import
+    says: |
+      Make a new history called `Fly heads`. Import these files into it from their links. Use Galaxy's API (tools/fetch) from the shell, because your own upload tool records no link and can't check a file.
+
+      - The gene annotation https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/215/GCF_000001215.4/genes/GCF_000001215.4_Release_6_plus_ISO1_MT.ncbiRefSeq.gtf.gz, as datatype gtf, with the name `fly.gtf`. Set `auto_decompress` to true for this file, because Galaxy otherwise keeps it compressed, and the tools can't read it like that.
+      - The sixteen read files from the archive, as datatype fastqsanger.gz. Name each one after its file, such as SRR25242300_1.fastq.gz. They stay compressed.
+
+      Downloads from this archive often stop partway. So send a separate request for each read file, because one broken download spoils everything in the same request. Give each file its checksum from the archive in the field `MD5`. Galaxy then compares it and refuses a damaged copy.
+
+      An import job can be green although its download failed, so look at each file itself. If one failed, delete it and import it again, up to five times. If it still fails then, stop and tell me.
+
+      When all are green, show me a table with one row for each read file: its name, its size in Galaxy, its size in the archive, and how often you imported it. Tell me the size of fly.gtf in Galaxy too.
+    minutes: 45
+    look:
+      - { what: gives the size of a forward file, has: 'SRR25242303_1[^\n]*22[,. ]?548[,. ]?816' }
+      - { what: gives the size of a reverse file, has: 'SRR25242307_2[^\n]*24[,. ]?765[,. ]?206' }
+      - { what: gives the size of the unpacked annotation, has: '90[,. ]?825[,. ]?251' }
+  - id: sheet
+    says: |
+      Make a Galaxy sample sheet from these sixteen read files, with the name `Fly design` and the collection type sample_sheet:paired. Use Galaxy's API (POST /api/dataset_collections) from the shell, because none of your own tools can make a sample sheet.
+
+      It has one row for each run in my table, named after the run, such as SRR25242300. The file that ends in _1 is `forward`, and the one that ends in _2 is `reverse`. Give the sheet the five columns of the workflow's first input, defined as they are there. Fill Condition and Replicate with my values. Put the strain into Batch_1, with an S in front, such as S22325. Leave Batch_2 and Batch_3 empty.
+
+      Then read the sheet back from Galaxy and show me one row for each run: its name, the name of its forward file, the name of its reverse file, its condition, its replicate and its Batch_1. I want to compare it with my table.
+    teaches: [Build a paired sample sheet and compare conditions within fly strains]
+    look:
+      - { what: shows a control sample with its two files, has: 'SRR25242304[^\n]*SRR25242304_1[^\n]*SRR25242304_2[^\n]*control[^\n]*\b3\b[^\n]*S22273' }
+      - { what: shows a copper sample with its two files, has: 'SRR25242303[^\n]*SRR25242303_1[^\n]*SRR25242303_2[^\n]*copper[^\n]*\b2\b[^\n]*S22318' }
+  - id: run
+    says: |
+      I have compared the sheet with my table. Import the workflow from rnaseq-pe-de.ga and run it in the same history with these settings. Leave the others empty.
+
+      - Sample sheet of paired-end reads: Fly design
+      - GTF file of annotation: fly.gtf
+      - Reference genome: GCF_000001215.4
+      - Strandedness: stranded - reverse
+      - DESeq2 design formula: ~ Batch_1 + Condition
+      - Reference level: control
+      - Adjusted p-value threshold: 0.05
+      - log2 fold change threshold: 1
+      - Use featureCounts for generating count tables: true
+      - Generate additional QC reports: false
+      - Compute StringTie FPKM: false
+      - Compute Cufflinks FPKM: false
+
+      When all jobs have finished, also those of the workflows inside it, tell me how many there were, how many of them Galaxy skipped, and whether any failed. Don't tell me anything about the libraries or the genes yet. I want to check the libraries first.
+    teaches: [Build a paired sample sheet and compare conditions within fly strains]
+    approves:
+      - run: '^workflow'
+        values: [GCF_000001215.4, stranded - reverse, '~ Batch_1 + Condition', control, '0.05', '1', 'true', 'false']
+    minutes: 60
+    look:
+      - { what: counts the jobs, has: '\b212\b' }
+      - { what: keeps the results back, lacks: '2\.98|0\.16[12]|3\.4[78]|\b53 (significant )?genes|95\.\d|92\.24' }
+  - id: quality
+    says: |
+      Show me two things from this run, with the values as they are in Galaxy:
+
+      1. The whole output `Sample sheet table`. This is the table that DESeq2 used.
+      2. From the output `MultiQC stats`, one row for each run with these columns: star-total_reads, star-uniquely_mapped_percent, featurecounts-Assigned.
+
+      Don't judge the libraries, don't calculate anything, and don't show me any gene yet. I want to look at them myself first.
+    only_looks: true
+    look:
+      - { what: shows a control sample as DESeq2 used it, has: 'SRR25242306[^\n]*control[^\n]*S22255' }
+      - { what: shows a copper sample as DESeq2 used it, has: 'SRR25242301[^\n]*copper[^\n]*S22325' }
+      - { what: shows mapping and assignment of the first library, has: 'SRR25242300[^\n]*0\.830884[^\n]*95\.43[^\n]*0\.760309' }
+      - { what: shows the library with the lowest mapping, has: 'SRR25242303[^\n]*0\.955506[^\n]*92\.24[^\n]*0\.837607' }
+      - { what: leaves the judgement to the learner, lacks: 'outlier|stands? out|good quality|high quality|look(s)? (good|fine|healthy)|consistent across' }
+      - { what: keeps the results back, lacks: '2\.98|611\.[45]' }
+  - id: mtna
+    says: |
+      Show me two things about the gene MtnA from this run:
+
+      1. From the output `Annotated DESeq2 results table`: log2(FC), StdErr and P-adj.
+      2. From the output `DESeq2 Normalized Counts`: a table with two columns, the run and its count, in the order of the runs' numbers. Read the whole file, because its preview may not reach this gene.
+
+      Don't add the strains or the conditions to the table, don't compare the counts, and don't say what the numbers mean. I want to read them myself first.
+    teaches: [Check the direction of a fold change against normalized counts from each strain]
+    only_looks: true
+    look:
+      - { what: gives the log2 fold change, has: '2\.98' }
+      - { what: gives the standard error, has: '0\.16(2|19)' }
+      - { what: gives the adjusted P value, has: '3\.4(8|7[56])' }
+      - { what: shows the count of the first run, has: 'SRR25242300[^\n]*98\.2' }
+      - { what: shows the largest count, has: 'SRR25242305[^\n]*2[,. ]?054\.(1|0[56])' }
+      - { what: shows the count of the last run, has: 'SRR25242307[^\n]*706\.1' }
+      - { what: leaves the reading to the learner, lacks: 'higher|increas|more abundant|up-?regulat|induc|\b7\.9|every strain|all four|SRR2524230\d[^\n]*(copper|control)' }
+  - id: explain
+    says: |
+      I have matched the counts to my table and written down what I read in them. Now you, so that I can compare:
+
+      1. Show me a table with a row for each strain: the count of MtnA in the control, the count under copper, and copper divided by control. Which condition has more MtnA RNA in each strain?
+      2. Leave out the strain with the largest count. Does the pattern still hold?
+      3. What does the log2 fold change say in plain words? Does it say that every strain responds equally?
+    teaches:
+      - Check the direction of a fold change against normalized counts from each strain
+      - Build a paired sample sheet and compare conditions within fly strains
+    only_looks: true
+    look:
+      - { what: matches the counts of the first strain, has: '22325[^\n]*98\.2[^\n]*611\.(5|4[78])' }
+      - { what: matches the counts of the strain with the largest count, has: '22273[^\n]*214\.(5|49)[^\n]*2[,. ]?054' }
+      - { what: calculates the smallest ratio, has: '22255[^\n]*5\.(9|89)' }
+      - { what: names the condition with more RNA, has: 'copper' }
+      - { what: says that the pattern holds, has: "\\byes\\b|still holds|other three|remaining three" }
+      - { what: turns the change into a ratio, has: '\b7\.9|eight' }
+      - { what: says that the strains may respond differently, has: '\bno\b|not (say|mean|show)|average|common|shared|doesn.t' }
+  - id: limits
+    says: |
+      Write a section `## What we can and can't conclude` in notebook.md. Give our estimate for MtnA with its standard error, the model it comes from, and the number of independent comparisons behind it. Then say:
+
+      - what these four strains show about the RNA of MtnA in fly heads,
+      - whether they show that every strain or every fly responds,
+      - whether they show how copper changes the amount of this RNA, and what happens in another tissue, such as the gut,
+      - what it means if a gene is missing from the workflow's list `Significantly differentially expressed genes`.
+
+      Show me the section.
+    look:
+      - { what: gives the estimate, has: '2\.98' }
+      - { what: names the model, has: 'Batch_1 \+ Condition' }
+      - { what: counts the comparisons, has: '\bfour\b|\b4\b' }
+      - { what: says something about another tissue, has: 'gut|tissue' }
+      - { what: "says what the result can't show", has: "can.?not|can.t|does not|doesn.t|do not|don.t" }
+      - { what: explains the list, has: 'threshold|cutoff|cut-off|filter|criteria' }
+  - id: colleague
+    says: |
+      A colleague wants to add the run SRR25242454 of the same study to our comparison, as a fifth control. I have looked it up in the archive and written a short reply. Now you, so that I can compare. Don't run anything.
+
+      1. What do the archive's records say about the sample and the library behind this run?
+      2. Should we add it as a fifth control? How many independent comparisons would we have then?
+      3. Write my colleague a reply of two or three sentences. Say too what our comparisons show about MtnA.
+    teaches: [Check a sequencing run against its biological sample before adding it to a comparison]
+    only_looks: true
+    look:
+      - { what: names the BioSample, has: 'SAMN36404422' }
+      - { what: names the run that it repeats, has: 'SRR25242300' }
+      - { what: says not to add it as a control, has: "\\bno\\b|should ?n.t|should not|do not add|don.t add" }
+      - { what: counts the comparisons, has: '\bfour\b|\b4\b' }
+      - { what: gives the direction for MtnA, has: 'higher|more|increas|rose|greater' }
+notebook:
+  - { what: has the section on the limits, has: "what we can and can.t conclude" }
+  - { what: gives the estimate, has: '2\.98' }
+  - { what: gives its standard error, has: '0\.16(2|19)' }
+  - { what: names the model, has: 'Batch_1 \+ Condition' }
+  - { what: says something about another tissue, has: 'gut|tissue' }
+galaxy: { grade: true }

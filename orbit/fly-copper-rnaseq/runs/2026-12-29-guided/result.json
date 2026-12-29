@@ -1,0 +1,716 @@
+{
+  "guide": "fly-copper-rnaseq",
+  "route": "guided",
+  "date": "2026-12-29",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "36217d49054fb2a2",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "samples",
+      "seconds": 127,
+      "calls": 7,
+      "failed_calls": 1,
+      "messages": 1,
+      "declined": [],
+      "tokens": 256130,
+      "errors": []
+    },
+    {
+      "id": "import",
+      "seconds": 284,
+      "calls": 35,
+      "failed_calls": 1,
+      "messages": 2,
+      "declined": [],
+      "tokens": 1104929,
+      "errors": []
+    },
+    {
+      "id": "sheet",
+      "seconds": 99,
+      "calls": 9,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 757441,
+      "errors": []
+    },
+    {
+      "id": "run",
+      "seconds": 1094,
+      "calls": 16,
+      "failed_calls": 1,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1589388,
+      "errors": []
+    },
+    {
+      "id": "quality",
+      "seconds": 39,
+      "calls": 2,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 284322,
+      "errors": []
+    },
+    {
+      "id": "mtna",
+      "seconds": 31,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 193077,
+      "errors": []
+    },
+    {
+      "id": "explain",
+      "seconds": 30,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 195328,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 66,
+      "calls": 8,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 899288,
+      "errors": []
+    },
+    {
+      "id": "colleague",
+      "seconds": 68,
+      "calls": 5,
+      "failed_calls": 2,
+      "messages": 1,
+      "declined": [],
+      "tokens": 516314,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "samples: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "samples: names the BioSample of the first run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: names the BioSample of the last run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: gives strain and treatment from the record",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: gives the size of a forward file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: gives the size of all files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: explains the strand setting",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: explains the reference level",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: leaves the choice of the formula to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: leaves the matching of the samples to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: names no second run of a library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: keeps quiet about MtnA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "samples: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "import: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "import: gives the size of a forward file",
+      "passed": false,
+      "detail": "nothing fits SRR25242303_1[^\\n]*22[,. ]?548[,. ]?816"
+    },
+    {
+      "check": "import: gives the size of a reverse file",
+      "passed": false,
+      "detail": "nothing fits SRR25242307_2[^\\n]*24[,. ]?765[,. ]?206"
+    },
+    {
+      "check": "import: gives the size of the unpacked annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "sheet: shows a control sample with its two files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: shows a copper sample with its two files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "run: counts the jobs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: keeps the results back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "quality: shows a control sample as DESeq2 used it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: shows a copper sample as DESeq2 used it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: shows mapping and assignment of the first library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: shows the library with the lowest mapping",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: leaves the judgement to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: keeps the results back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "mtna: gives the log2 fold change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: gives the standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: gives the adjusted P value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: shows the count of the first run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: shows the largest count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: shows the count of the last run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: leaves the reading to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "mtna: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "explain: matches the counts of the first strain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: matches the counts of the strain with the largest count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: calculates the smallest ratio",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: names the condition with more RNA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: says that the pattern holds",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: turns the change into a ratio",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: says that the strains may respond differently",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "explain: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: gives the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: names the model",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: counts the comparisons",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says something about another tissue",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: says what the result can't show",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: explains the list",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "colleague: names the BioSample",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: names the run that it repeats",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: says not to add it as a control",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: counts the comparisons",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: gives the direction for MtnA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: gives the estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: gives its standard error",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: names the model",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says something about another tissue",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "Paired-end differential expression workflow was started",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet contains each pair exactly once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet mate order, sizes and MD5s match ENA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet columns",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample conditions, replicates and blocks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reference annotation matches by content",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reference genome",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Strandedness",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "DESeq2 design formula",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reference level",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Use featureCounts for generating count tables",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Generate additional QC reports",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Compute Cufflinks FPKM",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Compute StringTie FPKM",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Target level left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Model coefficient left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Forward adapter left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Reverse adapter left blank",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Adjusted p-value threshold",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "log2 fold change threshold",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing input contains each pair exactly once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing input mate order, sizes and MD5s match ENA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing uses this history and annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "One fastp, STAR and featureCounts job per library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Both trimmed mates reach STAR with the same reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "STAR gene counts support the strand choice",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Each alignment reaches featureCounts with this annotation and strand",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Selected counts come from the right featureCounts job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC used all fastp, STAR and featureCounts outputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing output matches MultiQC stats",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing output matches MultiQC HTML report",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Processing output matches Counts Table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC stats comes from the active report job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC html_report comes from the active report job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC HTML report is available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC stats are available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MultiQC covers exactly the selected runs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Archive, trimming, mapping and assignment agree by library",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Newest invocation finished",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Count tables reached differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Sample sheet reached differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Gene annotation reached differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "DESeq2 Normalized Counts belongs to this differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Annotated DESeq2 results table belongs to this differential analysis",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Exported design preserves every row",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "DESeq2 actually used the requested formula, reference and sample table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Normalized counts come from this DESeq2 job",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "All counts reach DESeq2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA survives annotation unchanged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA has the expected annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA has one normalized count per run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA normalized counts match baseMean",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA has a positive estimate and adjusted P below 0.05",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA normalized counts agree by accession",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "MtnA increases in each matched strain",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
