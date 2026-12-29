@@ -208,6 +208,13 @@ function lookAt(name, entries, text) {
   });
 }
 
+/** Whether a line that Orbit prints ends a tool that can have looked at Galaxy. These three only touch its own files. */
+export function mayHaveAskedGalaxy(line) {
+  if (!line.startsWith('{"type":"tool_execution_end"')) return false;
+  const [, tool] = line.match(/"toolName":"([^"]+)"/) ?? [];
+  return !['read', 'write', 'edit'].includes(tool);
+}
+
 /** Did the learner get what the route promises? turns: [{ id, …readEvents() }]. A turn that didn't run fails. */
 export function checkLearning(route, turns, notebook) {
   const results = route.turns.flatMap(({ id, look, only_looks }) => {

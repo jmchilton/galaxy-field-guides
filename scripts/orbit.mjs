@@ -27,6 +27,7 @@ import {
   containerArgs,
   decline,
   joinSteps,
+  mayHaveAskedGalaxy,
   notStarted,
   objection,
   proposals,
@@ -97,9 +98,12 @@ function orbit(run, args, { minutes = 5, env = {} } = {}) {
   let output = '';
   let errors = '';
   let looked = Date.now();
+  let line = '';
   child.stdout.on('data', (data) => {
     output += data;
-    if (data.includes('"tool_execution_end"')) looked = Date.now();
+    const lines = (line + data).split('\n');
+    line = lines.pop();
+    if (lines.some(mayHaveAskedGalaxy)) looked = Date.now();
   });
   child.stderr.on('data', (data) => (errors += data));
   return new Promise((resolve) => {
@@ -143,7 +147,7 @@ async function byHand(account, { history, tool, datasets, settings, result }) {
 
 /**
  * A learner reads a result only when it is green, so wait until nothing of this account is running.
- * `looked` is when Orbit last used a tool.
+ * `looked` is when Orbit last used a tool that can ask Galaxy.
  * Returns 'finished' if a job has changed since then, so that Orbit can't know its end, 'late' if one is still running,
  * and otherwise 'idle'.
  */

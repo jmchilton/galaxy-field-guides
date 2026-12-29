@@ -9,6 +9,7 @@ import {
   containerArgs,
   decline,
   joinSteps,
+  mayHaveAskedGalaxy,
   notStarted,
   objection,
   proposals,
@@ -99,6 +100,18 @@ describe('the events of a turn', () => {
     const message = { role: 'assistant', content: [], stopReason: 'error', errorMessage: 'usage limit' };
     expect(readEvents(lines([{ type: 'turn_end', message }])).errors).toEqual(['usage limit']);
   });
+});
+
+it.each([
+  ['bash', true],
+  ['get_history_contents', true],
+  // Orbit wrote in its notebook while an import finished, and was then not told about the end
+  ['edit', false],
+  ['read', false],
+])('a call of %s may have asked Galaxy: %s', (toolName, asked) => {
+  const line = (type) => JSON.stringify({ type, toolCallId: 'c1', toolName, result: {} });
+  expect(mayHaveAskedGalaxy(line('tool_execution_end'))).toBe(asked);
+  expect(mayHaveAskedGalaxy(line('tool_execution_start'))).toBe(false);
 });
 
 describe('the learning checks', () => {
