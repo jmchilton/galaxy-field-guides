@@ -65,7 +65,7 @@ Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
 - None of its Galaxy tools makes a sample sheet or a nested collection from links, uploads a workflow file, or extracts a workflow. Galaxy refuses `__DATA_FETCH__` through `run_tool`. The routes therefore tell Orbit to use Galaxy's API from its shell, which has the address and the key. `pnpm orbit smoke` tests that this works. In a build of Orbit without a shell, such as the one for Windows, it can't.
 - **It may propose `__DATA_FETCH__` all the same**, when the message leaves the way open. In a phage run the script then declined, because nobody had asked for that tool, and Orbit wouldn't use the shell to get around the refusal. The later messages had nothing to work on. With the way and the reason in the message, it imported from the shell at once in the next three runs, two of which were only the first part.
 - A green import job doesn't mean that the files arrived. When Zenodo timed out for one of 14 files, the job was "ok" and the collection "failed", with nothing in it. The routes tell Orbit to look at the collection, because its own check of a job may not notice.
-- **It can't propose a tool whose ID has a space**, such as `Show beginning1` (Select first). The message is "target.tool_id is required for a tool". The pattern `ID_TOKEN` in its `extensions/orbit/registry-proposal.ts` has no space, also in `main` at `f9a9853`. Orbit rightly won't run the tool without a proposal, so in the notebook route the learner runs it by hand.
+- **It can't propose a tool whose ID has a space**, such as `Show beginning1` (Select first). The message is "target.tool_id is required for a tool". The pattern `ID_TOKEN` in its `extensions/orbit/registry-proposal.ts` has no space, also in `main` at `f9a9853`. Orbit rightly won't run the tool without a proposal, so in the notebook route the learner runs it by hand. The page describes the clicks.
 - Its tool for uploads from a link uses Galaxy's old `upload1`, which doesn't record the link. The guides trace files back to their links, so the routes ask for `tools/fetch`.
 - With `--mode json`, its model can't see that a run was approved, and asks again. `pnpm orbit run` therefore sends the note that Orbit itself sends when a person is at the terminal.
 - Without a person to ask, it refuses every command that needs approval.
@@ -78,7 +78,8 @@ On 2026-12-28 and 2026-12-29, with Orbit 0.9.1 and its default model for a ChatG
 |---|---|---|---|
 | `sample-sheet-rnaseq`, run 1 | 34 of 34 | 36 of 36 | Older wording |
 | `sample-sheet-rnaseq`, run 2 | 34 of 34 | 41 of 41 | The messages on the page for readers |
-| `notebook-to-workflow` | 79 of 79 | 32 of 32 | The learner ran one tool by hand and declined one run |
+| `notebook-to-workflow`, run 1 | 79 of 79 | 32 of 32 | Older wording, which told Orbit the findings and to leave the old ones out. The learner ran one tool by hand and declined one run |
+| `notebook-to-workflow`, run 2 | 79 of 79 | 51 of 52 | The messages on the page for readers. The section on the limits in `notebook.md` had no P value of Hmgcr. The message hadn't asked for it there, and the answer had it |
 | `workbook-import`, run 1 | 35 of 35 | 25 of 29 | Older wording, and the server froze during one question |
 | `workbook-import`, run 2 | 29 of 35 | 29 of 29 | Zenodo timed out twice in the last import. Orbit noticed and said so |
 | `workbook-import`, run 3 | 35 of 35 | 41 of 42 | New wording. Orbit listed the humps and didn't say that a library may hold two genomes. The message hadn't asked |
@@ -90,11 +91,15 @@ So the science of all three guides can be reached by talking to Orbit. **No run 
 
 **The mistake in run 5.** The import finished while Orbit was writing in its notebook. The script took that for a look at Galaxy, so it didn't say that Galaxy had finished, and sent the next message. It now counts only tools that can ask Galaxy. We tried the first three messages again after this change, and the table came (14 of 14). We haven't repeated the whole run.
 
+**The old sentences.** The guide lets the reader find out that a new report repeats their old findings. In run 1 of the notebook route the learner told Orbit to leave them out, so nobody could find anything. Now Galaxy makes the report from the notebook as it is, and Orbit didn't warn the learner in two tries out of two. Asked to compare each sentence with the tables, it found both false ones. In the final task it also took true words out of the report, "a change of more than 1.5 times" and "two mice", because the tables can't confirm them.
+
+**Orbit's links to Galaxy.** They open in the browser, but don't change the current history. Signed out, the link to a history shows an empty page, without a word about signing in.
+
 **The swapped labels.** Orbit said that no gene is significant, that the check of CHD1 "did not confirm the expected deletion pattern", and that this isn't evidence that losing CHD1 has no effect. It didn't say that samples look swapped, or which. A learner who doesn't look at the check would miss it.
 
 **It can miscopy.** In an earlier yeast run it wrote `YDL229C` for the gene `YDL229W` while it retyped a table. Galaxy had the right one, and our checks didn't notice then. The route now refuses an ID that isn't in the result. Tell learners to open the table in Galaxy.
 
-**What it costs.** Orbit counted 4 to 7 million tokens for a run of the yeast or phage route and 17 million for the notebook, most of them cached. A run takes 10 to 25 minutes.
+**What it costs.** Orbit counted 4 to 7 million tokens for a run of the yeast or phage route and 15 to 17 million for the notebook, most of them cached. A run takes 10 to 25 minutes.
 
 ## How it is kept apart
 
