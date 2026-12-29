@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-03",
+ "page_commit": "0000000",
+ "wording": "0000000000000000",
+ "galaxy": { "version": "27.0.dev0", "commit": "1111111", "patches": [{ "branch": "example/galaxy#1", "commit": "1111111" }] },
+ "screen": { "width": 412, "height": 839 },
+ "result": "pass",
+ "steps": [{ "step": "s1.1", "seconds": 2 }, { "step": "s1.2", "seconds": 3, "trouble": [{ "kind": "small", "what": "'Start' is 40 by 16" }] }],
+ "notes": {},
+ "off_route": [],
+ "checks": [{ "check": "one table", "passed": true }]
+}

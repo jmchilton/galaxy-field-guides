@@ -20,6 +20,7 @@ Every label in a step comes from steps.yml, so a step fails if the page names so
 import argparse
 import contextlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -33,7 +34,7 @@ from playwright.sync_api import expect
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/notebook-to-workflow")]
 import checks  # noqa: E402
-from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
+from browser import Replay, committed_page, signed_in, write_phone_run, write_run  # noqa: E402
 from capture import Capture  # noqa: E402
 from state import Galaxy  # noqa: E402
 
@@ -173,6 +174,7 @@ class Guide(Replay):
         assert self.page.get_by_text(self.only("Name")).locator("visible=true").count(), "the table has no column called Name"
 
     def new_history(self):
+        self.open_history()
         self.icon("Create new history").first.click()
         self.page.wait_for_timeout(1500)
         self.label("Edit"), self.label("Save")
@@ -304,15 +306,32 @@ class Guide(Replay):
         missing.first.wait_for()  # the page says that this is normal until a dataset is chosen
         chooser = self.center.locator(".multiselect").locator("visible=true").last
         chooser.click()
+        if self.phone:  # its page says so, because the cell cuts off a long list
+            self.page.keyboard.type(dataset.split()[0])
+            self.page.wait_for_timeout(500)
         chooser.locator("[role=option], .multiselect__option").locator("visible=true").filter(has_text=re.compile(re.escape(dataset))).first.click()
         missing.first.wait_for(state="hidden")
         self.page.wait_for_timeout(2000)
 
     def write_cell(self, text):
-        self.center.locator(".ace_editor").last.locator(".ace_content").click()
-        self.page.keyboard.press("Control+a")
-        self.page.keyboard.insert_text(text)
+        box = self.center.locator(".ace_editor").last
+        box.locator(".ace_content").click()
+        if self.phone:
+            self.replace_by_touch(box, text)
+        else:
+            self.page.keyboard.press("Control+a")
+            self.page.keyboard.insert_text(text)
         self.page.wait_for_timeout(600)
+
+    def replace_by_touch(self, box, text):
+        """The box has a menu of its own for fingers, behind three dots. Step 3.4 only says "replace its text", because step 3.2 told readers how."""
+        self.page.evaluate("text => navigator.clipboard.writeText(text)", text)
+        with contextlib.nullcontext() if "Select All" in self.labels(self._now) else self.aside():
+            for name in ("Select All", "Paste"):
+                box.locator(".ace_mobile-menu").get_by_text("...", exact=True).click()
+                box.locator(".ace_mobile-menu").get_by_text(self.label(name), exact=True).click()
+                self.page.wait_for_timeout(300)
+        assert box.locator(".ace_line").first.inner_text().strip() == text.splitlines()[0], "the text wasn't replaced"
 
     def save_is_cut_off(self):
         """Whether the right edge of the middle hides a part of the button."""
@@ -552,15 +571,18 @@ class Guide(Replay):
 
     def write_the_notebook(self):
         with self.step("s3.1"):
+            self.galaxy.show_history()
             self.icon("Galaxy Notebooks").first.click()
             self.center.get_by_text("Untitled Notebook").first.wait_for()
             for name in ("Text", "Editor"):
                 self.center.get_by_text(self.label(name), exact=True).first.wait_for()
             self.center.get_by_text("Editor", exact=True).first.click()
             self.center.get_by_text("Insert a new cell").first.wait_for()
-            tools, history = self.label("Tools"), self.label("History")
-            assert self.page.get_by_role("button", name=history, exact=True).locator("visible=true").count(), "no button History"
+            if not self.phone:
+                tools, history = self.label("Tools"), self.label("History")
+                assert self.page.get_by_role("button", name=history, exact=True).locator("visible=true").count(), "no button History"
             if self.save_is_cut_off():  # Playwright would scroll sideways to it, and a reader may not
+                assert not self.phone, "Save is cut off, and the phone page has no way round it"
                 self.activity(tools)
                 assert not self.save_is_cut_off(), "in a window as narrow as this, readers close the history too. The replay can't"
         with self.step("s3.2"):
@@ -597,7 +619,7 @@ class Guide(Replay):
             kinds = [cards.filter(has_text=kind).count() for kind in ("Input Dataset", "Workflow Step")]
             assert kinds == [2, 8], f"{kinds[0]} are called Input Dataset and {kinds[1]} Workflow Step"
             self.center.get_by_text("Loading dataset").first.wait_for(state="detached")
-            self.screenshot(cards.first, cards.nth(4), pad=5)
+            self.screenshot(cards.first, cards.nth(3 if self.phone else 4), pad=5)
         with self.step("s4.2"):
             self.center.get_by_placeholder("Please provide a name for the workflow").fill(checks.WORKFLOW)
             self.button("Create Workflow").click()
@@ -667,6 +689,8 @@ class Guide(Replay):
             # Without the text below: readers have to find the wrong sentences themselves
             top = self.center.get_by_text("Runtime Report").first.bounding_box()["y"] - 14
             panel = self.center.bounding_box()
+            if self.phone:  # the title of the page is too far up
+                top = picture.bounding_box()["y"] - 10
             self.screenshot(box={"x": panel["x"], "y": top, "width": panel["width"], "height": heading.bounding_box()["y"] - 14 - top})
 
     def recover(self):
@@ -700,26 +724,33 @@ class Guide(Replay):
                 self.change_report(self.new_ending(BASAL_TEXT + OVERCLAIM))
             self.save_page()
             self.button("Preview").first.click()
-            self.center.get_by_text(BASAL_TEXT).first.wait_for()
-            self.center.locator("img").last.wait_for()
-            self.check_report(BASAL["top"])
+            with self.turned():
+                self.center.get_by_text(BASAL_TEXT).first.wait_for()
+                self.center.locator("img").last.wait_for()
+                self.check_report(BASAL["top"])
+                self.found_text()
+                if self.images and self.phone:
+                    self.page.screenshot(path=self.images / "sideways-s6.3.png")
             # The question after this step prints the 20 luminal names, because readers had only a picture of them
             assert re.search(r"The luminal names, from A to Z, are (.*)\.\n", PAGE)[1].replace(" and ", ", ").split(", ") == sorted(LUMINAL["top"], key=str.lower), "the page prints other luminal names"
         with self.step("s6.4"):
-            self.from_the_preview()
+            if not self.phone:  # there the panel covers the card, so nobody has both open
+                self.from_the_preview()
             self.button("Edit").last.click()
             self.report_text.wait_for()
             self.change_report(lambda old: old.replace(OVERCLAIM, ""))
             self.save_page()
         with self.step("s6.5"):
             self.button("This Invocation's Reports").first.click()
-            self.open_copy()
-            saved = self.found_text()
+            with self.turned():
+                self.open_copy()
+                saved = self.found_text()
             self.open_report()
             assert LUMINAL_TEXT in self.found_text(), "the Report page doesn't show the old sentences, and the page says it does"
             self.button("View Existing Reports").first.click()
-            self.open_copy()
-            assert self.found_text() == saved, "the two ways lead to different reports"
+            with self.turned():
+                self.open_copy()
+                assert self.found_text() == saved, "the two ways lead to different reports"
             assert OVERCLAIM.strip() not in saved, f"the saved copy still says{OVERCLAIM}"
             unnamed = [s for s in re.split(r"(?<=[.!?])\s+", saved) if re.search(r"1,610|941", s) and "luminal" not in s]
             assert not unnamed, f"below What I found, these sentences don't name the luminal cells: {unnamed}"
@@ -729,9 +760,14 @@ class Guide(Replay):
             text = self.change_report(self.new_ending(PROMPT))
             assert len(re.findall(r"^history_dataset_as_\w+\(output=", text, re.M)) == 3, "the three lines that show results aren't there"
         with self.step("s6.7"):
-            self.sees_save_icon()
+            if not self.phone:  # its page says to swipe the bar
+                self.sees_save_icon()
             self.save_workflow()
             self.leave_editor()
+
+    def turned(self):
+        """Upright, an edited report and the list of them look empty on a phone, as its page says."""
+        return self.galaxy.sideways() if self.phone else contextlib.nullcontext()
 
     def from_the_preview(self):
         """Step 6.5 for a reader who has nothing to change in 6.4, with the Tools panel open. That makes the card narrow in a small window."""
@@ -750,23 +786,58 @@ class Guide(Replay):
         """The corrected report, from the list of edited reports. On a narrow card Galaxy shows the eye without its word."""
         self.center.get_by_text("Edited Invocation Reports").first.wait_for()
         name = self.label("View")
+        self.press_eye(name)
+        self.center.locator("img").last.wait_for()
+
+    def press_eye(self, name):
         eye = self.center.locator("button, a").filter(has=self.page.locator('svg[data-icon="eye"]')).locator("visible=true").first
         eye.wait_for()
         if not eye.get_by_text(name, exact=True).locator("visible=true").count():  # its pointer text is longer
             self.note(f"The button {name} showed only its eye.")
         eye.click()
-        self.center.locator("img").last.wait_for()
+        self.page.wait_for_timeout(500)
 
     def found_text(self):
         """What a shown report says below "What I found"."""
         heading = self.center.get_by_role("heading", name="What I found").last
         heading.wait_for()
+        self.page.wait_for_timeout(500)
+        assert self.galaxy.in_sight(heading.locator("xpath=following::p[1]")), "nobody can see the text below What I found"
         return " ".join(" ".join(heading.locator("xpath=following::p").locator("visible=true").all_inner_texts()).split())
 
+    @contextlib.contextmanager
+    def loaded_for_good(self):
+        """Galaxy loads a new report twice, and a late answer replaces what was typed meanwhile, without a message. A script is fast enough for that."""
+        loading, own = set(), re.compile(r"/api/pages/[0-9a-f]+(\?.*)?$")
+
+        def begins(request):
+            if own.search(request.url):
+                loading.add(request)
+
+        def ends(request):
+            loading.discard(request)
+
+        handlers = {"request": begins, "requestfinished": ends, "requestfailed": ends}
+        for event, handler in handlers.items():
+            self.page.on(event, handler)
+        try:
+            yield
+            quiet = 0
+            for _ in range(240):
+                self.page.wait_for_timeout(250)
+                quiet = 0 if loading else quiet + 1
+                if quiet == 4:
+                    return
+            raise AssertionError("Galaxy is still loading the new report")
+        finally:
+            for event, handler in handlers.items():
+                self.page.remove_listener(event, handler)
+
     def edit_report(self):
-        self.button("Edit").last.click()
-        self.page.get_by_role("button", name=self.label("Create Report"), exact=True).click()
-        self.report_text.wait_for()
+        with self.loaded_for_good():
+            self.button("Edit").last.click()
+            self.page.get_by_role("button", name=self.label("Create Report"), exact=True).click()
+            self.report_text.wait_for()
 
     def final_task(self):
         """The 20 basal genes that rise most, as in "Check your answer"."""
@@ -775,6 +846,8 @@ class Guide(Replay):
             sort = self.page.locator(".workflow-node").filter(has=self.page.locator(".node-title", has_text=self.only("Sort")))
             sort.first.wait_for()
             sort.locator(".node-title").first.click()
+            if self.phone:
+                self.page.get_by_role("region", name="Selected step").get_by_role("button", name="Edit").click()
             column = self.setting("on column").locator("input:not([type=checkbox]), textarea").first
             assert column.input_value() == checks.P_VALUE, f"Sort uses column {column.input_value()}"
             column.fill(checks.CHANGE)
@@ -833,15 +906,21 @@ def main():
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
     parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
+    parser.add_argument("--phone", action="store_true", help="the phone page on an emulated phone, with the server that GFG_SERVER=phone starts")
     args = parser.parse_args()
+    if args.phone:
+        os.environ["GFG_SERVER"] = "phone"
+        if args.window != parser.get_default("window") or args.broken:
+            parser.error("--phone has a screen of its own, and goes without --break")
+    folder = REPO / ("phone" if args.phone else "runs") / SLUG / ("runs" if args.phone else "") / (args.record or "")
     width, height = map(int, args.window.split("x"))
     if args.screenshots and (args.recovery or args.failed_download or args.window != parser.get_default("window")):
         parser.error("the guide's screenshots are taken at the default size and without the mistake")
-    if args.record and (REPO / "runs" / SLUG / args.record).exists():
+    if args.record and folder.exists():
         parser.error(f"there is already a run {args.record}")
     if args.broken and (args.record or args.screenshots or args.recovery or args.failed_download):
         parser.error("--break is a test of the replay, so it goes with none of the others")
-    commit = committed_page(SLUG) if args.record else None
+    commit = committed_page(SLUG, *([f"phone/{SLUG}/phone.yml"] if args.phone else [])) if args.record else None
     facts = json.loads(server("status"))
     account = server("new-account", "replay").strip().splitlines()[-1]
     results, failure, guide, state = [], None, None, None
@@ -849,25 +928,26 @@ def main():
         images = args.keep or Path(work)
         images.mkdir(parents=True, exist_ok=True)
         try:
-            with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
+            with signed_in(account, scale=2, size={"width": width, "height": height}, phone=args.phone) as galaxy:
                 guide = Guide(galaxy, args.broken, images, every_step=bool(args.keep), recovery=args.recovery, failed_download=args.failed_download)
                 guide.follow()
         except AssertionError as problem:
             failure = str(problem)
             print(f"\nFAIL {failure}")
         if args.screenshots and not failure:  # all of them or none
-            folder = REPO / "content/guides" / SLUG / "images"
-            folder.mkdir(exist_ok=True)
+            pictures = REPO / ("phone" if args.phone else "content/guides") / SLUG / "images"
+            pictures.mkdir(exist_ok=True)
             for step in guide.steps.values():
                 if step.get("screenshot"):
-                    shutil.copy(images / step["screenshot"], folder)
+                    shutil.copy(images / step["screenshot"], pictures)
     if not failure:
         state = Capture(Galaxy.from_account(account), checks.TEXTS).everything()
         found = checks.run_checks(state, checks.STAGES)
         found.report()
         results = found.results
-    if args.record:
-        folder = REPO / "runs" / SLUG / args.record
+    if args.record and args.phone:
+        write_phone_run(args.record, SLUG, facts, commit, results, guide, failure, state)
+    elif args.record:
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
                               *(["It first ran with both inputs as Galaxy fills them, and followed the page's recovery."] if args.recovery else []),
@@ -881,6 +961,8 @@ def main():
         picture = REPO / ".cache" / f"{SLUG}-replay-failure.png"
         picture.write_bytes(guide.failure_picture)
         print(f"The screen at that moment: {picture}")
+    for step, found in guide.trouble.items() if guide else []:
+        print(*(f"{step} {one['kind']}: {one['what']}" for one in found), sep="\n")
     for item in guide.off_route if guide else []:
         print(f"Not the reader's route in {item['step']}: {item['why']}")
     sys.exit(1 if failure or not results or not all(r["passed"] for r in results) else 0)

@@ -1,0 +1,15 @@
+guide: sample-guide
+draft: true
+everywhere:
+  - { from: In the Activity Bar, to: In the bar at the bottom }
+page:
+  - { from: on the right-hand side of Galaxy, to: behind the button **History** }
+steps:
+  s1.2:
+    status: workaround
+    why: You can't drop a file with a finger
+    swap:
+      - { from: Drop `fruit.tsv` on the box, to: 'Tap the box and choose `fruit.tsv`' }
+not_taught:
+  - objective: Sort a table by a number
+    why: The table is too wide

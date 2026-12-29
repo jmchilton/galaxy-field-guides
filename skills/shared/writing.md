@@ -19,6 +19,7 @@ Our readers know their biology and their data. Many are new to Galaxy, and many 
 ## Steps
 
 - Start with where to look, then the action: "In the Activity Bar, click **Upload**."
+- Name a button by its label or its looks, and don't rely on its place alone. On a phone, the same button is somewhere else (`docs/PHONE.md`).
 - One action per step. A step the reader can't check needs an **Expected result**, or belongs with the next one.
 - Put a warning before the click it is about, never after.
 - Give the value to type and why it is that value. "Type `4`, because the fold change is in column 4."

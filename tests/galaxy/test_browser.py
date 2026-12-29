@@ -18,7 +18,7 @@ class Timeout(Exception):
 
 
 api = types.ModuleType("playwright.sync_api")
-api.TimeoutError, api.sync_playwright = Timeout, None
+api.TimeoutError, api.sync_playwright, api.Locator, api.Keyboard = Timeout, None, None, None
 sys.modules.update({"playwright": types.ModuleType("playwright"), "playwright.sync_api": api})
 try:
     import yaml
@@ -81,6 +81,80 @@ class Center(Quiet):
 
     def test_notebook_has_two(self):
         self.assertEqual(self.center("toolbar and editor", "editor"), "toolbar and editor")
+
+
+class Phone(Quiet):
+    """What the audit reports about a tap or a key on the emulated phone."""
+
+    def setUp(self):
+        super().setUp()
+        outer = self
+        self.box = {"left": 10, "right": 110, "width": 100, "height": 40, "screen": 412, "text": "Next"}
+        self.done, self.found, self.takes_text = [], [], True
+
+        class Locator:
+            def click(self, **options):
+                outer.done.append("click")
+
+            def tap(self, **options):
+                outer.done.append("tap")
+
+            def wait_for(self, **options):
+                pass
+
+            def evaluate(self, script):
+                return outer.box
+
+        class Keyboard:
+            def type(self, text, **options):
+                outer.done.append(text)
+
+            def press(self, key, **options):
+                outer.done.append(key)
+
+        self.page = types.SimpleNamespace(evaluate=lambda script: outer.takes_text)
+        for name, stand_in in (("Locator", Locator), ("Keyboard", Keyboard)):
+            before = getattr(browser, name)
+            setattr(browser, name, stand_in)
+            self.addCleanup(setattr, browser, name, before)
+
+    @contextlib.contextmanager
+    def taps(self):
+        with browser.taps(lambda kind, what: self.found.append(kind)) as keyboards:
+            keyboard = browser.Keyboard()
+            keyboards[keyboard] = self.page
+            yield browser.Locator(), keyboard
+
+    def test_click_is_a_tap_only_inside(self):
+        with self.taps() as (button, _):
+            button.click()
+        button.click()
+        self.assertEqual((self.done, self.found), (["tap", "click"], []))
+
+    def test_button_off_the_side(self):
+        self.box |= {"left": 380, "right": 450}
+        with self.taps() as (button, _):
+            button.click()
+        self.assertEqual(self.found, ["off the side"])
+
+    def test_small_button(self):
+        self.box |= {"height": 16}
+        with self.taps() as (button, _):
+            button.click()
+        self.assertEqual(self.found, ["small"])
+
+    def test_typing_where_a_phone_shows_no_keyboard(self):
+        with self.taps() as (_, keyboard):
+            keyboard.type("wt")
+            self.takes_text = False
+            keyboard.type("mut")
+        self.assertEqual((self.done, self.found), (["wt", "mut"], ["no keyboard"]))
+
+    def test_keys_that_a_phone_does_not_have(self):
+        with self.taps() as (_, keyboard):
+            for key in ("Enter", "Tab", "Control+a"):
+                keyboard.press(key)
+        self.assertEqual(self.found, ["no such key", "no such key"])
 
 
 class Labels(Quiet):

@@ -17,3 +17,4 @@ scripts/galaxy
 tests/galaxy
 tests/fixtures
 orbit/*/runs
+phone/*/runs

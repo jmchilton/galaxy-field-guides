@@ -16,6 +16,7 @@ Where things go. Change this file when you move something.
 | `data/gtn.json` | Names and titles from the GTN, written by `pnpm sync:gtn` |
 | `evals/<slug>/` | Galaxy state checks, planted mistakes and held-out variants. Never linked from the page |
 | `orbit/<slug>/` | What a learner says to Orbit to do the guide there, and what must come back. `guided.md` is its page for readers. Results and transcripts are in `runs/`. See `docs/ORBIT.md` |
+| `phone/<slug>/` | How a guide differs on a phone: `phone.yml`, pictures, and results in `runs/`. See `docs/PHONE.md` |
 | `replays/<slug>/` | Scripts that repeat a passing run and take screenshots |
 | `runs/<slug>/<run-id>/` | Evidence from a run: `run.yml`, findings, departures, state as JSON. Large files stay out of Git |
 | `runs/<slug>/reviews/` | Review reports |

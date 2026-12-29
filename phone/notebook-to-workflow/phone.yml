@@ -1,0 +1,92 @@
+guide: notebook-to-workflow
+draft: true
+
+everywhere:
+  - from: bar on the left
+    to: bar at the bottom
+
+page:
+  - from: "You need Galaxy 26.2 or later: a click on the question mark (**Support, Contact, and Community**) at the top shows the server's version."
+    to: You need a server that has Galaxy's phone layout.
+  - from: "**With a keyboard only,** stay in **Text** except for step 3.3"
+    through: "Now Tab moves on.\n\n"
+    to: ""
+  - from: click the box of the tool in the workflow editor. The settings open on the right.
+    through: The cross on a box deletes the tool.
+    to: >-
+      tap the box of the tool in the workflow editor, then **Edit** in the bar that appears below it. The cross on a box
+      deletes the tool.
+  - from: "With a keyboard, press Tab in the workflow editor until"
+    through: "The second Enter undoes the first.\n\n"
+    to: ""
+
+steps:
+  s1.1:
+    swap:
+      - from: a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org)
+        to: a server that has Galaxy's phone layout
+      - from: The panel on the right is your history, where Galaxy keeps files and results.
+        to: >-
+          Tap **History** at the bottom right. This is your history, where Galaxy keeps files and results. It covers
+          the page behind it, and another tap on **History** closes it. Open it like this each time a step speaks of
+          the history. Galaxy closes it when it shows you another page.
+  s1.2:
+    swap:
+      - from: Paste these two links
+        to: (If a button isn't in the bar, swipe the bar sideways.) Paste these two links
+  s1.4:
+    swap:
+      - from: Its logFC is about -8.6.
+        to: Swipe the table to the left to see its logFC in column 4, which is about -8.6.
+  s3.1:
+    swap:
+      - from: "\n   If buttons at the top are cut off"
+        through: "The arrow in its place brings it back.\n"
+        to: ""
+  s3.2:
+    status: workaround
+    why: The box for text has a menu of its own for fingers
+    swap:
+      - from: Click into the box that now holds `# Heading 1` and replace that text with this
+        to: >-
+          Copy the text below. Tap the box that now holds `# Heading 1`. Three dots appear at its right edge. Tap them,
+          then **Select All**. Tap them again, then **Paste**, so that this text replaces the old one
+  s3.3:
+    status: workaround
+    why: The list of datasets is cut off, so you type a part of the name
+    swap:
+      - from: Then choose the dataset under **Select a History Dataset Id:**.
+        to: >-
+          Then tap the box under **Select a History Dataset Id:**. You see only a part of the list, so type the first
+          word of the dataset's name and tap the name.
+  s4.1:
+    swap:
+      - from: then Filter, Compute and Datamash. Every box
+        to: then Filter and Compute. Every box
+  s4.2:
+    swap:
+      - from: At the bottom of the bar on the left, click **Exit**.
+        to: Swipe the bar at the bottom to its end and tap **Exit**.
+  s5.5:
+    swap:
+      - from: Scroll down to the heatmap and look at the names below it first.
+        to: Scroll down to the heatmap and look at the names below it first. Spread two fingers on it to make them larger.
+  s6.3:
+    status: workaround
+    why: Galaxy shows your corrected report only while you hold the phone sideways
+    swap:
+      - from: Click **Save**, then **Preview**.
+        to: >-
+          Tap **Save**, then **Preview**. Turn the phone sideways, because the report looks empty while you hold it
+          upright. Only a few lines fit, so scroll in them. The tables are the same as in [step 5.5](#s5.5), where you can
+          read them upright. On a small phone the report stays empty. Then read your sentences in the text instead.
+  s6.5:
+    status: workaround
+    why: The same holds for the list of corrected reports
+    swap:
+      - from: Click **This Invocation's Reports**, then the button with the eye (**View**).
+        to: Tap **This Invocation's Reports**. Turn the phone sideways again, and tap the button with the eye (**View**).
+  s6.7:
+    swap:
+      - from: In a small window, scroll the bar down to see it.
+        to: Swipe the bar sideways if you don't see it.

@@ -25,7 +25,7 @@ galaxy:
     runners:
       local:
         load: galaxy.jobs.runners.local:LocalJobRunner
-        workers: 3
+        workers: "@JOBS@"
     execution:
       default: docker
       environments:
@@ -39,4 +39,4 @@ galaxy:
     limits:
       - type: environment_total_concurrent_jobs
         id: docker
-        value: 3
+        value: "@JOBS@"

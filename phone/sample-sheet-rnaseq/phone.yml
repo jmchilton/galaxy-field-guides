@@ -1,0 +1,78 @@
+guide: sample-sheet-rnaseq
+draft: true
+
+everywhere:
+  - from: bar on the left
+    to: bar at the bottom
+
+page:
+  - from: "Section 3 and the final task need a mouse, or a text editor or spreadsheet program.\n\n"
+    to: ""
+  - from: Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard only.
+    to: In steps 3.3 and 3.4, parts of the form are wider than the screen. The steps say what to do about it.
+  - from: "If you use only a keyboard, your count tables need open links"
+    through: "react only to a mouse or a touch screen.\n\n"
+    to: ""
+  - from: " (this needs a mouse)"
+    to: ""
+  - from: " This needs a mouse."
+    to: ""
+  - from: Paste the lines, correct them in the box and click **Next**.
+    to: >-
+      Paste the lines, correct them in the box and tap **Next**. The left side of the box is out of sight, and the
+      names of the samples with it, but the lines stand in the same order as below.
+  - from: "> With a keyboard only, correct the lines in a text editor"
+    through: "wait for the same line.\n>\n"
+    to: ""
+  - from: With a mouse, paste the five lines and correct them again, because the new form doesn't keep them.
+    through: bring in your file again.
+    to: Paste the five lines and correct them again, because the new form doesn't keep them.
+
+steps:
+  s2.1:
+    swap:
+      - from: a server with Galaxy 26.2 or later, such as [usegalaxy.org](https://usegalaxy.org)
+        to: a server that has Galaxy's phone layout
+      - from: The panel on the right is your history, where Galaxy keeps files and results.
+        to: >-
+          Tap **History** at the bottom right. This is your history, where Galaxy keeps files and results. It covers
+          the page behind it, and another tap on **History** closes it. Open it like this each time a step speaks of
+          the history.
+  s2.3:
+    swap:
+      - from: Paste this link
+        to: (If a button isn't in the bar, swipe the bar sideways.) Paste this link
+  s3.1:
+    swap:
+      - from: "\n\n   <details>\n   <summary>With a keyboard only"
+        through: </details>
+        to: ""
+  s3.3:
+    status: workaround
+    why: The box is wider than the screen on both sides, and the table has no room for its headers and names
+    swap:
+      - from: Paste these four links into the box.
+        to: Paste these four links into the box. It is wider than the screen, so you see only a part of each link.
+      - from: If you don't see the headers, scroll up.
+        to: Its headers have no room on the screen.
+      - from: If names or headers are cut off, pull the line at the right of the column's header.
+        to: >-
+          The names are cut off at first. Above the first row are short upright lines. Put a finger on the second one
+          and pull it to the right until you can read the names.
+  s3.4:
+    status: workaround
+    why: One tap doesn't bring up the keyboard, and a phone has no Tab key
+    swap:
+      - from: Press Tab only once in each row.
+        through: what you type then replaces that name.
+        to: Swipe the table to the left until you see its last two columns, Condition and Replicate.
+      - from: click the cell under Condition, type the condition from section 1, press Tab, type the number of the replicate, and press Enter.
+        to: >-
+          tap the cell for Condition twice, quickly, so that the keyboard appears. Type the condition from section 1
+          and press Enter. Do the same in the cell beside it, with the number of the replicate.
+      - from: All four rows have a condition and a replicate, and the names
+        to: All four rows have a condition and a replicate. The word `mut` has no room, so it looks like "m…". The names
+      - from: If a name has changed, click it, type
+        to: If a name has changed, tap it twice, type
+      - from: The filled sheet. The links are cut off before the digit that differs, so go by the names
+        to: The filled sheet, swiped to the left, so that the links are out of sight. `mut` is cut off

@@ -1,0 +1,133 @@
+---
+/** A guide for readers who have only a phone. The text is the guide's own, changed by phone/<slug>/phone.yml. See docs/PHONE.md. */
+import { getCollection, render } from 'astro:content';
+import PageHeader from '../../../../components/PageHeader.astro';
+import Fold from '../../../../components/guide/Fold.astro';
+import GuideProgress from '../../../../components/guide/GuideProgress.vue';
+import GuideText from '../../../../components/guide/GuideText.astro';
+import TableOfContents from '../../../../components/guide/TableOfContents.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { loadPhone } from '../../../../lib/phone.mjs';
+import { absolute, allGuides, formatDuration, phoneStatus } from '../../../../lib/site-data';
+import { SITE, sitePath } from '../../../../site.config.mjs';
+
+export async function getStaticPaths() {
+  return (await getCollection('phone')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const guide = allGuides().find(({ slug }) => slug === entry.id)!;
+const { data } = guide;
+const { Content, headings } = await render(entry);
+const phone = loadPhone(entry.id);
+const objectives = data.objectives.filter((name) => !phone.not_taught.some(({ objective }) => objective === name));
+const steps = guide.page.steps.map(({ id }) => id);
+const differs = steps.flatMap((id) => {
+  const step = phone.steps[id];
+  return step && step.status !== 'works' ? [{ id, ...step }] : [];
+});
+const status = phoneStatus(guide);
+const contents = [
+  { slug: 'before-you-start', text: 'Before you start' },
+  ...headings.filter((heading) => heading.depth === 2),
+  { slug: 'what-to-remember', text: 'What to remember' },
+];
+---
+
+<BaseLayout title={`${data.title} (on a phone)`} description={data.tease} noindex>
+  <article>
+    <PageHeader title={data.title} description={data.tease} eyebrow={`On a phone · ${data.level}`}>
+      <nav slot="above" aria-label="Breadcrumb" class="mb-4 text-meta text-white/80" data-print="hide">
+        <ol class="flex flex-wrap gap-2">
+          <li><a class="underline hover:text-accent-gold" href={sitePath('/guides/')}>Guides</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a class="underline hover:text-accent-gold" href={guide.url}>{data.title}</a></li>
+        </ol>
+      </nav>
+      <p class="mt-3 hidden text-meta print:block">{absolute(`${guide.url}phone/`)}</p>
+    </PageHeader>
+
+    <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+      <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+        <strong>This is a draft, and you can't follow it yet.</strong> It needs Galaxy's layout for phones, which is
+        <a class="underline" href="https://github.com/galaxyproject/galaxy/pull/25498">still a proposal</a>. Nobody has
+        approved this page, and we have tried it only on an emulated phone.
+      </p>
+    </div>
+
+    <div class="sticky top-0 z-10 border-b border-line-strong bg-surface-raised px-4 py-2 sm:px-6" data-print="hide">
+      <div class="mx-auto max-w-3xl"><GuideProgress client:idle slug={guide.slug} steps={steps} /></div>
+    </div>
+
+    <div class="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+      <GuideText>
+        <Content />
+        <Fragment slot="between">
+          <section aria-labelledby="before-you-start" class="panel mt-6 p-5 sm:p-6">
+            <h2 id="before-you-start" class="text-h2 font-bold text-fg-strong">Before you start</h2>
+            <div class="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">
+              <div>
+                <h3 class="mb-1.5 font-bold text-fg-strong">What you will learn</h3>
+                <ul class="list-disc pl-[1.125rem]">
+                  {objectives.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <h3 class="mb-1.5 font-bold text-fg-strong">What you need</h3>
+                <ul class="list-disc pl-[1.125rem]">
+                  <li>An account on a Galaxy server with the layout for phones</li>
+                  <li>About {formatDuration(data.time_estimation)} with a computer. Nobody has timed it on a phone</li>
+                </ul>
+              </div>
+            </div>
+            {differs.length > 0 && <Fragment>
+              <h3 class="mb-1.5 mt-6 font-bold text-fg-strong">Steps that are harder on a phone</h3>
+              <ul class="list-disc pl-[1.125rem]">
+                {differs.map(({ id, status: how, why }) => <li>
+                  <a class="link" href={`#${id}`}>Step {id.slice(1)}</a>{how === 'computer' && ' needs a computer'}:
+                  {why}
+                </li>)}
+              </ul>
+            </Fragment>}
+            {phone.not_taught.length > 0 && <Fragment>
+              <h3 class="mb-1.5 mt-6 font-bold text-fg-strong">What only the guide for a computer teaches</h3>
+              <ul class="list-disc pl-[1.125rem]">
+                {phone.not_taught.map(({ objective, why }) => <li>{objective}. {why}</li>)}
+              </ul>
+            </Fragment>}
+            <div class="-mb-3 mt-6 text-meta">
+              <Fold title="How this page was checked">
+                {status ? (
+                  <Fragment>
+                    <p>{status.who} {status.result}</p>
+                    <p class="mt-2">
+                      A script doesn't have fingers or eyes. It followed the numbered steps and the final task. It
+                      didn't try the recoveries, or the section about your own data.
+                    </p>
+                    <p class="mt-2"><a class="link" href={status.source}>The whole result</a></p>
+                  </Fragment>
+                ) : (
+                  <p>No run has been saved yet.</p>
+                )}
+              </Fold>
+            </div>
+          </section>
+          <details class="panel mt-6 px-5 py-3" data-print="hide">
+            <summary class="cursor-pointer font-bold text-link">On this page</summary>
+            <nav aria-label="On this page" class="mt-3 pb-2"><TableOfContents headings={contents} /></nav>
+          </details>
+        </Fragment>
+      </GuideText>
+      <section aria-labelledby="what-to-remember" class="mt-10">
+        <h2 id="what-to-remember" class="text-h2 font-bold text-fg-strong">What to remember</h2>
+        <ul class="mt-3 list-disc space-y-1 pl-5">
+          {data.key_points.map((point) => <li>{point}</li>)}
+        </ul>
+      </section>
+      <p class="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line-strong pt-6 text-meta" data-print="hide">
+        <a class="link" href={guide.url}>The guide for a computer</a>
+        <a class="link" href={`${SITE.repository}/issues`}>Report a problem</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>

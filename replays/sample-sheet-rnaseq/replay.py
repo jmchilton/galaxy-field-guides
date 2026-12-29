@@ -20,6 +20,7 @@ Every label in a step comes from steps.yml, so a step fails if the page names so
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -31,7 +32,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/sample-sheet-rnaseq")]
 import checks  # noqa: E402
-from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
+from browser import Replay, committed_page, signed_in, write_phone_run, write_run  # noqa: E402
 from capture import Capture  # noqa: E402
 from playwright.sync_api import TimeoutError as PlaywrightTimeout  # noqa: E402
 from state import Galaxy  # noqa: E402
@@ -171,17 +172,21 @@ class Guide(Replay):
         self.page.wait_for_timeout(800)
 
     def write(self, row, column, text, then):
-        self.cell(row, column).click()
+        self.galaxy.double_tap(self.cell(row, column)) if self.phone else self.cell(row, column).click()
         self.page.keyboard.type(text)
         self.page.keyboard.press(then)
         self.page.wait_for_timeout(200)
 
     def newest(self):
         """The number of the newest item in the history."""
-        return int(re.match(r"\s*(\d+):", self.page.locator("#current-history-panel .content-item, .history-index .content-item").first.inner_text())[1])
+        self.galaxy.show_history()
+        number = int(re.match(r"\s*(\d+):", self.page.locator("#current-history-panel .content-item, .history-index .content-item").first.inner_text())[1])
+        self.galaxy.show_middle()
+        return number
 
     def why_red(self, item, name):
         """Click a red item as the page says, and read the reason. Anything but a failed download is a failure of the replay."""
+        self.galaxy.show_history()
         item.locator(".content-title").first.click()
         found = self.page.get_by_text(re.compile(r"Failed to fetch url")).locator("visible=true").first
         try:
@@ -230,6 +235,7 @@ class Guide(Replay):
                 self.picture("back-in-the-history")
                 raise DownloadFailed(reason)
             self.page.wait_for_timeout(200)
+        self.galaxy.show_middle()
         self.shows(f"Columns: Condition: {conditions} · Replicate: 1, 2")
         self.picture("line-there")
         assert self.chosen(INPUTS[0]) == name, f"the first input holds {self.chosen(INPUTS[0])}"
@@ -302,11 +308,14 @@ class Guide(Replay):
         item = self.galaxy.item(checks.ANNOTATION)
         self.icon("Delete", item).first.click()
         item.wait_for(state="hidden")
+        if not self.page.get_by_text("Paste Links/URLs", exact=True).locator("visible=true").count():
+            self.activity("Upload")  # on a phone, the history has closed the panel. The page says to look first
         self.paste_link(block('id="s2.3"'))
         return self.fetch_annotation()
 
     def get_ready(self):
         with self.step("s2.1"):
+            self.open_history()
             self.icon("Create new history").first.click()
             self.page.wait_for_timeout(1500)
         with self.step("s2.2"):
@@ -355,6 +364,10 @@ class Guide(Replay):
                 self.write(1, "list_identifiers", "SRR5085168", "Enter")
             found = self.names()
             assert found == list(checks.SAMPLES), f"the names are {found}"
+            if self.phone:
+                self.galaxy.drag(self.builder.locator('.ag-header-cell[col-id="list_identifiers"] .ag-header-cell-resize').first, 80)
+                cut_off = [self.cell(row, "list_identifiers").evaluate("e => e.scrollWidth > e.clientWidth") for row in range(4)]
+                assert not any(cut_off), "the names are still cut off"
         with self.step("s3.4"):
             rows = [("wt", "1"), ("mut", "2"), ("wt", "1"), ("mut", "2")] if self.broken == "swapped-labels" else ROWS
             if self.broken == "tab-on":
@@ -369,7 +382,11 @@ class Guide(Replay):
             assert found == [(name, *row) for name, row in zip(checks.SAMPLES, rows)], f"the table holds {found}"
             head, last = self.builder.locator(".ag-header").first, self.builder.locator('.ag-center-cols-container [row-index="3"]').first
             head.scroll_into_view_if_needed()
-            self.screenshot(head, last, pad=8)
+            if self.phone:  # the ends of the rows are out of sight
+                shown, end = self.builder.locator(".ag-root").first.bounding_box(), last.bounding_box()
+                self.screenshot(box={**shown, "height": end["y"] + end["height"] + 8 - shown["y"]})
+            else:
+                self.screenshot(head, last, pad=8)
         with self.step("s3.5"):
             if self.broken != "swapped-labels":
                 wanted = [(file, condition, replicate) for file, _, condition, replicate in SECTION_1]
@@ -384,6 +401,10 @@ class Guide(Replay):
 
     def fill_rows(self, rows):
         for number, (condition, replicate) in enumerate(rows):
+            if self.phone:
+                self.write(number, "Condition", condition, "Enter")
+                self.write(number, "Replicate", replicate, "Enter")
+                continue
             self.cell(number, "Condition").click()
             self.page.keyboard.type(condition)
             self.page.keyboard.press("Tab")
@@ -547,17 +568,23 @@ def main():
     parser.add_argument("--break", dest="broken", choices=BREAKS, help="; ".join(f"{k}: {v}" for k, v in BREAKS.items()))
     parser.add_argument("--window", default="1400x1000", help="size of the browser window (default: %(default)s)")
     parser.add_argument("--keep", type=Path, help="folder for the pictures and one of the whole window after each step")
+    parser.add_argument("--phone", action="store_true", help="the phone page on an emulated phone, with the server that GFG_SERVER=phone starts")
     args = parser.parse_args()
+    if args.phone:
+        os.environ["GFG_SERVER"] = "phone"
+        if args.window != parser.get_default("window") or args.broken:
+            parser.error("--phone has a screen of its own, and goes without --break")
+    folder = REPO / ("phone" if args.phone else "runs") / SLUG / ("runs" if args.phone else "") / (args.record or "")
     width, height = map(int, args.window.split("x"))
     if args.failed_download and (args.keyboard or args.broken):
         parser.error("--failed-download goes with the mouse and without --break")
     if args.screenshots and (args.keyboard or args.failed_download or args.window != parser.get_default("window")):
         parser.error("the guide's screenshot is taken at the default size and with the mouse")
-    if args.record and (REPO / "runs" / SLUG / args.record).exists():
+    if args.record and folder.exists():
         parser.error(f"there is already a run {args.record}")
     if args.record and (args.broken or args.stop_before) or args.screenshots and args.broken:
         parser.error("--break and --stop-before are for testing the replay, so they aren't recorded")
-    commit = committed_page(SLUG) if args.record else None
+    commit = committed_page(SLUG, *([f"phone/{SLUG}/phone.yml"] if args.phone else [])) if args.record else None
     facts = json.loads(server("status"))
     account = server("new-account", "replay").strip().splitlines()[-1]
     results, failure, guide, state, stopped = [], None, None, None, False
@@ -565,7 +592,7 @@ def main():
         images = args.keep or Path(work)
         images.mkdir(parents=True, exist_ok=True)
         try:
-            with signed_in(account, scale=2, size={"width": width, "height": height}) as galaxy:
+            with signed_in(account, scale=2, size={"width": width, "height": height}, phone=args.phone) as galaxy:
                 guide = Guide(galaxy, work, args.broken, images, bool(args.keep), args.keyboard, args.stop_before, args.failed_download)
                 guide.follow()
         except Stop:
@@ -575,18 +602,19 @@ def main():
             failure = str(problem)
             print(f"\nFAIL {failure}")
         if args.screenshots and not failure:
-            folder = GUIDE / "images"
-            folder.mkdir(exist_ok=True)
+            pictures = REPO / "phone" / SLUG / "images" if args.phone else GUIDE / "images"
+            pictures.mkdir(exist_ok=True)
             for step in guide.steps.values():
                 if step.get("screenshot"):
-                    shutil.copy(images / step["screenshot"], folder)
+                    shutil.copy(images / step["screenshot"], pictures)
     if not failure and not stopped:
         state = Capture(Galaxy.from_account(account), checks.TEXTS).everything()
         found = checks.run_checks(state, checks.STAGES)
         found.report()
         results = found.results
-    if args.record:
-        folder = REPO / "runs" / SLUG / args.record
+    if args.record and args.phone:
+        write_phone_run(args.record, SLUG, facts, commit, results, guide, failure, state)
+    elif args.record:
         write_run(folder, SLUG, facts, commit, results, guide, failure, state=state,
                   leaves_out=[*([f"The window was {args.window}."] if args.window != parser.get_default("window") else []),
                               *(["The keyboard was used alone only from Create to Import, for the sheet of section 3 and both sheets of the final task. The script put the focus on Create and chose the file. All other steps used the mouse."] if args.keyboard else []),
@@ -600,6 +628,8 @@ def main():
         picture = REPO / ".cache" / f"{SLUG}-replay-failure.png"
         picture.write_bytes(guide.failure_picture)
         print(f"The screen at that moment: {picture}")
+    for step, found in guide.trouble.items() if guide else []:
+        print(*(f"{step} {one['kind']}: {one['what']}" for one in found), sep="\n")
     for item in guide.off_route if guide else []:
         print(f"Not the reader's route in {item['step']}: {item['why']}")
     if stopped:
