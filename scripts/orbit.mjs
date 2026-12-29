@@ -99,11 +99,12 @@ function orbit(run, args, { minutes = 5, env = {} } = {}) {
   let errors = '';
   let looked = Date.now();
   let line = '';
+  const local = new Set();
   child.stdout.on('data', (data) => {
     output += data;
     const lines = (line + data).split('\n');
     line = lines.pop();
-    if (lines.some(mayHaveAskedGalaxy)) looked = Date.now();
+    if (lines.filter((whole) => mayHaveAskedGalaxy(whole, local)).length) looked = Date.now();
   });
   child.stderr.on('data', (data) => (errors += data));
   return new Promise((resolve) => {

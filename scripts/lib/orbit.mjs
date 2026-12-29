@@ -234,11 +234,21 @@ export async function untilQuiet(get, looked, minutes, pause = 3000) {
   return 'late';
 }
 
-/** Whether a line that Orbit prints ends a tool that can have looked at Galaxy. These three only touch its own files. */
-export function mayHaveAskedGalaxy(line) {
+/**
+ * Whether a line that Orbit prints ends a tool that can have looked at Galaxy. Three tools only touch Orbit's own files,
+ * and so do shell commands that name neither Galaxy nor an address, such as a search in its notebook. `local` remembers
+ * those from the line that starts them. In doubt the answer is no: then Orbit hears once more that Galaxy has finished.
+ */
+export function mayHaveAskedGalaxy(line, local = new Set()) {
+  if (line.startsWith('{"type":"tool_execution_start"')) {
+    const { toolCallId, toolName, args } = JSON.parse(line);
+    if (toolName === 'bash' && !/galaxy|api|http|curl/i.test(args?.command ?? '')) local.add(toolCallId);
+    return false;
+  }
   if (!line.startsWith('{"type":"tool_execution_end"')) return false;
+  const [, id] = line.match(/"toolCallId":"([^"]+)"/) ?? [];
   const [, tool] = line.match(/"toolName":"([^"]+)"/) ?? [];
-  return !['read', 'write', 'edit'].includes(tool);
+  return !['read', 'write', 'edit'].includes(tool) && !local.has(id);
 }
 
 /** Did the learner get what the route promises? turns: [{ id, …readEvents() }]. A turn that didn't run fails. */
