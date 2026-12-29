@@ -33,6 +33,7 @@ Run the replay on the new Galaxy version (`skills/replay-and-screenshots`). For 
 | A step, a downloaded file, or a data, tool or workflow version | Literal run, then science and Galaxy reviews, then approval |
 | Anything else on the page or in its records | Science and Galaxy reviews, then approval |
 | Wording or a picture | Also the teaching or the accessibility review |
+| A step, a setting, the data, an expected result or an objective, if the guide has a page in `orbit/<slug>/` | Also `skills/orbit-page`: change the messages and the page, and run them again |
 | Only what `pnpm check:online` reported about a server or a bug | `pnpm validate` |
 
 A second review can be short, but it must be a new one. Collect small fixes and make them together.

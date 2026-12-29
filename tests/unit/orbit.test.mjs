@@ -17,6 +17,7 @@ import {
   redact,
   transcript,
   turnArgs,
+  withoutPage,
   withoutSkipped,
 } from '../../scripts/lib/orbit.mjs';
 import { orbitRuns, pageProblems, withMessages, wording } from '../../src/lib/orbit.mjs';
@@ -250,6 +251,19 @@ it('the transcript has the conversation, and no account', () => {
 });
 
 describe('the page for readers', () => {
+  it('is missed when a guide has none', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orbit-pages-'));
+    const write = (file) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), '');
+    };
+    ['with', 'route-only', 'neither'].forEach((slug) => write(`content/guides/${slug}/index.md`));
+    write('content/guides/not-a-guide/notes.txt');
+    ['with/guided.md', 'with/guided.yml', 'route-only/guided.yml'].forEach((file) => write(`orbit/${file}`));
+    expect(withoutPage(root).sort()).toEqual(['neither', 'route-only']);
+    fs.rmSync(root, { recursive: true });
+  });
+
   const route = { ...ROUTE, turns: [...ROUTE.turns, { id: 'end', says: 'Look:\n\n```\na\tb\n```\n' }] };
   const fence = (id, indent = '') => `${indent}\`\`\`orbit\n${indent}${id}\n${indent}\`\`\``;
 

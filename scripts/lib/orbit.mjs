@@ -30,6 +30,15 @@ export function readRoute(root, slug, name = 'guided') {
   return { route, problems };
 }
 
+/** Guides that nobody can do with Orbit yet, because orbit/<slug>/guided.md is missing. */
+export function withoutPage(root) {
+  const guides = path.join(root, 'content/guides');
+  return fs
+    .readdirSync(guides)
+    .filter((slug) => fs.existsSync(path.join(guides, slug, 'index.md')))
+    .filter((slug) => !fs.existsSync(path.join(root, 'orbit', slug, 'guided.md')));
+}
+
 /** The guided route has to teach what the guide teaches, or say why it can't. */
 export function objectiveProblems(route, objectives, complete) {
   const taught = route.turns.flatMap(({ teaches }) => teaches);

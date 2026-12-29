@@ -77,4 +77,4 @@ Leave `draft: true`. Leave `maintainers` and `contributions` empty until the peo
 
 ## Done when
 
-`pnpm validate <slug>` shows no errors or warnings, no TODO is left, and the only gaps are screenshots, runs, reviews and approval. Next: `skills/replay-and-screenshots`, because the reviewers need the pictures.
+`pnpm validate <slug>` shows no errors or warnings, no TODO is left, and the only gaps are screenshots, runs, reviews and approval. Next: `skills/replay-and-screenshots`, because the reviewers need the pictures. When the steps are stable, the guide also gets a page for Orbit (`skills/orbit-page`). Its messages reuse your questions, settings and expected results, so keep each setting and its reason together on the page.

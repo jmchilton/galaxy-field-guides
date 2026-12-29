@@ -2,7 +2,7 @@
 
 [Orbit](https://galaxyproject.org/agents/orbit/) is Galaxy's agent: a person says what they want, and it uses Galaxy for them. A **route** is the list of messages that takes a learner through one of our guides this way. The aim is the same science and the same learning objectives as on the page, with the clicking left to Orbit.
 
-A route can also have a **page for readers**, `orbit/<slug>/guided.md`, at `/guides/<slug>/orbit/`. The yeast guide has one. Our site has a page about Orbit at `/orbit/`. All of them are drafts, and no run here counts towards the status of a guide.
+A route can also have a **page for readers**, `orbit/<slug>/guided.md`, at `/guides/<slug>/orbit/`. `pnpm orbit check` names the guides without one, and `skills/orbit-page` says how to make it. Our site has a page about Orbit at `/orbit/`. All of them are drafts, and no run here counts towards the status of a guide.
 
 ## Set it up once
 

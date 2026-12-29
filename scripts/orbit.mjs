@@ -35,6 +35,7 @@ import {
   redact,
   transcript,
   turnArgs,
+  withoutPage,
   withoutSkipped,
 } from './lib/orbit.mjs';
 import { pageProblems, wording } from '../src/lib/orbit.mjs';
@@ -310,6 +311,8 @@ const commands = {
         failed += problems.length;
       }
     }
+    const without = slug ? [] : withoutPage(ROOT);
+    if (without.length) console.log(`\nNo page for Orbit yet (skills/orbit-page): ${without.join(', ')}`);
     process.exitCode = failed ? 1 : 0;
   },
 

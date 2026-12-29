@@ -60,11 +60,14 @@ The outlines are in `planning/guides/<slug>/`. The folder's name is the guide's 
 | 8 | Replay again and retake the pictures | `replay-and-screenshots` | yes | The replay passes twice |
 | 9 | **Literal run.** A fresh agent follows only the page. Fix it and repeat | `literal-run` | yes | A run of the current steps passes with no guide or Galaxy departures |
 | 10 | Review the final page again, briefly | the same four | the same two | The newest of each approves the page as it is |
-| 11 | Measure how much the reviewers miss | `test-a-reviewer` | | `catch_rate` is filled in |
-| 12 | Convert it | `convert-to-ottr` | | `pnpm ottr` reports no difference, and you read the chapter |
-| 13 | Hand over to a person | | | See below |
+| 11 | **Do it in Orbit too.** Write the messages with which a reader gets the same results from Galaxy's agent, run them, and write their page | `orbit-page` | yes | A run with the page's messages passes, and you read its transcript |
+| 12 | Measure how much the reviewers miss | `test-a-reviewer` | | `catch_rate` is filled in |
+| 13 | Convert it | `convert-to-ottr` | | `pnpm ottr` reports no difference, and you read the chapter |
+| 14 | Hand over to a person | | | See below |
 
 Steps 6, 9 and 10 need **new agents** that haven't seen your work. If you can't start one, say so and leave that step open. Don't do it yourself and call it independent.
+
+Step 11 can come earlier for a draft that is waiting for steps 6 to 10. It needs step 3, and has to be repeated when the steps, the data or the objectives change.
 
 Runs, reviews and approvals hold a fingerprint of what they were about, and stop counting when it changes. `skills/update-guide` has a table of what to repeat, and `pnpm validate <slug>` tells you.
 
@@ -96,10 +99,11 @@ Runs, reviews and approvals hold a fingerprint of what they were about, and stop
 | First job of each tool | Minutes, while Docker downloads its image. Run each tool once before you time anything |
 | One replay of the first guide | About 4 minutes, and longer on a busy machine |
 | One literal run | About an hour |
+| One run of a guide in Orbit | 10 to 60 minutes, and part of a ChatGPT subscription's allowance |
 | `pnpm test` | One or two minutes. More than three on a busy machine |
 | `pnpm check:hub` | One or two minutes for each guide, after you fetched the hub (`docs/HUB.md`). CI runs it too |
 
-Do **one heavy thing at a time**: a build, a browser test, a replay or a literal run. Two at once used up 14 GB of memory and stopped Galaxy in the middle of a run. Agents share one Galaxy server, so read `docs/GALAXY_SERVER.md` before you start or stop it. Writing, reviewing text and `pnpm validate` can go on beside anything. Stop only processes that you started, by their ID.
+Do **one heavy thing at a time**: a build, a browser test, a replay, a literal run or a run in Orbit. Two at once used up 14 GB of memory and stopped Galaxy in the middle of a run. Agents share one Galaxy server, so read `docs/GALAXY_SERVER.md` before you start or stop it. Writing, reviewing text and `pnpm validate` can go on beside anything. Stop only processes that you started, by their ID.
 
 **Handing over.** Report what was done with the evidence for each step, what `pnpm validate <slug>` still lists, what you couldn't check, and the questions only a person can answer, most useful first.
 

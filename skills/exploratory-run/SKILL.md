@@ -41,6 +41,7 @@ Save no passwords, API keys or account files.
 Write `evals/<slug>/checks.py` and `test_checks.py` while you remember what can go wrong. Write them against the saved `state.json`, so that you don't need Galaxy for each try. Take the shape from the workbook guide's, and read "What makes a checker worth having" in `docs/EVALS.md`.
 
 - Capture the state of real wrong histories in `evals/<slug>/wrong_states/`, one mistake each, and test that the right check fails on each.
+- Check what Galaxy holds, not how it got there. The same checker grades the guide when a reader does it in Orbit (`skills/orbit-page`), where nobody clicks. If a check only makes sense for clicks, say so in its name.
 - Counting isn't enough. Two swapped files have the same number of reads, so compare the address each file came from.
 - Set limits between the good value and the wrong one, and write both down.
 - Work out the main result once without Galaxy, with a script that shares no code with the tools: `independent_check.py`.
