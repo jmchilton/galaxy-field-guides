@@ -1,0 +1,53 @@
+id: 2026-12-29-replay-2
+guide: evo2-finetuning
+kind: replay
+date: '2026-12-29'
+page_commit: b174be0438d9
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65aa249dfb8adf522ada0bf52cb0323
+  server: local
+account: fresh
+agent: null
+access:
+- guide-files
+- browser
+- galaxy-api
+result: fail
+summary: Isolated AWS Brev Galaxy. Stopped at s2.8. Inspect the existing Galaxy history before retrying.
+checks: []
+departures: []
+tools: []
+timings:
+- step: s1.1
+  seconds: 0
+  note: 'Not the reader''s route: uses a staged and SHA-256-verified copy of the pinned NCBI download'
+- step: s1.2
+  seconds: 0
+- step: s1.3
+  seconds: 0
+- step: s1.4
+  seconds: 0
+- step: s1.5
+  seconds: 0
+- step: s1.6
+  seconds: 0
+- step: s1.7
+  seconds: 6
+- step: s2.1
+  seconds: 0
+  note: 'Not the reader''s route: uses the SHA-256-verified companion file directly from this checkout'
+- step: s2.2
+  seconds: 0
+- step: s2.3
+  seconds: 0
+- step: s2.4
+  seconds: 0
+- step: s2.5
+  seconds: 0
+- step: s2.6
+  seconds: 0
+- step: s2.7
+  seconds: 0
+  note: The history control was unavailable. The submission guard still requires the exact existing history.
+fingerprint: steps-16e315cc3136d377

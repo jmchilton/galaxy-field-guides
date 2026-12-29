@@ -76,7 +76,7 @@ claims:
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/state.json. Saved metric rows from both jobs.'}
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/timings.json. Observed job timings.'}
-runs: [2026-12-29-explore-1, 2026-12-29-explore-2, 2026-12-29-explore-3, 2026-12-29-replay-1]
+runs: [2026-12-29-explore-1, 2026-12-29-explore-2, 2026-12-29-explore-3, 2026-12-29-replay-1, 2026-12-29-replay-2]
 reviews:
   - kind: science
     reviewer: {model: GPT-6.2 Sol, tool: Codex}
@@ -94,4 +94,12 @@ reviews:
     catch_rate: null
     skill_version: 93d04e5b4f4e
     fingerprint: page-ef268bdd232e9703
+  - kind: science
+    reviewer: {model: GPT-6.2 Sol, tool: Codex}
+    date: 2026-12-29
+    result: approved
+    report: runs/evo2-finetuning/reviews/2026-12-29-science-3.md
+    catch_rate: null
+    skill_version: e8253abff29a
+    fingerprint: page-7073467cb5e14b87
 approval: null

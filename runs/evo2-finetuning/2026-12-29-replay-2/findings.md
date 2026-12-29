@@ -1,0 +1,16 @@
+# Evo2 Python replay-2 departure
+
+The first and only replay-2 launch used source `b174be0438d96c356c0b618f5d0a737d8858b3c2`, steps fingerprint `steps-16e315cc3136d377`, and the isolated Galaxy commit `fe84c387a65aa249dfb8adf522ada0bf52cb0323` on 29 December 2026. The process exited 1 at s2.8. The terminal reported “Stopped at s2.8. Inspect the existing Galaxy history before retrying.” The saved record has no finer s2.8 timing, fixed diagnostic, or selector exception.
+
+The record reports six seconds for s1.7 and rounded zero seconds for each later completed step. The upload and exact stored FASTA checks passed. Import and the two displayed numeric settings passed. In s2.7 the optional **Send results to a new history** control was unavailable. The replay continued with its required exact existing-history request guard.
+
+At 22:03:45 UTC the exact replay account had one imported workflow, one successful upload job, and a green FASTA at reader history item 1. There were zero invocations, no dispatch latch and no submission receipt. The Galaxy worker independently found zero invocation POST access-log rows for the imported workflow. The saved browser process had reported no guard rejection. No four-job workflow, archive, or restoration result exists for this replay.
+
+The tested JavaScript route opened the run form directly, waited for **Run Workflow** with an exact role/name locator or the same button’s `#run-workflow` ID, then attempted up to 24 Tabs and used Enter on focus or a pointer click. Python reached the form through the guide's card and used a single exact role/name pointer click, without the ID fallback. Both registered an exact same-origin response wait. The Python source wraps locator-click and response-wait timeouts together. Its first stored post-acknowledgement display diagnostic would have started at **History Options**. This did not reach acknowledgement.
+
+A locator match, button actionability or overlay, and an activation that produced no exact POST remain distinct possibilities. The saved evidence does not isolate one. The pinned client renders **Run Workflow** in a button with `id="run-workflow"` and `data-description="execute workflow button"`. It disables activation while validation, current-history mutability, credentials, or notification checks block running. None of those conditions was observed in replay-2. A future diagnostic could separately measure locator match, enabled state, unobstructed click readiness, and observation of the exact same-origin POST, recording only fixed labels and durations. The launch latch and request guard must precede any real activation.
+
+The private evidence workspace retains the original run YAML and its checksum. This draft record preserves its fields. Read-only account reconciliation completed. No workflow executed after the departure.
+
+
+A later isolated browser diagnostic blocked workflow POSTs independently of the browser. A synthetic invocation POST to its relay returned HTTP 405. The browser ended at login before reaching the workflow form. It did not observe button actionability or keyboard activation. A final read-only check again found zero invocations and no dispatch marker for replay-2.
