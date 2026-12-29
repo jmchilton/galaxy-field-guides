@@ -10,6 +10,8 @@ const end = start < 0 ? text.length : start;
 <div class="prose mt-8" set:html={text.slice(end)} />
 
 <script>
+  import { copyLabel } from './copy-label.mjs';
+
   // A table that fits needs no Tab stop. Without this script every table has one, so none is out of reach
   const update = new ResizeObserver((entries) => {
     for (const { target } of entries) {
@@ -31,8 +33,7 @@ const end = start < 0 ? text.length : start;
     button.type = 'button';
     const place = document.createElement('span');
     place.className = 'sr-only';
-    const step = box.closest('.fg-step')?.id.slice(1);
-    place.textContent = step ? ` the text in step ${step}` : ' the text below';
+    place.textContent = ` ${copyLabel(box)}`;
     button.append('Copy', place);
     row.append(status, button);
     rows.push(row);

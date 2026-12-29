@@ -1,0 +1,18 @@
+{
+  "workflow": "Prepare FASTA and fine-tune Evo2 1B",
+  "source": "files/evo2-finetuning.gxwf.yml",
+  "workflow_sha256": "1741fb1cce719cf5db2a29a4686ddac013eb6e40b16f3f31e66546cef848964a",
+  "test_sha256": "85f1046696bbcb50c4d15b1d6d74541baff18f356de771b2507734c31c304204",
+  "date": "2026-12-29",
+  "galaxy": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65aa249dfb8adf522ada0bf52cb0323"
+  },
+  "planemo": "0.75.48",
+  "tests": [
+    {
+      "test": "evo2-finetuning.gxwf.yml_0",
+      "status": "success"
+    }
+  ]
+}

@@ -445,6 +445,8 @@ class Evo2Replay(Replay):
         self.evidence, self.gate, self.reference = evidence, gate, reference
         self.private_screenshot = private_screenshot
         self.invocation_id = None
+        self.upload_diagnostic = None
+        self.invocation_diagnostic = None
 
     def below_top_bar(self):
         # A browser or server failure can reveal account data outside the top bar too.
@@ -477,10 +479,30 @@ class Evo2Replay(Replay):
             browse = self.page.get_by_role("button", name=name, exact=True).or_(self.page.get_by_role("link", name=name, exact=True))
             self.galaxy.upload_through(browse.locator("visible=true").first, self.reference)
         with self.step("s1.7"):
-            self.page.get_by_role("button", name=self.label("Start upload"), exact=True).locator("visible=true").last.click()
-            self.galaxy.wait_until_done(REFERENCE)
+            self.start_upload()
+            item = self.galaxy.wait_until_done(REFERENCE)
+            self.upload_diagnostic = "An upload item was ready, but the exact FASTA and history binding did not verify."
             self.dataset = self.evidence.verified_reference(self.history_id)
+            self.upload_diagnostic = "The stored FASTA matched, but the replay did not confirm its displayed format and number."
+            self.confirm_reference_item(item)
+            self.upload_diagnostic = None
         self.gate.phase = "import"
+
+    def start_upload(self):
+        self.label("Start" if "Start" in self.labels("s1.7") else "Start upload")
+        self.upload_diagnostic = "Activation of the pinned upload Start control was not confirmed."
+        self.page.locator('[data-test-id="start-upload"]:visible, [data-test-id="upload-method-inline-start"]:visible').click()
+        self.upload_diagnostic = "Start was activated, but the replay did not confirm a successful upload item."
+
+    def confirm_reference_item(self, item):
+        require(item.get_attribute("data-hid", timeout=15_000) == str(self.dataset["hid"]),
+                "The history item number differs from the verified FASTA")
+        if "format" in self.labels("s1.7"):
+            datatype = item.locator(".details.not-loading .datatype")
+            if not datatype.is_visible():
+                item.locator(".content-title").click(timeout=15_000)
+            datatype.get_by_text(self.label("format"), exact=True).wait_for(timeout=15_000)
+            datatype.get_by_text("fasta", exact=True).wait_for(timeout=15_000)
 
     def run_workflow(self):
         with self.step("s2.1"):
@@ -541,7 +563,34 @@ class Evo2Replay(Replay):
             require(isinstance(response, list) and len(response) == 1 and re.fullmatch("[a-f0-9]+", response[0].get("id", "")),
                     "Galaxy did not acknowledge exactly one invocation. Inspect Galaxy before retrying.")
             self.invocation_id = response[0]["id"]
+            self.confirm_invocation()
             self.wait_for_outputs()
+
+    def confirm_invocation(self):
+        self.invocation_diagnostic = "The replay did not confirm the acknowledged invocation in the history list."
+        timeout = 15_000
+        menu = self.page.locator('[data-description="history options"]')
+        menu.get_by_role("button", name=self.label("History Options"), exact=True).click(timeout=timeout)
+        self.page.locator(".history-options-button-menu").get_by_role(
+            "link", name=self.label("Show Invocations"), exact=True
+        ).click(timeout=timeout)
+        path = f"{self.gate.origin}/histories/{self.history_id}/invocations"
+        self.page.wait_for_url(path, timeout=timeout)
+        rows = self.page.locator('.grid-invocation [data-description="grid item"]')
+        workflow = rows.get_by_role("button", name=WORKFLOW_NAME, exact=True)
+        workflow.wait_for(timeout=timeout)
+        require(rows.count() == 1, "The reader history does not display exactly one invocation")
+        workflow.click(timeout=timeout)
+        path = f"{self.gate.origin}/workflows/invocations/{self.invocation_id}"
+        self.page.wait_for_url(path, timeout=timeout)
+
+        self.invocation_diagnostic = "The replay did not confirm the FASTA and its number in the acknowledged invocation."
+        self.page.get_by_role("link", name="Inputs", exact=True).click(timeout=timeout)
+        self.page.wait_for_url(f"{path}/inputs", timeout=timeout)
+        self.page.locator('[data-description="input table"] [data-label="Genome FASTA"]').locator(
+            f'.content-item[data-hid="{self.dataset["hid"]}"] .content-title'
+        ).filter(has_text=re.compile(rf"^\s*{re.escape(REFERENCE)}\s*$")).wait_for(timeout=timeout)
+        self.invocation_diagnostic = None
 
     def same_history(self, title):
         cog = self.page.locator('[data-test-id="workflow-run-settings-button"]').first
@@ -606,6 +655,12 @@ class Evo2Replay(Replay):
             with os.fdopen(os.open(self.private_screenshot, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
                 stream.write(picture)
 
+    def inspect_training(self):
+        command = self.preview(OUTPUTS[6], re.compile(r"--max-steps"))
+        require(command_has(self.preview_text(command), {"--max-steps": "2", "--micro-batch-size": "1"}),
+                "Visible training command differs from the approved caps")
+        self.metric(OUTPUTS[5], 1)
+
     def inspect_results(self):
         with self.step("s3.1"):
             manifest = self.preview(OUTPUTS[1], re.compile(BASE_REVISION))
@@ -617,7 +672,7 @@ class Evo2Replay(Replay):
             require(all(re.search(rf'"{name}"\s*:\s*0\.05\b', text) for name in ("valid_split", "test_split")),
                     "Preprocessing manifest did not show both configured holdouts")
         with self.step("s3.3"):
-            self.metric(OUTPUTS[5], 1)
+            self.inspect_training()
         with self.step("s4.1"):
             starting, trained, indexed = (
                 self.galaxy.item(item_name(OUTPUTS[i])).get_attribute("data-hid") for i in (0, 4, 2)
@@ -679,6 +734,15 @@ def record_run(folder, commit, checks, replay, failure=None, state=None, job_ver
     record = folder / "run.yml"
     facts = yaml.safe_load(record.read_text())
     facts["summary"] = f"Isolated AWS Brev Galaxy. {facts['summary']}"
+    if failure and replay and getattr(replay, "invocation_diagnostic", None):
+        facts["departures"].append({
+            "step": "s2.8",
+            "printed": "In History Options, choose Show Invocations. Open the invocation and confirm the FASTA item number.",
+            "happened": replay.invocation_diagnostic,
+            "class": "agent",
+            "resolved": False,
+            "resolution": None,
+        })
     for workflow in facts.get("workflows", ()):
         workflow["version"] = WORKFLOW_RELEASE
     if job_versions:
@@ -704,6 +768,59 @@ def save_pending(folder, body, receipt, raw_restore, split_attestation, account)
     write_json(folder / SPLIT_ATTESTATION, split_attestation)
     (folder / "restore.json").write_bytes(raw_restore)
     write_json(folder / "replay-receipt.json", receipt)
+
+
+def save_submission(folder, replay, viewport):
+    """Keep the forwarded request binding even if the browser could not display an invocation."""
+    if replay.gate.forwarded:
+        write_json(folder / "submission.json", {
+            "workflow": replay.gate.workflow_id,
+            "history": replay.gate.history_id,
+            "reference_hda": replay.gate.dataset_id,
+            "invocation": replay.invocation_id,
+            "viewport": viewport,
+        })
+
+
+def reconcile_saved(folder, account, launch_lock):
+    """Capture a stopped replay's existing invocation with GETs only. Preserve the browser record."""
+    record = yaml.safe_load((folder / "run.yml").read_text())
+    require(record["guide"] == SLUG and record["kind"] == "replay" and record["result"] == "fail"
+            and record["galaxy"]["commit"] == GALAXY_COMMIT, "Expected a stopped replay on the pinned Galaxy")
+    target = folder / "reconciled"
+    require(not target.exists(), "This departure already has a read-only capture")
+    binding = json.loads((folder / "submission.json").read_text())
+    locked = json.loads(launch_lock.read_text())
+    keys = ("workflow", "history", "reference_hda")
+    require(all(isinstance(binding.get(key), str) and re.fullmatch("[a-f0-9]+", binding[key]) for key in keys)
+            and locked == {key: binding[key] for key in keys}, "The submission does not match the existing launch latch")
+    require(binding["viewport"] in ("1400x1000", "1280x800"), "Unknown recorded replay viewport")
+
+    evidence = Evidence(account)
+    require(evidence.capture.state["galaxy_version"] == GALAXY_VERSION
+            and evidence.galaxy.get("users/current").get("is_admin") is False,
+            "Use the same private ordinary reader account on the pinned Galaxy")
+    require(evidence.one_history() == binding["history"] and evidence.one_workflow() == binding["workflow"],
+            "The existing history or imported workflow differs from the submitted binding")
+    invocations = evidence.capture.every("invocations")
+    require(len(invocations) == 1, "Expected exactly one existing invocation. Further submission is blocked.")
+    invocation_id = invocations[0]["id"]
+    require(re.fullmatch("[a-f0-9]+", invocation_id) and binding["invocation"] in (None, invocation_id),
+            "The existing invocation differs from Galaxy's acknowledgement")
+
+    body, receipt, raw_restore, indexed, _ = evidence.completed(
+        invocation_id, binding["history"], binding["reference_hda"]
+    )
+    add_replay_receipt(receipt, binding["reference_hda"], binding["viewport"])
+    target.mkdir()
+    save_pending(target, body, receipt, raw_restore, indexed, account)
+    return invocation_id
+
+
+def add_replay_receipt(receipt, dataset_id, viewport):
+    receipt.update({"reference_hda": dataset_id, "reference_sha256": FASTA_SHA,
+                    "workflow_file_sha256": WORKFLOW_SHA, "workflow_source_commit": WORKFLOW_COMMIT,
+                    "viewport": viewport})
 
 
 def qualify_saved(folder, archive_file, checker):
@@ -767,13 +884,24 @@ def main():
     mode.add_argument("--account", type=Path, help="private fresh reader account file for an approved slot")
     parser.add_argument("--guide-root", type=Path, default=REPO, help="read-only corrected checkout for offline modes")
     parser.add_argument("--archive-attestation", type=Path, help="independent operator archive receipt for --qualify")
-    parser.add_argument("--approved-origin", help="approved private loopback Galaxy URL for the live replay")
+    parser.add_argument("--approved-origin", help="approved private loopback Galaxy URL")
+    parser.add_argument("--reconcile", type=Path, metavar="RUN_FOLDER",
+                        help="read an existing invocation after a browser departure, using the same --account")
     parser.add_argument("--reference-gzip", type=Path, help="staged NCBI gzip downloaded outside this script")
     parser.add_argument("--galaxy-commit", help="source commit attested by the isolated Galaxy operator")
     parser.add_argument("--window", default="1400x1000", choices=("1400x1000", "1280x800"))
     parser.add_argument("--private-screenshot", type=Path, help="one cropped training validation row in an owned private directory")
     parser.add_argument("--record", metavar="RUN_ID", help="save sanitized replay evidence for later qualification")
     args = parser.parse_args()
+    if args.reconcile:
+        if not args.account or not args.approved_origin or args.galaxy_commit != GALAXY_COMMIT:
+            parser.error("--reconcile requires the same private --account, approved origin and pinned Galaxy commit")
+        account = private_account(args.account, args.approved_origin)
+        account_path = args.account.resolve()
+        launch_lock = account_path.with_name(account_path.name + ".evo2-launch.json")
+        invocation = reconcile_saved(args.reconcile, account, launch_lock)
+        print(f"Read-only evidence captured for existing invocation {invocation}. The original browser record is unchanged.")
+        return 2
     if args.preflight:
         check_guide(args.guide_root)
         print(f"Corrected workflow release {WORKFLOW_RELEASE} verified at {WORKFLOW_COMMIT}.")
@@ -828,7 +956,11 @@ def main():
                 replay.follow()
             except (AssertionError, BrowserError, OSError, ValueError):
                 failure = f"Stopped at {replay._now or 'setup'}. Inspect the existing Galaxy history before retrying."
+                diagnostic = replay.upload_diagnostic or replay.invocation_diagnostic
+                if diagnostic:
+                    failure = f"{failure} {diagnostic}"
                 record_run(folder, commit, [], replay, failure=failure)
+                save_submission(folder, replay, args.window)
                 print(failure)
                 if replay.invocation_id:
                     print(f"Existing invocation: {replay.invocation_id}")
@@ -842,13 +974,15 @@ def main():
         body, receipt, raw_restore, indexed, job_versions = evidence.completed(
             replay.invocation_id, replay.history_id, replay.dataset["id"]
         )
-        receipt.update({"reference_hda": replay.dataset["id"], "reference_sha256": FASTA_SHA,
-                        "workflow_file_sha256": WORKFLOW_SHA, "workflow_source_commit": WORKFLOW_COMMIT,
-                        "viewport": args.window})
+        add_replay_receipt(receipt, replay.dataset["id"], args.window)
         replay.blocked = True
         record_run(folder, commit, [], replay, failure=PENDING, state=body["state"], job_versions=job_versions)
         save_pending(folder, body, receipt, raw_restore, indexed, account)
     except (AssertionError, KeyError, OSError, ValueError):
+        if not folder.exists():
+            failure = "Browser replay finished. Read-only evidence capture needs inspection for the existing invocation."
+            record_run(folder, commit, [], replay, failure=failure)
+            save_submission(folder, replay, args.window)
         print(f"Evidence capture needs inspection for the existing invocation {replay.invocation_id}.")
         return 1
     print(f"Captured invocation {replay.invocation_id}. {PENDING}")

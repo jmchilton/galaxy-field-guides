@@ -34,7 +34,7 @@ steps:
     screenshot: null
   - id: s1.7
     labels:
-      - Start upload
+      - Start
       - format
     expected: The history contains GCF_000146045.2_R64_genomic.fna with datatype fasta. This reference has 17 records and 12,157,105 bases.
     screenshot: null
@@ -75,6 +75,8 @@ steps:
     screenshot: null
   - id: s2.7
     labels:
+      - name: Workflow Run Settings
+        icon: true
       - Send results to a new history
     expected: null
     screenshot: null

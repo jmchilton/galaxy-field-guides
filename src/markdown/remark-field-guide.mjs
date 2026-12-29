@@ -114,8 +114,9 @@ export const readFaq = (faqDir) => (name) => {
  * @param {string} [options.faqDir] Folder with the vendored FAQs
  * @param {(slug: string, step: string) => string} [options.reportUrl] Where "Didn't work?" goes
  * @param {(path: string) => string} [options.sitePath] Makes a link of /guides/<slug>/, if the site isn't at the top of a domain
+ * @param {string} [options.siteUrl] Site origin and base for printable companion workflow addresses
  */
-export default function remarkFieldGuide({ faqDir, reportUrl, sitePath } = {}) {
+export default function remarkFieldGuide({ faqDir, reportUrl, sitePath, siteUrl } = {}) {
   return (tree, file) => {
     const dir = file.path ? path.dirname(file.path) : null;
     const report = reportUrl && dir ? (step) => reportUrl(path.basename(dir), step) : null;
@@ -123,7 +124,11 @@ export default function remarkFieldGuide({ faqDir, reportUrl, sitePath } = {}) {
     let boxes = 0;
     if (faqDir) expandFaqTree(tree, readFaq(faqDir));
     visit(tree, (node) => {
-      if (sitePath && node.type === 'link' && node.url.startsWith('/')) node.url = sitePath(node.url);
+      if (sitePath && node.type === 'link' && node.url.startsWith('/')) {
+        const companion = /^\/guides\/[a-z0-9-]+\/files\/[^/?#]+\.gxwf\.yml$/.test(node.url);
+        node.url = sitePath(node.url);
+        if (siteUrl && companion) setElement(node, 'a', { dataAddress: new URL(node.url, siteUrl).href });
+      }
       if (node.type === 'blockquote') renderBox(node, `box-${++boxes}`);
       if (node.type === 'list' && node.children.every((item) => stepId(item))) {
         for (const item of node.children) {

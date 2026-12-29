@@ -76,7 +76,7 @@ claims:
     support:
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/state.json. Saved metric rows from both jobs.'}
       - {kind: output, evidence: 'runs/evo2-finetuning/2026-12-29-explore-3/timings.json. Observed job timings.'}
-runs: [2026-12-29-explore-1, 2026-12-29-explore-2, 2026-12-29-explore-3]
+runs: [2026-12-29-explore-1, 2026-12-29-explore-2, 2026-12-29-explore-3, 2026-12-29-replay-1]
 reviews:
   - kind: science
     reviewer: {model: GPT-6.2 Sol, tool: Codex}

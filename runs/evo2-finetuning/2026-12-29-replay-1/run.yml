@@ -1,0 +1,35 @@
+id: 2026-12-29-replay-1
+guide: evo2-finetuning
+kind: replay
+date: '2026-12-29'
+page_commit: bcb3caec7237
+galaxy:
+  version: 26.2.rc1
+  commit: fe84c387a65aa249dfb8adf522ada0bf52cb0323
+  server: local
+account: fresh
+agent: null
+access:
+- guide-files
+- browser
+- galaxy-api
+result: fail
+summary: Isolated AWS Brev Galaxy. Stopped at s1.7. Inspect the existing Galaxy history before retrying.
+checks: []
+departures: []
+tools: []
+timings:
+- step: s1.1
+  seconds: 0
+  note: 'Not the reader''s route: uses a staged and SHA-256-verified copy of the pinned NCBI download'
+- step: s1.2
+  seconds: 0
+- step: s1.3
+  seconds: 0
+- step: s1.4
+  seconds: 0
+- step: s1.5
+  seconds: 0
+- step: s1.6
+  seconds: 0
+fingerprint: steps-fc03554385ac2e33

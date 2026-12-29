@@ -57,10 +57,18 @@ export function pageProblems(markdown, route) {
 /** Puts the learner's messages in the page, so that readers get the very words that were tested. */
 export function withMessages(markdown, route) {
   return markdown.replace(MESSAGE, (_, indent, id) => {
-    const turn = route.turns.find((candidate) => candidate.id === id);
+    const index = route.turns.findIndex((candidate) => candidate.id === id);
+    const turn = route.turns[index];
     if (!turn) throw new Error(`The route of ${route.guide} has no message ${id}`);
     // A message may hold a fence of its own
-    const lines = ['<p class="fg-say">Say to Orbit</p>', '', '````text', ...turn.says.trim().split('\n'), '````'];
+    const context = `Orbit message ${index + 1}, ${id.replaceAll('-', ' ')}`;
+    const lines = [
+      `<p class="fg-say" data-copy-context="${context}">Say to Orbit</p>`,
+      '',
+      '````text',
+      ...turn.says.trim().split('\n'),
+      '````',
+    ];
     return lines.map((line) => (indent + line).trimEnd()).join('\n');
   });
 }

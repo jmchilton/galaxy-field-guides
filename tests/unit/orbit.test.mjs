@@ -1,8 +1,13 @@
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import matter from 'gray-matter';
+import rehypeParse from 'rehype-parse';
+import { unified } from 'unified';
+import { visit } from 'unist-util-visit';
 import { describe, expect, it } from 'vitest';
-import { stringify } from 'yaml';
+import { parse, stringify } from 'yaml';
 import {
   approve,
   checkLearning,
@@ -22,7 +27,9 @@ import {
   withoutPage,
   withoutSkipped,
 } from '../../scripts/lib/orbit.mjs';
+import { copyLabel } from '../../src/components/guide/copy-label.mjs';
 import { orbitRuns, pageProblems, withMessages, wording } from '../../src/lib/orbit.mjs';
+import remarkFieldGuide from '../../src/markdown/remark-field-guide.mjs';
 
 const ROUTE = {
   guide: 'yeast',
@@ -356,12 +363,60 @@ describe('the page for readers', () => {
 
   it('puts in the words of the route, also inside a box', () => {
     expect(withMessages(`A\n\n${fence('look')}\n\nB`, route)).toBe(
-      'A\n\n<p class="fg-say">Say to Orbit</p>\n\n````text\nLook at the samples.\n````\n\nB'
+      'A\n\n<p class="fg-say" data-copy-context="Orbit message 1, look">Say to Orbit</p>\n\n````text\nLook at the samples.\n````\n\nB'
     );
     expect(withMessages(fence('end', '> '), route)).toBe(
-      '> <p class="fg-say">Say to Orbit</p>\n>\n> ````text\n> Look:\n>\n> ```\n> a\tb\n> ```\n> ````'
+      '> <p class="fg-say" data-copy-context="Orbit message 3, end">Say to Orbit</p>\n>\n> ````text\n> Look:\n>\n> ```\n> a\tb\n> ```\n> ````'
     );
     expect(() => withMessages(fence('gone'), route)).toThrow('no message gone');
+  });
+
+  it('gives the real Evo2 prompts and receipt distinct names and prints the workflow address', async () => {
+    const read = (file) => fs.readFileSync(new URL('../../orbit/evo2-finetuning/' + file, import.meta.url), 'utf8');
+    const page = matter(read('guided.md'));
+    const body = withMessages(page.content, parse(read('guided.yml')));
+    const renderer = await createMarkdownProcessor({
+      syntaxHighlight: false,
+      remarkPlugins: [
+        [
+          remarkFieldGuide,
+          {
+            sitePath: (url) => '/preview' + url,
+            siteUrl: 'https://example.test/preview',
+          },
+        ],
+      ],
+    });
+    const { code } = await renderer.render(body);
+    const tree = unified().use(rehypeParse, { fragment: true }).parse(code);
+    const labels = [];
+    visit(tree, { tagName: 'pre' }, (_, index, parent) => {
+      const before = parent.children.slice(0, index).findLast(({ type }) => type === 'element');
+      const label = copyLabel({
+        closest: () => null,
+        previousElementSibling: { getAttribute: () => before?.properties.dataCopyContext ?? null },
+      });
+      labels.push('Copy ' + label);
+    });
+    expect(labels).toHaveLength(8);
+    expect(new Set(labels).size).toBe(8);
+    expect(labels).toContain('Copy Orbit message 1, plan');
+    expect(labels).toContain('Copy Orbit message 7, limits');
+    expect(labels).toContain('Copy the saved reader receipt');
+
+    const address = '/preview/guides/evo2-finetuning/files/evo2-finetuning.gxwf.yml';
+    expect(code).toContain(
+      '<a href="' + address + '" data-address="https://example.test' + address + '">companion workflow</a>'
+    );
+    expect(code).toContain('<a href="/preview/guides/evo2-finetuning/">click-by-click Evo2 guide</a>');
+  });
+
+  it('keeps the copy name for a numbered step and unmarked text', () => {
+    const preceding = { getAttribute: () => 'Orbit message 1, plan' };
+    expect(copyLabel({ closest: () => ({ id: 's2.1' }), previousElementSibling: preceding })).toBe(
+      'the text in step 2.1'
+    );
+    expect(copyLabel({ closest: () => null, previousElementSibling: null })).toBe('the text below');
   });
 
   it('knows whether a run used the messages of today', () => {

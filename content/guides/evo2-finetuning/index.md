@@ -45,10 +45,13 @@ Use the exact reference below. Each FASTA record has a header and sequence. A fr
 
 1. <a id="s1.1"></a>Download the [compressed S288C reference FASTA](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz) for accession `GCF_000146045.2`.
 2. <a id="s1.2"></a>Extract the gzip file to get `GCF_000146045.2_R64_genomic.fna`.
+
+   > **Tip:** The corrected browser trial used a pointer for **Create new history**. A keyboard alternative remains unverified.
+
 3. <a id="s1.3"></a>In Galaxy, click the plus sign (**Create new history**) at the top of the history panel.
 4. <a id="s1.4"></a>Use the pencil icon (**Edit**) to name the history `Evo2 S288C reader exploration`, then click **Save**.
 
-Opening **Upload from Computer** required a pointer in the browser trial. The file chooser and Start upload were then reachable by keyboard.
+Opening **Upload from Computer** required a pointer in the browser trial. The file chooser and **Start** were then reachable by keyboard.
 
 > **Likely mistake:** Automatic type detection may give the compressed reference the `fasta.gz` datatype.
 >
@@ -56,7 +59,7 @@ Opening **Upload from Computer** required a pointer in the browser trial. The fi
 
 5. <a id="s1.5"></a>In the Activity Bar, click **Upload**, then **Upload from Computer**.
 6. <a id="s1.6"></a>Choose the plain `.fna` file in **Browse Files**.
-7. <a id="s1.7"></a>Click **Start upload** and wait for the new history item to finish. Expand the item, check its **format**, and write down its number.
+7. <a id="s1.7"></a>Click **Start** and wait for the new history item to finish. Expand the item, check its **format**, and write down its number.
 
    > **Expected result:** The history contains `GCF_000146045.2_R64_genomic.fna` with datatype `fasta`. This reference has 17 records and 12,157,105 bases.
 
@@ -76,7 +79,10 @@ The workflow prepares the FASTA, converts the exact starting revision to a NeMo2
 4. <a id="s2.4"></a>On the imported workflow card, click the triangle (**Run workflow**).
 5. <a id="s2.5"></a>In **Genome FASTA**, select the plain FASTA with the same history item number and filename that you just checked.
 6. <a id="s2.6"></a>Replace the defaults in **Training steps** with `2` and in **Micro batch size** with `1`. The micro-batch size is the number of sequences the GPU handles together. Two training steps and one sequence per micro-batch keep this example short and limit GPU memory use.
-7. <a id="s2.7"></a>Check that your reader history is still the current history. If you see **Send results to a new history** in the run settings, leave it off. If that option is absent, continue with the checked current history. Keeping input and output items together makes their numbers easier to match.
+
+   > **Tip:** The corrected browser trial used a pointer to open **Workflow Run Settings**. A keyboard alternative remains unverified.
+
+7. <a id="s2.7"></a>Check that your reader history is still the current history. If you need to check the destination option, use the cog (**Workflow Run Settings**). If you see **Send results to a new history**, leave it off. If that option is absent, continue with the checked current history. Keeping input and output items together makes their numbers easier to match.
 
    > **Warning:** The workflow’s defaults are 100 training steps and a micro-batch size of two. Check both values before submitting the short worked example.
 

@@ -1,0 +1,7 @@
+# Corrected Evo2 Planemo fixture on the private reader runtime
+
+2026-12-29 UTC. Planemo 0.75.48 ran the exact release 0.2 workflow at `09a9ae4bb1654f028034f11b4b506929486ab316` using its checked synthetic FASTA and adjacent one-case fixture. Galaxy 26.2.rc1 at `fe84c387a65aa249dfb8adf522ada0bf52cb0323` executed the test in one fresh ordinary private account with cache reuse disabled, no Tool Shed installation and one effective local job worker. The exact workflow and test hashes match the repository result.
+
+Exactly one invocation `e6f5212a3e2ea080` reached completed state in history `b78c3ca1aacb3766`. Convert `fb2496689c470de6`, prepare `ba61fca031c5bdd7`, train `b78c3ca1aacb3766` and corrected probe `303f83766d6355a9` all reached OK. Galaxy IDs here are scoped by object type. Planemo exited zero with one successful test, `evo2-finetuning.gxwf.yml_0`, and no assertion failures across nine declared output checks.
+
+Galaxy's first job was created at 21:44:49.399279 UTC and the final probe updated at 21:53:02.838427 UTC, an elapsed 8 minutes 13.44 seconds. The first singleton API poll was at 21:44:50.800997 and the sanitized result persisted at 21:54:32.596956, an elapsed 9 minutes 41.80 seconds. The poll-to-summary interval includes output verification and excludes account setup before the invocation. No archive was transferred off the VM. The separate browser replay's upload departure remains open.

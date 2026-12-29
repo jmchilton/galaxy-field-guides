@@ -3,19 +3,22 @@
 import copy
 import io
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from urllib.request import ProxyHandler
+from xml.etree import ElementTree
 
 import yaml
 
 from replay import (
-    ARCHIVE_ATTESTATION, EXPLORATION, GALAXY_COMMIT, SPLIT_ATTESTATION, WORKFLOW_SHA,
+    ARCHIVE_ATTESTATION, EXPLORATION, GALAXY_COMMIT, GALAXY_VERSION, OUTPUTS, REFERENCE,
+    SPLIT_ATTESTATION, WORKFLOW_NAME, WORKFLOW_SHA,
     Evo2Replay, InvocationGate, LoopbackGalaxy, NoRedirect, capture_receipt, check_workflow,
-    qualify_saved, record_run, save_pending,
+    qualify_saved, reconcile_saved, record_run, save_pending, save_submission,
 )
 
 ORIGIN = "http://127.0.0.1:18264"
@@ -221,6 +224,163 @@ class ReplayFixtures(unittest.TestCase):
         checkbox.is_checked.side_effect = [True, False]
         replay.same_history("Send results to a new history")
         label.click.assert_called_once()
+
+    def test_upload_uses_only_the_visible_pinned_start_control_in_each_galaxy_view(self):
+        fixtures = (
+            ("start-upload", "Start uploading to Galaxy", "Start"),
+            ("upload-method-inline-start", "Start upload", "Start upload"),
+        )
+        for wanted, tooltip, guide_label in fixtures:
+            with self.subTest(control=wanted, guide_label=guide_label):
+                other = next(button for button, _, _ in fixtures if button != wanted)
+                dom = ElementTree.fromstring(
+                    f'<main><button data-test-id="{other}" hidden="hidden">Start</button>'
+                    f'<button data-test-id="{wanted}" title="{tooltip}">Start</button>'
+                    '<button id="unrelated">Start</button></main>'
+                )
+                clicked = []
+
+                def locate(selector):
+                    choices = re.findall(r'\[data-test-id="([^"]+)"\]:visible', selector)
+                    self.assertCountEqual(choices, [entry[0] for entry in fixtures])
+                    matches = [button for button in dom.findall("button")
+                               if button.get("data-test-id") in choices and "hidden" not in button.attrib]
+                    self.assertEqual(len(matches), 1)
+                    return SimpleNamespace(click=lambda: clicked.append(matches[0].get("data-test-id")))
+
+                replay = object.__new__(Evo2Replay)
+                replay.steps = {"s1.7": {"labels": [guide_label]}}
+                replay._now, replay._used, replay._aside = "s1.7", set(), False
+                replay.page = SimpleNamespace(locator=locate)
+                replay.start_upload()
+                self.assertEqual(clicked, [wanted])
+                self.assertEqual(replay._used, {guide_label})
+                self.assertEqual(replay.upload_diagnostic,
+                                 "Start was activated, but the replay did not confirm a successful upload item.")
+
+    def test_upload_start_failure_keeps_only_a_fixed_diagnostic(self):
+        control = MagicMock()
+        control.click.side_effect = RuntimeError("synthetic raw selector or page contents")
+        replay = object.__new__(Evo2Replay)
+        replay.steps = {"s1.7": {"labels": ["Start"]}}
+        replay._now, replay._used, replay._aside = "s1.7", set(), False
+        replay.page = MagicMock()
+        replay.page.locator.return_value = control
+        with self.assertRaises(RuntimeError):
+            replay.start_upload()
+        self.assertEqual(replay.upload_diagnostic, "Activation of the pinned upload Start control was not confirmed.")
+
+    def test_upload_format_is_bound_to_the_verified_history_item_number(self):
+        replay = object.__new__(Evo2Replay)
+        replay.steps = {"s1.7": {"labels": ["Start", "format"]}}
+        replay._now, replay._used, replay._aside = "s1.7", set(), False
+        replay.dataset = {"hid": 5}
+        item = MagicMock()
+        item.get_attribute.return_value = "5"
+        datatype = MagicMock()
+        datatype.is_visible.return_value = False
+        title = MagicMock()
+        item.locator.side_effect = {".details.not-loading .datatype": datatype, ".content-title": title}.__getitem__
+        replay.confirm_reference_item(item)
+        self.assertEqual(replay._used, {"format"})
+        title.click.assert_called_once_with(timeout=15_000)
+        self.assertEqual([call.args[0] for call in datatype.get_by_text.call_args_list], ["format", "fasta"])
+        item.get_attribute.return_value = "6"
+        with self.assertRaisesRegex(AssertionError, "item number differs"):
+            replay.confirm_reference_item(item)
+
+    def test_history_invocations_uses_the_exact_acknowledgement_and_input_item(self):
+        replay = object.__new__(Evo2Replay)
+        replay.steps = {"s2.8": {"labels": ["Run Workflow", "History Options", "Show Invocations"]}}
+        replay._now, replay._used, replay._aside = "s2.8", {"Run Workflow"}, False
+        replay.page = MagicMock()
+        replay.gate = SimpleNamespace(origin=ORIGIN)
+        replay.history_id, replay.invocation_id = HISTORY, "abc123"
+        replay.dataset = {"hid": 5}
+        menu, links, rows, input_table = (MagicMock() for _ in range(4))
+        replay.page.locator.side_effect = {
+            '[data-description="history options"]': menu,
+            ".history-options-button-menu": links,
+            '.grid-invocation [data-description="grid item"]': rows,
+            '[data-description="input table"] [data-label="Genome FASTA"]': input_table,
+        }.__getitem__
+        rows.count.return_value = 1
+
+        replay.confirm_invocation()
+        self.assertEqual(replay._used, replay.labels("s2.8"))
+        menu.get_by_role.assert_called_once_with("button", name="History Options", exact=True)
+        links.get_by_role.assert_called_once_with("link", name="Show Invocations", exact=True)
+        rows.get_by_role.assert_called_once_with("button", name=WORKFLOW_NAME, exact=True)
+        replay.page.get_by_role.assert_called_once_with("link", name="Inputs", exact=True)
+        self.assertEqual([call.args[0] for call in replay.page.wait_for_url.call_args_list], [
+            f"{ORIGIN}/histories/{HISTORY}/invocations",
+            f"{ORIGIN}/workflows/invocations/abc123",
+            f"{ORIGIN}/workflows/invocations/abc123/inputs",
+        ])
+        input_table.locator.assert_called_once_with('.content-item[data-hid="5"] .content-title')
+        name = input_table.locator.return_value.filter.call_args.kwargs["has_text"]
+        self.assertTrue(name.fullmatch(REFERENCE))
+        self.assertFalse(name.fullmatch(REFERENCE + ".gz"))
+        self.assertIsNone(replay.invocation_diagnostic)
+
+        rows.get_by_role.return_value.click.reset_mock()
+        rows.count.return_value = 2
+        with self.assertRaisesRegex(AssertionError, "does not display exactly one"):
+            replay.confirm_invocation()
+        self.assertEqual(replay.invocation_id, "abc123")
+        rows.get_by_role.return_value.click.assert_not_called()
+
+    def test_visible_training_command_caps_are_checked_before_metrics(self):
+        replay = object.__new__(Evo2Replay)
+        replay.preview, replay.preview_text, replay.metric = MagicMock(), MagicMock(), MagicMock()
+        replay.preview_text.return_value = "python train.py --max-steps 3 --micro-batch-size 1"
+        with self.assertRaisesRegex(AssertionError, "Visible training command differs"):
+            replay.inspect_training()
+        replay.metric.assert_not_called()
+        replay.preview_text.return_value = "python train.py --max-steps 2 --micro-batch-size 1"
+        replay.inspect_training()
+        self.assertEqual(replay.preview.call_args.args[0], OUTPUTS[6])
+        replay.metric.assert_called_once_with(OUTPUTS[5], 1)
+
+    def test_read_only_capture_keeps_the_departure_and_the_forwarded_invocation(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            record = folder / "run.yml"
+            departure = yaml.safe_dump({"guide": "evo2-finetuning", "kind": "replay", "result": "fail",
+                                        "galaxy": {"commit": GALAXY_COMMIT}, "summary": "Original display failure"})
+            record.write_text(departure)
+            lock = folder / "launch-lock.json"
+            gate = armed_gate(lock)
+            replay = SimpleNamespace(gate=gate, invocation_id="abc123")
+            save_submission(folder, replay, "1400x1000")
+            self.assertFalse((folder / "submission.json").exists())
+            gate.handle(RouteFixture(browser_payload()))
+            original_lock = lock.read_bytes()
+            save_submission(folder, replay, "1400x1000")
+
+            with patch("replay.Evidence") as evidence:
+                reader = evidence.return_value
+                reader.capture.state = {"galaxy_version": GALAXY_VERSION}
+                reader.galaxy.get.return_value = {"is_admin": False}
+                reader.one_history.return_value = HISTORY
+                reader.one_workflow.return_value = WORKFLOW
+                reader.capture.every.return_value = [{"id": "def456"}]
+                with self.assertRaisesRegex(AssertionError, "differs from Galaxy's acknowledgement"):
+                    reconcile_saved(folder, {}, lock)
+                reader.completed.assert_not_called()
+                self.assertFalse((folder / "reconciled").exists())
+
+                fixture = load_fixture("relay-format.json")
+                body, receipt, raw_restore, indexed = capture_receipt(fixture["state"], fixture["splits"])
+                reader.capture.every.return_value = [{"id": "abc123"}]
+                reader.completed.return_value = body, receipt, raw_restore, indexed, {}
+                self.assertEqual(reconcile_saved(folder, {}, lock), "abc123")
+                reader.completed.assert_called_once_with("abc123", HISTORY, DATASET)
+                self.assertTrue((folder / "reconciled" / "restore.json").is_file())
+
+            self.assertEqual(record.read_text(), departure)
+            self.assertEqual(lock.read_bytes(), original_lock)
+            self.assertEqual(json.loads((folder / "submission.json").read_text())["invocation"], "abc123")
 
     def test_workflow_graph_requires_corrected_probe_and_restore_output(self):
         state = load_fixture("relay-format.json")["state"]

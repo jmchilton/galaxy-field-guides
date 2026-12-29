@@ -70,6 +70,16 @@ test('the model-tuning preview links to all stops and both Orbit routes', async 
   await expect(page).toHaveURL(sitePath(`/${evo2}orbit/`));
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
   await expect(page.getByText('Say to Orbit', { exact: true })).toHaveCount(7);
+  const copyButtons = page.getByRole('button', { name: /^Copy Orbit message / });
+  await expect(copyButtons).toHaveCount(7);
+  await expect(copyButtons.first()).toHaveAccessibleName('Copy Orbit message 1, plan');
+  await expect(copyButtons.last()).toHaveAccessibleName('Copy Orbit message 7, limits');
+  await page.getByText('Show the example receipt', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Copy the saved reader receipt' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'companion workflow', exact: true })).toHaveAttribute(
+    'data-address',
+    /\/guides\/evo2-finetuning\/files\/evo2-finetuning\.gxwf\.yml$/
+  );
   const evo2Status = page.locator('details').filter({ hasText: 'How this page was checked' });
   await evo2Status.locator('summary').click();
   await expect(evo2Status).toContainText(/against saved state/);
