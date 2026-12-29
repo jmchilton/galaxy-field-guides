@@ -18,6 +18,7 @@ import {
   redact,
   transcript,
   turnArgs,
+  untilQuiet,
   withoutPage,
   withoutSkipped,
 } from '../../scripts/lib/orbit.mjs';
@@ -220,6 +221,39 @@ it('a skipped check has to exist', () => {
   const checks = [{ check: 'a' }, { check: 'b' }];
   expect(withoutSkipped(checks, [{ check: 'a', why: 'x' }])).toEqual([{ check: 'b' }]);
   expect(() => withoutSkipped(checks, [{ check: 'c', why: 'x' }])).toThrow('no check called "c"');
+});
+
+describe('waiting for Galaxy', () => {
+  const at = Date.parse('2026-12-29T04:00:00Z');
+  /** Answers like Galaxy's API: busy for the first `looks` looks, and the last job changed at 04:00. */
+  const galaxy = (looks) => {
+    let seen = 0;
+    return async (where) => {
+      if (where.includes('order_by')) return [{ update_time: '2026-12-29T04:00:00' }];
+      return where.startsWith('jobs') && ++seen <= looks ? [{}] : [];
+    };
+  };
+
+  it('says whether a job ended after Orbit last looked', async () => {
+    expect(await untilQuiet(galaxy(3), at - 1, 1, 0)).toBe('finished');
+    expect(await untilQuiet(galaxy(3), at, 1, 0)).toBe('idle');
+  });
+
+  it('waits as long as the turn allows, and no longer', async () => {
+    // Sixty looks of 5 ms are too many for 100 ms, and few enough for a minute
+    expect(await untilQuiet(galaxy(60), at, 0.1 / 60, 5)).toBe('late');
+    expect(await untilQuiet(galaxy(60), at, 1, 5)).toBe('idle');
+  });
+
+  it('goes on after Galaxy froze', async () => {
+    const answers = galaxy(0);
+    let first = true;
+    const frozen = async (where) => {
+      if (first) throw new Error((first = false));
+      return answers(where);
+    };
+    expect(await untilQuiet(frozen, at, 1, 0)).toBe('idle');
+  });
 });
 
 describe('the container', () => {

@@ -51,6 +51,7 @@ export const routeSchema = z.strictObject({
         // `run` is found in the kind, ID and label of the proposal, and each value has to be one of its settings
         approves: z.array(z.strictObject({ run: pattern, values: z.array(text).default([]) })).default([]),
         look: z.array(look).default([]),
+        // How long one answer may take, and how long Galaxy may work after it
         minutes: z.number().positive().max(60).default(15),
       })
     )

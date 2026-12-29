@@ -36,6 +36,7 @@ import {
   redact,
   transcript,
   turnArgs,
+  untilQuiet,
   withoutPage,
   withoutSkipped,
 } from './lib/orbit.mjs';
@@ -58,7 +59,6 @@ const signedIn = () => {
   return fs.existsSync(file) && Boolean(readJson(file)['openai-codex']);
 };
 const hasImage = () => ask('docker', ['image', 'inspect', IMAGE]).status === 0;
-const sleep = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
 function galaxyIsUp() {
   const { status, stdout, stderr } = ask('uv', ['run', '-q', 'scripts/galaxy/server.py', 'status']);
@@ -127,7 +127,7 @@ async function askGalaxy({ url, api_key }, where, method = 'GET', body) {
 }
 
 /** What the learner runs in Galaxy without Orbit. Returns what went wrong, or nothing. */
-async function byHand(account, { history, tool, datasets, settings, result }) {
+async function byHand(account, { history, tool, datasets, settings, result }, minutes) {
   const found = (await askGalaxy(account, 'histories')).find(({ name }) => name === history);
   if (!found) return `there is no history called ${history}`;
   const contents = await askGalaxy(account, `histories/${found.id}/contents?v=dev&limit=500`);
@@ -138,37 +138,12 @@ async function byHand(account, { history, tool, datasets, settings, result }) {
     inputs[input] = { src: 'hda', id: dataset.id };
   }
   const { outputs } = await askGalaxy(account, 'tools', 'POST', { history_id: found.id, tool_id: tool, inputs });
-  if ((await untilQuiet(account, Date.now())) === 'late') return `${tool} took more than 15 minutes`;
+  const get = (where) => askGalaxy(account, where);
+  if ((await untilQuiet(get, Date.now(), minutes)) === 'late') return `${tool} took more than ${minutes} minutes`;
   const output = `histories/${found.id}/contents/datasets/${outputs[0].id}`;
   await askGalaxy(account, output, 'PUT', { name: result });
   const { state } = await askGalaxy(account, output);
   return state === 'ok' ? '' : `${tool} ended as ${state}`;
-}
-
-/**
- * A learner reads a result only when it is green, so wait until nothing of this account is running.
- * `looked` is when Orbit last used a tool that can ask Galaxy.
- * Returns 'finished' if a job has changed since then, so that Orbit can't know its end, 'late' if one is still running,
- * and otherwise 'idle'.
- */
-async function untilQuiet(account, looked, minutes = 15) {
-  const get = (where) => askGalaxy(account, where);
-  const busy = ['new', 'resubmitted', 'upload', 'waiting', 'queued', 'running']
-    .map((state) => `state=${state}`)
-    .join('&');
-  const end = Date.now() + minutes * 60_000;
-  for (let quiet = 0; Date.now() < end; await sleep(3)) {
-    // Galaxy can freeze for a minute or more on this machine and then go on (docs/GALAXY_SERVER.md)
-    const found = await Promise.all([
-      get(`jobs?${busy}&limit=1`),
-      get('invocations?include_terminal=false&limit=1'),
-    ]).catch(() => null);
-    quiet = found?.every((list) => list.length === 0) ? quiet + 1 : 0;
-    if (quiet < 2) continue;
-    const last = await get('jobs?limit=1&order_by=update_time').catch(() => null);
-    if (last) return last.some((job) => Date.parse(`${job.update_time}Z`) > looked) ? 'finished' : 'idle';
-  }
-  return 'late';
 }
 
 /**
@@ -177,7 +152,7 @@ async function untilQuiet(account, looked, minutes = 15) {
  */
 async function takeTurn(run, { id, says, minutes, approves, only_looks, by_hand }, { model, first }) {
   const steps = [];
-  const trouble = by_hand && (await byHand(run.account, by_hand).catch(({ message }) => message));
+  const trouble = by_hand && (await byHand(run.account, by_hand, minutes).catch(({ message }) => message));
   if (trouble) return [{ ...readEvents(''), learner: says, errors: [`The learner's own step failed: ${trouble}`] }];
   let messages = [says];
   let approved = [];
@@ -192,8 +167,8 @@ async function takeTurn(run, { id, says, minutes, approves, only_looks, by_hand 
     if (late) step.errors.push(`it took more than ${minutes} minutes`);
     else if (code !== 0 && !step.errors.length)
       step.errors.push(`Orbit ended with code ${code}: ${errors.trim().slice(-300)}`);
-    const galaxy = await untilQuiet(run.account, looked);
-    if (galaxy === 'late') step.errors.push('Galaxy was still working 15 minutes later');
+    const galaxy = await untilQuiet((where) => askGalaxy(run.account, where), looked, minutes);
+    if (galaxy === 'late') step.errors.push(`Galaxy was still working ${minutes} minutes later`);
     if (approved.length) {
       const log = fs.readFileSync(path.join(run.folder, 'work/activity.jsonl'), 'utf8');
       step.errors.push(...[notStarted(approved, log, step.calls)].filter(Boolean));

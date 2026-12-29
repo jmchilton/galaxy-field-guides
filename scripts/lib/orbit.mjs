@@ -208,6 +208,32 @@ function lookAt(name, entries, text) {
   });
 }
 
+/**
+ * A learner reads a result only when it is green, so wait until nothing of this account is running, for as long as
+ * the turn allows. `get` asks Galaxy's API.
+ * `looked` is when Orbit last used a tool that can ask Galaxy.
+ * Returns 'finished' if a job has changed since then, so that Orbit can't know its end, 'late' if one is still running,
+ * and otherwise 'idle'.
+ */
+export async function untilQuiet(get, looked, minutes, pause = 3000) {
+  const busy = ['new', 'resubmitted', 'upload', 'waiting', 'queued', 'running']
+    .map((state) => `state=${state}`)
+    .join('&');
+  const end = Date.now() + minutes * 60_000;
+  for (let quiet = 0; Date.now() < end; await new Promise((resolve) => setTimeout(resolve, pause))) {
+    // Galaxy can freeze for a minute or more on this machine and then go on (docs/GALAXY_SERVER.md)
+    const found = await Promise.all([
+      get(`jobs?${busy}&limit=1`),
+      get('invocations?include_terminal=false&limit=1'),
+    ]).catch(() => null);
+    quiet = found?.every((list) => list.length === 0) ? quiet + 1 : 0;
+    if (quiet < 2) continue;
+    const last = await get('jobs?limit=1&order_by=update_time').catch(() => null);
+    if (last) return last.some((job) => Date.parse(`${job.update_time}Z`) > looked) ? 'finished' : 'idle';
+  }
+  return 'late';
+}
+
 /** Whether a line that Orbit prints ends a tool that can have looked at Galaxy. These three only touch its own files. */
 export function mayHaveAskedGalaxy(line) {
   if (!line.startsWith('{"type":"tool_execution_end"')) return false;
