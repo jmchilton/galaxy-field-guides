@@ -80,7 +80,7 @@ The standalone reader scripts, plain FASTA and pinned workflow were staged in th
 
 ## Successful replacement reader run and preserved archives
 
-The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinned plain yeast FASTA, two training steps and micro-batch size one. All four pinned jobs succeeded. The reader confirmed the separate probe reopened the trained checkpoint, then authorized archive reads. Read-only Galaxy records independently confirmed both checkpoint input and output associations before transfer.
+The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinned plain yeast FASTA, two training steps and micro-batch size one. All four pinned jobs succeeded. The reader confirmed the separate probe staged and unpacked the trained checkpoint, then authorized archive reads. Read-only Galaxy records independently confirmed both checkpoint input and output associations before transfer.
 
 | Role | Producing job and consuming job | Exact bytes | SHA-256 |
 | --- | --- | ---: | --- |
@@ -90,6 +90,11 @@ The reader submitted one browser invocation, `e24f166a4314c96d`, using the pinne
 Both archives were streamed into temporary names on the authorized persistent workspace. Their copied sizes and SHA-256 digests matched the source, then both archives and the runtime and lineage manifest were finalized with mode 0600. The two archive files and manifest were verified to be present with no partial files.
 
 The replacement's dedicated Galaxy process stopped gracefully. Project loopback port 8263 and the local SSH forward on port 18264 both closed. NVIDIA reported zero active GPU compute processes. The orchestrator received the release for the named Brev stop.
+
+
+## Science review of the original probe
+
+The review confirmed that the probe used the exact trained archive as a Galaxy input, unpacked it and completed a step. Its saved command used `--disable-checkpointing`. The pinned BioNeMo 2.7.1 trainer uses this switch for the checkpoint callback and for the `AutoResume` model-state restoration path. The completed step and validation value establish that the job ran. Evidence of restored weights must come from a corrected probe that confirms the load from the exact archived weights. The two byte-verified archives remain available for the follow-up. [Pinned trainer source](https://docs.nvidia.com/bionemo-framework/2.7.1/main/references/API_reference/bionemo/evo2/run/train/)
 
 ## Cold-restart checklist
 
@@ -109,7 +114,7 @@ The orchestrator reported that the named stop was accepted and the replacement w
 
 4. **Check the persistent runtime and start a fresh reader state.** Check that the prior `/data/evo2-reader-galaxy` SQLite database and logs are on persistent disk. With the old service offline, open SQLite read-only and run `PRAGMA quick_check` before treating that database as evidence. Verify the reusable Galaxy checkout at `fe84c387a65aa249dfb8adf522ada0bf52cb0323` (26.2.rc1), Python 3.12.16, Planemo 0.75.48 and the client archive checksum above. Use a fresh database and object store for the new reader. The old database can still list dataset IDs whose files were on the cleared NVMe mount. Create a fresh account and history and verify the selected inputs, workflow and four tool versions there. For a checkpoint reuse route, import the preserved archive from the authorized workspace, verify it against the manifest, and record the new dataset's lineage to that archive. Verify the service on remote loopback port 8263 and its separate local loopback forward, previously port 18264.
 5. **Use the remote browser fallback if the local reader slot is unavailable.** Restage the official Playwright Jammy digest recorded above on NVMe. In an owned mode-0700 NVMe work directory, install exactly `@playwright/test` 1.66.1 with browser download disabled. Keep the npm cache, temporary files, staged reader scripts and verified input files there. Launch headless Chromium with the tested `--network=host --ipc=host --init` flags, the Galaxy numeric user and the work directory mounted at `/workspace`; set `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Smoke only `http://127.0.0.1:8263/api/version` first. After the reader slot is released, use **Register here** for a fresh account. Keep its credentials in the private directory outside Git.
-6. **Save evidence before release.** Verify the bounded settings, indexed splits and the separate reopen's checkpoint input. Preserve job lineage, metrics, small logs and the starting and trained archives in the authorized persistent workspace. Verify byte counts and SHA-256 before finalizing files. Close the dedicated Galaxy and tunnel and confirm zero active GPU compute before releasing the instance to the orchestrator for the named stop.
+6. **Save evidence before release.** Verify the bounded settings, indexed splits and the separate probe’s checkpoint input. Require positive evidence that it restored the trained model state. Preserve job lineage, metrics, small logs and the starting and trained archives in the authorized persistent workspace. Verify byte counts and SHA-256 before finalizing files. Close the dedicated Galaxy and tunnel and confirm zero active GPU compute before releasing the instance to the orchestrator for the named stop.
 
 ### Replay and Orbit allowance
 
