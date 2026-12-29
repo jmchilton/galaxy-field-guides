@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SHOW_DRAFTS, SITE } from '../site.config.mjs';
 import { listGuides, loadGtn, loadGuide, loadPathways, loadTopics } from './guides.mjs';
+import { loadRoute, orbitRuns, orbitSlugs, orbitUrl } from './orbit.mjs';
 import { approvedBy, failedReplay, serverStatus, statuses } from './status.mjs';
 
 /** Validation gives the full list of problems; here the first one stops the build. */
@@ -34,6 +35,26 @@ export const listedGuides = () => sortByUpdate(allGuides().filter((guide) => SHO
 
 export const topics = () => loadTopics(stop);
 export const listedPathways = () => loadPathways(stop).filter((pathway) => SHOW_DRAFTS || !pathway.data.draft);
+
+/** The guide's page for Orbit, or null if there is none to show in lists. All of them are drafts. */
+export const orbitLink = (slug: string) => (SHOW_DRAFTS && orbitSlugs().includes(slug) ? orbitUrl(slug) : null);
+
+/** What our newest run with Orbit showed, in words. Says when the messages have changed since. */
+export function orbitStatus(slug: string) {
+  const route = loadRoute(slug)!;
+  const runs = orbitRuns(slug, route);
+  const run = runs.find(({ current }) => current) ?? runs[0];
+  if (!run) return null;
+  const count = ({ passed, all }: { passed: number; all: number }) => `${passed} of ${all}`;
+  const model = run.models.map((name: string) => name.split('/').at(-1)).join(' and ');
+  return {
+    ...run,
+    source: `${SITE.repository}/blob/main/orbit/${slug}/runs/${run.id}/transcript.md`,
+    who: `On ${formatDate(run.date)}, a script sent ${run.current ? 'these messages' : 'an earlier version of these messages'} to Orbit ${run.orbit} with the model ${model}${run.server ? `, on our own server with Galaxy ${run.server}` : ''}.`,
+    result: `Galaxy then held the right results in ${count(run.results)} checks, and Orbit's answers passed ${count(run.answers)}.`,
+    cost: `A script's run took ${run.minutes} minutes and ${(run.tokens / 1e6).toFixed(1)} million tokens by Orbit's own count.`,
+  };
+}
 
 export const updated = (guide: Guide): string => guide.data.version_history[0]?.date ?? guide.data.date;
 export const published = (guide: Guide): string => guide.data.version_history.at(-1)?.date ?? guide.data.date;

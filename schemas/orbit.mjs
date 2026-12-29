@@ -17,6 +17,14 @@ const look = z
   .strictObject({ what: text, has: pattern.optional(), lacks: pattern.optional() })
   .refine((entry) => entry.has || entry.lacks, 'give "has", "lacks" or both');
 
+/** The frontmatter of orbit/<slug>/guided.md, the page that takes a reader through the route. */
+export const orbitPageSchema = z.strictObject({
+  title: text.max(90),
+  tease: text.min(40).max(220),
+  // Nobody has said yet how a person approves one of these, so none can be published
+  draft: z.literal(true),
+});
+
 export const routeSchema = z.strictObject({
   guide: text,
   summary: text,

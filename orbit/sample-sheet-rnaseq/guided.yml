@@ -1,7 +1,7 @@
 guide: sample-sheet-rnaseq
 summary: >-
   The four yeast samples, the workflow and the colleague's sheet of the guide. The learner predicts, checks the samples
-  before the genes, and draws the limits. Orbit does the clicking.
+  before the genes, reads the list before Orbit explains it, and draws the limits. Orbit does the clicking.
 files: [content/guides/sample-sheet-rnaseq/files/rnaseq_sample_sheet.ga]
 turns:
   - id: predict
@@ -15,7 +15,7 @@ turns:
       | SRR5085169 | CHD1 deleted | mut | 1 |
       | SRR5085170 | CHD1 deleted | mut | 2 |
 
-      The count tables are at https://zenodo.org/records/14056162/files/<File>.tabular. I expect no reads of CHD1 in the mut samples, or very few, because the gene is gone.
+      The count tables are at https://zenodo.org/records/14056162/files/<File>.tabular.
 
       Don't run anything yet, and don't change anything in Galaxy. Read the workflow rnaseq_sample_sheet.ga in this folder. Tell me which settings I have to choose, and how CHD1 can show me that no samples are mixed up.
     only_looks: true
@@ -61,12 +61,20 @@ turns:
       - { what: keeps the genes back, lacks: 'PHO84|YML123C' }
   - id: genes
     says: |
-      CHD1 has reads in both wt samples and none in the mut samples, and no two samples have the same numbers. So the labels fit, and I can look at the genes.
+      I have compared the table with my samples, and I want to go on to the genes.
 
-      Show me the significant genes. How many are there, and which of them are higher without CHD1? What does the log2 fold change of PHO84 mean in plain words? And what would it be if mut were the reference?
-    teaches: [Predict the sign of a fold change from the reference]
+      Show me the significant genes as a table, one row for each gene, with its name, its gene ID, its log2 fold change and its adjusted p-value. Say how many there are. Don't explain the numbers yet. I want to read them myself first.
     look:
       - { what: counts the genes, has: '\b(14|fourteen)\b' }
+      - { what: shows PHO84 with its change, has: 'PHO84.*1\.9[45]' }
+      - { what: leaves the reading to the learner, lacks: 'quarter|one[- ]fourth|2[56](\.\d+)? ?%|higher without|higher in mut' }
+      - { what: has no gene ID that isn't in the result, lacks: '\b(?!YBL098W|YBR093C|YDL229W|YER164W|YGL009C|YJL012C|YJR009C|YJR148W|YKL081W|YLR249W|YML123C|YOR375C|YPL019C)Y[A-P][LR]\d{3}[CW]\b' }
+  - id: signs
+    says: |
+      I have written down what I think. Now tell me, so that I can compare: which of these genes are higher without CHD1? What does the log2 fold change of PHO84 mean in plain words? And what would it be if mut were the reference?
+    teaches: [Predict the sign of a fold change from the reference]
+    only_looks: true
+    look:
       - { what: names BNA4 as higher, has: 'BNA4|YBL098W' }
       - { what: names BAT2 as higher, has: 'BAT2|YJR148W' }
       - { what: has no gene ID that isn't in the result, lacks: '\b(?!YBL098W|YBR093C|YDL229W|YER164W|YGL009C|YJL012C|YJR009C|YJR148W|YKL081W|YLR249W|YML123C|YOR375C|YPL019C)Y[A-P][LR]\d{3}[CW]\b' }

@@ -37,6 +37,7 @@ import {
   turnArgs,
   withoutSkipped,
 } from './lib/orbit.mjs';
+import { pageProblems, wording } from '../src/lib/orbit.mjs';
 
 const RUNTIME = process.env.GFG_RUNTIME ?? path.join(os.homedir(), 'projects/galaxy-field-guides-runtime');
 const HOME = path.join(RUNTIME, 'orbit');
@@ -301,7 +302,9 @@ const commands = {
     let failed = 0;
     for (const name of names) {
       for (const file of fs.readdirSync(path.join('orbit', name)).filter((file) => file.endsWith('.yml'))) {
-        const { problems } = readRoute(ROOT, name, path.basename(file, '.yml'));
+        const { route, problems } = readRoute(ROOT, name, path.basename(file, '.yml'));
+        const page = path.join('orbit', name, file.replace(/yml$/, 'md'));
+        if (route && fs.existsSync(page)) problems.push(...pageProblems(fs.readFileSync(page, 'utf8'), route));
         for (const problem of problems) console.log(`ERROR orbit/${name}/${file}: ${problem}`);
         if (!problems.length) console.log(`ok    orbit/${name}/${file}`);
         failed += problems.length;
@@ -393,7 +396,8 @@ const commands = {
       route: name,
       date: new Date().toISOString().slice(0, 10),
       orbit: ORBIT_VERSION,
-      galaxy: { version, commit },
+      server: { version, commit },
+      wording: wording(route),
     };
     fs.writeFileSync(path.join(run.folder, 'about.json'), JSON.stringify({ ...about, until: until ?? null }));
     await commands.grade(run.folder);

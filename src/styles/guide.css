@@ -213,6 +213,28 @@
   background: var(--gx-surface-sunken);
 }
 
+/* What the reader says to Orbit. The line and the box below it belong together */
+.prose .fg-say {
+  margin: 1.5rem 0 0;
+  color: var(--gx-fg-brand);
+  font-size: var(--gx-text-meta);
+  font-weight: 700;
+}
+
+.prose .fg-say + pre {
+  margin-top: 0.375rem;
+}
+
+/* Beside the button. A long message of the button then goes below, not over it */
+.prose .fg-say:has(+ .fg-copy) {
+  float: left;
+  margin-right: 1rem;
+}
+
+.prose .fg-say + .fg-copy {
+  margin-top: 1.25rem;
+}
+
 /* Solutions and FAQs ------------------------------------------------------ */
 .prose summary {
   width: fit-content;

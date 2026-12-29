@@ -8,6 +8,7 @@ import { toString } from 'mdast-util-to-string';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import { listGuides, loadGuide, loadPathways, loadTopics } from './src/lib/guides.mjs';
+import { orbitSlugs, orbitUrl } from './src/lib/orbit.mjs';
 import { FAQ_DIR } from './src/lib/paths.mjs';
 import rehypeScrollableTables from './src/markdown/rehype-scrollable-tables.mjs';
 import rehypeTableColumns from './src/markdown/rehype-table-columns.mjs';
@@ -20,6 +21,9 @@ const guides = listGuides().map((slug) => loadGuide(slug, () => {}));
 const published = guides.filter((guide) => guide.data && !guide.data.draft);
 /** Drafts, and lists that hold only drafts. These pages have `noindex` too. */
 const hidden = new Set([
+  // Every page about Orbit is a draft (schemas/orbit.mjs)
+  sitePath('/orbit/'),
+  ...orbitSlugs().map(orbitUrl),
   ...[...guides, ...loadPathways(() => {})].filter(({ data }) => data?.draft).map(({ url }) => url),
   ...loadTopics(() => {})
     .filter(({ slug }) => !published.some(({ data }) => data.topic === slug))

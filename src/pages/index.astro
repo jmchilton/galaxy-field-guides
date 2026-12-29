@@ -4,11 +4,12 @@ import GuideList from '../components/GuideList.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PreviewNotice from '../components/PreviewNotice.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { listedGuides, listedPathways } from '../lib/site-data';
+import { listedGuides, listedPathways, orbitLink } from '../lib/site-data';
 import { SITE, sitePath } from '../site.config.mjs';
 
 const guides = listedGuides().slice(0, 6);
 const pathways = listedPathways();
+const withOrbit = listedGuides().some(({ slug }) => orbitLink(slug));
 ---
 
 <BaseLayout title={SITE.name}>
@@ -32,6 +33,14 @@ const pathways = listedPathways();
           <span class="block">{data.description}</span>
         </li>)}
       </ul>
+    </section>}
+    {withOrbit && <section aria-labelledby="orbit" class="mt-10 max-w-3xl">
+      <h2 id="orbit" class="mb-3 text-h2 font-bold text-fg-strong">Work with an AI agent</h2>
+      <p>
+        Orbit is Galaxy's own agent. You tell it what you want, and it works in Galaxy for you. Some guides have a
+        second page that asks the same question this way.
+        <a class="link" href={sitePath('/orbit/')}>Do a guide with Orbit</a>
+      </p>
     </section>}
     <section aria-labelledby="how" class="mt-10 max-w-3xl">
       <h2 id="how" class="mb-3 text-h2 font-bold text-fg-strong">How these guides are made</h2>

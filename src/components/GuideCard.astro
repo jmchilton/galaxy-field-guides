@@ -1,11 +1,11 @@
 ---
-import { type Guide, formatDuration } from '../lib/site-data';
+import { type Guide, formatDuration, orbitLink } from '../lib/site-data';
 import DraftLabel from './DraftLabel.astro';
 
 interface Props {
   guide: Guide;
 }
-const { data, url, depends } = Astro.props.guide;
+const { slug, data, url, depends } = Astro.props.guide;
 ---
 
 <article class="card panel relative flex flex-col gap-2 p-5 shadow-sm">
@@ -18,7 +18,7 @@ const { data, url, depends } = Astro.props.guide;
   <p>{data.tease}</p>
   <p class="mt-auto pt-2 text-meta text-fg-meta">
     {data.guide_type === 'tutorial' ? 'Tutorial' : 'How-to'} · {data.level} · {formatDuration(data.time_estimation)} ·
-    Galaxy {depends.galaxy.minimum} or later
+    Galaxy {depends.galaxy.minimum} or later{orbitLink(slug) && ' · Also with Orbit'}
   </p>
 </article>
 

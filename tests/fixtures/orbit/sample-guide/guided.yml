@@ -1,0 +1,19 @@
+guide: sample-guide
+summary: A short route for the tests of the site
+turns:
+  - id: look
+    says: |
+      Look at these fruits. Don't change anything.
+
+      ```
+      fruit	color
+      apple	red
+      ```
+    teaches: [Upload a small table]
+    look: [{ what: names the apple, has: apple }]
+  - id: count
+    says: Count the fruits.
+    look: [{ what: counts them, has: '\b3\b' }]
+not_taught:
+  - { objective: Sort a table by a number, why: Nobody sorts here }
+galaxy: { grade: true }

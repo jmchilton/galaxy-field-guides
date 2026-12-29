@@ -2,7 +2,7 @@
 
 [Orbit](https://galaxyproject.org/agents/orbit/) is Galaxy's agent: a person says what they want, and it uses Galaxy for them. A **route** is the list of messages that takes a learner through one of our guides this way. The aim is the same science and the same learning objectives as on the page, with the clicking left to Orbit.
 
-This is for finding out what works. It isn't linked from the site, and no run here counts towards the status of a guide.
+A route can also have a **page for readers**, `orbit/<slug>/guided.md`, at `/guides/<slug>/orbit/`. The yeast guide has one. Our site has a page about Orbit at `/orbit/`. All of them are drafts, and no run here counts towards the status of a guide.
 
 ## Set it up once
 
@@ -46,6 +46,18 @@ A turn with `by_hand` starts with a tool that the learner runs in Galaxy without
 
 **Keep the thinking with the learner.** The learner predicts before Orbit runs something, asks for the check before the result, and says what they conclude. A message such as "analyze this" reaches the same genes and teaches nothing.
 
+## The page for readers
+
+`guided.md` is ordinary Markdown with the boxes of a guide ([`CONTENT.md`](CONTENT.md)), and `title`, `tease` and `draft: true` at the top. It has no numbered steps with tick boxes.
+
+- **Messages come from the route.** A code block of the kind `orbit` holds only the `id` of a turn, and the site puts the message there. `pnpm orbit check` fails if a message is missing, twice, or in another order than the one that was tested. So the words can't differ from those of a run.
+- **The reader thinks first.** Ask the question before the message whose answer gives it away. A message must not contain the answer to a question on the page either, so write `I have compared the table`, not what the comparison showed.
+- **After a run or a workflow is asked for**, say which values the reader has to find in Orbit's proposal before they approve it.
+- **The site works out how it was checked** from the newest `result.json`. When a message changes, the page says that the run used an earlier version. So do the run again, and save it.
+- **It can't be published.** The schema accepts only `draft: true`, until somebody decides how a person approves one. Without `SHOW_DRAFTS=1` nothing links to it.
+
+A reader works in Orbit's own window or terminal. There, `/approve <id>` opens a table of the exact run with **Yes** and **No**, and after a yes Orbit goes on by itself. We looked at this in the terminal, with scripted answers. Nobody has tried the desktop app or a public Galaxy server with a route.
+
 ## What Orbit can't do by itself
 
 Seen in Orbit 0.9.1, which has galaxy-ops 0.3.2:
@@ -63,7 +75,8 @@ All on 2026-12-28, with Orbit 0.9.1 and its default model for a ChatGPT login, `
 
 | Route | Galaxy | Answers | |
 |---|---|---|---|
-| `sample-sheet-rnaseq` | 34 of 34 | 36 of 36 | |
+| `sample-sheet-rnaseq`, run 1 | 34 of 34 | 36 of 36 | Older wording |
+| `sample-sheet-rnaseq`, run 2 | 34 of 34 | 41 of 41 | The messages on the page for readers |
 | `notebook-to-workflow` | 79 of 79 | 32 of 32 | The learner ran one tool by hand and declined one run |
 | `workbook-import`, run 1 | 35 of 35 | 25 of 29 | Older wording, and the server froze during one question |
 | `workbook-import`, run 2 | 29 of 35 | 29 of 29 | Zenodo timed out twice in the last import. Orbit noticed and said so |

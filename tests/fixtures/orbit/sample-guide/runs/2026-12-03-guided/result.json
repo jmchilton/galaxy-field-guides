@@ -1,0 +1,41 @@
+{
+  "guide": "sample-guide",
+  "route": "guided",
+  "date": "2026-12-03",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.0"
+  },
+  "wording": "earlier",
+  "models": [
+    "openai-codex/model-x"
+  ],
+  "turns": [
+    {
+      "id": "look",
+      "seconds": 70,
+      "tokens": 1200000
+    },
+    {
+      "id": "count",
+      "seconds": 50,
+      "tokens": 300000
+    }
+  ],
+  "learning": [
+    {
+      "check": "look: names the apple",
+      "passed": true
+    },
+    {
+      "check": "count: counts them",
+      "passed": false
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "the count is right",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+---
+/** A guide's analysis by talking to Orbit. The text is orbit/<slug>/guided.md. See docs/ORBIT.md. */
+import { getCollection, render } from 'astro:content';
+import PageHeader from '../../../../components/PageHeader.astro';
+import Fold from '../../../../components/guide/Fold.astro';
+import GuideText from '../../../../components/guide/GuideText.astro';
+import LinkList from '../../../../components/guide/LinkList.astro';
+import TableOfContents from '../../../../components/guide/TableOfContents.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { loadRoute } from '../../../../lib/orbit.mjs';
+import { absolute, allGuides, orbitStatus } from '../../../../lib/site-data';
+import { SITE, sitePath } from '../../../../site.config.mjs';
+
+export async function getStaticPaths() {
+  return (await getCollection('orbit')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const guide = allGuides().find(({ slug }) => slug === entry.id)!;
+const { Content, headings } = await render(entry);
+const excused = loadRoute(entry.id)!.not_taught;
+const objectives = guide.data.objectives.filter((name) => !excused.some(({ objective }) => objective === name));
+const status = orbitStatus(entry.id);
+const contents = [
+  { slug: 'before-you-start', text: 'Before you start' },
+  ...headings.filter((heading) => heading.depth === 2),
+];
+const needs = [
+  { title: 'Orbit, and a language model for it', href: sitePath('/orbit/') },
+  { title: `An account on a server with Galaxy ${guide.depends.galaxy.minimum} or later` },
+];
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.tease} noindex>
+  <article>
+    <PageHeader
+      title={entry.data.title}
+      description={entry.data.tease}
+      eyebrow={`With an AI agent · ${guide.data.level}`}
+    >
+      <nav slot="above" aria-label="Breadcrumb" class="mb-4 text-meta text-white/80" data-print="hide">
+        <ol class="flex flex-wrap gap-2">
+          <li><a class="underline hover:text-accent-gold" href={sitePath('/guides/')}>Guides</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a class="underline hover:text-accent-gold" href={guide.url}>{guide.data.title}</a></li>
+        </ol>
+      </nav>
+      <p class="mt-3 hidden text-meta print:block">{absolute(`${guide.url}orbit/`)}</p>
+    </PageHeader>
+
+    <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+      <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+        <strong>This is a draft and an experiment.</strong> Nobody has approved it, and no person has learned from it
+        yet.
+      </p>
+    </div>
+
+    <div class="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+      <GuideText>
+        <Content />
+        <Fragment slot="between">
+          <section aria-labelledby="before-you-start" class="panel mt-6 p-5 sm:p-6">
+            <h2 id="before-you-start" class="text-h2 font-bold text-fg-strong">Before you start</h2>
+            <div class="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">
+              <div>
+                <h3 class="mb-1.5 font-bold text-fg-strong">What you will learn</h3>
+                <ul class="list-disc pl-[1.125rem]">
+                  {objectives.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <h3 class="mb-1.5 font-bold text-fg-strong">What you need</h3>
+                <LinkList items={needs} />
+              </div>
+            </div>
+            <h3 class="mb-1.5 mt-6 font-bold text-fg-strong">Where it works</h3>
+            <p>We have tried it only on our own Galaxy server, with Orbit in a terminal.</p>
+            <div class="-mb-3 mt-6 text-meta">
+              <Fold title="How this page was checked">
+                {status ? (
+                  <Fragment>
+                    <p>{status.who} {status.result}</p>
+                    <p class="mt-2">
+                      The checks look for numbers and names. They can't tell whether an explanation is good, and a run
+                      by a script doesn't show that people learn from the page. {status.cost}
+                    </p>
+                    <p class="mt-2">
+                      <a class="link" href={status.source}>The whole conversation</a>
+                    </p>
+                  </Fragment>
+                ) : (
+                  <p>No run has been saved yet.</p>
+                )}
+              </Fold>
+            </div>
+          </section>
+          <details class="panel mt-6 px-5 py-3" data-print="hide">
+            <summary class="cursor-pointer font-bold text-link">On this page</summary>
+            <nav aria-label="On this page" class="mt-3 pb-2"><TableOfContents headings={contents} /></nav>
+          </details>
+        </Fragment>
+      </GuideText>
+      <p class="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line-strong pt-6 text-meta" data-print="hide">
+        <a class="link" href={guide.url}>The guide without an agent</a>
+        <a class="link" href={sitePath('/orbit/')}>About Orbit and these pages</a>
+        <a class="link" href={`${SITE.repository}/issues`}>Report a problem</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>

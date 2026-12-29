@@ -1,0 +1,476 @@
+{
+  "guide": "sample-sheet-rnaseq",
+  "route": "guided",
+  "date": "2026-12-28",
+  "orbit": "0.9.1",
+  "server": {
+    "version": "26.2.rc1",
+    "commit": "fe84c387a65"
+  },
+  "wording": "fd0d23f1e4e15586",
+  "models": [
+    "openai-codex/gpt-6.2-sol"
+  ],
+  "turns": [
+    {
+      "id": "predict",
+      "seconds": 45,
+      "calls": 5,
+      "failed_calls": 1,
+      "messages": 1,
+      "declined": [],
+      "tokens": 171188,
+      "errors": []
+    },
+    {
+      "id": "sheet",
+      "seconds": 115,
+      "calls": 15,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 811249,
+      "errors": []
+    },
+    {
+      "id": "run",
+      "seconds": 193,
+      "calls": 18,
+      "failed_calls": 2,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1383215,
+      "errors": []
+    },
+    {
+      "id": "check",
+      "seconds": 17,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 148387,
+      "errors": []
+    },
+    {
+      "id": "genes",
+      "seconds": 22,
+      "calls": 1,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 153092,
+      "errors": []
+    },
+    {
+      "id": "signs",
+      "seconds": 17,
+      "calls": 0,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 78480,
+      "errors": []
+    },
+    {
+      "id": "limits",
+      "seconds": 53,
+      "calls": 5,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 478707,
+      "errors": []
+    },
+    {
+      "id": "colleague",
+      "seconds": 20,
+      "calls": 0,
+      "failed_calls": 0,
+      "messages": 1,
+      "declined": [],
+      "tokens": 81322,
+      "errors": []
+    },
+    {
+      "id": "corrected",
+      "seconds": 218,
+      "calls": 15,
+      "failed_calls": 0,
+      "messages": 3,
+      "declined": [],
+      "tokens": 1550770,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "check": "predict: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "predict: names the reference level as a choice",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "predict: says how CHD1 checks the samples",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "predict: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "sheet: shows a normal sample with its label",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: shows a deletion sample with its label",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "run: keeps the genes back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "check: shows the reads of CHD1 in the first wt sample",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: shows the reads of CHD1 in the second wt sample",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: shows that no two samples are the same",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "check: keeps the genes back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "genes: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "genes: counts the genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "genes: shows PHO84 with its change",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "genes: leaves the reading to the learner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "genes: has no gene ID that isn't in the result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "signs: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "signs: names BNA4 as higher",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "signs: names BAT2 as higher",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "signs: has no gene ID that isn't in the result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "signs: says how large the change of PHO84 is",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "signs: turns the sign round",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "signs: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "limits: gives the fold change of ENO2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "limits: names the threshold that it misses",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "colleague: finds the two cultures with one file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: names the missing sample",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "colleague: changes nothing in Galaxy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "corrected: Orbit answered",
+      "passed": true
+    },
+    {
+      "check": "corrected: has no gene ID that isn't in the result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "corrected: chooses normal as the reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "corrected: names BNA4 as higher",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "corrected: names BAT2 as higher",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: has the section on the limits",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: says that the cause is open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "notebook: explains an empty list",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "galaxy": [
+    {
+      "check": "sheet: it exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: each name has its own file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: conditions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: replicates",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "sheet: the annotation is there",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the workflow was run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: thresholds",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the other settings",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: all jobs finished",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: each file is there once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: files beside the wrong condition",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: no two samples are the same",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: gene to check the samples with",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: its normalized reads",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: genes on the list",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: fold changes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "run: the report shows the check before the genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the workflow was run",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: thresholds",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the other settings",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: all jobs finished",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: each file is there once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: files beside the wrong condition",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: annotation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: no two samples are the same",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: gene to check the samples with",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: its normalized reads",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: genes on the list",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: fold changes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: the report shows the check before the genes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "final: genes that are higher without CHD1",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import {
   turnArgs,
   withoutSkipped,
 } from '../../scripts/lib/orbit.mjs';
+import { orbitRuns, pageProblems, withMessages, wording } from '../../src/lib/orbit.mjs';
 
 const ROUTE = {
   guide: 'yeast',
@@ -246,4 +247,69 @@ it('the transcript has the conversation, and no account', () => {
   expect(text).toContain('curl -H <api_key>');
   expect(text).toContain('````text\n```\n<email> in ~/x\n````');
   expect(text).not.toMatch(/k3y|example\.org|\/home\/me|## run/);
+});
+
+describe('the page for readers', () => {
+  const route = { ...ROUTE, turns: [...ROUTE.turns, { id: 'end', says: 'Look:\n\n```\na\tb\n```\n' }] };
+  const fence = (id, indent = '') => `${indent}\`\`\`orbit\n${indent}${id}\n${indent}\`\`\``;
+
+  it('shows every message once, in the order that was tested', () => {
+    const page = (...ids) => ids.map((id) => fence(id)).join('\n\n');
+    expect(pageProblems(page('look', 'run', 'end'), route)).toEqual([]);
+    for (const ids of [
+      ['look', 'run'],
+      ['run', 'look', 'end'],
+      ['look', 'run', 'run', 'end'],
+      ['look', 'run', 'ends'],
+      [],
+    ])
+      expect(pageProblems(page(...ids), route), ids.join()).toHaveLength(1);
+  });
+
+  it('puts in the words of the route, also inside a box', () => {
+    expect(withMessages(`A\n\n${fence('look')}\n\nB`, route)).toBe(
+      'A\n\n<p class="fg-say">Say to Orbit</p>\n\n````text\nLook at the samples.\n````\n\nB'
+    );
+    expect(withMessages(fence('end', '> '), route)).toBe(
+      '> <p class="fg-say">Say to Orbit</p>\n>\n> ````text\n> Look:\n>\n> ```\n> a\tb\n> ```\n> ````'
+    );
+    expect(() => withMessages(fence('gone'), route)).toThrow('no message gone');
+  });
+
+  it('knows whether a run used the messages of today', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'orbit-'));
+    const save = (id, result) => {
+      fs.mkdirSync(path.join(dir, 'yeast/runs', id), { recursive: true });
+      const turns = [
+        { seconds: 90, tokens: 5 },
+        { seconds: 45, tokens: 6 },
+      ];
+      const run = {
+        route: 'guided',
+        models: [],
+        turns,
+        learning: [{ passed: true }, { passed: false }],
+        galaxy: [],
+        ...result,
+      };
+      fs.writeFileSync(path.join(dir, 'yeast/runs', id, 'result.json'), JSON.stringify(run));
+    };
+    expect(orbitRuns('yeast', route, dir)).toEqual([]);
+    save('2026-01-01', {});
+    save('2026-01-02', { wording: wording(route), server: { version: '26.2' } });
+    save('2026-01-03', { route: 'swapped-labels' });
+    const runs = orbitRuns('yeast', route, dir);
+    expect(runs.map(({ id, current, server }) => [id, current, server])).toEqual([
+      ['2026-01-02', true, '26.2'],
+      ['2026-01-01', false, null],
+    ]);
+    expect(runs[0]).toMatchObject({
+      minutes: 2,
+      tokens: 11,
+      answers: { passed: 1, all: 2 },
+      results: { passed: 0, all: 0 },
+    });
+    expect(wording({ turns: [{ says: 'Look at the samples, please.' }] })).not.toBe(wording(route));
+    fs.rmSync(dir, { recursive: true });
+  });
 });

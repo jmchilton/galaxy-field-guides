@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { orbitUrl } from '../../lib/orbit.mjs';
+import { orbitStatus } from '../../lib/site-data';
+import { SITE } from '../../site.config.mjs';
+
+const pages = await getCollection('orbit');
+const description = "Orbit is Galaxy's own AI agent. You say what you want, and it works in Galaxy for you.";
+const orbit = 'https://galaxyproject.org/agents/orbit/';
+---
+
+<BaseLayout title="Do a guide with Orbit" description={description} noindex>
+  <PageHeader title="Do a guide with Orbit" description={description} />
+  <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
+    <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+      <strong>This is a draft and an experiment.</strong> A script has tried it. No person has learned from it yet.
+    </p>
+  </div>
+  <div class="prose mx-auto mt-8 max-w-3xl! px-4 sm:px-6">
+    <p>
+      In most of our guides you work in Galaxy yourself, step by step. Some also have a page for
+      <a href={orbit}>Orbit</a>. It asks the same question with the same data, and you give Orbit the messages on the
+      page. Orbit does the clicking. You still say which sample is which, check the settings before a run, check the
+      samples after it, and decide what the result shows.
+    </p>
+
+    <h2 id="guides">Guides you can do with Orbit</h2>
+    {pages.length ? (
+      <ul>
+        {pages.map(({ id, data }) => <li>
+          <a href={orbitUrl(id)}>{data.title}</a>
+          {orbitStatus(id) && <Fragment><br />{orbitStatus(id)!.cost}</Fragment>}
+        </li>)}
+      </ul>
+    ) : (
+      <p>There are none yet.</p>
+    )}
+
+    <h2 id="set-up">Set it up once</h2>
+    <ol>
+      <li>
+        <strong>Install Orbit</strong> as its <a href={`${orbit}#installation`}>installation guide</a> says. On Windows,
+        use the way through WSL2. The plain Windows version can't run commands on your computer, and our messages ask
+        for some.
+      </li>
+      <li>
+        <strong>Give it a language model.</strong> You can
+        <a href={`${orbit}#api-keys-vs-subscription`}>sign in with ChatGPT Plus or Pro</a>. For Claude and most others
+        you need an API key, and you pay for what Orbit uses. We have only tried ChatGPT.
+      </li>
+      <li>
+        <strong>Connect it to Galaxy.</strong> Orbit needs the address of your server and
+        <a href={`${orbit}#get-a-galaxy-api-key`}>your API key</a>. The key works like a password, so don't paste it
+        into a message or share it.
+      </li>
+    </ol>
+
+    <h2 id="how">How it goes</h2>
+    <ol>
+      <li>
+        Make a new, empty folder for each guide, and open Orbit in it. Orbit keeps its notes there, in
+        <code>notebook.md</code>.
+      </li>
+      <li>
+        Copy a message from the page, send it, and wait for the answer. Answer the questions on the page yourself before
+        you go on.
+      </li>
+      <li>
+        Before Orbit runs a tool or a workflow, it shows you the settings and an ID, and waits. Type
+        <code>/approve</code> and the ID. Orbit then shows the exact run once more.
+        <strong>Compare it with what you asked for</strong>, and only then say yes.
+      </li>
+      <li>Open the results in Galaxy too. Orbit's answers have links to them.</li>
+    </ol>
+
+    <h2 id="limits">What to watch for</h2>
+    <p>We saw these things in our own runs, with Orbit 0.9.1:</p>
+    <ul>
+      <li>
+        <strong>It may not say clearly that samples are mixed up.</strong> We swapped two labels and didn't tell it.
+        Orbit reported that no gene changes. It added that one check didn't fit, but not that samples look swapped.
+      </li>
+      <li>
+        <strong>It can copy a table wrongly.</strong> It once wrote a wrong ID for a gene. The table in Galaxy was
+        right.
+      </li>
+      <li><strong>Its answers differ each time.</strong> The numbers have to agree with the page. The words won't.</li>
+      <li>
+        <strong>It uses many tokens,</strong> most of them for reading the same text again. If you pay for each token,
+        look at the count in Orbit after the first messages.
+      </li>
+    </ul>
+    <p>
+      What you write and what Orbit reads goes to the company that runs the language model. Don't use it for data that
+      mustn't leave your institution, such as data from patients.
+    </p>
+    <p>
+      <a href={`${SITE.repository}/blob/main/docs/ORBIT.md`}>How we test these pages, and every result so far</a>
+    </p>
+  </div>
+</BaseLayout>
