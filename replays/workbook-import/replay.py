@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts/galaxy"), str(REPO / "evals/workbook-import")]
 import checks  # noqa: E402
 from browser import Replay, committed_page, signed_in, write_run  # noqa: E402
-from state import Galaxy, history_state  # noqa: E402
+from state import Galaxy  # noqa: E402
 
 SLUG = "workbook-import"
 FILES = REPO / "content/guides" / SLUG / "files"
@@ -444,7 +444,7 @@ def main():
             for picture in images.glob("s*.png"):
                 shutil.copy(picture, REPO / "content/guides" / SLUG / "images")
     if not failure or args.broken:
-        state = history_state(Galaxy.from_account(account), checks.HISTORY, checks.CONTENTS)
+        state = checks.read_state(Galaxy.from_account(account))
         found = checks.run_checks(state, STAGES)
         found.report()
         results = found.results
@@ -455,7 +455,7 @@ def main():
         if failure and guide.failure_picture:
             (folder / "failure.png").write_bytes(guide.failure_picture)
         if results:
-            (folder / "state.json").write_text(json.dumps(state, indent=1) + "\n")
+            checks.save_state(state, folder / "state.json")
     elif failure and guide.failure_picture:
         picture = REPO / ".cache" / f"{SLUG}-replay-failure.png"
         picture.parent.mkdir(exist_ok=True)

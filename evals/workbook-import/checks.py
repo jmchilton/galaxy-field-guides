@@ -18,6 +18,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts/galaxy"))
+from capture import Capture  # noqa: E402
 from state import Checks, Galaxy, group_sizes, history_state, newest  # noqa: E402
 
 HISTORY = "Phage libraries"
@@ -184,6 +185,15 @@ def check_task(c, state):
         reads_in_place(c, "final task", found, sources(lambda name, info: (info[1], name)))
 
 
+def read_state(galaxy, history=HISTORY):
+    """The history as the checks above read it, and what `capture.py` saves of it, which has the settings of each job."""
+    return {**Capture(galaxy).everything([history]), **history_state(galaxy, history, CONTENTS)}
+
+
+def save_state(state, path):
+    path.write_text(json.dumps(state, indent=1).replace(str(Path.home()), "~") + "\n")
+
+
 CHECKS = {"grouped": check_grouped, "quality": check_quality, "task": check_task}
 
 
@@ -206,9 +216,9 @@ def main():
     args = parser.parse_args()
     for name in args.without:
         del LIBRARIES[name]
-    state = json.loads(args.state.read_text()) if args.state else history_state(Galaxy.from_account(args.account), args.history, CONTENTS)
+    state = json.loads(args.state.read_text()) if args.state else read_state(Galaxy.from_account(args.account), args.history)
     if args.save:
-        args.save.write_text(json.dumps(state, indent=1) + "\n")
+        save_state(state, args.save)
     c = run_checks(state, args.stage or STAGES)
     c.report()
     sys.exit(1 if c.failed else 0)
