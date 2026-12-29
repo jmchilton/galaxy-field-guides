@@ -650,6 +650,18 @@ Seen on [#25498](https://github.com/galaxyproject/galaxy/pull/25498) at `1ba3d60
 
 The first two are new with the pull request. It doesn't touch the files behind the four about the sample sheet.
 
+## 44. Text typed into a new report can disappear while Galaxy loads it again
+
+**Steps:** Open a workflow run, then **Report**, **Edit** and **Create Report**. Type as soon as the text appears.
+
+**Expected:** The text stays.
+
+**Seen:** If the server answers slowly, the stored report replaces what was typed. There is no message, and **Save** is gray, because "there are no changes to save". Our script ran into it once on a busy computer, on `1ba3d60718f` of `dev` with #25498. We then held back one of the two answers for 3 seconds. The text was gone both times. Without a delay it stayed.
+
+**Cause:** The browser asks for the new report twice, about 0.1 seconds apart. `loadPageById` in `pageEditorStore.ts` puts each answer into the editor without looking whether the text has changed. `PageEditorView.vue` calls it when it opens. The function is the same in `release_26.2` at `fe84c387a65`, but we tried it only on `dev`.
+
+**Suggested fix:** load the report once, or leave the editor locked until the last answer is in.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)

@@ -805,10 +805,39 @@ class Guide(Replay):
         assert self.galaxy.in_sight(heading.locator("xpath=following::p[1]")), "nobody can see the text below What I found"
         return " ".join(" ".join(heading.locator("xpath=following::p").locator("visible=true").all_inner_texts()).split())
 
+    @contextlib.contextmanager
+    def loaded_for_good(self):
+        """Galaxy loads a new report twice, and a late answer replaces what was typed meanwhile, without a message. A script is fast enough for that."""
+        loading, own = set(), re.compile(r"/api/pages/[0-9a-f]+(\?.*)?$")
+
+        def begins(request):
+            if own.search(request.url):
+                loading.add(request)
+
+        def ends(request):
+            loading.discard(request)
+
+        handlers = {"request": begins, "requestfinished": ends, "requestfailed": ends}
+        for event, handler in handlers.items():
+            self.page.on(event, handler)
+        try:
+            yield
+            quiet = 0
+            for _ in range(240):
+                self.page.wait_for_timeout(250)
+                quiet = 0 if loading else quiet + 1
+                if quiet == 4:
+                    return
+            raise AssertionError("Galaxy is still loading the new report")
+        finally:
+            for event, handler in handlers.items():
+                self.page.remove_listener(event, handler)
+
     def edit_report(self):
-        self.button("Edit").last.click()
-        self.page.get_by_role("button", name=self.label("Create Report"), exact=True).click()
-        self.report_text.wait_for()
+        with self.loaded_for_good():
+            self.button("Edit").last.click()
+            self.page.get_by_role("button", name=self.label("Create Report"), exact=True).click()
+            self.report_text.wait_for()
 
     def final_task(self):
         """The 20 basal genes that rise most, as in "Check your answer"."""
