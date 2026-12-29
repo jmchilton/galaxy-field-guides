@@ -2,7 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { gtnOrbitKey, gtnOrbitUrl } from '../../lib/gtn-orbit.mjs';
 import { allGuides, formatDuration, gtnTutorial } from '../../lib/site-data';
+import { SHOW_DRAFTS } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
   return (await getCollection('pathways')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -11,9 +13,10 @@ export async function getStaticPaths() {
 const { data } = Astro.props.entry;
 const { Content } = await render(Astro.props.entry);
 const guides = allGuides();
+const gtnOrbitIds = new Set(SHOW_DRAFTS ? (await getCollection('gtnOrbit')).map(({ id }) => id) : []);
 
 type Stop = (typeof data.pathway)[number]['tutorials'][number];
-function describe(stop: Stop) {
+function describe(stop: Stop): { title: string; href?: string; note: string; orbit?: string | null } {
   if ('guide' in stop) {
     const guide = guides.find((g) => g.slug === stop.guide);
     if (!guide) return { title: stop.guide, note: 'Not written yet' };
@@ -24,7 +27,14 @@ function describe(stop: Stop) {
       note: `${formatDuration(time_estimation)}, on this site${draft ? ', draft' : ''}`,
     };
   }
-  if ('topic' in stop) return { ...gtnTutorial(stop.topic, stop.name), note: 'Galaxy Training Network' };
+  if ('topic' in stop) {
+    const key = gtnOrbitKey(stop.topic, stop.name);
+    return {
+      ...gtnTutorial(stop.topic, stop.name),
+      note: 'Galaxy Training Network',
+      orbit: SHOW_DRAFTS && stop.orbit ? (gtnOrbitIds.has(key) ? gtnOrbitUrl(key) : null) : undefined,
+    };
+  }
   return { title: stop.title, href: stop.link, note: 'Another site' };
 }
 ---
@@ -36,10 +46,14 @@ function describe(stop: Stop) {
     {data.pathway.map(({ section, description, tutorials }) => <section class="mt-8">
       <h2 class="text-h2 font-bold text-fg-strong">{section}</h2>
       <p class="mb-3">{description}</p>
-      <ol class="panel divide-y divide-line" role="list">
-        {tutorials.map(describe).map(({ title, href, note }) => <li class="px-5 py-3">
+      <ol class="panel list-decimal divide-y divide-line pl-10" role="list">
+        {tutorials.map(describe).map(({ title, href, note, orbit }) => <li class="py-3 pr-5">
           {href ? <a class="link font-bold" href={href} set:text={title} /> : <strong>{title}</strong>}
           <span class="block text-meta text-fg-meta">{note}</span>
+          {orbit && <a class="link mt-1 inline-block text-meta" href={orbit}>
+            Try with Orbit <span class="sr-only">for {title}</span> (draft)
+          </a>}
+          {orbit === null && <span class="mt-1 block text-meta text-fg-meta">Orbit draft unavailable</span>}
         </li>)}
       </ol>
     </section>)}

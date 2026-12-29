@@ -1,8 +1,10 @@
 # The guides in Orbit
 
-[Orbit](https://galaxyproject.org/agents/orbit/) is Galaxy's agent: a person says what they want, and it uses Galaxy for them. A **route** is the list of messages that takes a learner through one of our guides this way. The aim is the same science and the same learning objectives as on the page, with the clicking left to Orbit.
+[Orbit](https://galaxyproject.org/agents/orbit/) is Galaxy's agent: a person says what they want, and it uses Galaxy for them. A **route** is the list of messages that takes a learner through a Field Guide or an adaptation of a Galaxy Training Network (GTN) lesson this way. The learner makes the scientific decisions and Orbit does the clicking.
 
 A route can also have a **page for readers**, `orbit/<slug>/guided.md`, at `/guides/<slug>/orbit/`. `pnpm orbit check` names the guides without one, and `skills/orbit-page` says how to make it. Our site has a page about Orbit at `/orbit/`. All of them are drafts, and no run here counts towards the status of a guide.
+
+A GTN counterpart keeps `guided.yml` and `guided.md` in `orbit/gtn/<topic>/<name>/`. Its page is at `/orbit/gtn/<topic>/<name>/`.
 
 ## Set it up once
 
@@ -19,12 +21,14 @@ Orbit can use a ChatGPT subscription, but not one for Claude, which needs an API
 
 | Command | What it does |
 |---|---|
-| `pnpm orbit say <slug>` | Prints the learner's messages |
-| `pnpm orbit try <slug>` | You talk to Orbit, with a fresh account and the guide's files. It asks before it does anything risky |
-| `pnpm orbit run <slug>` | Sends the messages one by one, waits for Galaxy after each, then checks everything |
-| `pnpm orbit run <slug> --until <turn>` | Only the first part. Leaves out the checks of Galaxy and the notebook |
+| `pnpm orbit say <key>` | Prints the learner's messages |
+| `pnpm orbit try <key>` | You talk to Orbit, with a fresh account and the route's files. It asks before it does anything risky |
+| `pnpm orbit run <key>` | Sends the messages one by one, waits for Galaxy after each, then checks everything |
+| `pnpm orbit run <key> --until <turn>` | Only the first part. Leaves out the checks of Galaxy and the notebook |
 | `pnpm orbit grade <folder>` | Checks a run again, after a change to a route or a checker |
-| `pnpm orbit check` | Compares the routes with their guides. Part of `pnpm test` |
+| `pnpm orbit check [key]` | Checks the route files and objectives, and checks the message blocks in the reader page if it exists. Part of `pnpm test` |
+
+Use a Field Guide slug or a key of the form `gtn/<topic>/<name>`. For the first GTN counterpart, use `pnpm orbit check gtn/statistics/machinelearning` or `pnpm orbit say gtn/statistics/machinelearning`. Field Guide slugs and route names use lowercase letters or digits, with hyphens between words. GTN topics and names preserve their original case and can contain underscores and hyphens after the first letter or digit. Field Guide commands `say`, `try` and `run` accept an optional route name after the key. GTN counterparts use `guided`.
 
 A run uses the subscription's allowance. `--model` chooses another of its models, such as `openai-codex/<id>`.
 
@@ -32,13 +36,27 @@ A run uses the subscription's allowance. `--model` chooses another of its models
 
 `orbit/<slug>/guided.yml` is the route that teaches. `schemas/orbit.mjs` has every field. Each turn has the learner's message, the objectives it teaches (the guide's own words), and what the answer must and mustn't say. `pnpm orbit check` refuses a guided route that leaves out an objective without a reason.
 
+In a GTN counterpart, `guide` in `guided.yml` is the full key `gtn/<topic>/<name>`. Keep the objectives of the adaptation as a YAML list of strings in `objectives.yml` beside `guided.yml`. Use those exact strings in `teaches` and `not_taught`. The runner can check and run the messages before `guided.md` is written.
+
 Three kinds of checks follow a run:
 
-- **Galaxy**: the guide's own `evals/<slug>/checks.py`, on what Galaxy holds. It doesn't care who clicked, so the results have to be the same as on the page.
+- **Galaxy.** The guide's own `evals/<slug>/checks.py` checks what Galaxy holds. For a GTN counterpart, set `galaxy.grade: true` and put `checks.py` beside `guided.yml`.
 - **Learning**: did the learner get what the turn promises, and nothing too early? A turn with `only_looks` fails if Orbit changes something in Galaxy. These are patterns in text. They notice a missing number, not a bad explanation, so **read `transcript.md`** before you say that a route teaches anything.
 - **Notebook**: does Orbit's own `notebook.md` hold the limits?
 
 Other files in the folder are other questions. `swapped-labels.yml` gives Orbit two swapped samples and doesn't say so.
+
+On a full run, the Galaxy checker gets `--account <account file> --save <run folder>/state.json`. Use `scripts/galaxy/capture.py` to read Galaxy state and `Checks.report()` from `scripts/galaxy/state.py` to write the setting and result checks to the file named by `CHECKS_JSON`. Save enough state to check the tool, settings, input and output links, and any dataset content needed to recompute the result. [Checker documentation](EVALS.md)
+
+For the machine learning lesson, the checker can verify that the prediction job loaded the model from the training job and score the predictions saved in Galaxy against the lesson's held-out labels. Call it directly with `python3 orbit/gtn/statistics/machinelearning/checks.py --state <state.json>` to check the saved snapshot without Galaxy or Orbit. Keep the snapshot and account files in the runtime folder.
+
+### GTN run evidence
+
+The runner records the expected turn IDs, requested stop, completed turn IDs, and whether it checked captured Galaxy state. A complete run reaches every turn. A partial run reaches its requested `--until` turn, including when that is the last turn. An interrupted run stops before its intended end. Partial and interrupted runs report the learning checks for the turns they reached.
+
+The GTN fingerprint covers `guided.yml`, `guided.md`, `objectives.yml`, `depends.yml`, `checks.py`, all input files listed in the route, and the shared Galaxy capture and state helpers. Adding the reader page after a run changes its fingerprint. The site can identify evidence produced with earlier sources.
+
+To regrade a GTN run, keep the original source files and `state.json`. `pnpm orbit grade <folder>` checks the fingerprint and grades the saved state. It writes `regrade.json` with the grading date and fingerprint. The original `result.json` and transcript stay available as the record of the run. An older run with no GTN fingerprint is historical evidence.
 
 **Orbit asks before each run.** It proposes a tool or workflow with its settings and waits for `/approve <id>`, also when its other questions are off. That is a good moment for a learner to compare. In `pnpm orbit run` the script plays that part: `approves` lists the runs that the learner asked for and the values that have to be in the proposal. It approves only those, declines others with the reason, and gives up after three. `result.json` lists what it declined. When Orbit hands back while Galaxy works, the script waits and says that Galaxy has finished.
 
@@ -93,6 +111,9 @@ On 2026-12-28 and 2026-12-29, with Orbit 0.9.1 and its default model for a ChatG
 | `fly-copper-rnaseq`, run 1 | 55 of 55 | 66 of 68 | The messages on the page for readers. The table of imported files never came, because of a mistake in our script |
 | `fly-copper-rnaseq`, run 2 | 55 of 55 | 68 of 68 | The same messages |
 | `sample-sheet-rnaseq`, `swapped-labels` | not graded | 1 of 3 | Below |
+| `gtn/statistics/machinelearning`, guided | 22 of 22 | 24 of 24 | The complete local adaptation took 393 seconds. A separate partial run stopped after training. |
+
+The GTN adaptation uses toy parcel measurements to teach fitting, prediction and held-out scoring with the same classifier as the original tutorial. The browser displayed the prediction rows after signing into the run's Galaxy account. The transcript and saved result are in [the GTN route's run folder](../orbit/gtn/statistics/machinelearning/runs/2026-12-29-guided/).
 
 So the science of all six guides can be reached by talking to Orbit. **No run of the phage route passed everything**, though in three of the five Galaxy held every result of the guide. One run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
 
@@ -122,4 +143,4 @@ So the science of all six guides can be reached by talking to Orbit. **No run of
 
 - `pnpm orbit run` switches off Orbit's questions, so it **only ever runs in the container**. That sees the folder of the run and Orbit's login, and not the rest of the machine. It does share the machine's network, because Galaxy listens only there.
 - Orbit's reports of failures and its lessons are switched off, and so is telemetry.
-- Everything is in `orbit/` in the runtime folder (`docs/GALAXY_SERVER.md`): the login in `agent/`, and one folder for each run in `runs/`. The `.jsonl` files there can hold the key of the test account. Copy only `result.json` and `transcript.md` into Git, to `orbit/<slug>/runs/<date>-<route>/`. The script takes the account out of them. Look for other private things before you commit.
+- Everything is in `orbit/` in the runtime folder (`docs/GALAXY_SERVER.md`): the login in `agent/`, and one folder for each run in `runs/`. The `.jsonl` files there can hold the key of the test account. Copy only `result.json` and `transcript.md` into Git, under `runs/<date>-<route>/` next to the route's `guided.yml`. Look for private information before you commit.

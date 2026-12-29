@@ -1,0 +1,8 @@
+guide: gtn/introduction/galaxy-intro-short
+summary: A sample conversation about a Galaxy history
+turns:
+  - id: look
+    says: Tell me what is in the history.
+    teaches: [Inspect items in a Galaxy history.]
+    only_looks: true
+galaxy: { grade: true }

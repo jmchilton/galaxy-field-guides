@@ -1,0 +1,4 @@
+- Distinguish classification, regression, and clustering by the question each answers.
+- Keep training rows, held-out features, and held-out labels in their proper roles.
+- Train a LinearSVC in Galaxy and load that fitted model to predict held-out class labels.
+- Compare held-out predictions with known labels and score them against a fixed baseline.

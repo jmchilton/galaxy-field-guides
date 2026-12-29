@@ -6,12 +6,14 @@
  *   pnpm orbit login                       sign in to ChatGPT, once. Orbit keeps a login of its own
  *   pnpm orbit status                      what is ready
  *   pnpm orbit smoke                       Orbit, its container and Galaxy together, without a language model
- *   pnpm orbit check [slug]                compare the routes with their guides. Needs nothing
- *   pnpm orbit say <slug> [route]          print the learner's messages
- *   pnpm orbit try <slug>                  talk to Orbit yourself, with a fresh account and the guide's files
- *   pnpm orbit run <slug> [route] [--model <id>] [--until <turn>]
+ *   pnpm orbit check [key]                 compare the routes with their source objectives. Needs nothing
+ *   pnpm orbit say <key> [route]           print the learner's messages
+ *   pnpm orbit try <key>                   talk to Orbit yourself, with a fresh account and the route's files
+ *   pnpm orbit run <key> [route] [--model <id>] [--until <turn>]
  *                                          send the messages one by one, then check Galaxy and the answers
  *   pnpm orbit grade <folder of a run>     check a run again
+ *
+ * A key is a guide slug or gtn/<topic>/<name>. A GTN counterpart uses the guided route.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -34,12 +36,15 @@ import {
   readEvents,
   readRoute,
   redact,
+  routeKeys,
+  routeTarget,
   transcript,
   turnArgs,
   untilQuiet,
   withoutPage,
   withoutSkipped,
 } from './lib/orbit.mjs';
+import { gtnOrbitFingerprint } from '../src/lib/gtn-orbit-route.mjs';
 import { pageProblems, wording } from '../src/lib/orbit.mjs';
 
 const RUNTIME = process.env.GFG_RUNTIME ?? path.join(os.homedir(), 'projects/galaxy-field-guides-runtime');
@@ -53,6 +58,7 @@ const fail = (message) => {
   process.exit(1);
 };
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const writeJson = (file, data) => fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 const ask = (command, args) => spawnSync(command, args, { encoding: 'utf8' });
 const signedIn = () => {
   const file = path.join(AGENT, 'auth.json');
@@ -190,39 +196,177 @@ async function takeTurn(run, { id, says, minutes, approves, only_looks, by_hand 
   return steps;
 }
 
-/** evals/<slug>/checks.py on Galaxy itself (--account) or on a saved state (--state). */
-function gradeGalaxy(route, folder, from) {
-  if (!route.galaxy.grade) return [];
-  const results = path.join(folder, 'galaxy-checks.json');
+/** Run the route's checker on Galaxy itself (--account) or on a saved state (--state). */
+function gradeGalaxy(target, route, folder, from, regrading) {
+  if (!route.galaxy.grade) return { checks: [], checked: false };
+  const results = path.join(folder, regrading ? 'galaxy-regrade-checks.json' : 'galaxy-checks.json');
   fs.rmSync(results, { force: true });
-  const { stdout, stderr } = spawnSync('python3', [`evals/${route.guide}/checks.py`, ...from, ...route.galaxy.args], {
+  const { stdout, stderr, status } = spawnSync('python3', [target.checker, ...from, ...route.galaxy.args], {
     encoding: 'utf8',
     env: { ...process.env, CHECKS_JSON: results },
   });
+  const unchecked = (detail) => ({
+    checked: false,
+    checks: target.gtn ? [] : [{ check: 'Galaxy holds something to check', passed: false, detail }],
+    error: detail || 'The checker produced no Galaxy evidence.',
+  });
   if (!fs.existsSync(results)) {
     // Such as "this account has no history named ...": Orbit made nothing that could be checked
-    return [
-      { check: 'Galaxy holds something to check', passed: false, detail: `${stdout}${stderr}`.trim().slice(-600) },
-    ];
+    return unchecked(`${stdout}${stderr}`.trim().slice(-600));
   }
-  return withoutSkipped(readJson(results), route.galaxy.skip);
+  let reported;
+  try {
+    reported = readJson(results);
+  } catch (error) {
+    if (!target.gtn) throw error;
+    return unchecked('The GTN checker did not write a readable JSON check report.');
+  }
+  if (
+    target.gtn &&
+    (!Array.isArray(reported) ||
+      reported.some((entry) => typeof entry?.check !== 'string' || typeof entry.passed !== 'boolean'))
+  ) {
+    return unchecked('The GTN checker must report named checks with boolean results.');
+  }
+  const checks = withoutSkipped(reported, route.galaxy.skip);
+  if (target.gtn) {
+    if (!checks.length) return unchecked('The GTN checker reported no checks after skips.');
+    // Checks.report() can exit 1 for a failed check that the route explicitly skips.
+    if (status !== 0 && !(status === 1 && reported.some(({ passed }) => passed === false))) {
+      return unchecked(`The GTN checker exited with status ${status}.`);
+    }
+    const stateFile = path.join(folder, 'state.json');
+    const saved = fs.statSync(stateFile, { throwIfNoEntry: false });
+    if (!saved?.isFile() || !saved.size) {
+      return unchecked('The GTN checker did not save Galaxy state to state.json.');
+    }
+    try {
+      const state = readJson(stateFile);
+      if (!state || typeof state !== 'object' || Array.isArray(state)) {
+        return unchecked('The GTN checker must save Galaxy state as a JSON object.');
+      }
+    } catch {
+      return unchecked('The GTN checker saved unreadable JSON in state.json.');
+    }
+  }
+  return { checks, checked: true };
 }
 
-function report(folder, summary) {
-  fs.writeFileSync(path.join(folder, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
+function report(folder, summary, regrading) {
+  writeJson(path.join(folder, regrading ? 'regrade.json' : 'result.json'), summary);
   for (const part of ['learning', 'galaxy']) {
     const passed = summary[part].filter((check) => check.passed).length;
     console.log(`${part}: ${passed} of ${summary[part].length} checks passed`);
     for (const { check, detail } of summary[part].filter((check) => !check.passed))
       console.log(`  FAIL ${check}: ${detail ?? ''}`);
   }
+  if (summary.galaxy_error) {
+    console.log(`  FAIL Galaxy evidence: ${summary.galaxy_error}`);
+    process.exitCode = 1;
+  }
   if (![...summary.learning, ...summary.galaxy].every(({ passed }) => passed)) process.exitCode = 1;
 }
 
-function goodRoute(slug, name) {
-  const { route, problems } = readRoute(ROOT, slug ?? '', name);
-  if (problems.length) fail(`orbit/${slug}/${name}.yml:\n  ${problems.join('\n  ')}`);
-  return route;
+function goodRoute(key, name) {
+  const { target, route, problems } = readRoute(ROOT, key, name);
+  if (problems.length) fail(`${target?.file ?? `Orbit route ${key ?? '(missing)'}`}:\n  ${problems.join('\n  ')}`);
+  return { target, route };
+}
+
+function gtnProgress({ expected, requested_stop }, turns) {
+  const count = requested_stop === null ? expected.length : expected.indexOf(requested_stop) + 1;
+  if (!count || turns.length > count || turns.some(({ id }, index) => id !== expected[index])) {
+    fail('The saved GTN turns or requested stop do not match the execution plan.');
+  }
+  const stopped = turns.findIndex(({ said, errors }) => !said.length || errors.length);
+  const completed = turns.slice(0, stopped < 0 ? turns.length : stopped).map(({ id }) => id);
+  const status = completed.length < count ? 'interrupted' : requested_stop === null ? 'complete' : 'partial';
+  return { status, completed };
+}
+
+function gradeRun(folder, original = false) {
+  const aboutFile = path.join(folder, 'about.json');
+  const { until, execution, ...about } = readJson(aboutFile);
+  const { target, route } = goodRoute(about.guide, about.route);
+  const turns = readJson(path.join(folder, 'turns.json'));
+  const regrading = target.gtn && !original;
+  if (target.gtn) {
+    if (!execution?.fingerprint) fail('This GTN run has no execution fingerprint. Its evidence is historical.');
+    if (execution.fingerprint !== gtnOrbitFingerprint(ROOT, about.guide, route)) {
+      fail('GTN route sources changed since execution. Use the original sources to regrade this run.');
+    }
+    if (
+      execution.expected?.join() !== route.turns.map(({ id }) => id).join() ||
+      execution.requested_stop !== (until ?? null)
+    ) {
+      fail('The saved GTN execution plan does not match the route and requested stop.');
+    }
+    const progress = gtnProgress(execution, turns);
+    if (progress.status !== execution.status || progress.completed.join() !== execution.completed?.join()) {
+      fail('The saved GTN turn events do not match the recorded execution progress.');
+    }
+  }
+  const file = path.join(folder, 'work/notebook.md');
+  const notebook = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const sliced = target.gtn && execution.status !== 'complete';
+  const part = sliced
+    ? { ...route, notebook: [], turns: route.turns.slice(0, turns.length) }
+    : until
+      ? { ...route, notebook: [], turns: route.turns.slice(0, route.turns.findIndex(({ id }) => id === until) + 1) }
+      : route;
+  const accountFile = fs.readFileSync(path.join(folder, 'account'), 'utf8');
+  const state = path.join(folder, 'state.json');
+  const hasState = fs.existsSync(state);
+  if (regrading && !sliced && !hasState) fail('GTN regrading needs the state.json captured during execution.');
+  const from = hasState ? ['--state', state] : ['--account', accountFile, '--save', state];
+  const account = readJson(accountFile);
+  const clean = (text) => redact(text, account, os.homedir());
+  if (!regrading) {
+    fs.writeFileSync(path.join(folder, 'transcript.md'), clean(transcript(part, turns)));
+    fs.writeFileSync(path.join(folder, 'notebook.md'), clean(notebook));
+  }
+  const galaxy = sliced || until ? { checks: [], checked: false } : gradeGalaxy(target, route, folder, from, regrading);
+  if (target.gtn && original) {
+    execution.galaxy_checked = galaxy.checked;
+    writeJson(aboutFile, { ...about, until, execution });
+  }
+  const checkText = (checks) =>
+    target.gtn
+      ? checks.map(({ check, detail, passed }) => ({
+          check: clean(check),
+          detail: detail && clean(String(detail)),
+          passed,
+        }))
+      : checks;
+  const summary = {
+    ...about,
+    models: [...new Set(turns.flatMap(({ models }) => models))],
+    turns: turns.map(({ id, seconds, calls, tokens, errors, steps, declined }) => ({
+      id,
+      seconds,
+      calls: calls.length,
+      failed_calls: calls.filter(({ failed }) => failed).length,
+      messages: steps?.length,
+      declined,
+      tokens,
+      errors: target.gtn ? errors.map(clean) : errors,
+    })),
+    learning: checkText(checkLearning(part, turns, notebook)),
+    galaxy: checkText(galaxy.checks),
+  };
+  if (target.gtn) {
+    summary.execution = execution;
+    if (galaxy.error) summary.galaxy_error = clean(galaxy.error);
+    if (execution.status === 'interrupted') process.exitCode = 1;
+    if (regrading) {
+      summary.regrade = {
+        date: new Date().toISOString(),
+        fingerprint: execution.fingerprint,
+        galaxy_checked: galaxy.checked,
+      };
+    }
+  }
+  report(folder, summary, regrading);
 }
 
 const commands = {
@@ -278,26 +422,48 @@ const commands = {
     process.exitCode = Object.values(ready).every(Boolean) ? 0 : 1;
   },
 
-  async check(slug) {
-    const names = slug ? [slug] : fs.readdirSync('orbit');
+  async check(key) {
     let failed = 0;
-    for (const name of names) {
-      for (const file of fs.readdirSync(path.join('orbit', name)).filter((file) => file.endsWith('.yml'))) {
-        const { route, problems } = readRoute(ROOT, name, path.basename(file, '.yml'));
-        const page = path.join('orbit', name, file.replace(/yml$/, 'md'));
-        if (route && fs.existsSync(page)) problems.push(...pageProblems(fs.readFileSync(page, 'utf8'), route));
-        for (const problem of problems) console.log(`ERROR orbit/${name}/${file}: ${problem}`);
-        if (!problems.length) console.log(`ok    orbit/${name}/${file}`);
+    for (const candidate of key === undefined ? routeKeys(ROOT) : [key]) {
+      const target = routeTarget(candidate);
+      if (!target) {
+        console.log(`ERROR ${candidate}: use a guide slug or gtn/<topic>/<name>`);
+        failed++;
+        continue;
+      }
+      const names = target.gtn ? ['guided'] : [];
+      if (!target.gtn && fs.statSync(target.folder, { throwIfNoEntry: false })?.isDirectory()) {
+        names.push(
+          ...fs
+            .readdirSync(target.folder)
+            .filter((file) => file.endsWith('.yml'))
+            .map((file) => path.basename(file, '.yml'))
+        );
+      }
+      if (key !== undefined && !names.length) {
+        console.log(`ERROR ${target.folder}: no routes found`);
+        failed++;
+      }
+      for (const name of names) {
+        const { route, problems } = readRoute(ROOT, candidate, name);
+        const file = path.join(target.folder, `${name}.yml`);
+        const page = path.join(target.folder, `${name}.md`);
+        if (!target.gtn && route && fs.existsSync(page)) {
+          problems.push(...pageProblems(fs.readFileSync(page, 'utf8'), route));
+        }
+        for (const problem of problems) console.log(`ERROR ${file}: ${problem}`);
+        if (!problems.length) console.log(`ok    ${file}`);
         failed += problems.length;
       }
     }
-    const without = slug ? [] : withoutPage(ROOT);
+    const without = key === undefined ? withoutPage(ROOT) : [];
     if (without.length) console.log(`\nNo page for Orbit yet (skills/orbit-page): ${without.join(', ')}`);
     process.exitCode = failed ? 1 : 0;
   },
 
-  async say(slug, name = 'guided') {
-    for (const { id, says } of goodRoute(slug, name).turns) console.log(`--- ${id}\n${says.trim()}\n`);
+  async say(key, name = 'guided') {
+    const { route } = goodRoute(key, name);
+    for (const { id, says } of route.turns) console.log(`--- ${id}\n${says.trim()}\n`);
   },
 
   async smoke() {
@@ -333,13 +499,13 @@ const commands = {
     if (!Object.values(checks).every(Boolean)) fail(`See ${run.folder}`);
   },
 
-  async try(slug, name = 'guided') {
-    const route = goodRoute(slug, name);
+  async try(key, name = 'guided') {
+    const { route } = goodRoute(key, name);
     if (!signedIn()) fail('Orbit has no ChatGPT login. Run: pnpm orbit login');
-    const run = prepare(slug, route.files);
+    const run = prepare(key.replaceAll('/', '.'), route.files);
     const { username, password, url } = run.account;
     console.log(
-      `Galaxy: ${url}, user ${username}, password ${password}\nFolder: ${run.folder}/work\nMessages to send: pnpm orbit say ${slug}\n`
+      `Galaxy: ${url}, user ${username}, password ${password}\nFolder: ${run.folder}/work\nMessages to send: pnpm orbit say ${key}${name === 'guided' ? '' : ` ${name}`}\n`
     );
     const args = containerArgs({
       name: `gfg-orbit-${run.name}`,
@@ -352,72 +518,69 @@ const commands = {
     process.exitCode = spawnSync('docker', args, { stdio: 'inherit', env }).status;
   },
 
-  async run(slug, name = 'guided', { model, until } = {}) {
-    const route = goodRoute(slug, name);
+  async run(key, name = 'guided', { model, until } = {}) {
+    const { target, route } = goodRoute(key, name);
     if (!signedIn()) fail('Orbit has no ChatGPT login. Run: pnpm orbit login');
     if (until && !route.turns.some(({ id }) => id === until)) fail(`The route has no turn ${until}`);
-    const run = prepare(`${slug}-${name}`, route.files);
+    const execution = target.gtn
+      ? {
+          status: 'interrupted',
+          expected: route.turns.map(({ id }) => id),
+          completed: [],
+          requested_stop: until ?? null,
+          galaxy_checked: false,
+          fingerprint: gtnOrbitFingerprint(ROOT, key, route),
+        }
+      : null;
+    const run = prepare(`${key.replaceAll('/', '.')}-${name}`, route.files);
     console.log(`Run ${run.folder}`);
     const turns = [];
-    for (const wanted of route.turns) {
-      const { id } = wanted;
-      const started = Date.now();
-      const turn = joinSteps(id, await takeTurn(run, wanted, { model, first: !turns.length }));
-      turn.seconds = Math.round((Date.now() - started) / 1000);
-      turns.push(turn);
-      console.log(
-        `${id}: ${turn.seconds} s, ${turn.steps.length} messages, ${turn.calls.length} calls${turn.declined.length ? `, declined ${turn.declined.length}` : ''}${turn.errors.length ? `, ERROR ${turn.errors.join('. ')}` : ''}`
-      );
-      // Without an answer the next message makes no sense
-      if (turn.errors.length || id === until) break;
-    }
-    fs.writeFileSync(path.join(run.folder, 'turns.json'), JSON.stringify(turns));
-    fs.writeFileSync(path.join(run.folder, 'account'), run.accountFile, { mode: 0o600 });
     const { version, commit } = run.galaxy;
     const about = {
-      guide: slug,
+      guide: key,
       route: name,
       date: new Date().toISOString().slice(0, 10),
       orbit: ORBIT_VERSION,
       server: { version, commit },
       wording: wording(route),
+      until: until ?? null,
     };
-    fs.writeFileSync(path.join(run.folder, 'about.json'), JSON.stringify({ ...about, until: until ?? null }));
-    await commands.grade(run.folder);
+    const saveRun = () => {
+      writeJson(path.join(run.folder, 'turns.json'), turns);
+      writeJson(path.join(run.folder, 'about.json'), execution ? { ...about, execution } : about);
+    };
+    const saveAccount = () => fs.writeFileSync(path.join(run.folder, 'account'), run.accountFile, { mode: 0o600 });
+    if (execution) {
+      saveAccount();
+      saveRun();
+    }
+    for (const wanted of route.turns) {
+      const { id } = wanted;
+      const started = Date.now();
+      const turn = joinSteps(id, await takeTurn(run, wanted, { model, first: !turns.length }));
+      if (execution && !turn.said.length && !turn.errors.length) turn.errors.push('Orbit returned no answer');
+      turn.seconds = Math.round((Date.now() - started) / 1000);
+      turns.push(turn);
+      console.log(
+        `${id}: ${turn.seconds} s, ${turn.steps.length} messages, ${turn.calls.length} calls${turn.declined.length ? `, declined ${turn.declined.length}` : ''}${turn.errors.length ? `, ERROR ${turn.errors.join('. ')}` : ''}`
+      );
+      if (execution) {
+        Object.assign(execution, gtnProgress(execution, turns));
+        saveRun();
+      }
+      // Without an answer the next message makes no sense
+      if (turn.errors.length || id === until) break;
+    }
+    if (!execution) {
+      about.date = new Date().toISOString().slice(0, 10);
+      saveAccount();
+      saveRun();
+    }
+    gradeRun(run.folder, true);
   },
 
   async grade(folder) {
-    const { until, ...about } = readJson(path.join(folder, 'about.json'));
-    const route = goodRoute(about.guide, about.route);
-    const turns = readJson(path.join(folder, 'turns.json'));
-    const file = path.join(folder, 'work/notebook.md');
-    const notebook = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-    const part = until
-      ? { ...route, notebook: [], turns: route.turns.slice(0, route.turns.findIndex(({ id }) => id === until) + 1) }
-      : route;
-    const accountFile = fs.readFileSync(path.join(folder, 'account'), 'utf8');
-    const state = path.join(folder, 'state.json');
-    const from = fs.existsSync(state) ? ['--state', state] : ['--account', accountFile, '--save', state];
-    const account = readJson(accountFile);
-    const clean = (text) => redact(text, account, os.homedir());
-    fs.writeFileSync(path.join(folder, 'transcript.md'), clean(transcript(part, turns)));
-    fs.writeFileSync(path.join(folder, 'notebook.md'), clean(notebook));
-    report(folder, {
-      ...about,
-      models: [...new Set(turns.flatMap(({ models }) => models))],
-      turns: turns.map(({ id, seconds, calls, tokens, errors, steps, declined }) => ({
-        id,
-        seconds,
-        calls: calls.length,
-        failed_calls: calls.filter(({ failed }) => failed).length,
-        messages: steps?.length,
-        declined,
-        tokens,
-        errors,
-      })),
-      learning: checkLearning(part, turns, notebook),
-      galaxy: until ? [] : gradeGalaxy(route, folder, from),
-    });
+    gradeRun(folder);
   },
 };
 

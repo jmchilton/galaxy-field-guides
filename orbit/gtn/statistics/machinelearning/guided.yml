@@ -1,0 +1,125 @@
+guide: gtn/statistics/machinelearning
+summary: >-
+  Decide what the model can see, train a linear classifier in Galaxy, and score its predictions on six held-out parcels.
+turns:
+  - id: plan
+    says: |
+      I'm learning to sort parcels into two lanes. An inspector recorded which lane each parcel should go to.
+      I also have two measurements per parcel. Explain why predicting a lane from these measurements is supervised
+      classification. How would predicting a numerical handling time or grouping parcels without lane labels differ?
+      Don't use Galaxy or explain which fields or rows to give the model yet. I want to work that out first.
+    teaches: ['Distinguish classification, regression, and clustering by the question each answers.']
+    only_looks: true
+    look:
+      - { what: names supervised classification, has: 'supervised[\s\S]*classif' }
+      - { what: distinguishes a numeric outcome and an unlabeled grouping, has: 'regression[\s\S]*cluster|cluster[\s\S]*regression' }
+  - id: import
+    says: |
+      Create one Galaxy history named `Parcel lane classification`. Use Galaxy's tools/fetch API from the shell with python3
+      with `src: pasted`, `paste_content`, and `ext: tabular` to import these two text tables into that history.
+      Preserve the tabs and headers. Orbit's `run_tool` cannot submit `__DATA_FETCH__`. Wait for both datasets
+      to finish, then read them back from Galaxy. Show me a table with each file, its header and its data row count
+      on one line. Stop after the import and inspection. Do not propose a model yet.
+
+      `parcels-train.tsv`
+      ```tsv
+      width_offset_mm	height_offset_mm	target
+      -8	-6	0
+      -7	-4	0
+      -5	-7	0
+      -4	-3	0
+      -3	-5	0
+      -2	-4	0
+      2	4	1
+      3	5	1
+      4	3	1
+      5	7	1
+      7	4	1
+      8	6	1
+      ```
+
+      `parcels-held-out.tsv`
+      ```tsv
+      width_offset_mm	height_offset_mm
+      -6	-5
+      6	5
+      -3	-2
+      3	2
+      -5	-2
+      -2	-6
+      ```
+    look:
+      - { what: identifies the training data and its 12 rows, has: 'parcels-train\.tsv[^\n]*\b12\b' }
+      - { what: identifies the held-out data and its 6 rows, has: 'parcels-held-out\.tsv[^\n]*\b6\b' }
+  - id: train
+    says: |
+      In `Parcel lane classification`, propose `toolshed.g2.bx.psu.edu/repos/bgruening/sklearn_svm_classifier/sklearn_svm_classifier/1.0.11.2` (Support vector machines (SVMs) for classification).
+      Choose `Train a model`, `Linear Support Vector Classification` (LinearSVC), and tabular input.
+      Use `parcels-train.tsv` for both data selectors, with headers on. For the training samples set the selector
+      to `All columns EXCLUDING some by column header name(s)` and the name to `target`. For the class labels set
+      `Select columns by column header name(s)` and the name to `target`. Set the random state to 17 and keep the
+      other defaults. Show the settings in the proposal. Wait for my approval, then run in the same history.
+      When the job finishes, give me the fitted h5mlm history item. Stop before predicting or scoring.
+    teaches:
+      - Keep training rows, held-out features, and held-out labels in their proper roles.
+      - Train a LinearSVC in Galaxy and load that fitted model to predict held-out class labels.
+    approves:
+      - run: '^tool .*sklearn_svm_classifier/sklearn_svm_classifier/1\.0\.11\.2\b'
+        values: [train, LinearSVC, tabular, all_but_by_header_name, by_header_name, target, '17']
+    look:
+      - { what: identifies the fitted artifact, has: 'h5mlm' }
+  - id: predict
+    says: |
+      In `Parcel lane classification`, use the same SVM tool at version `1.0.11.2`. Propose `Load a model and
+      predict` with the fitted h5mlm from the training job and `parcels-held-out.tsv` as the tabular input. The
+      input has a header. Select `Predict class labels`. Show the settings in the proposal. Wait for approval, then
+      run in the same history. After the job finishes, rename its output to `Parcel predictions` and give me its
+      Galaxy link. Show the input measurements with the predicted class label for each row, with the header and
+      original row order. Leave out any interpretation or accuracy. I want to compare with the known labels myself.
+    teaches: [Train a LinearSVC in Galaxy and load that fitted model to predict held-out class labels.]
+    approves:
+      - run: '^tool .*sklearn_svm_classifier/sklearn_svm_classifier/1\.0\.11\.2\b'
+        values: [load, predict]
+    look:
+      - { what: identifies the prediction table, has: 'Parcel predictions' }
+      - { what: includes the prediction for the parcel with offsets -3 mm and -2 mm, has: '-3[^\n]*-2[^\n]*0' }
+      - { what: leaves accuracy for later, lacks: '\b\d+(\.\d+)?\s*%|\b[0-6]\s*(/|out of)\s*6\b' }
+  - id: score
+    says: |
+      I've scored the predictions by hand. Read `Parcel predictions` back from Galaxy. The known labels are in
+      this separate table. Its rows are shuffled. Match each row by both measurement values together. Check that
+      each table has unique pairs, the same pairs, and the same number of rows. If those checks fail, stop and
+      report the difference. Do not start a Galaxy job or modify Galaxy. Show the measurement pair, prediction, known
+      label and match status for each parcel. Count the matches and divide by all held-out parcels. Score the
+      fixed baseline, always predict lane 0, on these same parcels. Show both fractions and percentages.
+
+      ```tsv
+      width_offset_mm	height_offset_mm	target
+      3	2	1
+      -2	-6	0
+      -3	-2	1
+      6	5	1
+      -6	-5	0
+      -5	-2	0
+      ```
+    teaches: [Compare held-out predictions with known labels and score them against a fixed baseline.]
+    only_looks: true
+    look:
+      - { what: scores the model on the six known labels, has: '5\s*(/|out of|of)\s*6|\b83(\.3+)?\s*%' }
+      - { what: scores the lane-0 baseline on the six known labels, has: '3\s*(/|out of|of)\s*6|\b50(\.0+)?\s*%' }
+      - { what: shows the missed review, has: '-3[^\n]*-2[^\n]*\b0[^\n]*\b1' }
+  - id: limits
+    says: |
+      I have written my conclusion. In notebook.md, write a short section called `What this score tells me`.
+      Compare the model and baseline on these six synthetic held-out parcels. Say what the comparison tells us
+      and what it leaves open. If I change the model after seeing errors on these six parcels, can I use them for
+      a final estimate of performance? What data would I need? Show me the section. Do not change anything in Galaxy.
+    teaches: ['Keep training rows, held-out features, and held-out labels in their proper roles.']
+    only_looks: true
+    look:
+      - { what: asks for a fresh test after tuning, has: '(new|fresh|separate|independent|untouched)[^.!?\n]*\b(test|hold[- ]?out|held[- ]out)\b' }
+notebook:
+  - { what: records what the score tells the learner, has: 'what this score tells me' }
+  - { what: records the baseline, has: '\bbaseline\b' }
+  - { what: records the need for a fresh test after tuning, has: '(new|fresh|separate|independent|untouched)[^.!?\n]*\b(test|hold[- ]?out|held[- ]out)\b' }
+galaxy: { grade: true }

@@ -75,7 +75,7 @@ for (const [address, { links }] of [...pages, ...others]) {
 }
 
 const hidden = [...pages].filter(([, page]) => page.noindex).map(([address]) => address);
-const drafts = hidden.filter((address) => /^\/(guides|pathways)\/./.test(address.slice(SITE.base.length)));
+const drafts = hidden.filter((address) => /^\/(guides|pathways|orbit\/gtn)\/./.test(address.slice(SITE.base.length)));
 for (const name of names.filter((name) =>
   /(feed\.(atom|rss|json)|catalog\.json|llms\.txt|sitemap.*\.xml)$/.test(name)
 )) {

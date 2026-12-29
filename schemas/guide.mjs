@@ -382,6 +382,10 @@ export const runSchema = z
 
 export const topicsSchema = z.array(z.strictObject({ slug, title: text, description: text })).min(1);
 
+export const GTN_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const gtnSegment = z.string().regex(GTN_SEGMENT, 'use a GTN topic or tutorial name without slashes');
+const gtnStopSchema = z.strictObject({ topic: gtnSegment, name: gtnSegment, orbit: z.literal(true).optional() });
+
 export const pathwaySchema = z.strictObject({
   title: text.max(90),
   description: text,
@@ -397,11 +401,7 @@ export const pathwaySchema = z.strictObject({
         description: text,
         tutorials: z
           .array(
-            z.union([
-              z.strictObject({ guide: slug }),
-              z.strictObject({ topic: text, name: text }),
-              z.strictObject({ title: text, link: httpUrl }),
-            ])
+            z.union([z.strictObject({ guide: slug }), gtnStopSchema, z.strictObject({ title: text, link: httpUrl })])
           )
           .min(1),
       })
