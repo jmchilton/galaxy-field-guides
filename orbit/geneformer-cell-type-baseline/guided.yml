@@ -1,0 +1,54 @@
+guide: geneformer-cell-type-baseline
+summary: Draft discussion of whole-donor folds and a measured aggregate AIDA confusion matrix.
+files:
+  - content/guides/geneformer-cell-type-baseline/files/aida-v1-confusion.tsv
+turns:
+  - id: donor-fold
+    says: |
+      Help me check a fold on these fabricated donor counts, listed as T cells and monocytes. A has 6 and 0. B has 3 and 3. C has 0 and 6. D has 0 and 6. E has 4 and 2. F has 2 and 4.
+      I selected donors A and D for testing and the four other donors for training. Count both labels on each side. Explain why one donor belongs entirely to one side. Use the counts in this message. Keep this exercise in the conversation and leave Galaxy and external resources alone.
+    teaches:
+      - Choose test folds that keep whole donors together and retain both labels.
+    only_looks: true
+    look:
+      - { what: totals both splits, has: '\b(6|six)\b[\s\S]*\b(9|nine|15|fifteen)\b' }
+      - { what: explains donor grouping, has: 'donor[\s\S]*(training|train)[\s\S]*(testing|test)|(training|train)[\s\S]*(testing|test)[\s\S]*donor' }
+  - id: read-matrix
+    says: |
+      Read the supplied local file aida-v1-confusion.tsv. It is an aggregate table from the AIDA CPU baseline. Tell me which axis is the reference label and which is the prediction. Show the total evaluated count and the row and column totals for CL:0000895. Leave accuracy and F1 for me to calculate first. Stay with the local file.
+    only_looks: true
+    look:
+      - { what: identifies the evaluated count, has: '7[ ,]?674' }
+      - { what: identifies the two label totals, has: '803[\s\S]*937|937[\s\S]*803' }
+      - { what: leaves the score for the learner, lacks: '0\.758|75\.80|0\.7356|73\.56' }
+  - id: check-score
+    says: |
+      I have calculated my scores. From the same local aggregate table, show the number correct and the denominator for accuracy. For CL:0000895 show the matching count, false positives and false negatives. Calculate accuracy and this label's F1 and explain how the two denominators differ. Use aggregate data and stay in the conversation.
+    teaches:
+      - Recover accuracy and a label-level F1 from an aggregate confusion matrix.
+    only_looks: true
+    look:
+      - { what: checks the multiclass numerator, has: '5[ ,]?817' }
+      - { what: checks the chosen label F1, has: '0\.735[56]|73\.5[56]\s*%' }
+      - { what: checks the three chosen label counts, has: '640[\s\S]*297[\s\S]*163' }
+  - id: compare
+    says: |
+      I want to compare the raw-count PCA baseline with the same classifier on frozen 10M Geneformer embeddings. Explain what I must hold fixed for a fair comparison. If the tokenizer drops cells, explain what I would recompute.
+      Use these evidence limits: the CPU baseline is measured, AIDA exposure during encoder pretraining remains unknown, the exact vocabulary and gene medians remain unverified, and no Galaxy workflow or Geneformer embedding result exists for this comparison. Keep the explanation in the conversation. Do not launch anything.
+    teaches:
+      - Specify a fair follow-up comparison using the same donor folds and labels.
+    only_looks: true
+    look:
+      - { what: keeps labels and folds fixed, has: 'folds?[\s\S]*labels?|labels?[\s\S]*folds?' }
+      - { what: states the encoder uncertainty, has: '(encoder|pretrain)[\s\S]*(unknown|unverified|uncertain)|(unknown|unverified|uncertain)[\s\S]*(encoder|pretrain)' }
+      - { what: separates the resource gate, has: 'vocabulary[\s\S]*median|median[\s\S]*vocabulary' }
+  - id: transfer
+    says: |
+      On the fabricated donor table I am considering C and D together as a test fold. Check which class is missing, and give me one repair by replacing one whole donor. For the actual local aggregate table, compute the F1 for CL:0001054 and explain how the other classes still contribute to macro F1. Use only the material already supplied.
+    only_looks: true
+    look:
+      - { what: finds the missing class, has: 'no T cells|missing T cells|T cells[\s\S]*(absent|missing)|0 T cells' }
+      - { what: checks the second label's F1, has: '0\.938|93\.8\s*%' }
+notebook: []
+galaxy:
+  grade: false

@@ -1,0 +1,75 @@
+guide: brca1-evo2-scoring
+summary: Interpret the authorized local aggregate from one unpublished BRCA1 Galaxy API smoke run.
+files:
+  - content/guides/brca1-evo2-scoring/files/LIVE-QUALIFIED-AGGREGATE.json
+turns:
+  - id: plan
+    says: |
+      Help me read an unpublished retrospective example. In every turn use only our conversation and the attached local LIVE-QUALIFIED-AGGREGATE.json when I ask for it. Use no Galaxy tools, network calls, submissions, imports, uploads, or proposals. Use no workbook, score rows, sequences, histories, checkpoints, or credentials. The file contains aggregate evidence alone. Keep the measured values for the result turn.
+
+      I want to compare two checkpoint roles on exactly the same measured BRCA1 variants. Ask me what I would hold fixed across the two predictions and what could make a comparison invalid even if the jobs succeeded.
+    only_looks: true
+    minutes: 2
+    look:
+      - { what: asks about the fixed assay and prediction settings, has: '(?=[\s\S]*(?:variant|assay))(?=[\s\S]*(?:setting|precision|protocol|\bscore both sets of predictions\b))(?=[\s\S]*[?])' }
+      - { what: leaves AUROCs until the result turn, lacks: '0\.776|0\.768|0\.0079' }
+  - id: lineage
+    says: |
+      I have written down the four input roles. Check my understanding of the recorded contract for [Draft] Evo2 paired BRCA1 retrospective smoke, release 0.2, imported Galaxy version 0. Its input labels are BRCA1 workbook, GRCh37.p13 chromosome 17, Starting reader checkpoint and Tuned reader checkpoint. The starting checkpoint is the converted Arc Evo2 1B archive from revision 7217626d9f843e1830a5de1f5209c046570b6856, with archive digest starting b038bbf6120a. It was used by the corrected S288C training job. The tuned checkpoint is the same job's two-step output, with archive digest starting 5667c16cce59 and a separate positive model-state restore receipt. Both predictors used the same workbook and forward chr17 reference. The executed configuration recorded FP8 mixer projections and BF16 mixed precision on an NVIDIA L40S. List Starting reader checkpoint and Tuned reader checkpoint on separate lines, each beside its own digest prefix. Then trace Starting checkpoint scores and Tuned checkpoint scores into Paired BRCA1 smoke report. Say what this recorded contract can tell me and what would need independent job or archive evidence to verify on another invocation. Keep the AUROCs closed.
+    teaches:
+      - Trace the two checkpoint inputs to one paired Galaxy workflow.
+    only_looks: true
+    minutes: 2
+    look:
+      - { what: preserves the three exact workflow output roles, has: '(?=[\s\S]*Starting checkpoint scores)(?=[\s\S]*Tuned checkpoint scores)(?=[\s\S]*Paired BRCA1 smoke report)' }
+      - { what: binds the starting archive digest to its role, has: '(?:^|\n)(?![^\r\n]*\b5667c16cce59)(?![^\r\n]*\bTuned(?:[ \t]+reader)?[ \t]+(?:checkpoint|archive)\b)(?=[^\r\n]*\bStarting(?:[ \t]+reader)?[ \t]+(?:checkpoint|archive)\b)[^\r\n]*\bb038bbf6120a(?:fcc6afd93bb1651ef051459c6fb4424a804e2e93edd414baac89)?\b' }
+      - { what: binds the tuned archive digest to its role, has: '(?:^|\n)(?![^\r\n]*\bb038bbf6120a)(?![^\r\n]*\bStarting(?:[ \t]+reader)?[ \t]+(?:checkpoint|archive)\b)(?=[^\r\n]*\bTuned(?:[ \t]+reader)?[ \t]+(?:checkpoint|archive)\b)[^\r\n]*\b5667c16cce59(?:6a1ad2156a922eb34a3c08a99ea4c9da82ce32a8f872db37d2fd)?\b' }
+      - { what: gives the recorded precision, has: '(?=[\s\S]*FP8)(?=[\s\S]*BF16)' }
+      - { what: keeps the result closed, lacks: '0\.776|0\.768|0\.0079' }
+  - id: pairing
+    says: |
+      I decided how to match my rows and which score should rank first. In a fabricated practice example, the reference mean is −1.20. Allele A has alternate mean −1.50 and Allele B has alternate mean −1.25. Give each allele on its own line. For each, label and sign its alternate-minus-reference delta and its LOF rank score. A positive score may omit the plus sign. Explain the difference between the alternate allele key and reference key, how to join separately within each checkpoint, and why descending LOF scores put the larger drops first. Use only these fabricated values here.
+    teaches:
+      - Explain how paired reference and alternate scores rank loss of function.
+    only_looks: true
+    minutes: 2
+    look:
+      - { what: binds the negative delta to allele A, has: '(?:^|\n)(?![^\r\n]*\bAllele[ \t]+B\b)(?=[^\r\n]*\bAllele[ \t]+A\b)[^\r\n]*\bdelta\b[^\r\n\d+.−-]{0,36}[-−][ \t*_\x60]*0?\.30*(?!\w|[.,]\d)' }
+      - { what: binds the positive LOF score to allele A, has: '(?:^|\n)(?![^\r\n]*\bAllele[ \t]+B\b)(?=[^\r\n]*\bAllele[ \t]+A\b)[^\r\n]*\bLOF(?:[ \t-]+rank(?:ing)?)?[ \t-]+score\b[^\r\n\d+.−-]{0,36}(?:\+[ \t*_\x60]*)?0?\.30*(?!\w|[.,]\d)' }
+      - { what: binds the negative delta to allele B, has: '(?:^|\n)(?![^\r\n]*\bAllele[ \t]+A\b)(?=[^\r\n]*\bAllele[ \t]+B\b)[^\r\n]*\bdelta\b[^\r\n\d+.−-]{0,36}[-−][ \t*_\x60]*0?\.050*(?!\w|[.,]\d)' }
+      - { what: binds the positive LOF score to allele B, has: '(?:^|\n)(?![^\r\n]*\bAllele[ \t]+A\b)(?=[^\r\n]*\bAllele[ \t]+B\b)[^\r\n]*\bLOF(?:[ \t-]+rank(?:ing)?)?[ \t-]+score\b[^\r\n\d+.−-]{0,36}(?:\+[ \t*_\x60]*)?0?\.050*(?!\w|[.,]\d)' }
+      - { what: identifies the allele part left out of the reference key, has: 'REF[\s\S]*ALT|ALT[\s\S]*REF' }
+      - { what: uses fabricated values only, lacks: '0\.776|0\.768|0\.0079' }
+  - id: labels
+    says: |
+      I have predicted which assay labels belong on either side of the AUROC and why there can be fewer reference windows than alternate alleles. Use only this local file projection, jq '{rows,distinct_reference_windows,lof,non_lof}' LIVE-QUALIFIED-AGGREGATE.json. Do not read or print the full file at this turn. Use LOF as the positive assay label and pool FUNC with INT as negative. Explain why a reference key can be shared and why a balanced sample does not give the panel's prevalence. Give only those counts and labels. Wait for me to ask for the AUROCs.
+    teaches:
+      - Explain how paired reference and alternate scores rank loss of function.
+    only_looks: true
+    minutes: 2
+    look:
+      - { what: 'reports the observed total, distinct reference windows and class split', has: '(?=[\s\S]*\b84\b)(?=[\s\S]*\b79\b)(?=[\s\S]*\b42\b[\s\S]*\b42\b)(?=[\s\S]*LOF)(?=[\s\S]*FUNC)(?=[\s\S]*INT)' }
+      - { what: leaves the AUROCs for the result turn, lacks: '0\.776|0\.768|0\.0079' }
+  - id: result
+    says: |
+      Read LIVE-QUALIFIED-AGGREGATE.json now. On three separate lines labeled Starting checkpoint scores, Tuned checkpoint scores, and Tuned minus starting, give the saved LOF-positive AUROCs and signed difference. Round all three values to exactly six decimal places. Use a minus sign for a negative value. Positive AUROCs may omit the plus sign. Keep the comparison within this retrospective sample. Briefly say what the file records about one API invocation, completed jobs, and independent qualification of the finite joined scores. Let me decide how I would report it.
+    teaches:
+      - Interpret the signed AUROC difference and state what the 84-variant check establishes.
+    only_looks: true
+    minutes: 2
+    look:
+      - { what: binds the starting AUROC to its label, has: '\bStarting checkpoint scores[ \t|:*_\x60=–—]*(?:\(AUROC\)[ \t|:*_\x60=–—]*)?(?:\+[ \t*_\x60]*)?0\.776077(?![%\w+−-]|[.,]\d)' }
+      - { what: binds the tuned AUROC to its label, has: '\bTuned checkpoint scores[ \t|:*_\x60=–—]*(?:\(AUROC\)[ \t|:*_\x60=–—]*)?(?:\+[ \t*_\x60]*)?0\.768141(?![%\w+−-]|[.,]\d)' }
+      - { what: binds the negative difference to its label, has: '\bTuned minus starting[ \t|:*_\x60=–—]*[-−][ \t*_\x60]*0\.007937(?![%\w+−-]|[.,]\d)' }
+      - { what: identifies the evidence as an API invocation, has: 'API[\s\S]*invocation|invocation[\s\S]*API' }
+  - id: limits
+    says: |
+      I wrote my own one-sentence conclusion. Help me check its limits. Explain what the one unpublished API smoke establishes about the pipeline and why these 84 already measured variants cannot establish tuning improvement or a ranking on the full 3,893-variant panel. The full panel contains the sample. Explain why overlapping windows and the absence of an independent target-task evaluation matter. Finish by distinguishing this evidence from an executed reader route or Orbit workflow.
+    teaches:
+      - Interpret the signed AUROC difference and state what the 84-variant check establishes.
+    only_looks: true
+    minutes: 2
+    look:
+      - { what: distinguishes the pipeline check from an independent evaluation, has: '(?=[\s\S]*pipeline)(?=[\s\S]*independent)(?=[\s\S]*3[,. ]?893)' }
+galaxy:
+  grade: false

@@ -1,6 +1,6 @@
 # Galaxy Field Guides
 
-Hands-on [Galaxy](https://galaxyproject.org/) tutorials for bench scientists. AI agents research, run, write and review them. A named person approves each one before it is published.
+Hands-on tutorials for bench scientists working with [Galaxy](https://galaxyproject.org/) and with saved results. AI agents research, run, write and review them. A named person approves each one before it is published.
 
 The [Galaxy Training Network](https://training.galaxyproject.org/) has hundreds of tutorials written by people. These guides cover gaps and link back to it.
 
@@ -15,6 +15,9 @@ The [Galaxy Training Network](https://training.galaxyproject.org/) has hundreds 
 | [Is ANB1 RNA more abundant in yeast after 90 minutes under argon?](https://jmchilton.github.io/galaxy-field-guides/guides/yeast-oxygen-rnaseq/) | Follow six libraries from FASTQ to gene counts and explain the difference between mapping and assignment | 1 hour 15 minutes | Draft |
 | [How does matching airway cells change the estimate for CRISPLD2?](https://jmchilton.github.io/galaxy-field-guides/guides/airway-paired-rnaseq/) | Fit two models to the same eight count tables and compare the uncertainty in a treatment effect | 1 hour | Draft |
 | [Fine-tune Evo2 1B in Galaxy](https://jmchilton.github.io/galaxy-field-guides/guides/evo2-finetuning/) | Prepare the yeast reference, run a short GPU job, and check that a second job can reopen the checkpoint | 30 minutes | Draft |
+| [Read a paired BRCA1 scoring report from Evo2](https://jmchilton.github.io/galaxy-field-guides/guides/brca1-evo2-scoring/) | Pair alternate and reference scores, calculate AUROC, and interpret a saved checkpoint comparison | 20 minutes | Draft |
+| [Check ESM-2 scores against measured avGFP fluorescence](https://jmchilton.github.io/galaxy-field-guides/guides/esm2-avgfp-scoring/) | Calculate a masked-token score and compare a saved ESM-2 ranking with BLOSUM62 | 20 minutes | Draft |
+| [Test a cell-type baseline on held-out donors](https://jmchilton.github.io/galaxy-field-guides/guides/geneformer-cell-type-baseline/) | Keep donors separated and use saved predictions to check a baseline for Geneformer | 20 minutes | Draft |
 
 ## Run it
 

@@ -20,11 +20,11 @@ function describe(stop: Stop): { title: string; href?: string; note: string; orb
   if ('guide' in stop) {
     const guide = guides.find((g) => g.slug === stop.guide);
     if (!guide) return { title: stop.guide, note: 'Not written yet' };
-    const { title, time_estimation, draft } = guide.data;
+    const { title, time_estimation, draft, uses_saved_results } = guide.data;
     return {
       title,
       href: guide.url,
-      note: `${formatDuration(time_estimation)}, on this site${draft ? ', draft' : ''}`,
+      note: `${formatDuration(time_estimation)}, ${uses_saved_results ? 'saved-results exercise' : 'on this site'}${draft ? ', draft' : ''}`,
     };
   }
   if ('topic' in stop) {

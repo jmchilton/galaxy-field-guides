@@ -331,3 +331,7 @@ The replays and the checkers are the same too, with `--phone`. They run on a sep
 It stays out of the page's fingerprint. Reviewers read the page, and a script can compare `runs` with the page and with what Galaxy saved, which is stricter than reading it. With it in the fingerprint, adding it would have ended every review. Imports have no record yet: `depends.yml` has their links, and a saved job doesn't have their settings.
 
 **What would change it:** showing `runs` to readers. Then it needs a review like the rest of the page.
+
+## Saved results can be the input to a draft exercise
+
+A model workflow can be verified on an isolated test server before a participant server exists. A saved-results exercise gives the reader a real report and a task they can complete today. The guide declares `uses_saved_results: true` so both pages show the report as the prerequisite. The evidence records how the report was produced and which reader and workflow checks remain open. When the reader's steps begin to use a live Galaxy, remove the flag and test the steps on that server.

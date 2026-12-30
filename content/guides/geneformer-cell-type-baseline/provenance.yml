@@ -1,0 +1,68 @@
+guide: geneformer-cell-type-baseline
+agents:
+  - role: draft
+    model: gpt-6
+    tool: Codex
+    skill: skills/draft-guide
+    skill_version: 1ffa5f7
+    date: 2026-12-30
+sources:
+  - title: Asian diversity in human immune cells
+    url: https://doi.org/10.1016/j.cell.2025.02.017
+    version: null
+    read: partial
+    used_for: Study attribution and cohort context, from the existing source audit
+  - title: AIDA Phase 1 Data Freeze v1
+    url: https://prabhakarlab.github.io/AIDA.html#aida-phase-1-data-freeze-v1
+    version: v1
+    read: partial
+    used_for: Public release and healthy donor cohort, from the existing source audit
+  - title: Geneformer 10M model card
+    url: https://catalog.ngc.nvidia.com/orgs/nvidia/clara/models/geneformer_10m/-
+    version: "2.0"
+    read: partial
+    used_for: Published encoder training scope and unresolved AIDA exposure
+  - title: BioNeMo single-cell resource listing
+    url: https://api.ngc.nvidia.com/v2/resources/nvidia/clara/singlecell-testdata/versions/2.0/files
+    version: "2.0"
+    read: record
+    used_for: Availability of the resource archive and absent individual resource digests
+  - title: Tagged Geneformer preprocessor
+    url: https://raw.githubusercontent.com/NVIDIA-BioNeMo/bionemo-recipes/b4ea6f6b056fab00d0180c75f3701d3b8297d3ff/sub-packages/bionemo-geneformer/src/bionemo/geneformer/data/singlecell/preprocess.py
+    version: b4ea6f6b056fab00d0180c75f3701d3b8297d3ff
+    read: full
+    used_for: Reproducibility limits of vocabulary and median preparation
+existing_material:
+  searched:
+    - BioNeMo Framework 2.7.1 cell-type benchmark in the preserved source review
+    - Existing Field Guides and Orbit routes in this checkout
+  date: 2026-12-30
+  result: The NVIDIA notebook scores cell-stratified folds on a different cohort. This exercise audits the donor-separated AIDA result from the local CPU run.
+claims:
+  - text: The donor-separated CPU baseline evaluated 7,674 cells from 30 donors across 28 labels.
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: content/guides/geneformer-cell-type-baseline/files/aida-v1-confusion.tsv gives cell and label counts from planning/model-tuning/geneformer-cpu-baseline.json, which also records donor coverage.
+  - text: Pooled accuracy is 0.7580, macro F1 is 0.5542, and the F1 for CL:0000895 is 0.7356.
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: content/guides/geneformer-cell-type-baseline/files/aida-v1-confusion.tsv gives the measured aggregate confusion matrix.
+      - kind: independent
+        evidence: content/guides/geneformer-cell-type-baseline/files/score-confusion.py derives scores using the aggregate matrix.
+  - text: The held-out result describes agreement with study labels and encoder exposure remains unresolved.
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: https://catalog.ngc.nvidia.com/orgs/nvidia/clara/models/geneformer_10m/- describes the training scope. The public AIDA inclusion assessment is in planning/model-tuning/geneformer-readiness.md.
+  - text: The exact standalone vocabulary and median inputs remain unverified.
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: https://api.ngc.nvidia.com/v2/resources/nvidia/clara/singlecell-testdata/versions/2.0/files lists only the resource archive.
+      - kind: source
+        evidence: https://raw.githubusercontent.com/NVIDIA-BioNeMo/bionemo-recipes/b4ea6f6b056fab00d0180c75f3701d3b8297d3ff/sub-packages/bionemo-geneformer/src/bionemo/geneformer/data/singlecell/preprocess.py uses unversioned upstream pickle URLs without checksums.
+runs: []
+reviews: []
+approval: null

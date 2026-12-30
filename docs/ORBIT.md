@@ -128,10 +128,11 @@ On 2026-12-28 and 2026-12-29, with Orbit 0.9.1 and its default model for a ChatG
 | `fly-copper-rnaseq`, run 2 | 55 of 55 | 68 of 68 | The same messages |
 | `sample-sheet-rnaseq`, `swapped-labels` | not graded | 1 of 3 | Below |
 | `gtn/statistics/machinelearning`, guided | 22 of 22 | 24 of 24 | The complete local adaptation took 393 seconds. A separate partial run stopped after training. |
+| `brca1-evo2-scoring`, guided | No Galaxy checks | 31 of 32 initially, 32 of 32 on regrade | A local fixture connected Orbit only to an empty readiness endpoint. An independent review found the plan reply equivalent. The regrade used the same answers. [Evidence](../planning/model-tuning/brca1-pilot-result.md#private-aggregate-only-orbit-rehearsal) |
 
 The GTN adaptation uses toy parcel measurements to teach fitting, prediction and held-out scoring with the same classifier as the original tutorial. The browser displayed the prediction rows after signing into the run's Galaxy account. The transcript and saved result are in [the GTN route's run folder](../orbit/gtn/statistics/machinelearning/runs/2026-12-29-guided/).
 
-So the science of all six guides can be reached by talking to Orbit. **No run of the phage route passed everything**, though in three of the five Galaxy held every result of the guide. One run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
+The BRCA1, ESM-2 and Geneformer companions use saved reports. The ESM-2 and Geneformer conversations await a recorded Orbit run. **No run of the phage route passed everything**, though in three of the five Galaxy held every result of the guide. One run of a route is an example, not a rate. Nobody has learned from a route yet: a script played the learner. Several earlier runs stopped because of mistakes in our script or routes.
 
 **The mistake in run 5.** The import finished while Orbit was writing in its notebook. The script took that for a look at Galaxy, so it didn't say that Galaxy had finished, and sent the next message. It now counts only tools that can ask Galaxy. We tried the first three messages again after this change, and the table came (14 of 14). We haven't repeated the whole run.
 

@@ -80,6 +80,7 @@ export const frontmatterSchema = z.strictObject({
     .string({ error: 'add guide_id, normally the folder name. It never changes, even if the guide is renamed' })
     .pipe(slug),
   guide_type: z.enum(['tutorial', 'how-to']),
+  uses_saved_results: z.literal(true).optional(),
   topic: slug,
   tags: z.array(slug).min(1).max(8),
   subsites: z.array(slug).default(['global']),

@@ -1,0 +1,23 @@
+guide: brca1-evo2-scoring
+galaxy:
+  minimum: "26.2"
+  features: [Pinned retrospective Galaxy workflow import and API invocation on an isolated server]
+servers: []
+tools:
+  - id: evo2_brca1_smoke_predict
+    name: Evo2 BRCA1 smoke prediction (draft)
+    version: 2.7.1+galaxy1
+    owner: Galaxy Field Guides lab
+  - id: evo2_brca1_smoke_report
+    name: Evo2 BRCA1 paired smoke report (draft)
+    version: 2.7.1+galaxy1
+    owner: Galaxy Field Guides lab
+datasets: []
+files:
+  - path: files/LIVE-QUALIFIED-AGGREGATE.json
+    description: Sanitized aggregate from the one unpublished Galaxy API pilot
+    version: "2026-12-29"
+    owner: Galaxy Field Guides
+    sha256: bbb04e15821959e8cad7a1f230442ef800c43028d1a3c2144e9064615276aaab
+workflows: []
+upstream: []

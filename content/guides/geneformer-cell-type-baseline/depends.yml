@@ -1,0 +1,20 @@
+guide: geneformer-cell-type-baseline
+galaxy:
+  minimum: "26.2"
+  features: [ No Galaxy features required for the offline scoring exercise ]
+servers: []
+tools: []
+datasets: []
+files:
+  - path: files/aida-v1-confusion.tsv
+    description: Pooled held-out prediction counts by reference and predicted Cell Ontology label
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: f2336b6faf3d2c502f5c005a4154b2dd65400a94d26cd9c9b9836d5d16eae508
+  - path: files/score-confusion.py
+    description: Standard-library scorer for the aggregate confusion matrix
+    version: "1"
+    owner: Galaxy Field Guides
+    sha256: 81695d7f7c7467405cebd04528461f745d289df429fd9af07a5f09cf94efbaff
+workflows: []
+upstream: []

@@ -24,6 +24,7 @@ const { data, depends } = guide;
 const requirements = relatedLinks(data.requirements, allGuides());
 const files = guideFiles(guide);
 const servers = serverNotes(guide);
+const startingPoint = data.uses_saved_results ? 'The saved results below' : `Galaxy ${depends.galaxy.minimum} or later`;
 ---
 
 <section aria-labelledby="before-you-start" class="panel p-5 sm:p-6">
@@ -43,7 +44,7 @@ const servers = serverNotes(guide);
     </div>
     <div>
       <h3>What you need</h3>
-      <LinkList items={[{ title: `Galaxy ${depends.galaxy.minimum} or later` }, ...requirements]} />
+      <LinkList items={[{ title: startingPoint }, ...requirements]} />
     </div>
     {files.length > 0 && <div>
       <h3>Files</h3>
@@ -64,7 +65,9 @@ const servers = serverNotes(guide);
     </div>}
   </div>
   <h3 class="mt-6">Where it works</h3>
-  {servers.length ? (
+  {data.uses_saved_results ? (
+    <p>You can do the exercise without a Galaxy account.</p>
+  ) : servers.length ? (
     <ul class="grid gap-3 md:grid-cols-2" role="list">
       {servers.map((server) => <li class="border-l-4 border-line-strong pl-3">
         <a class="link font-bold" href={server.url} data-address={server.url} set:text={server.name} />
@@ -75,18 +78,18 @@ const servers = serverNotes(guide);
     <p>We don't know a public server where it works yet.</p>
   )}
   <div class="-mb-3 mt-6 text-meta">
-    {servers.length > 0 && <Fold title="What we know about these servers">
+    {!data.uses_saved_results && servers.length > 0 && <Fold title="What we know about these servers">
       <ul class="space-y-2" role="list">
         {servers.map((server) => <li><strong>{server.name}:</strong> {server.details}</li>)}
       </ul>
     </Fold>}
-    <Fold title="If something goes wrong in Galaxy">
+    {!data.uses_saved_results && <Fold title="If something goes wrong in Galaxy">
       <div class="space-y-2">
         {GALAXY_NOTES.map((note) => <p>
           {note.split('**').map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}
         </p>)}
       </div>
-    </Fold>
+    </Fold>}
     <Fold title="If you use a screen reader">
       <p>{SCREEN_READER_NOTE}</p>
     </Fold>

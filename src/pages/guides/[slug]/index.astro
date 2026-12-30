@@ -70,10 +70,17 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
           <dt>Time</dt>
           <dd>{formatDuration(data.time_estimation)}</dd>
         </div>
-        <div>
-          <dt>Galaxy version</dt>
-          <dd>{depends.galaxy.minimum} or later</dd>
-        </div>
+        {data.uses_saved_results ? (
+          <div>
+            <dt>Exercise</dt>
+            <dd>Saved results</dd>
+          </div>
+        ) : (
+          <div>
+            <dt>Galaxy version</dt>
+            <dd>{depends.galaxy.minimum} or later</dd>
+          </div>
+        )}
         {!data.draft && <div>
           <dt>Updated</dt>
           <dd>{formatDate(updated(guide))}</dd>
@@ -102,8 +109,14 @@ const jsonLd = JSON.stringify(guideJsonLd(guide)).replaceAll('<', '\\u003c');
           <Content />
           <Fragment slot="between">
             {withOrbit && <p class="panel mt-6 px-5 py-3" data-print="hide">
-              Would you rather tell an AI agent what to do?
-              <a class="link font-bold" href={withOrbit}>Do this analysis with Orbit</a>
+              {data.uses_saved_results ? (
+                <a class="link font-bold" href={withOrbit}>Work through the report with Orbit</a>
+              ) : (
+                <>
+                  Would you rather tell an AI agent what to do?
+                  <a class="link font-bold" href={withOrbit}>Do this analysis with Orbit</a>
+                </>
+              )}
             </p>}
             {onPhone && <p class="panel mt-6 px-5 py-3" data-print="hide">
               Do you have only a phone?

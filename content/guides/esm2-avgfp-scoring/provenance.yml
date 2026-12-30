@@ -1,0 +1,54 @@
+guide: esm2-avgfp-scoring
+agents:
+  - role: draft
+    model: GPT-6
+    tool: Codex
+    skill: skills/draft-guide
+    skill_version: null
+    date: 2026-12-30
+sources:
+  - title: Checked ESM-2 held-out aggregate
+    url: https://github.com/jmchilton/galaxy-field-guides/blob/171d5ddc41972fd882a5cbd7914cb62b17231e3a/planning/model-tuning/esm2-heldout-result.json
+    version: 171d5ddc41972fd882a5cbd7914cb62b17231e3a
+    read: full
+    used_for: Inference coverage, tensor signatures, rank correlations, tie counts, hardware and runtime.
+  - title: MaveDB avGFP fluorescence score set
+    url: https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000080-a-2
+    version: urn:mavedb:00000080-a-2
+    read: record
+    used_for: Published assay construct, measurements and reuse terms, as recorded in the existing source audit.
+  - title: BioNeMo ESM-2 inference example
+    url: https://github.com/NVIDIA-BioNeMo/bionemo-recipes/blob/b4ea6f6b056fab00d0180c75f3701d3b8297d3ff/sub-packages/bionemo-esm2/examples/inference.ipynb
+    version: b4ea6f6b056fab00d0180c75f3701d3b8297d3ff
+    read: partial
+    used_for: Pinned checkpoint and runtime contract from the existing source audit.
+  - title: Biopython Blocks 5.0 BLOSUM62 matrix
+    url: https://raw.githubusercontent.com/biopython/biopython/668de08f73fca7f8336049dfd78716d7dd095f21/Bio/Align/substitution_matrices/data/BLOSUM62
+    version: 668de08f73fca7f8336049dfd78716d7dd095f21
+    read: partial
+    used_for: Matrix identity and no-fit baseline from the existing source audit.
+existing_material:
+  searched: [Saved ESM-2 readiness audit, Checked standalone ESM-2 aggregate, Fixed-avGFP lesson outline]
+  date: 2026-12-30
+  result: Reused the fixed measured cohort and exact existing standalone evidence. A fabricated exercise introduces the calculation.
+claims:
+  - text: The standalone inference check validated 48 masked sites and joined 215 measured substitutions.
+    section: 3. Check the saved run
+    support:
+      - kind: source
+        evidence: content/guides/esm2-avgfp-scoring/files/esm2-heldout-result.json  aggregate.validated_site_count and aggregate.measured_accessions.
+  - text: On the same measured rows, the rounded Spearman values were −0.00347 for ESM-2 and +0.23661 for BLOSUM62.
+    section: 4. Compare with BLOSUM62
+    support:
+      - kind: source
+        evidence: content/guides/esm2-avgfp-scoring/files/esm2-heldout-result.json  aggregate.spearman and tie counts.
+      - kind: independent
+        evidence: The measured held-out BLOSUM62 baseline in planning/model-tuning/esm2-readiness.md.
+  - text: The warm standalone attempt completed in about 54 seconds on a single L40S.
+    section: Recorded standalone setup
+    support:
+      - kind: source
+        evidence: content/guides/esm2-avgfp-scoring/files/esm2-heldout-result.json  accelerator and aggregate.total_seconds.
+runs: []
+reviews: []
+approval: null

@@ -131,6 +131,7 @@ Fields come from galaxy-hub (H) and the GTN (G), with the same names and meaning
 | `draft` | H G | yes | `true` until published, then `false` |
 | `guide_id` | E | yes | A permanent name, normally the slug. It never changes, even if the guide is renamed, because feed entries are known by it |
 | `guide_type` | E | yes | `tutorial` or `how-to` |
+| `uses_saved_results` | E | no | Set to `true` when the reader and Orbit exercises use provided results and do not require a connection to Galaxy |
 | `topic` | E | yes | One topic slug from `content/topics.yml`. Reuse GTN topic names |
 | `tags` | H G | yes | One to eight, lowercase with hyphens |
 | `subsites` | H | no | Hub subsites, for example `[global]`. Default `[global]` |

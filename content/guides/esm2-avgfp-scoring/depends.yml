@@ -1,0 +1,26 @@
+guide: esm2-avgfp-scoring
+galaxy:
+  minimum: '26.2'
+  features:
+    - The saved report exercise runs outside Galaxy. Galaxy workflow and interface checks are pending.
+servers: []
+tools: []
+datasets:
+  - name: Published avGFP fluorescence measurements
+    url: https://www.mavedb.org/score-sets/urn:mavedb:00000080-a-2
+    version: urn:mavedb:00000080-a-2
+    owner: MaveDB deposit for Sarkisyan and colleagues
+    license: CC0 1.0
+  - name: NVIDIA ESM-2 650M NeMo 2 checkpoint
+    url: https://api.ngc.nvidia.com/v2/models/nvidia/clara/esm2nv650m/versions/2.0/files
+    version: '2.0'
+    owner: NVIDIA
+    license: Apache-2.0
+files:
+  - path: files/esm2-heldout-result.json
+    description: Checked aggregate from standalone inference on the fixed avGFP set.
+    version: '1'
+    owner: Galaxy Field Guides
+    sha256: 8b3c1cc3f9f5e8758e7c231ba8e65040c939850603f9e701cf66c180cc86d567
+workflows: []
+upstream: []

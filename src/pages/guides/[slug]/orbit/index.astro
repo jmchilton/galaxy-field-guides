@@ -27,7 +27,9 @@ const contents = [
 ];
 const needs = [
   { title: 'Orbit, and a language model for it', href: sitePath('/orbit/') },
-  { title: `An account on a server with Galaxy ${guide.depends.galaxy.minimum} or later` },
+  ...(guide.data.uses_saved_results
+    ? [{ title: 'The saved results linked in the exercise' }]
+    : [{ title: `An account on a server with Galaxy ${guide.depends.galaxy.minimum} or later` }]),
 ];
 ---
 
@@ -74,7 +76,13 @@ const needs = [
               </div>
             </div>
             <h3 class="mb-1.5 mt-6 font-bold text-fg-strong">Where it works</h3>
-            <p>We have tried it only on our own Galaxy server, with Orbit in a terminal.</p>
+            {guide.data.uses_saved_results ? (
+              <p>Keep Galaxy disconnected for this exercise. Work with the saved results in Orbit.</p>
+            ) : status ? (
+              <p>See the run below for the Galaxy setup used to check this page.</p>
+            ) : (
+              <p>The Galaxy setup for this draft still needs a recorded run.</p>
+            )}
             <div class="-mb-3 mt-6 text-meta">
               <Fold title="How this page was checked">
                 {status ? (
@@ -89,7 +97,7 @@ const needs = [
                     </p>
                   </Fragment>
                 ) : (
-                  <p>No run has been saved yet.</p>
+                  <p>No saved conversation is attached to this page.</p>
                 )}
               </Fold>
             </div>

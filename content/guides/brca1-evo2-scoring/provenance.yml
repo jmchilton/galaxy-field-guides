@@ -1,0 +1,36 @@
+guide: brca1-evo2-scoring
+agents:
+  - {role: draft, model: GPT-6, tool: Codex, skill: skills/draft-guide, skill_version: null, date: 2026-12-29}
+sources:
+  - title: Accurate classification of BRCA1 variants with saturation genome editing
+    url: https://doi.org/10.1038/s41586-018-0461-z
+    version: "2018"
+    read: record
+    used_for: Assay provenance and measured BRCA1 functional classes, from the project source audit.
+  - title: BioNeMo BRCA1 zero-shot evaluation
+    url: https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/zeroshot_brca1/
+    version: b4ea6f6b056fab00d0180c75f3701d3b8297d3ff
+    read: record
+    used_for: Frozen sample, scoring convention and scope of upstream benchmarks, from the project source audit.
+existing_material:
+  searched: [Galaxy Training Network lessons on zero-shot prediction and classification, Galaxy Hub, Galaxy documentation, Galaxy Help]
+  date: 2026-12-29
+  result: The outline identifies lessons on embeddings and classification. This guide reads a paired report for two exact Evo2 checkpoints.
+claims:
+  - text: One unpublished API invocation produced two successful predictor jobs and one successful report job on the fixed 84-variant sample.
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: content/guides/brca1-evo2-scoring/files/LIVE-QUALIFIED-AGGREGATE.json
+      - kind: independent
+        evidence: planning/model-tuning/brca1-pilot-result.md
+  - text: The signed AUROC difference describes one balanced retrospective sample and gives no full-panel ranking or evidence of improvement from tuning.
+    section: What you can and can't conclude
+    support:
+      - kind: source
+        evidence: https://docs.nvidia.com/bionemo-framework/2.7.1/main/examples/bionemo-evo2/zeroshot_brca1/
+      - kind: independent
+        evidence: content/guides/brca1-evo2-scoring/files/LIVE-QUALIFIED-AGGREGATE.json
+runs: []
+reviews: []
+approval: null

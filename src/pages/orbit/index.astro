@@ -15,15 +15,14 @@ const orbit = 'https://galaxyproject.org/agents/orbit/';
   <PageHeader title="Do a guide with Orbit" description={description} />
   <div role="note" class="border-b border-line-strong bg-warn-bg text-warn-fg">
     <p class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-      <strong>This is a draft and an experiment.</strong> A script has tried it. No person has learned from it yet.
+      <strong>These are draft exercises.</strong> Each page says how it was checked.
     </p>
   </div>
   <div class="prose mx-auto mt-8 max-w-3xl! px-4 sm:px-6">
     <p>
-      In our guides you work in Galaxy yourself, step by step. Many also have a page for <a href={orbit}>Orbit</a>. It
-      asks the same question with the same data, and you give Orbit the messages on the page. Orbit does the clicking,
-      apart from a step here and there that it can't do. You still say which sample is which, check the settings before
-      a run, check the samples after it, and decide what the result shows.
+      Each page gives you messages to send to <a href={orbit}>Orbit</a>. For a Galaxy workflow, Orbit does the clicking
+      while you check the inputs and decide what the result shows. In the saved-results exercises, you and Orbit read a
+      report and explain what it supports.
     </p>
 
     <h2 id="guides">Guides you can do with Orbit</h2>
@@ -51,9 +50,9 @@ const orbit = 'https://galaxyproject.org/agents/orbit/';
         you need an API key, and you pay for what Orbit uses. We have only tried ChatGPT.
       </li>
       <li>
-        <strong>Connect it to Galaxy.</strong> Orbit needs the address of your server and
+        <strong>Connect it for exercises that run in Galaxy.</strong> Orbit needs the address of your server and
         <a href={`${orbit}#get-a-galaxy-api-key`}>your API key</a>. The key works like a password, so don't paste it
-        into a message or share it.
+        into a message or share it. Keep Galaxy disconnected for exercises that use saved results.
       </li>
     </ol>
 
@@ -68,13 +67,13 @@ const orbit = 'https://galaxyproject.org/agents/orbit/';
         you go on.
       </li>
       <li>
-        Before Orbit runs a tool or a workflow, it shows you the settings and an ID, and waits. Type
+        In exercises that run in Galaxy, Orbit shows the tool or workflow settings and an ID before it starts. Type
         <code>/approve</code> and the ID. Orbit then shows the exact run once more.
         <strong>Compare it with what you asked for</strong>, and only then say yes.
       </li>
       <li>
-        Open the results in Galaxy too. Orbit's answers have links to them. Sign in to Galaxy in your browser first,
-        with the same account.
+        For Galaxy runs, sign in to Galaxy in your browser with the same account and open the linked results. For a
+        saved-results exercise, compare Orbit's answer with the report provided on the page.
       </li>
     </ol>
 

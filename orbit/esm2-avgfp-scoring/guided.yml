@@ -1,0 +1,60 @@
+guide: esm2-avgfp-scoring
+summary: Learn masked scoring and compare the saved ESM-2 and BLOSUM62 ranks with avGFP fluorescence.
+files: [content/guides/esm2-avgfp-scoring/files/esm2-heldout-result.json]
+turns:
+  - id: mask
+    says: |
+      Work with the fabricated tokens BOS, residue 1, residue 2, MASK, residue 4, EOS. Indices start at zero. I wrote down the index for the mask at residue 3 and subtracted the reference logit of -0.5 from the alternate logit of +0.5. Check both, and explain why the log-probability difference is the same. For this lesson use only the toy examples I give you and the supplied aggregate when I ask. Keep Galaxy disconnected. Use no external sources or model tools. Leave the saved assay results for a later message.
+    teaches:
+      - Locate a masked token and calculate an alternate-minus-reference score.
+    only_looks: true
+    look:
+      - what: finds the correct token index
+        has: '(?:index|token)[^\n]{0,24}\b3\b'
+      - what: gives the signed score
+        has: '\+1\b'
+      - what: holds the assay correlations for later
+        lacks: '0\.00347|0\.23661'
+  - id: ranks
+    says: |
+      For the fabricated rows A, B, C and D, the masked scores are 1, -1, 1, 3 and the fluorescence values are 2, 1, 3, 4. I ranked both columns from smallest to largest. Check my procedure by giving the two sets of ranks in row order. Explain the tie and calculate their Spearman correlation and say whether it is positive and below one. Use only these fabricated numbers for this turn.
+    teaches:
+      - Interpret Spearman correlation and ties in the comparison with BLOSUM62.
+    only_looks: true
+    look:
+      - what: uses average ranks for the tied rows
+        has: '2\.5[\s\S]*\b1\b[\s\S]*2\.5[\s\S]*\b4\b'
+      - what: gives the positive toy correlation
+        has: '0\.94[89]|0\.95\b'
+      - what: holds the saved values for later
+        lacks: '0\.00347|0\.23661'
+  - id: coverage
+    says: |
+      Open only esm2-heldout-result.json, the saved aggregate I supplied for this exercise. Tell me if it is missing or invalid. Compare planned and checked site and measurement counts, identify the MaveDB score set, and give the saved accession checksum. Explain what the checksum identifies and what evidence we retain without row-level data. Leave the correlations for the next message.
+    teaches:
+      - Check that the saved report covers the frozen set of measured variants.
+    only_looks: true
+    look:
+      - what: reports the exact joined coverage
+        has: '(?=[\s\S]*\b48\b[^\n]*\b(?:sites|positions)\b)(?=[\s\S]*\b215\b)'
+      - what: identifies the measured set and gives its checksum
+        has: '(?=[\s\S]*urn:mavedb:00000080-a-2)(?=[\s\S]*84276a7b060eae5859a7a35c042aa55ca310673b6222134526f8fb1d1acef79d)'
+      - what: holds the correlations for later
+        lacks: '0\.00347|0\.23661'
+  - id: compare
+    says: |
+      I have compared both saved Spearman correlations. Use the same aggregate to check their values, calculate ESM-2 minus BLOSUM62, and report the tied-row counts for both rankings and for fluorescence. State which ranking had the stronger association in this fixed set. Explain where your claims about coverage and about observed agreement differ. Write a short summary covering those facts here in the conversation and stop.
+    teaches:
+      - Interpret Spearman correlation and ties in the comparison with BLOSUM62.
+    only_looks: true
+    look:
+      - what: gives the observed ESM-2 correlation
+        has: '[-−]0\.003(?:4\d*|5\b)'
+      - what: gives the observed BLOSUM62 correlation
+        has: '0\.(?:236\d*|237\b)'
+      - what: calculates the signed difference
+        has: '[-−]0\.240\d*'
+      - what: shows the number of tied rows
+        has: '(?=[\s\S]*\b16\b)(?=[\s\S]*\b215\b)(?=[\s\S]*(?:\b0\b|zero|no)[^\n]{0,22}(?:ties|tied))'
+galaxy:
+  grade: false
