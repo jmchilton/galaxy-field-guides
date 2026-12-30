@@ -91,7 +91,7 @@ The workflow’s sample sheet includes a column called `Replicate`, which you wi
 
    > **Warning:** Galaxy does not preserve the row order from the table above, so match each **Identifier (Unique Name)** to the [study table](#s1.1) by its SRR number (Galaxy keeps the `.tabular` ending).
 
-4. <a id="s2.4"></a>Use a mouse or trackpad to double-click the first **Condition** cell, then type `dex` for a treated sample or `untreated` for its control. Press Tab to move to **Replicate**, type the line code, and press Enter. Repeat for the remaining seven rows.
+4. <a id="s2.4"></a>Double-click the first **Condition** cell, then type `dex` for a treated sample or `untreated` for its control. Press Tab to move to **Replicate**, type the line code, and press Enter. Repeat for the remaining seven rows.
 
    > **Expected result:** Each line code from 1 through 4 appears twice, once with `dex` and once with `untreated`. Check that both filenames beside each number belong to the same cell line.
 

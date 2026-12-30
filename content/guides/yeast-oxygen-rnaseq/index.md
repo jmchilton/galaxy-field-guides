@@ -84,7 +84,7 @@ Although the [study records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=
 
 ## 2. Keep the mates together
 
-Galaxy can carry all twelve FASTQ files through the workflow as a single collection, so you’ll verify that it pairs each culture’s R1 and R2 files before attaching condition labels. In [step 2.5](#s2.5), use a mouse or trackpad to double-click cells in the sample sheet grid, after which Tab and Enter work within the row.
+Galaxy can carry all twelve FASTQ files through the workflow as a single collection, so you’ll verify that it pairs each culture’s R1 and R2 files before attaching condition labels. In [step 2.5](#s2.5), choosing **An Existing Collection** and selecting the collection from the dialog require a mouse or touch screen in Galaxy 26.2.
 
 1. <a id="s2.1"></a>On the workflow card, click the triangle (**Run workflow**). In **GTF file of annotation**, click **Upload**, then **Browse Files**. Choose `yeast.gtf` and click **Start**.
 

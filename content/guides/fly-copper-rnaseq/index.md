@@ -42,7 +42,7 @@ Does copper exposure change _MtnA_ RNA abundance in fly heads? A colleague finds
 
 In the original study, [Everman and Macdonald](https://pmc.ncbi.nlm.nih.gov/articles/PMC11021028/) fed adult females from 96 strains of _Drosophila melanogaster_ for eight hours on food prepared with either water (control) or 50 mM copper sulfate. You'll analyze four of those strains. For each strain and condition, the researchers pooled heads from three vials into a single sample and prepared one library. Because the sequencing pool that included these eight libraries was run twice, each biological sample appears under two sequencing runs.
 
-You'll inspect the archive records to select one run per library, build a matched sample sheet, and follow _MtnA_ through a Galaxy RNA-seq workflow. You'll need a mouse or trackpad to edit the sample sheet, and you should allow extra time if file transfers are slow or your server has a queue.
+You'll inspect the archive records to select one run per library, build a matched sample sheet, and follow _MtnA_ through a Galaxy RNA-seq workflow. You'll need a mouse or trackpad to select the existing collection when building the sample sheet, and you should allow extra time if file transfers are slow or your server has a queue.
 
 ## 1. Choose one run per library
 

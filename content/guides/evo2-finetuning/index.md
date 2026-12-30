@@ -26,8 +26,6 @@ requirements:
     title: A Galaxy account on a server with the four Evo2 tools and a GPU destination
   - type: none
     title: About 18 GB of history quota for the two checkpoint archives
-  - type: none
-    title: A mouse or trackpad for specific controls in steps 1.3, 1.5, 2.3, and 2.7
   - type: internal
     topic_name: introduction
     tutorials: [galaxy-intro-short]
@@ -44,8 +42,6 @@ Before you begin, check with your Galaxy administrator that your account can run
 ## 1. Upload the yeast reference
 
 Start from a fresh history so every dataset number from upload through the final probe stays clear to trace. Download and decompress the exact S288C reference assembly below before uploading, because the preprocessing tool expects an uncompressed FASTA file.
-
-Several Galaxy controls in this tutorial—**Create new history** ([step 1.3](#s1.3)), **Upload from Computer** ([step 1.5](#s1.5)), **Upload file** ([step 2.3](#s2.3)), and **Workflow Run Settings** ([step 2.7](#s2.7))—require a mouse or trackpad rather than keyboard-only navigation. The remaining file pickers and submission buttons can be operated from the keyboard.
 
 1. <a id="s1.1"></a>Download the [compressed S288C reference FASTA](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz) for accession `GCF_000146045.2`.
 2. <a id="s1.2"></a>Decompress the gzip archive on your computer to obtain the plain FASTA file `GCF_000146045.2_R64_genomic.fna`.
