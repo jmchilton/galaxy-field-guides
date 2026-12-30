@@ -2,7 +2,7 @@ guide: airway-paired-rnaseq
 steps:
   - id: s1.1
     labels: []
-    expected: The first line contains gene_id and count. Each following line gives one gene and its integer count for this sample.
+    expected: The first line contains gene_id and count, and each following line gives one gene and its integer count for that sample.
     screenshot: null
   - id: s1.2
     labels: []
@@ -26,7 +26,7 @@ steps:
       - Import
       - Upload file
       - Browse for a file
-    expected: A card called RNA-seq differential expression from a sample sheet of count tables. Galaxy may add words about the import and call this Version 1 in your account.
+    expected: A workflow card called RNA-seq differential expression from a sample sheet of count tables appears. Galaxy may add a note about the import and label this Version 1 in your account.
     screenshot: null
   - id: s2.1
     labels:
@@ -59,13 +59,13 @@ steps:
     labels:
       - Condition
       - Replicate
-    expected: Each number from 1 through 4 appears twice, once with each condition. Check both filenames beside each number.
+    expected: Each line code from 1 through 4 appears twice, once with dex and once with untreated. Check that both filenames beside each number belong to the same cell line.
     screenshot: s2.4-lines.png
   - id: s2.5
     labels:
       - Collection Name
       - Build
-    expected: You see both conditions and all four line codes. Your history has a sample sheet with eight tabular datasets.
+    expected: The preview shows both conditions and all four line codes, and your history gains a sample sheet holding eight tabular datasets.
     screenshot: null
   - id: s2.6
     labels:
@@ -74,7 +74,7 @@ steps:
       - Browse Files
       - Type
       - Start
-    expected: "The filename still ends in .gz. You see format gtf, about 2.9 million lines, 9 columns and #!genome-build GRCh37.p13 in the preview."
+    expected: "The filename still ends in .gz, and the preview shows format gtf, about 2.9 million lines, 9 columns, and #!genome-build GRCh37.p13."
     screenshot: null
   - id: s3.1
     labels:
@@ -98,7 +98,7 @@ steps:
       - Invoked Workflow
       - Inputs
       - Report
-    expected: The workflow finishes with 14 of 14 steps scheduled and 24 of 24 jobs complete. It took about four minutes with the files already in Galaxy. Queues can add time.
+    expected: The workflow finishes with 14 of 14 steps scheduled and 24 of 24 jobs complete. Once the files are in Galaxy, this takes about four minutes, though busy queues can add time.
     screenshot: null
     runs:
       workflow: RNA-seq differential expression from a sample sheet of count tables
@@ -117,7 +117,7 @@ steps:
       - Report
       - Check the samples first
       - same numbers as
-    expected: Eight rows show no other sample in the last column. This check compares the whole count tables. It can miss two different libraries from the same material.
+    expected: All eight rows show no other sample in the last column. Because this check compares full count tables for exact duplicates, it cannot detect two separately sequenced libraries made from the same sample.
     screenshot: s3.4-samples.png
   - id: s3.5
     labels:
@@ -127,7 +127,7 @@ steps:
       - log2(FC)
       - StdErr
       - P-adj
-    expected: The last column says CRISPLD2. The log2 fold change is about +2.63, its standard error is 0.180 and the adjusted P value is about 4.72 × 10⁻⁴⁶.
+    expected: The last column says CRISPLD2. The log2 fold change is about +2.63, its standard error is 0.180, and the adjusted P value is about 4.72 × 10⁻⁴⁶.
     screenshot: null
   - id: s4.1
     labels:
@@ -162,12 +162,12 @@ steps:
       - Report
       - Check the samples first
       - Settings
-    expected: You get the same eight normalized counts. Both models start with the same matrix and use the same sample scaling. In a downloaded counts table the order of the columns can change.
+    expected: You see the exact same eight normalized counts, because both models start from the same count matrix and apply the same sample scaling. If you download the full normalized counts table, the column order may differ.
     screenshot: null
   - id: s4.4
     labels:
       - Annotated DESeq2 results table
       - name: Download
         icon: true
-    expected: The log2 estimate is about +2.70, the standard error is 0.261 and the adjusted P value is about 2.23 × 10⁻²².
+    expected: The log2 fold change is about +2.70, the standard error is 0.261, and the adjusted P value is about 2.23 × 10⁻²².
     screenshot: null
