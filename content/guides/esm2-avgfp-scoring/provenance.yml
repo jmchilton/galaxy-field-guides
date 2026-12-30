@@ -44,11 +44,6 @@ claims:
         evidence: content/guides/esm2-avgfp-scoring/files/esm2-heldout-result.json  aggregate.spearman and tie counts.
       - kind: independent
         evidence: The measured held-out BLOSUM62 baseline in planning/model-tuning/esm2-readiness.md.
-  - text: The warm standalone attempt completed in about 54 seconds on a single L40S.
-    section: Recorded standalone setup
-    support:
-      - kind: source
-        evidence: content/guides/esm2-avgfp-scoring/files/esm2-heldout-result.json  accelerator and aggregate.total_seconds.
 runs: []
 reviews: []
 approval: null

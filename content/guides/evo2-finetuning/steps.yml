@@ -36,7 +36,7 @@ steps:
     labels:
       - Start
       - format
-    expected: The history contains GCF_000146045.2_R64_genomic.fna with datatype fasta. This reference has 17 records and 12,157,105 bases.
+    expected: The history contains GCF_000146045.2_R64_genomic.fna with datatype fasta, covering 17 records and 12,157,105 bases.
     screenshot: null
   - id: s2.1
     labels: []
@@ -86,7 +86,7 @@ steps:
       - History Options
       - Show Invocations
       - Inputs
-    expected: The history contains Evo2 checkpoint source, an indexed data archive and preprocessing manifest, the two checkpoints, training and probe metrics and commands, and a model-state restore evidence file.
+    expected: "The history gains ten workflow outputs: Evo2 checkpoint source, the indexed data archive and preprocessing manifest, both checkpoint archives, the training and probe metrics and commands, and the model-state restore evidence file."
     screenshot: null
     runs:
       workflow: Prepare FASTA and fine-tune Evo2 1B
@@ -97,7 +97,7 @@ steps:
         Micro batch size: 1
   - id: s3.1
     labels: []
-    expected: The manifest names arcinstitute/savanna_evo2_1b_base at revision 7217626d9f843e1830a5de1f5209c046570b6856.
+    expected: The manifest identifies arcinstitute/savanna_evo2_1b_base at revision 7217626d9f843e1830a5de1f5209c046570b6856.
     screenshot: null
   - id: s3.2
     labels: []
@@ -105,7 +105,7 @@ steps:
     screenshot: null
   - id: s3.3
     labels: []
-    expected: A three-column table with metric, step and value. The training job in this example reported a validation loss of about 1.310 at logged step 1.
+    expected: A three-column table with metric, step, and value. With these settings, the training job reports a validation loss of about 1.310 at logged step 1.
     screenshot: null
   - id: s4.1
     labels: []
@@ -113,7 +113,7 @@ steps:
     screenshot: null
   - id: s4.2
     labels: []
-    expected: The pilot used items 4 and 6. Extra uploads can shift those numbers. If either input points to a different item in your history, or the probe failed, you cannot use the job to verify that both inputs were staged.
+    expected: In a fresh history with no extra uploads, those input numbers are 4 and 6, though any additional uploads shift them. If either number points to a different dataset, such as the starting checkpoint, or if the probe job failed, this job cannot confirm that the trained archive was staged.
     screenshot: null
   - id: s4.3
     labels: []
@@ -121,9 +121,9 @@ steps:
     screenshot: null
   - id: s4.4
     labels: []
-    expected: The corrected probe reported about 1.346 at logged step 0. Note this value beside the training job’s snapshot.
+    expected: A table reporting a val_loss of about 1.346 at logged step 0. Keep this reading paired with the training job's snapshot from step 3.3.
     screenshot: null
   - id: s4.5
     labels: []
-    expected: "The receipt identifies the staged archive bytes by checkpoint_sha256. The field model_state_restored: true records that the probe applied the saved model state. It used a fresh optimizer (optimizer_state_restored: false) and completed one step (training_steps: 1). For an independent digest check of your own run, ask your Galaxy operator to hash your trained archive. In the pilot, the operator separately hashed the trained archive and matched that digest to the receipt. Pilot receipt · Independent archive digest If the receipt is absent or the input numbers point to another archive, you do not have evidence of restoration of this checkpoint."
+    expected: "A JSON receipt giving the SHA-256 digest of the staged archive in checkpoint_sha256, model_state_restored: true (showing the probe applied the saved weights), optimizer_state_restored: false (showing it started with a fresh optimizer), and training_steps: 1. If you need an independent hash check on your own run, ask your Galaxy administrator to compute the SHA-256 digest of your Fine-tuned Evo2 checkpoint archive and compare it with checkpoint_sha256. If this receipt is missing or its input numbers point to another archive, the run does not confirm that your fine-tuned weights were restored."
     screenshot: null
