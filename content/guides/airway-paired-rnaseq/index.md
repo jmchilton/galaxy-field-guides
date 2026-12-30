@@ -20,6 +20,8 @@ key_points:
   - Each of the four cell lines supplies both conditions
   - The design of the study determines which comparison to report
 requirements:
+  - type: none
+    title: A mouse or touch screen to select the existing collection in step 2.3
   - type: field_guide
     guides: [sample-sheet-rnaseq]
 follow_up_training:
@@ -75,7 +77,7 @@ The [study record](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778) 
 
 ## 2. Give Galaxy the line and the treatment
 
-The workflow’s sample sheet includes a column called `Replicate`, which you will use to mark which two cultures share a cell line. In the next section, the design formula tells DESeq2 how to account for that column.
+The workflow’s sample sheet includes a column called `Replicate`, which you will use to mark which two cultures share a cell line. In the next section, the design formula tells DESeq2 how to account for that column. In [step 2.3](#s2.3), choosing **An Existing Collection** and selecting the collection from the dialog require a mouse or touch screen in Galaxy 26.2.
 
 1. <a id="s2.1"></a>On the left, choose **Upload**, **Upload from Computer**, then **Browse Files**. Select only the eight `.tabular` files from the unzipped folder, leaving out the notes and license files.
 
