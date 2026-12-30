@@ -42,7 +42,7 @@ A **checkpoint** is a saved model state. The starting checkpoint here appears as
 
 For real records, use assembly, contig, one-based position, REF and ALT to identify an alternate allele. REF and ALT name the reference and alternate bases. For a reference key, omit ALT. Join separately within each checkpoint so you never subtract scores from two different models. The fabricated reference keys below stand in for those genomic identities.
 
-1. <a id="s1.1"></a>Use each allele’s reference key to find its row in the first table. Copy the starting reference mean next to the starting alternate mean. Copy the tuned reference mean next to the tuned alternate mean. The alternate rows are in a different order from the reference rows.
+1. <a id="s1.1"></a>Use the allele label to match the last two tables. Use each allele’s reference key to find its row in the first table. Copy the starting and tuned reference means next to their corresponding alternate means. The rows are in different orders.
 
    | Fabricated reference key | Starting mean | Tuned mean |
    | --- | ---: | ---: |
@@ -50,12 +50,19 @@ For real records, use assembly, contig, one-based position, REF and ALT to ident
    | R2 | −1.35 | −1.30 |
    | R3 | −1.10 | −1.05 |
 
-   | Fabricated allele | Reference key | Assay class | Starting alternate mean | Tuned alternate mean |
-   | --- | --- | --- | ---: | ---: |
-   | D | R3 | INT | −1.30 | −1.20 |
-   | C | R2 | LOF | −1.55 | −1.40 |
-   | A | R1 | LOF | −1.50 | −1.40 |
-   | B | R1 | FUNC | −1.25 | −1.20 |
+   | Fabricated allele | Reference key | Assay class |
+   | --- | --- | --- |
+   | D | R3 | INT |
+   | C | R2 | LOF |
+   | A | R1 | LOF |
+   | B | R1 | FUNC |
+
+   | Fabricated allele | Starting alternate mean | Tuned alternate mean |
+   | --- | ---: | ---: |
+   | A | −1.50 | −1.40 |
+   | B | −1.25 | −1.20 |
+   | C | −1.55 | −1.40 |
+   | D | −1.30 | −1.20 |
 
 2. <a id="s1.2"></a>For each allele and checkpoint, calculate the change as alternate mean minus reference mean. To rank loss of function, reverse its sign. The rank score is reference mean minus alternate mean. A larger drop gives a higher rank score.
 
