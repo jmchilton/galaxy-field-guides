@@ -6,10 +6,10 @@ everywhere:
     to: bar at the bottom
 
 page:
-  - from: "You need Galaxy 26.2 or later: a click on the question mark (**Support, Contact, and Community**) at the top shows the server's version."
+  - from: "You need Galaxy 26.2 or later: click the question mark (**Support, Contact, and Community**) at the top to check the server's version."
     to: You need a server that has Galaxy's phone layout.
-  - from: "**With a keyboard only,** stay in **Text** except for step 3.3"
-    through: "Now Tab moves on.\n\n"
+  - from: "**With a keyboard only,** stay in **Text** view except for step 3.3"
+    through: "and press Enter so Tab can move on.\n\n"
     to: ""
   - from: click the box of the tool in the workflow editor. The settings open on the right.
     through: The cross on a box deletes the tool.

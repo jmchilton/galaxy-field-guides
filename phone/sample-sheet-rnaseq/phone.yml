@@ -8,10 +8,10 @@ everywhere:
 page:
   - from: "Section 3 and the final task need a mouse, or a text editor or spreadsheet program.\n\n"
     to: ""
-  - from: Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard only.
+  - from: Steps 3.2 to 3.6 need a mouse. After step 3.1, there is a keyboard-only option.
     to: In steps 3.3 and 3.4, parts of the form are wider than the screen. The steps say what to do about it.
   - from: "If you use only a keyboard, your count tables need open links"
-    through: "react only to a mouse or a touch screen.\n\n"
+    through: "respond only to a mouse or touch screen.\n\n"
     to: ""
   - from: " (this needs a mouse)"
     to: ""

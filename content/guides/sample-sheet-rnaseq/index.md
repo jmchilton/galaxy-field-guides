@@ -13,7 +13,7 @@ time_estimation: 1H
 questions:
   - Which genes change when yeast cells lose the gene CHD1?
   - How do I tell Galaxy which sample belongs to which group?
-  - How do I notice that two samples were mixed up?
+  - How can I tell if two samples were mixed up?
 objectives:
   - Describe the samples of an RNA-seq experiment in a Galaxy sample sheet
   - Check that the files, names and conditions of the samples belong together
@@ -21,10 +21,10 @@ objectives:
   - Say what a list of significant genes shows, and what an empty list can mean
 key_points:
   - A sample sheet keeps the description of each sample attached to its data
-  - Galaxy can't see that a label or a file is wrong. Check a gene you know before you read the list
-  - A fold change means something only when you know the reference
-  - A gene that isn't on the list may still change
-  - Right labels don't show what caused a change, because the groups may differ in something else too
+  - Galaxy can't tell when a label or file is wrong. Check a gene you know before reading the results
+  - A fold change is only meaningful when you know which condition is the reference
+  - A gene missing from the list may still change
+  - Correct labels don't prove what caused a change, because the groups may differ in other ways too
 requirements:
   - type: none
     title: An account on a Galaxy server
@@ -41,11 +41,11 @@ contributions: {}
 maintainers: []
 ---
 
-DNA in a cell is wrapped around proteins, in packages called nucleosomes. The protein Chd1 moves these packages while genes are being read. What happens to the other genes when a yeast cell has no Chd1?
+DNA in a cell is wrapped around proteins to form nucleosomes, and the protein Chd1 repositions them during transcription. What happens to other genes when a yeast cell loses *CHD1*?
 
-[Lee and others](https://doi.org/10.1093/nar/gkx321) sequenced the RNA of baker's yeast with and without the gene *CHD1*. You get four count tables, one for each sample, with the number of reads for each gene.
+[Lee et al.](https://doi.org/10.1093/nar/gkx321) sequenced RNA from baker's yeast with and without the *CHD1* gene. You start with four count tables, one per sample, giving the number of reads for each gene.
 
-The computing is one workflow, a chain of tools that Galaxy runs for you. Your part is the one that no program can do: saying which sample is which, and noticing when that went wrong.
+Galaxy handles the analysis in a single workflow, a chain of tools run in sequence. Your part is what no software can do for you: telling Galaxy which sample belongs to which condition, and catching a mix-up before you trust the results.
 
 Section 3 and the final task need a mouse, or a text editor or spreadsheet program.
 
@@ -58,14 +58,14 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 | SRR5085169 | *CHD1* deleted | `mut` | 1 |
 | SRR5085170 | *CHD1* deleted | `mut` | 2 |
 
-`wt` stands for wild type. The replicate number only tells the two samples of a group apart. The names come from the public archive ([GSE90997](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE90997)). For this training, the reads were cut down to 5% of the original, so that everything runs in minutes.
+Here, `wt` stands for wild type, and the replicate number only distinguishes the two samples within each group. The sample names come from the public GEO archive ([GSE90997](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE90997)). For this guide, the reads were subsampled to 5% of the original dataset so the workflow finishes in a few minutes.
 
-> **Question:** In the `mut` samples the gene *CHD1* is gone. How many reads of *CHD1* do you expect there? Write your answer down.
+> **Question:** In the `mut` samples, *CHD1* has been deleted. How many *CHD1* reads do you expect to see there? Write your answer down.
 >
 > <details>
 > <summary>Solution</summary>
 >
-> None, or very few. A gene that isn't there can't make RNA. A sample with many *CHD1* reads can't be a deletion sample, whatever its label says.
+> None, or very few—a deleted gene produces no RNA. A sample with many *CHD1* reads can't be a deletion sample, whatever its label says.
 >
 > </details>
 
@@ -101,11 +101,11 @@ Section 3 and the final task need a mouse, or a text editor or spreadsheet progr
 
 ## 3. Describe the samples
 
-A collection is a set of files that Galaxy handles as one item. A sample sheet is a collection with a small table attached: one row for each sample, with columns that describe it. This workflow needs a condition for each sample. A replicate number is optional if you fill in the table in Galaxy, and the analysis in this guide doesn't use it.
+A collection is a set of files that Galaxy handles as one item, and a sample sheet attaches a small metadata table to it—one row per sample, with columns describing it. This workflow requires a condition for every sample. A replicate number is optional when you fill in the table inside Galaxy, and the analysis here does not use it.
 
-You make the sheet inside the form of the workflow. You paste only the links, and Galaxy takes each name from its link. So each name starts beside the right file.
+You build the sample sheet directly inside the workflow form. By pasting only the file links, you let Galaxy extract each sample name from its URL, keeping every name paired with the right file from the start.
 
-Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard only.
+Steps 3.2 to 3.6 need a mouse. After step 3.1, there is a keyboard-only option.
 
 1. <a id="s3.1"></a>On the card of the workflow, click the blue button with the triangle, at the bottom right (**Run workflow**). If you don't see the card, click **Workflows** in the bar on the left.
 
@@ -161,12 +161,12 @@ Steps 3.2 to 3.6 need a mouse. After step 3.1 there is a way with the keyboard o
 
 ## 4. Choose the comparison and run
 
-Two settings decide what is compared with what:
+Two settings control the comparison:
 
-- **The design formula** says what explains the differences between the samples. `~ Condition` means "the condition does". The name must be written like the column of the sheet.
-- **The reference level** is the condition you compare against. A gene with a positive change is higher than in the reference, and one with a negative change is lower.
+- **The design formula** specifies which sample variable explains differences in expression. Writing `~ Condition` tells DESeq2 to compare samples by condition, and the name must match the column header in your sample sheet.
+- **The reference level** is the baseline condition you compare against. A positive fold change means expression is higher than in the reference, while a negative fold change means it is lower.
 
-> **Question:** You are going to use `wt` as the reference. Will the change of *CHD1* itself be positive or negative?
+> **Question:** You will use `wt` as the reference level. Will the fold change for *CHD1* itself be positive or negative?
 >
 > <details>
 > <summary>Solution</summary>
@@ -204,15 +204,15 @@ Two settings decide what is compared with what:
 
 ## 5. Check the samples before the genes
 
-A mix-up of samples gives no message, and every job is green. So check the samples first, and don't scroll down to the genes yet.
+A sample mix-up triggers no error message, and every job still turns green. Check the samples first before scrolling down to the gene list.
 
 1. <a id="s5.1"></a>On the page of the run, click **Report**. Look only at the first table, below "Check the samples first".
 
    > **Expected result:** A table with four rows. Its columns are sample, Condition, "normalized reads of YER164W" and "same numbers as".
 
-DESeq2, the tool behind this report, corrects the reads for how deeply each sample was sequenced, so that you can compare samples. These are the normalized reads.
+DESeq2, the statistical tool behind this report, adjusts raw read counts for sequencing depth so that samples can be compared directly. Those adjusted values are the normalized reads.
 
-> **Question:** Are your samples in order? Answer two questions. Does *CHD1* fit the condition in every row, as you predicted in section 1? And does any sample have the same numbers as another one?
+> **Question:** Are your samples in order? Check two things: does *CHD1* expression match the condition in every row as you predicted in section 1, and does any sample share identical counts with another?
 >
 > <details>
 > <summary>Solution</summary>
@@ -224,33 +224,33 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 > | SRR5085169 | mut | 0 | no other sample |
 > | SRR5085170 | mut | 0 | no other sample |
 >
-> *CHD1* fits: some reads in `wt`, none in `mut`. The numbers in `wt` are small because the reads were cut down to 5%. No two samples are the same. You can go on to the genes.
+> *CHD1* matches the conditions: reads are present in `wt` and absent in `mut`. The `wt` counts are modest because the dataset was subsampled to 5% of the original reads. No two samples are identical, so you can move on to the gene list.
 >
 > </details>
 
-> **Question:** In another run, the two `wt` samples had 15.9 and 0 reads of *CHD1*, and the two `mut` samples 28.0 and 0. Every job was green, and the list of genes was empty. What happened?
+> **Question:** In another run, the two `wt` samples had 15.9 and 0 normalized reads of *CHD1*, while the two `mut` samples had 28.0 and 0. Every job turned green, yet the list of significant genes was empty. What happened?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> The `wt` sample with 0 reads must come from deletion cells, and the `mut` sample with 28.0 from normal ones. One `wt` sample and one `mut` sample changed places, by their labels or by their files. We did this on purpose. Without this table, you might write that no gene changes.
+> The `wt` sample with 0 reads must have come from *CHD1*-deletion cells, and the `mut` sample with 28.0 reads from wild-type cells. One `wt` sample and one `mut` sample were swapped—either their labels or their files. Without checking this table first, you could mistakenly conclude that no genes changed.
 >
 > </details>
 
-> **Likely mistake:** In your own table, *CHD1* doesn't fit the condition in some row, two samples have the same numbers, or it says "gene not found".
+> **Likely mistake:** In your table, *CHD1* doesn't match the condition in one or more rows, two samples have identical counts, or the table says "gene not found".
 >
-> **Recovery:** Don't read the rest of the report. If the table says "gene not found", your sheet is fine, and `YER164W` is mistyped in the form. Open the form again as in [step 3.1](#s3.1) and do only section 4 again. Otherwise, make the sheet again from [step 3.1](#s3.1), then do all of section 4 again.
+> **Recovery:** Stop before reading the rest of the report. If the table says "gene not found", your sample sheet is fine and `YER164W` was mistyped in the workflow form—reopen the form as in [step 3.1](#s3.1) and repeat section 4. Otherwise, rebuild the sample sheet from [step 3.1](#s3.1) and repeat all of section 4.
 >
 > <details>
 > <summary>What may have happened</summary>
 >
-> The last column says what we got when we did each one on purpose.
+> The last column shows what happens to the gene list under each kind of mix-up on this dataset.
 >
-> | You see | It may mean | The list of genes |
+> | You see | Possible cause | Effect on the gene list |
 > |---|---|---|
-> | One or two rows don't fit | One wrong label, or two labels or files swapped | Empty |
-> | No row fits | All labels swapped | The right genes, with every sign wrong |
-> | The name of another sample in the last column | One file twice, and another missing | Believable, but not the right one |
+> | One or two rows don't match | One wrong label, or two labels or files swapped | Empty |
+> | No row matches | All labels swapped | The right genes, with every fold-change sign flipped |
+> | Another sample's name in the last column | One file included twice, and another missing | Plausible-looking, but wrong |
 >
 > </details>
 
@@ -262,161 +262,161 @@ DESeq2, the tool behind this report, corrects the reads for how deeply each samp
 
 You need four of the columns:
 
-| Column | What it holds |
+| Column | What it shows |
 |---|---|
-| log2(FC) | The change, `mut` compared with `wt`, on a log2 scale. 1 is twice as much, -1 is half, -2 is a quarter |
-| P-value | How surprising a difference this large or larger would be if the gene didn't change at all. Small is surprising |
-| P-adj | The P value, adjusted because thousands of genes were tested at once |
-| Gene name | The short name. YML123C is *PHO84*, which brings phosphate into the cell |
+| log2(FC) | Expression change in `mut` relative to `wt`, on a log2 scale: 1 means twice as much, -1 means half, and -2 means a quarter |
+| P-value | How unlikely a difference at least this large would be if the gene did not actually change (smaller values mean stronger evidence) |
+| P-adj | The P-value after multiple-testing correction across thousands of genes |
+| Gene name | The common gene symbol (for example, YML123C is *PHO84*, which encodes a phosphate transporter) |
 
-The headings scroll away with the rows. log2(FC) is the third column, and Gene name is the last. To find the name for a value, scroll only to the right. The rows then stay in place.
+Because the column headers scroll out of view as you move down, note that log2(FC) is the third column and Gene name is the last. To match a fold change to its gene name, scroll horizontally only so the row stays aligned.
 
-> **Question:** Is there more *PHO84* RNA in cells without *CHD1*, or less? By how much?
+> **Question:** Is *PHO84* RNA more abundant or less abundant in cells lacking *CHD1*, and by roughly how much?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> Less, because the sign is negative and `wt` is the reference. -1.95 is close to -2, so there is about a quarter as much.
+> Less abundant, because the fold change is negative and `wt` is the reference. A log2(FC) of -1.95 is close to -2, which means roughly a quarter as much RNA.
 >
 > </details>
 
-> **Question:** How many of the 14 genes are higher without *CHD1*? Which ones?
+> **Question:** How many of the 14 genes show higher expression without *CHD1*, and which ones are they?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> Two, *BNA4* (YBL098W) and *BAT2* (YJR148W). They have a positive sign. The other twelve are lower.
+> Two: *BNA4* (YBL098W) and *BAT2* (YJR148W), both with positive fold changes. The remaining twelve have lower expression.
 >
 > </details>
 
-> **Question:** What would the log2(FC) of *PHO84* be with `mut` as the reference?
+> **Question:** What would the log2(FC) of *PHO84* be if you chose `mut` as the reference level instead?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> About +1.95. *PHO84* has 210.5 and 180.4 normalized reads in `wt`, and 48.6 and 52.4 in `mut`. The averages are about 195.4 and 50.5, so `wt` has 3.87 times as much, and log2 of 3.87 is 1.95. The cells are the same, and only the question is turned round.
+> About +1.95. *PHO84* has 210.5 and 180.4 normalized reads in `wt` compared with 48.6 and 52.4 in `mut`. Those averages are roughly 195.4 and 50.5, so `wt` has 3.87 times as many reads, and log2(3.87) is 1.95. The underlying cells have not changed—only the direction of the comparison is reversed.
 >
-> You would get the same list if all labels were swapped by mistake. The list alone can't tell the two apart. The reads of *CHD1* in the first table can.
+> You would also get this exact list if all sample labels were swapped by mistake. The gene list alone cannot distinguish between a flipped reference and swapped labels, whereas the *CHD1* counts in the first table can.
 >
 > </details>
 
-***CHD1* is on the list too,** with a log2(FC) of about -7.18. Don't turn this number into a ratio. You saw 0 reads in both `mut` samples. So the ratio of `mut` to `wt` is 0, and 0 has no log2 value. DESeq2 uses a small number in place of the 0 and reports a result all the same. What you can say is that there were reads in `wt` and none in `mut`.
+***CHD1* appears on the list too,** with a log2(FC) of about -7.18, but avoid converting this value into a fold ratio. Because both `mut` samples had 0 reads, the true `mut`-to-`wt` ratio is 0, whose logarithm is undefined. DESeq2 substitutes a small non-zero value so it can still report an estimate. What the data actually show is that *CHD1* reads were present in `wt` and absent in `mut`.
 
-Below the list in the report are two pictures of the same results, which this guide doesn't use.
+Below the table, the report also includes two plots of the same results, which this guide does not use.
 
 2. <a id="s6.2"></a>In the history, click the eye icon (**View**) of Annotated DESeq2 results table. It holds all genes and opens in place of the report. Go to the twelfth gene, YHR174W (*ENO2*), and look at its log2(FC) in column 3. Then look at its P-adj in column 7. If you don't see column 7, scroll to the right inside the table. The gene stays in the twelfth row.
 
    > **Expected result:** The log2(FC) is about -0.26 and P-adj about 0.02.
 
-> **Question:** *ENO2* has a smaller P-adj than three genes on the list. Why isn't it on the list?
+> **Question:** *ENO2* has a smaller P-adj than three of the genes on the significant list. Why was it excluded?
 >
 > <details>
 > <summary>Solution</summary>
 >
-> Its change is too small. A gene must pass both thresholds: P-adj below 0.1, and a log2(FC) above 0.5 or below -0.5. *ENO2* may well change, by about a sixth.
+> Its fold change is too small. To make the list, a gene must pass both thresholds: a P-adj below 0.1 and a log2(FC) above 0.5 or below -0.5. *ENO2* may still be genuinely changing by roughly a sixth, even though it falls short of the fold-change cutoff.
 >
 > </details>
 
-> **Question:** Somebody gets an empty list and writes "no gene changes". Name two other things an empty list can mean.
+> **Question:** Someone gets an empty gene list and writes, "No genes changed." Name two other explanations for an empty list.
 >
 > <details>
 > <summary>Solution</summary>
 >
-> - **Labels or files are mixed up.** The first table of the report tells you.
-> - **No gene passes these thresholds.** With few samples or few reads, real changes often don't.
+> - **Labels or files were mixed up.** Check the first table of the report to rule this out.
+> - **No gene passed the chosen thresholds.** With few replicates or shallow sequencing depth, real expression changes often fail to reach significance.
 >
-> It may also be true that hardly anything changes, but an empty list alone can't show it.
+> It is also possible that very little actually changed, but an empty list alone cannot prove that.
 >
 > </details>
 
 ## What you can and can't conclude
 
-You can conclude:
+**You can conclude:**
 
-- **In these samples, the cells without *CHD1* have less *PHO84* RNA,** about a quarter of the normal level. The evidence is strong: P-adj is about 8 in 100 billion.
-- **The samples are labeled correctly,** as far as *CHD1* can show it. A swap of two samples within one group wouldn't show, and wouldn't change the result.
+- **In these samples, cells lacking *CHD1* have less *PHO84* RNA**—about a quarter of the wild-type level, backed by strong statistical evidence (P-adj of roughly 8 in 100 billion).
+- **The sample labels match their conditions** as far as *CHD1* expression can verify. A swap between two replicates within the same group would not be visible here, though it would not alter the comparison either.
 
-You can't conclude:
+**You can't conclude:**
 
-- **That the missing *CHD1* is the reason for these changes.** Right labels don't show this, because the two groups may differ in something else too. Here is a possible case. Yeast switches on *PHO84*, *PHO5*, *VTC3* and *VTC4* when it is short of phosphate ([Ogawa and others](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)). All four are on your list, and higher in `wt` than in `mut`. So perhaps the `wt` cells had less phosphate, and *CHD1* has nothing to do with it. This is our guess, and these data can't test it. The study names one medium for all cells, but such a difference can arise by accident. And if *CHD1* is the reason, it may act through other genes.
-- **That every gene on the list changes.** The test behind P-adj asks whether a gene changes at all. Here, 15 genes have a P-adj below 0.1: the 14 on the list and *ENO2*. Up to about 1 in 10 of such genes may be false alarms, on average.
-- **That the genes that aren't on the list don't change.** 2,756 genes were tested and have a P-adj above 0.1. That means too little evidence for a change, not that there is none. The threshold of 0.5 for the log2 fold change isn't part of the test. It is a filter afterwards, which leaves out genes with a small measured change. And of the 5,734 genes with any reads, 2,963 had so few that DESeq2 gave them no P-adj. The table of all genes shows `NA` for them.
-- **How much the changes vary between cultures.** Two samples in each group say little about this. The archive doesn't say how the replicates were made. For a study of your own, plan more than two, and grow each one separately.
-- **That the study found the same.** Its authors used all the reads and asked other questions, for example how completely introns are cut out of the RNA. We didn't compare the lists.
+- **That losing *CHD1* directly caused these expression changes.** Correct labels do not prove causation, because the two groups may differ in other ways too. For example, yeast induces *PHO84*, *PHO5*, *VTC3*, and *VTC4* under phosphate starvation ([Ogawa et al.](https://doi.org/10.1091/mbc.11.12.4309), [Korber and Barbaric](https://doi.org/10.1093/nar/gku784)). All four genes appear on your list at higher levels in `wt` than in `mut`, raising the possibility that the `wt` cultures experienced lower phosphate levels unrelated to *CHD1*. That is a hypothesis this dataset cannot test: although the paper reports a single growth medium for all cultures, unintended differences between batches can still arise. Even if *CHD1* loss is responsible, it may act indirectly through downstream regulators.
+- **That every gene on the list is truly changing.** The test behind P-adj evaluates whether a gene changes at all. In this run, 15 genes have a P-adj below 0.1 (the 14 on the list plus *ENO2*), and on average up to about 1 in 10 genes passing that threshold may be false positives.
+- **That unlisted genes did not change.** Another 2,756 tested genes have a P-adj above 0.1, which reflects insufficient evidence rather than proof of no change. Meanwhile, the 0.5 log2 fold-change threshold is a post-test filter that excludes genes with smaller measured shifts, and of the 5,734 genes with any reads, 2,963 had counts too low for DESeq2 to compute a P-adj (shown as `NA` in the full results table).
+- **How much these changes vary across independent cultures.** Two samples per group provide little information about biological variability, and the GEO archive does not specify how the replicates were prepared. For your own experiment, plan more than two biological replicates and grow each culture independently.
+- **That the published study reached the same gene list.** The authors analyzed the full sequencing dataset and focused on different questions, such as how completely introns are spliced from RNA, and we have not compared their gene list with ours.
 
 ## Use your own data
 
-You need a count table for each sample, and the annotation that was used for counting, as a GTF file (`.gtf`). If you have only reads, the Galaxy Training Network (GTN) tutorial [Reference-based RNA-Seq data analysis](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html) shows the way there.
+You need one count table per sample along with the matching gene annotation used during counting, in GTF format (`.gtf`). If you are starting from raw sequencing reads, follow the Galaxy Training Network (GTN) tutorial [Reference-based RNA-Seq data analysis](https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html) to generate count tables first.
 
-If you use only a keyboard, your count tables need open links, for the way in [step 3.1](#s3.1). For tables in Galaxy or on your computer, ask somebody with a mouse to help: the cards **Flat List**, **An Existing Collection** and **Select collection** react only to a mouse or a touch screen.
+If you use only a keyboard, your count tables need open links so you can use the method in [step 3.1](#s3.1). For tables already in Galaxy or on your computer, ask someone with a mouse to help: the **Flat List**, **An Existing Collection**, and **Select collection** cards respond only to a mouse or touch screen.
 
-The counts must be whole numbers that aren't corrected for anything. Decimals stop the run. You may round estimated counts, such as the gene counts of Salmon or RSEM. Don't round corrected numbers such as TPM. The result can be wrong, without a message.
+Counts must be raw, unnormalized whole numbers—decimal values will stop the workflow. You can round estimated gene counts from tools like Salmon or RSEM, but never round normalized values such as TPM, because doing so can silently produce wrong results.
 
-**First, check that the workflow fits your experiment.** It needs two conditions, with two samples or more in each. Every sample of a group must come from its own culture, animal or patient.
+**First, check that the workflow fits your experiment.** It requires two conditions with at least two biological replicates in each—every sample in a group must come from an independent culture, animal, or patient.
 
 | Your experiment | What to do |
 |---|---|
-| A group has only one sample | Stop, although the workflow doesn't. One sample can't show how much the group varies |
-| Your samples come in pairs, such as one before and one after treatment from each patient, or treated and untreated cells from each culture | Under `Replicate`, type the number of the patient or culture, the same for both of its samples. In the form, change the **DESeq2 design formula** to `~ Replicate + Condition`, with Condition last. The workflow then compares the two samples of each pair. With `~ Condition`, it can miss most of the real changes, without a message. If your samples aren't such pairs, keep `~ Condition` |
-| The samples differ in something else you know, such as the day or the way of sequencing | Stop, unless you have pairs and both samples of each pair are alike in this. Then the pairs take care of it. The workflow leaves any other such difference out, without a message. The tutorial above shows how to include it. If all treated samples were made on one day and all untreated ones on another, no analysis can separate the two |
-| One sample was sequenced twice | Count it as one sample, and add up the counts. As two samples, it can make the list far too long, without a message |
-| Three conditions or more | Make a sheet for each two that you want to compare. With three, the workflow stops |
+| A group has only one sample | Stop, even though the workflow will still run. A single sample cannot measure biological variability within a group |
+| Your samples are paired (for example, before and after treatment from the same patient, or treated and untreated cells from the same culture) | Under `Replicate`, enter the same patient or culture number for both samples in each pair. In the workflow form, change **DESeq2 design formula** to `~ Replicate + Condition`, keeping `Condition` last so the analysis compares within each pair. Using `~ Condition` alone can silently miss most real changes. If your samples are not paired, keep `~ Condition` |
+| Samples differ in another known factor, such as processing day or sequencing protocol | Stop, unless your samples are paired and both members of each pair share that factor, in which case the paired design accounts for it. Otherwise, this workflow ignores batch factors without warning—see the GTN tutorial above for multi-factor designs. If all treated samples were prepared on one day and all untreated samples on another, no analysis can separate treatment from batch |
+| One biological sample was sequenced twice | Treat it as a single sample and sum the counts from both runs. Entering technical replicates as separate samples can silently inflate the gene list with false positives |
+| Three or more conditions | Build a separate sample sheet for each pair of conditions you want to compare—the workflow stops if given three or more |
 
-**Then look at your count tables.** If one program counted all samples with one annotation, and each table has two columns, gene and count, with column names in the first line, go on to the sheet. Otherwise:
+**Next, check the format of your count tables.** If all samples were counted with the same tool and annotation, and each file has two columns (gene ID and count) with a header row, you can go straight to building the sample sheet. Otherwise:
 
 | Your tables | What goes wrong, and what to do |
 |---|---|
-| They come from different sources, or somebody sorted them | The workflow puts the tables side by side and doesn't compare the genes. With two of our four tables sorted differently, DESeq2 gave 3,616 genes instead of 14, without a message. The gene for the check may still look right with such a mistake. **Compare the genes,** as below |
-| The first line is already a gene | The workflow loses this gene, without a message. **Switch off Count tables have header** in the form |
-| Three columns or more, and no column names, such as tables from the program STAR | With **Count tables have header** off, only the last column counts, without a message. The list can be empty. **Cut the tables down,** as below |
-| Three columns or more, with column names, such as tables that featureCounts wrote on the command line | The workflow stops. **Cut the tables down,** as below |
-| One table holds all samples | The workflow can't read it. **Take it apart,** as below |
+| Files come from different sources or were sorted differently | With headers enabled, the workflow joins tables row by row without verifying that gene IDs match. When two of the four yeast tables were sorted differently, DESeq2 silently returned 3,616 genes instead of 14, and even the control gene check can still appear normal. **Verify gene order,** as described below |
+| The first line is already a gene (no header row) | The workflow silently drops that first gene. **Switch off Count tables have header** in the workflow form |
+| Three or more columns with no header row (such as STAR output) | With **Count tables have header** switched off, DESeq2 silently uses only the last column, which can yield an empty gene list. **Trim the tables to two columns,** as described below |
+| Three or more columns with a header row (such as command-line featureCounts output) | The workflow stops with an error. **Trim the tables to two columns,** as described below |
+| A single matrix table contains all samples | The workflow cannot read a combined matrix directly. **Split it into per-sample tables,** as described below |
 
 <details>
-<summary>How to change your tables in Galaxy</summary>
+<summary>How to reformat your tables in Galaxy</summary>
 
-If you have a table for each sample, put them into Galaxy as a collection. A tool then changes all of them in one run, if you choose the collection as its input. Make the sheet from the last result.
+If you already have one file per sample, upload them into Galaxy as a collection. Selecting that collection as a tool's input lets you reformat every sample in a single run, and you can build your sample sheet from the final output collection.
 
-Each time you use **Cut**, choose your own table or collection under **From**, because the form begins with the newest table.
+Each time you run **Cut**, make sure you select your own table or collection under **From**, because Galaxy defaults to the most recent table in your history.
 
-- **Change CSV files before you use Cut:** Otherwise it can take counts from the wrong column, without a message. Click the pencil (**Edit attributes**) beside the file in the history and open the tab **Datatypes**. Under **Convert to Datatype**, leave **Target datatype** at tabular and click **Create Dataset**. For a collection, open the tab **Convert** instead, choose **Convert CSV to tabular** and click **Convert Collection**. Then use **Cut** on the new item, which has the higher number.
-- **Compare the genes:** Remove the line with the column names with the tool **Remove beginning**, and switch off **Count tables have header** in the form. If the genes differ, the run now stops. Click the name of a red item in the history. It says "Gene IDs (first column) differ between files." Then sort the tables with the tool **Sort**, with **Alphabetical sort** under **with flavor**. Make a new sheet from the result, switch off **Count tables have header** again, and run again. If it stops again, the tables hold different genes. Count all samples again with one annotation.
-- **Cut the tables down:** Tables from STAR have four lines at the top that begin with `N_`. Remove them with **Remove beginning**. Then keep two columns with the tool **Cut**: `c1,c2` for an unstranded library, and `c1,c3` or `c1,c4` for a stranded one. The tutorial above shows how to find out. From other tables, keep the genes and the counts, such as `c1,c7` for featureCounts. If your tables have no column names, as those from STAR, switch off **Count tables have header** in the form. If they have column names, leave it on.
-- **Take one table apart:** Use **Cut** once for each sample, with the column of the genes, usually `c1`, and the column of this sample, such as `c1,c7`. In many files from R, the first line has one name fewer than the others, and all names stand one column too far to the left. The name above the genes then belongs to column 2, the next one to column 3, and so on. If the line with the column names begins with `#`, as in `#KEY`, **Cut** leaves it out. Then switch off **Count tables have header** in the form. Name each result after its sample before you make the next.
-- **Make a collection of single files:** Click **Select Items** (a tick in a box) at the top of the history, and tick the files (the button at the start of each item). Click the button that says how many are selected, and choose **Advanced Build List**. Choose the card **Flat List** (this needs a mouse), click **Next**, type a name and click **Build**. Don't use **Auto Build List**. It makes a pair of names such as `wt_1` and `wt_2`, and the sheet doesn't offer such a collection.
+- **Convert CSV files before using Cut:** Running **Cut** directly on a CSV file can silently pull counts from the wrong column. Click the pencil icon (**Edit attributes**) beside the dataset in your history and open the **Datatypes** tab. Under **Convert to Datatype**, leave **Target datatype** set to tabular and click **Create Dataset**. For a collection, open the **Convert** tab instead, choose **Convert CSV to tabular**, and click **Convert Collection**. Then run **Cut** on the newly created tabular item (the one with the higher history number).
+- **Verify gene order:** Strip the header row from each table using **Remove beginning**, then switch off **Count tables have header** in the workflow form. Without headers, DESeq2 checks that every file lists the same genes in the same order and stops if they do not. Click any red error item in the history—if it reports "Gene IDs (first column) differ between files.", sort the tables with **Sort** using **Alphabetical sort** under **with flavor**. Build a new sample sheet from the sorted tables, switch off **Count tables have header** again, and rerun. If the workflow still stops, the files contain different sets of genes, and you will need to recount all samples using one annotation.
+- **Trim the tables to two columns:** STAR count tables start with four summary lines beginning with `N_`. Remove those four lines with **Remove beginning**, then use **Cut** to keep two columns: `c1,c2` for an unstranded library, or `c1,c3` or `c1,c4` for a stranded library (the GTN tutorial linked above explains how to determine strandedness). For other multi-column tables, keep only the gene ID and count columns, such as `c1,c7` for featureCounts. Switch off **Count tables have header** if your files lack column headers (as with STAR), or leave it on if they have headers.
+- **Split a combined matrix into per-sample tables:** Run **Cut** once per sample, keeping the gene ID column (usually `c1`) and that sample's count column (for example, `c1,c7`). Watch out for tables exported from R, where the header row often has one fewer column name than the data rows. That shifts every column header one position to the left, so the header printed above the gene IDs actually belongs to column 2, the next header to column 3, and so on. Also note that if the header line starts with `#` (such as `#KEY`), **Cut** drops it, so you must switch off **Count tables have header** in the workflow form. Rename each output after its sample before cutting the next one.
+- **Build a collection from individual files:** Click **Select Items** (the checkbox icon) at the top of the history, then check the box next to each file. Click the selection count button and choose **Advanced Build List**. Pick the **Flat List** card (this needs a mouse), click **Next**, enter a name, and click **Build**. Avoid **Auto Build List**, because it groups names like `wt_1` and `wt_2` into paired collections that the sample sheet builder does not offer.
 
 </details>
 
-**Make the sheet in the way that fits your files:**
+**Build the sample sheet using the option that matches where your files live:**
 
 | Your files | Do this |
 |---|---|
-| Open links | As in section 3. For many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, fill in every replicate, and bring the file back with "Already have a completed workbook? Upload it here." |
-| Open links, in a table you already have | Paste the whole table in [step 3.3](#s3.3), copied from a spreadsheet. Its first line must be `URI`, `Element identifier`, `Condition` and `Replicate`. Without it, Galaxy leaves out your conditions and replicates, with no message. Fill in every replicate, or the import stops with "Unknown error". The table stays, so type the missing numbers and click **Import** again. Compare the names with the links, because both come from your table |
-| In Galaxy, as a collection | In [step 3.2](#s3.2), choose the card **An Existing Collection** and pick yours. This needs a mouse. The last button is then called **Build** |
-| On your computer | Save Excel files, and CSV files with semicolons, as tab-separated text first. CSV files with commas work as they are, unless you need **Cut** (see above). Upload the files as a collection. The guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) shows how. Then go on as above |
+| Open links | Follow section 3. If you have many samples, click "Download this as spreadsheet and fill it in outside of Galaxy." below the table, fill in every replicate cell, and upload the completed file via "Already have a completed workbook? Upload it here." |
+| Open links in an existing spreadsheet | Copy the entire table from your spreadsheet and paste it in [step 3.3](#s3.3). The header row must read `URI`, `Element identifier`, `Condition`, and `Replicate`—without it, Galaxy silently drops your conditions and replicates. Fill in every replicate cell, or the import stops with "Unknown error" (your table stays open, so you can fill in the missing numbers and click **Import** again). Double-check that each name matches its link, since both come from your table |
+| Already in Galaxy as a collection | In [step 3.2](#s3.2), choose the **An Existing Collection** card and select your collection. This needs a mouse. The final button is labeled **Build** instead of **Import** |
+| Stored on your computer | First save Excel workbooks and semicolon-separated CSV files as tab-separated text (`.tsv`). Comma-separated CSV files work directly unless you need **Cut** (see above). Upload the files as a collection—the guide on [sample names and collections](/guides/workbook-import/#use-your-own-data) walks through this—then follow the existing-collection steps above |
 
-Don't use names such as `01`, and no `#` or apostrophe in names and conditions, as in `5' end`. DESeq2 stops at them.
+Avoid purely numeric sample names such as `01`, and do not use `#` or apostrophes (such as `5' end`) in sample names or conditions, because DESeq2 stops on them.
 
-**Choose a gene for the check before you see any results.** You must know from the lab how it should look in each sample, and it must have plenty of reads where it is active. It can be:
+**Choose a control gene before looking at any results.** Pick a gene whose expected expression in each sample you already know from the experiment, with plenty of reads where it is active. Good choices include:
 
-- the gene you overexpressed, or deleted as a whole (after a small deletion, its RNA may still be there)
-- a gene that only one of the tissues uses
-- a gene of the Y chromosome, if you know the sex of each donor.
+- a gene you overexpressed or deleted completely (after a partial deletion, truncated RNA may still be detected)
+- a tissue-specific gene expressed in only one of your tissues
+- a Y-chromosome gene, if you know the sex of each donor.
 
-The check finds a swap only if the two samples differ in this gene. A gene of the Y chromosome can't show that a treated and an untreated man were swapped, and this swap changes the result.
+This check only catches swaps between samples that differ in the control gene. For instance, a Y-chromosome gene cannot detect a swap between a treated and an untreated male donor, even though that swap will distort your results.
 
-Type the gene exactly as in the first column of your tables, for example `ENSG00000229807` and not *XIST*. Otherwise the report says "gene not found". If you have no such gene, leave the setting on `none`. You then learn only whether a file is there twice, not whether the labels are right.
+Enter the gene ID exactly as it appears in the first column of your count tables—for example, `ENSG00000229807` rather than *XIST*—or the report will say "gene not found". If you have no suitable control gene, leave the setting at `none`. In that case, the table still flags duplicate files, though it cannot verify your condition labels.
 
-**In the form, check four things:** the annotation, the reference level (the condition you compare against, spelled as in your sheet), the gene for the check, and **Count tables have header**. For pairs, change the design formula too. Leave the two thresholds at the values in the form, 0.05 and 1, or choose others before you see the results.
+**Before running the workflow, verify four settings in the form:** the gene annotation, the reference level (spelled exactly as in your sample sheet), the control gene, and **Count tables have header**. For paired designs, update the design formula as well. Leave the two significance thresholds at their defaults (0.05 and 1), or pick your own cutoffs before looking at the results.
 
-**When the run has ended, look for errors.** Galaxy counts failed jobs as complete too. If there is a tab called **Debug**, if the page says "Invocation scheduling failed", or if the number of jobs stops below 24, something went wrong. Click the name of a red item in the history to see the message.
+**After the run finishes, check for failed jobs.** Galaxy includes failed jobs in its completed count, so watch for warning signs: a **Debug** tab, an "Invocation scheduling failed" message, or a job count that stalls below 24. Click any red item in your history to inspect the error message.
 
-**Then check the labels, even if the list has genes on it.** With more samples than here, a swap may only shorten the list. In made-up data with six samples in each group, swapping two labels took it from 328 genes to 44. Look at the first table of the report. Then click **Diagnostic plots from DESeq2**, which downloads a PDF file. On its first page each point is a sample, and samples that are alike lie close together. If a point lies among the other group, look up that sample in your notes. Never change a label only because of this picture. It can't show that all labels are swapped. With pairs, the two samples of one culture or patient may lie close together. That is normal, and not a sign of a swap. If you can't see the picture, go by the first table.
+**Check your sample labels even when the gene list is not empty.** In larger experiments, a swap may shrink the list rather than empty it—in simulated data with six samples per group, swapping two labels reduced the result from 328 genes to 44. Start with the first table in the report, then click **Diagnostic plots from DESeq2** to download a PDF. On the first page (a PCA plot), each point represents a sample, and similar samples cluster together. If a point falls among the opposite group, check your lab notes for that sample, but never relabel a sample based on the plot alone. Keep in mind that this plot cannot reveal a swap of all labels, and in paired designs, the two samples from the same culture or patient often cluster together normally rather than indicating a mix-up. If you cannot inspect the plot, rely on the first table.
 
-**If Chromosome is `NA` in every row,** the annotation has other names for the genes than your tables. This doesn't change the log2(FC) or the P values. If a gene with many reads has `NA` as its P-value, one of its samples is far from the others of its group, and DESeq2 didn't judge it.
+**If Chromosome is `NA` in every row,** your annotation file uses different gene IDs from your count tables, though this does not affect the log2(FC) values or P-values. If a well-expressed gene has `NA` for its P-value, one sample is an extreme outlier relative to the rest of its group, so DESeq2 did not test it.
 
-The final task takes about 15 minutes more.
+The final task takes about 15 more minutes.
 
 > **Your turn:** A colleague has made a sample sheet for the same yeast experiment, with names and labels of their own. With the thresholds and the gene for the check of section 4, they got 13 genes, only one of them higher without *CHD1*. There is a mistake in the sheet.
 >
