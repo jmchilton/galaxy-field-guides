@@ -4,7 +4,7 @@ Choices made while building, so that nobody has to guess why. Add new ones at th
 
 ## Content is plain Markdown, with no custom components (goals 5, 8, 9, 39)
 
-Steps, boxes and solutions are ordinary lists, quotations and `<details>` with fixed first words. One remark plugin and one stylesheet turn them into numbered steps, tick boxes and colored boxes. Goal 9 expected Vue or MDX components.
+Steps, boxes and solutions are ordinary lists, quotations and `<details>` with fixed first words. One remark plugin and one stylesheet turn them into numbered steps, tick boxes and colored boxes. Goal 9 first expected Vue or MDX components, and was reworded on 2026-12-30 to say this.
 
 **Why:** the same file reads correctly on GitHub, in the hub with no changes, and in Quarto, so the source is its own fallback. We tested the hub and Quarto. The plugin and the stylesheet are the portable parts.
 
@@ -16,7 +16,7 @@ Steps, boxes and solutions are ordinary lists, quotations and `<details>` with f
 
 **Why:** a page can't claim more than its evidence, and an agent can't publish by editing one line.
 
-## A replay never counts as a literal run (proposed change to goal 23)
+## A replay never counts as a literal run (goal 23)
 
 A literal run is needed to publish. A replay is for upkeep and screenshots.
 
@@ -26,17 +26,17 @@ A literal run is needed to publish. A replay is for upkeep and screenshots.
 
 The page shows the date and Galaxy version of each check. Nothing turns stale by itself. `pnpm check:online` reports what has changed outside.
 
-## "Checkable" means a script can check Galaxy's state (proposed change to goal 4)
+## "Checkable" means a script can check Galaxy's state (goal 4)
 
-Whether the reader understood is for people to judge. A feature reference isn't in scope.
+Whether the reader understood is for people to judge. News and opinion are out of scope. Whether other user documentation, such as feature reference, belongs here isn't decided.
 
 **What would change it:** a decision to cover wider user documentation.
 
-## Link to GTN FAQs, and embed them only when needed (proposed change to goals 18 to 20)
+## Link to GTN FAQs, and embed them only when needed (goal 18)
 
 The converter, the pinning and the drift check work, and the license allows copying (`docs/GTN_FAQS.md`). No guide needs a FAQ inside a step yet, so none is copied. There is no job that opens a pull request with updates, because there is nothing to update.
 
-## Evaluation starts small (proposed change to goal 26)
+## Evaluation starts small (goal 26)
 
 We record completion, departures, wrong results and the catch rate of reviewers. There is no overall score, no comparison of models, and no public benchmark. Rubric scores from agents are advice, because nobody has compared them with people's.
 

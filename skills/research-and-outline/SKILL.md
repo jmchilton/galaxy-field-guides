@@ -13,7 +13,9 @@ Search the [GTN](https://training.galaxyproject.org/), [galaxyproject.org](https
 
 If good material exists, link to it and cover only what is missing. "Nothing is missing" is a useful answer: say so and stop.
 
-A guide must be about something a reader can do in Galaxy, with a result a script can check in Galaxy's state. Feature lists, news and opinion belong elsewhere.
+A guide must be about something a reader can do in Galaxy, with a result a script can check in Galaxy's state. News and opinion belong elsewhere.
+
+The reader is a bench scientist (goal 40 in `planning/DESIGN_GOALS.md`): no command line, no programming. If the guide is for a different reader, name that reader at the top of the outline and of the page.
 
 ## 2. Choose the question and the data
 
