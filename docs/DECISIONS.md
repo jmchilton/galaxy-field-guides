@@ -335,3 +335,9 @@ It stays out of the page's fingerprint. Reviewers read the page, and a script ca
 ## Saved results can be the input to a draft exercise
 
 A model workflow can be verified on an isolated test server before a participant server exists. A saved-results exercise gives the reader a real report and a task they can complete today. The guide declares `uses_saved_results: true` so both pages show the report as the prerequisite. The evidence records how the report was produced and which reader and workflow checks remain open. When the reader's steps begin to use a live Galaxy, remove the flag and test the steps on that server.
+
+## A guide may teach GTN material again in its own words (goals 3, 19)
+
+John decided this on 2026-12-31. Galaxy basics can be taught again where the reader needs them. For the science behind a method, a guide links to the GTN or another good source. The outline says where the guide overlaps existing material. Copied GTN text still stays as it is, and a guide that follows a GTN tutorial closely names it and its authors.
+
+**Why:** goal 3 said to cover only what is missing. A reader can't follow a guide that sends them elsewhere for each basic step, so some overlap is inevitable.

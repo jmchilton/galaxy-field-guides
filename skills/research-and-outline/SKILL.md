@@ -11,7 +11,7 @@ You produce an outline that another agent can run in Galaxy, and a list of sourc
 
 Search the [GTN](https://training.galaxyproject.org/), [galaxyproject.org](https://galaxyproject.org/), [docs.galaxyproject.org](https://docs.galaxyproject.org/) and [Galaxy Help](https://help.galaxyproject.org/). Write down where you looked, which version, and what you found.
 
-If good material exists, link to it and cover only what is missing. "Nothing is missing" is a useful answer: say so and stop.
+If good material exists, link to it. You may teach Galaxy basics again in your own words, because the reader needs them where they are used. For the science behind a method, link instead of teaching it again. Write in the outline where the guide overlaps existing material. Never copy or lightly reword GTN text, and if the guide follows a GTN tutorial closely, name it and its authors. If nothing would be new for the reader, say so and stop.
 
 A guide must be about something a reader can do in Galaxy, with a result a script can check in Galaxy's state. News and opinion belong elsewhere.
 
