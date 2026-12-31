@@ -662,6 +662,14 @@ The first two are new with the pull request. It doesn't touch the files behind t
 
 **Suggested fix:** load the report once, or leave the editor locked until the last answer is in.
 
+## 45. BEDTools either-side overlap can include a pair that touches at one end
+
+**Steps** — In BEDTools Intersect intervals `2.31.1+galaxy1`, use the two synthetic peak lists from the [guide proposal](https://github.com/jmchilton/galaxy-field-guides/issues/13). Select the output with the original A and B rows and the overlap length. Set the A fraction to 0.5 and enable **A OR B**. Leave the B fraction empty.
+
+**Seen on Galaxy 26.2.rc1** — The job finished green with seven rows. One A interval ends where its B interval starts. The output contains that pair with an overlap length of zero. Setting both fractions to 0.5 returned the five predicted pairs, all with at least one base of overlap. The nine-column pair table was labeled BED. Its last column is an overlap length, so inspect it as a table.
+
+**Cause** — The [Galaxy wrapper](https://github.com/galaxyproject/tools-iuc/blob/cac0a26705bc20c444a43710daa036594f01ccb7/tools/bedtools/intersectBed.xml#L37-L48) omits `-F` when B is blank. In BEDTools 2.31.1, the [default B fraction](https://github.com/arq5ix/bedtools2/blob/v2.31.1/src/utils/Contexts/ContextBase.cpp#L36-L39) is zero and the [either-side test](https://github.com/arq5ix/bedtools2/blob/v2.31.1/src/utils/FileRecordTools/Records/Record.cpp#L184-L228) lets a touching pair meet that default. Give both sides positive thresholds and check the pair IDs and lengths.
+
 ## Already reported
 
 - A blank row, or a row without a link, ends a workbook import with no message: [#25538](https://github.com/galaxyproject/galaxy/pull/25538)
