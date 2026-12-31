@@ -104,7 +104,7 @@ Runs, reviews and approvals hold a fingerprint of what they were about, and stop
 | `pnpm test` | One or two minutes. More than three on a busy machine |
 | `pnpm check:hub` | One or two minutes for each guide, after you fetched the hub (`docs/HUB.md`). CI runs it too |
 
-Do **one heavy thing at a time**: a build, a browser test, a replay, a literal run or a run in Orbit. Two at once used up 14 GB of memory and stopped Galaxy in the middle of a run. Agents share one Galaxy server, so read `docs/GALAXY_SERVER.md` before you start or stop it. Writing, reviewing text and `pnpm validate` can go on beside anything. Stop only processes that you started, by their ID.
+**Check `free -m` before anything heavy**, such as a build, a browser test or a render. If the available memory covers your job plus 2 GB, run it beside other work. On Linux, cap it with `systemd-run --user --wait --pipe -p MemoryMax=<size> -p CPUQuota=<percent> <command>`. Take turns only for filming, replays, literal runs and Orbit runs, because they share the Galaxy server on `:8262` and it freezes when memory runs out. Before you wait for a job, read its full command and find out whose it is. Never end your turn waiting without a background check that wakes you, and after 2 hours run it capped or tell the person you work for. Agents share one Galaxy server, so read `docs/GALAXY_SERVER.md` before you start or stop it. Writing, reviewing text and `pnpm validate` can go on beside anything. Stop only processes that you started, by their ID.
 
 **Handing over.** Report what was done with the evidence for each step, what `pnpm validate <slug>` still lists, what you couldn't check, and the questions only a person can answer, most useful first.
 
