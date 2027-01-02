@@ -19,7 +19,7 @@ description: Write or rewrite a Galaxy guide page and its records from an outlin
 4. Open with the question and why it matters. The page puts your opening paragraphs above "Before you start", so they are the first thing a reader sees.
 5. If the run found something in Galaxy that needs a mouse, say so before the first step it affects, with another way if there is one.
 6. Put the most likely mistakes in boxes. Three good ones beat ten.
-7. Write "What you can and can't conclude" and "Use your own data" with care. They are the parts readers can't get from Galaxy itself. For a workflow, list every setting that depends on the shape of the files, tool by tool, and name each one.
+7. Write "What you can and can't conclude" and "Use your own data" with care. They are the parts readers can't get from Galaxy itself. In "What you can and can't conclude", use separate **You can conclude:** and **You can't conclude:** bullet lists with bold lead-ins. In "Use your own data", list every setting that depends on the shape of the files, tool by tool, and name each one.
 8. Run `pnpm steps <slug> --write`. Then mark labels that are only an icon's hidden name with `icon: true`, and add `runs` to each step that starts a tool or a workflow (`docs/CONTENT.md`). Copy names and values from the run's `state.json`.
 9. Fill in `depends.yml` and `provenance.yml`. Add one claim for each conclusion, with every kind of support it has. A value that carries a biological conclusion needs one that isn't the run itself.
 10. Set `time_estimation` from the timings in the run, plus reading time. Don't guess low.
@@ -39,7 +39,7 @@ Reviewers found these in our first guide.
 - **Objectives that are only read about.** If readers should learn to find mistakes, give them a file with a mistake in it.
 - **Showing the odd case first.** Let readers see what normal looks like, then the exception.
 - **Building something and not using it.** If the guide makes groups, a later step needs them. Otherwise say what they are for, or leave them out.
-- **Telling what happened to us.** "We tried it twice" belongs in `runs/`. Write what happens to the reader.
+- **Provenance and archeology in the text.** Don't narrate "the pilot", "the corrected run", "the browser trial", "the operator", or internal verification backlog. Those belong in `provenance.yml`, `depends.yml`, and `runs/`. Write a clean, self-contained page for the reader.
 - **Faults in Galaxy that readers won't meet.** They belong in `docs/galaxy-findings.md`.
 - **A dead end for other data.** If the method needs something, such as open links, say so before the first step. Say where to go without it.
 

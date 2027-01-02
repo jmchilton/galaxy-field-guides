@@ -54,7 +54,7 @@ steps:
       - Upload
       - Browse Files
       - Start
-    expected: Your history contains fly.gtf. The workflow form has an input for a sample sheet of paired-end reads.
+    expected: Your history contains fly.gtf, and the workflow form shows an input for a sample sheet of paired-end reads.
     screenshot: null
   - id: s2.4
     labels:
@@ -136,7 +136,7 @@ steps:
       - Run Workflow
       - Invoked Workflow
       - Inputs
-    expected: The test server showed 26 of 26 steps and 212 of 212 jobs complete. Some jobs can be skipped because you left optional analyses off.
+    expected: Expect 26 of 26 steps and 212 of 212 jobs to complete. Some jobs appear as skipped because you left the optional analyses off.
     screenshot: null
     runs:
       workflow: "RNA-Seq Analysis: Paired-End Reads to Differential Expression"
@@ -184,11 +184,11 @@ steps:
       - log2(FC)
       - StdErr
       - P-adj
-    expected: The row has 13 fields. Chromosome is NT_033777.3 and Gene name is MtnA. Feature is NA because the annotation lacks gene biotypes. The numerical columns are still present.
+    expected: The row has 13 fields, with Chromosome NT_033777.3 and Gene name MtnA. Feature appears as NA because the RefSeq annotation lacks gene biotypes, while all numerical columns are populated.
     screenshot: null
   - id: s4.4
     labels:
       - DESeq2 Normalized Counts
       - Download
-    expected: The first header cell is blank. Eight run accessions follow it. The MtnA row has one number per accession. The short preview can miss this row.
+    expected: The header begins with a blank cell followed by the eight run accessions, and the MtnA row holds one value per accession (Galaxy's short preview can omit this row).
     screenshot: null

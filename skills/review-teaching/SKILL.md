@@ -19,6 +19,6 @@ Read as a specific person: a biologist with one spreadsheet of samples, no progr
    With every solution closed, read what is visible around each question, up to the next question: the text below it, the next heading and the next steps.
 6. **Your own data.** Take a different, realistic dataset. Does the section tell you what to change and when to stop? Go through the steps or the workflow tool by tool, and list each setting that depends on the shape of the files: columns, headers, IDs, names, number of samples. Compare your list with the page. A setting it leaves out can give a wrong result with no message. Can the final task be done from what was taught?
 7. **Length.** What could go without loss? Name it.
-8. **Sentences.** Quote the ones that need a second reading.
+8. **Voice, flow, and provenance leakage.** Read the explanatory paragraphs aloud. Quote sentences that need a second reading, strings of clipped ten-word declarations, stiff or unidiomatic phrasing, places that talk down to a biologist, or internal development archeology ("the pilot", "the corrected run", "the operator", "browser trial", or raw hashes the reader never uses).
 
 An agent can't tell what learners find hard. Say "a reader may stumble here", not "readers will".

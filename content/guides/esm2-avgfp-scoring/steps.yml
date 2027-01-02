@@ -2,11 +2,11 @@ guide: esm2-avgfp-scoring
 steps:
   - id: s1.1
     labels: []
-    expected: The mask is at token index 3. The beginning-of-sequence token occupies index 0.
+    expected: The mask sits at token index 3 because the beginning-of-sequence token occupies index 0, shifting every residue's 0-based index up by one.
     screenshot: null
   - id: s1.2
     labels: []
-    expected: The score is +1. The alternate and reference use the same mask, so their log probabilities subtract to the same difference as their logits. The shared normalization cancels.
+    expected: The substitution score is +1. Because the alternate and reference amino acids are evaluated at the same masked position, their log probabilities share the same normalization constant, which cancels out when you subtract the two logits.
     screenshot: null
   - id: s2.1
     labels: []
@@ -14,13 +14,13 @@ steps:
     screenshot: null
   - id: s3.1
     labels: []
-    expected: The counts agree at 48 sites and 215 measured substitutions for urn:mavedb:00000080-a-2. The accession checksum records the identity of the frozen set. The report contains aggregate evidence, so it cannot be used to reconstruct the individual rows.
+    expected: The counts agree at 48 sites and 215 measured substitutions for urn:mavedb:00000080-a-2. The accession_sha256 checksum pins the exact identity of the held-out variant set, although because the file stores aggregate summary fields rather than per-variant predictions, you cannot reconstruct individual rows from it.
     screenshot: null
   - id: s3.2
     labels: []
-    expected: Each input had shape [1, 1024] (batch × token) and each output had shape [1024, 1, 128] (token × batch × channel). The first 33 channels belonged to the tokenizer. The remaining 95 were padding. The checker matched each shard to its site by the returned token IDs. One masked reference input supplied a score for each measured alternate at that site.
+    expected: Each input had shape [1, 1024] (batch × token) and each output had shape [1024, 1, 128] (token × batch × channel), where the first 33 channels belong to the tokenizer and the remaining 95 are padding. Because each masked reference sequence returns logits for every amino acid at that site in a single forward pass, matching each site's output by its returned token IDs supplied scores for all 215 measured substitutions across the 48 sites.
     screenshot: null
   - id: s4.1
     labels: []
-    expected: ESM-2 had Spearman −0.00347, BLOSUM62 had +0.23661, and the difference was −0.24009. The report counted 16 tied ESM-2 rows, 215 tied BLOSUM62 rows across seven distinct scores, and zero tied fluorescence rows.
+    expected: ESM-2 had a Spearman correlation of -0.00347, BLOSUM62 had +0.23661, and the ESM-2 minus BLOSUM62 difference was -0.24009. The report counted 16 tied rows for ESM-2, all 215 rows tied across 7 distinct scores for BLOSUM62, and 0 tied rows for measured fluorescence.
     screenshot: null
